@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-title" content="职工订饭本" />
   <meta name="theme-color" content="#f4f2ee" />
   <link rel="manifest" href="./manifest.json" />
-  <title>职工订饭本 v36</title>
+  <title>职工订饭本 v37</title>
   <style>
     /* ==========================================================================
        1. 严格遵循 iPhone Duo (iOS PWA) 防下沉与视口适配规范
@@ -1717,7 +1717,7 @@
             <rect x="24" y="48" width="16" height="4.5" rx="2" fill="#ffffff" />
           </svg>
         </div>
-        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v36</button>
+        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v37</button>
       </div>
 
       <nav class="rail-nav">
@@ -1754,7 +1754,7 @@
   <header class="mobile-top-bar">
     <div style="display:flex; align-items:center; gap:8px;">
       <strong style="font-size:15px;">职工订饭本</strong>
-      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v36</button>
+      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v37</button>
     </div>
     <div style="display:flex; align-items:center; gap:6px;">
       <button type="button" class="rail-status-btn" style="padding:3px 8px;" id="mobBfBtn" onclick="jumpToMeal('bf')"><span class="status-dot"></span><span>早</span></button>
@@ -1982,7 +1982,7 @@
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
               <button type="button" class="btn btn-outline btn-sm" onclick="openHiddenRevokeManagerModal()">异常刷卡撤销管理</button>
               <button type="button" class="btn btn-red-soft btn-sm" onclick="openClearRecordsModal()">清空演示/全部记账（保留名单）</button>
-              <button type="button" class="btn btn-outline btn-sm" onclick="restorePreset145()">补齐预置 145 人名单</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="restorePreset145()">补齐预置 160 人名单</button>
             </div>
           </div>
         </div>
@@ -2033,7 +2033,7 @@
    1. 145 位预置成员 & 头像引擎 & 字母检索
    ========================================================================== */
 const INITIAL_NAMES = [
-  "布清","曹亚萍","陈海棠","王新宇","袁灵蓉","张雨","段晓莹","端智","樊凌云","樊梦豪","胡婷婷","王晶","王志峰","冯建朝","封娟","冯文文","高嘉祥","高三彦","高懿","李丹","丰卫萍","关春霞","王翔","赵怡赟","单增天","王玉芬","郭宝宝","郭建军","郭冉冉","郭晓燕","韩琪琪","郝荣","何亚男","红叶","霍粉花","胡晓梦","贾飞","刘月峰","姜丽芳","瑾星冉","任启发","范春芳","侯润荫","王鑫","郭沁","张红红","田蓉蓉","王郑好","朱亚新","曹艺姣","郭晓敏","黄镜冰","蒋亚静","刘彦星","李霞","吴婷","杨艳","张良玉","赵志华","郑娟霞","朱越","平卫燕","王瑾","薛加","康建英","梁玉红","李德秀","李国华","李晶","李晋鹏","林深时见🦌","李少卿","李淑蕊","刘吖媛","刘欢","刘志东","李卫娣","李鑫","李雅鸣","李玥婷","罗秀娟","马艳","孟飞","苗林利","乔琪","乔振威","齐海帆","权志叶","任君利","戎艳霞","蔡林娟","土玲玲","蓉蓉","史晓霞","闫宇静","小花","孙建强","孙玉梅","田丽娜","田牧瑶","白雪梅","李秀","王芳","王宏红","王宏霞","王洁","王丽萍","王雅倩","王一帆","王茹春","王志恒","蔚昊","武红","小杨","冯建英","崔严格","旭锋","杨建明","杨柳风","杨园园","岳亮","高娟娟","张爱华","张凯玲","张莉红","张瑞","张鑫","张中华","赵磊","张雅丽","李颖残","毕文龙","周燕","朱玲平","刘芯","薛馥亭","王玲锋","王嘉","杨泽","周晋鹏","常伟","郝如林","冀星宇","王博","乔晨龙"
+  "alina","布清","曹亚萍","陈海滨","憧憬","王新宇","袁灵蓉","张雨","段晓莹","端智","樊凌云","樊梦豪","胡婷婷","王晶","王志峰","冯建朝","封丽","冯文文","高嘉怪","高三彦","高懿","哥","李丹","丰卫萍","关春霞","王翔","赵怡赟","单增天","王玉芬","郭宝宝","郭建军","郭冉冉","郭晓燕","韩琪琪","郝荣","何亚男","红叶","霍粉花","胡晓梦","贾飞","刘月峰","姜丽芳","今月","珺星萌","任启发","范春芳","侯润荫","王鑫","郭沁","张红红","田蓉蓉","王郑好","朱亚新","曹艺姣","郭晓敏","黄镜冰","蒋亚静","刘彦星","李霞","吴婷","杨艳","张良玉","赵志华","郑娟霞","朱越","平卫燕","王曦","薛加","康建英","梁玉红","李德秀","李国华","李晶","李晋鹏","林深时见🦌","李少卿","李淑蕊","刘吖媛","刘欢","刘志东","李卫娜","李鑫","李雅鸣","李玥婷","罗秀娟","马艳","孟飞","苗林利","萍水相逢","倩倩🍀","乔琰","乔振威","亓海帆","权志叶","任君利","戎艳霞","嫂子","蔡林娟","土玲玲","涉嫌违规🚑🇨🇳","蓉蓉","史晓霞","闫宇静","小花","孙建强","孙玉梅","他在心安^","田丽娜","田牧瑶","白雪梅","李秀","王芳","王宏红","王宏霞","王洁","王丽萍","王雅倩","王一帆","王喆蓉","王志恒","蔚昊","武红","x.Yeer","小杨","冯建英","心意六合","嘻嘻哈哈","崔严格","雪在飘","旭锋","雅丽","杨建明","杨柳风","杨园园","岳亮","高娟娟","张爱华","张凯玲","张莉红","张瑞","张鑫","张中华","赵磊","赵雅丽","李颖娥","毕文龙","周燕","朱玲平","刘芯","薛馥彦","王玲锋","王嘉","杨泽","周晋鹏","常伟","郝如林","冀星宇","王博","乔晨龙","..."
 ];
 
 const MORANDI_PALETTE = [
@@ -2263,7 +2263,7 @@ function createDemoDB() {
   addRec('武红', d4, 'ln', 1); addRec('武红', d3, 'ln', 2); addRec('武红', d2, 'bf', 1);
   addRec('武红', d1, 'ln', 1); addRec('武红', today, 'ln', 1);
   addRec('段晓莹', d2, 'ln', 1); addRec('段晓莹', today, 'ln', 2);
-  addRec('陈海棠', d1, 'ln', 1); addRec('陈海棠', today, 'bf', 1); addRec('陈海棠', today, 'ln', 1);
+  addRec('陈海滨', d1, 'ln', 1); addRec('陈海滨', today, 'bf', 1); addRec('陈海滨', today, 'ln', 1);
   addRec('张雨', today, 'ln', 1); addRec('布清', today, 'bf', 1);
   addRec('胡婷婷', today, 'bf', 1); addRec('胡婷婷', today, 'ln', 1);
   addRec('王新宇', today, 'ln', 1);
@@ -2282,11 +2282,11 @@ function createDemoDB() {
       revoked: false
     });
   }
-  const chenId = findId('陈海棠');
+  const chenId = findId('陈海滨');
   if (chenId) {
     vouchers.push({
       id: 'v_demo_2', voucherNo: `#${d2.replace(/-/g, '')}-01`, date: d2, time: '12:15',
-      memberId: chenId, memberName: '陈海棠', actualPaid: 35, mealTotal: 35, recordIds: [],
+      memberId: chenId, memberName: '陈海滨', actualPaid: 35, mealTotal: 35, recordIds: [],
       itemsSnapshot: [
         { date: d6, meal: 'bf', qty: 1, amt: 5 },
         { date: d5, meal: 'ln', qty: 1, amt: 15 },
@@ -2314,9 +2314,15 @@ function loadStateSafe() {
         p.settings = Object.assign({ breakfastPrice: 5, lunchPrice: 15, dineBreakfastPrice: 10, dineDinnerPrice: 6, showHistoryCount: false }, p.settings || {});
         p.vouchers = Array.isArray(p.vouchers) ? p.vouchers : [];
         p.confirmations = (p.confirmations && typeof p.confirmations === 'object') ? p.confirmations : {};
+        const NAME_FIX_MAP = {
+          '陈海棠': '陈海滨', '封娟': '封丽', '高嘉祥': '高嘉怪', '瑾星冉': '珺星萌',
+          '王瑾': '王曦', '李卫娣': '李卫娜', '乔琪': '乔琰', '齐海帆': '亓海帆',
+          '王茹春': '王喆蓉', '张雅丽': '赵雅丽', '李颖残': '李颖娥', '薛馥亭': '薛馥彦'
+        };
         let migrated = false;
         p.members.forEach(m => {
-          const cleaned = cleanMemberName(m.name);
+          let cleaned = cleanMemberName(m.name);
+          if (NAME_FIX_MAP[cleaned]) cleaned = NAME_FIX_MAP[cleaned];
           if (cleaned && cleaned !== m.name) {
             m.name = cleaned;
             migrated = true;
@@ -2324,6 +2330,16 @@ function loadStateSafe() {
           const meta = buildMeta(m.name);
           m.group = meta.group; m.surnameInitial = meta.surnameInitial;
           m.initials = meta.initials; m.py = meta.py; m.cardHeld = !!m.cardHeld;
+        });
+        // 自动补齐视频核对出的 160 人名单中漏掉的新成员
+        const existSet = new Set(p.members.map(m => m.name));
+        INITIAL_NAMES.forEach(n => {
+          if (!existSet.has(n)) {
+            existSet.add(n);
+            const meta = buildMeta(n);
+            p.members.push({ id: uid('m'), name: n, group: meta.group, surnameInitial: meta.surnameInitial, initials: meta.initials, py: meta.py, cardHeld: false });
+            migrated = true;
+          }
         });
         if (migrated) {
           const mMap = new Map(p.members.map(m => [m.id, m.name]));
@@ -4293,7 +4309,7 @@ function importJSON(e) {
 }
 
 function openClearRecordsModal() {
-  openModal('清空演示/全部记账', `<p style="margin:0;">确定清空全部订餐记录、确认状态与刷卡凭条吗？（145 位人员名单会完整保留）</p>`,
+  openModal('清空演示/全部记账', `<p style="margin:0;">确定清空全部订餐记录、确认状态与刷卡凭条吗？（160 位人员名单会完整保留）</p>`,
     `<button type="button" class="btn btn-subtle btn-sm" onclick="closeModal()">取消</button>
      <button type="button" class="btn btn-red-soft btn-sm" onclick="state.records=[]; state.vouchers=[]; state.confirmations={}; saveDB(); closeModal(); renderSettings(); renderEntry(); showToast('已清空全部记账');">确定清空</button>`);
 }
@@ -4309,7 +4325,7 @@ function restorePreset145() {
     }
   });
   saveDB(); renderSettings();
-  showToast(added > 0 ? `已补齐 ${added} 位成员` : '145 位成员均已存在');
+  showToast(added > 0 ? `已补齐 ${added} 位成员` : '160 位成员均已存在');
 }
 
 /* ==========================================================================
