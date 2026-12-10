@@ -3,11 +3,13 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-<title>Iphoneduo 记餐本</title>
+<title>职工订饭本</title>
 <link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="记餐本">
+<meta name="apple-mobile-web-app-title" content="职工订饭本">
 <script>
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
@@ -58,16 +60,16 @@
     position: sticky;
     top: 0;
     z-index: 40;
-    background: rgba(255, 255, 255, 0.9);
+    background: rgba(255, 255, 255, 0.92);
     backdrop-filter: blur(18px);
     -webkit-backdrop-filter: blur(18px);
     border-bottom: 1px solid var(--line);
     padding-top: env(safe-area-inset-top);
   }
   .topbar-inner {
-    max-width: 1200px;
+    max-width: 1240px;
     margin: 0 auto;
-    padding: 10px 14px;
+    padding: 8px 14px;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -82,17 +84,12 @@
     font-size: 16px;
     letter-spacing: -0.2px;
   }
-  .brand-badge {
+  .brand-icon {
     width: 28px;
     height: 28px;
-    border-radius: 8px;
-    background: var(--accent);
-    color: #fff;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-weight: 700;
-    font-size: 14px;
+    border-radius: 7px;
+    object-fit: cover;
+    box-shadow: 0 1px 4px rgba(255,149,0,0.3);
   }
   .nav-tabs {
     display: flex;
@@ -142,8 +139,8 @@
 
   /* Date Subbar */
   .subbar {
-    max-width: 1200px;
-    margin: 10px auto 0;
+    max-width: 1240px;
+    margin: 8px auto 0;
     padding: 0 14px;
     display: flex;
     align-items: center;
@@ -157,13 +154,13 @@
     background: var(--card);
     border: 1px solid var(--line);
     border-radius: 12px;
-    padding: 3px;
+    padding: 2px 3px;
     gap: 4px;
   }
   .date-btn {
     border: none;
     background: transparent;
-    padding: 5px 10px;
+    padding: 5px 9px;
     border-radius: 8px;
     font-size: 13px;
     font-weight: 600;
@@ -193,17 +190,17 @@
 
   /* Main Container */
   .container {
-    max-width: 1200px;
-    margin: 12px auto 36px;
+    max-width: 1240px;
+    margin: 10px auto 32px;
     padding: 0 14px;
   }
   .grid-2 {
     display: grid;
-    grid-template-columns: 1.15fr 0.85fr;
-    gap: 14px;
+    grid-template-columns: 1.25fr 0.75fr;
+    gap: 12px;
     align-items: start;
   }
-  @media (max-width: 860px) {
+  @media (max-width: 820px) {
     .grid-2 {
       grid-template-columns: 1fr;
     }
@@ -213,7 +210,7 @@
     background: var(--card);
     border: 1px solid var(--line);
     border-radius: var(--radius);
-    padding: 14px;
+    padding: 12px;
     box-shadow: 0 2px 10px rgba(0,0,0,0.02);
   }
   .card-title {
@@ -224,6 +221,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 8px;
+    flex-wrap: wrap;
   }
 
   /* Meal & Qty Control */
@@ -231,15 +229,15 @@
     display: grid;
     grid-template-columns: 1fr 1fr auto;
     gap: 8px;
-    margin-bottom: 10px;
+    margin-bottom: 8px;
   }
   .meal-choice {
     border: 1.5px solid var(--line);
     background: #fafafa;
-    border-radius: 12px;
-    padding: 10px 8px;
+    border-radius: 11px;
+    padding: 8px 6px;
     font-weight: 700;
-    font-size: 14.5px;
+    font-size: 14px;
     color: var(--sub);
     cursor: pointer;
     text-align: center;
@@ -259,16 +257,16 @@
     display: flex;
     align-items: center;
     border: 1.5px solid var(--line);
-    border-radius: 12px;
+    border-radius: 11px;
     background: #fff;
     overflow: hidden;
   }
   .qty-btn {
-    width: 34px;
-    height: 40px;
+    width: 32px;
+    height: 36px;
     border: none;
     background: transparent;
-    font-size: 18px;
+    font-size: 17px;
     font-weight: 700;
     cursor: pointer;
     color: var(--text);
@@ -277,24 +275,24 @@
     background: #f2f2f7;
   }
   .qty-val {
-    min-width: 42px;
+    min-width: 38px;
     text-align: center;
     font-weight: 700;
-    font-size: 14px;
+    font-size: 13.5px;
   }
 
   /* Search & Quick Add */
   .search-row {
     display: flex;
     gap: 8px;
-    margin-bottom: 10px;
+    margin-bottom: 8px;
   }
   .input-box {
     flex: 1;
     border: 1.5px solid var(--line);
-    border-radius: 11px;
-    padding: 9px 12px;
-    font-size: 14.5px;
+    border-radius: 10px;
+    padding: 7px 11px;
+    font-size: 14px;
     outline: none;
     background: #fafafa;
   }
@@ -306,10 +304,10 @@
     border: 1px solid var(--line);
     background: #fff;
     color: var(--text);
-    border-radius: 11px;
-    padding: 8px 13px;
+    border-radius: 10px;
+    padding: 7px 12px;
     font-weight: 600;
-    font-size: 13.5px;
+    font-size: 13px;
     cursor: pointer;
     white-space: nowrap;
   }
@@ -320,11 +318,6 @@
     background: var(--accent);
     color: #fff;
     border-color: var(--accent);
-  }
-  .btn-orange {
-    background: var(--orange-bg);
-    color: #b85d00;
-    border-color: var(--orange-bd);
   }
   .btn-blue {
     background: var(--blue-bg);
@@ -342,8 +335,8 @@
     border-color: #ffccc7;
   }
   .btn-sm {
-    padding: 5px 9px;
-    font-size: 12.5px;
+    padding: 4px 9px;
+    font-size: 12px;
     border-radius: 8px;
   }
 
@@ -352,22 +345,22 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
+    gap: 6px;
     flex-wrap: wrap;
-    margin-bottom: 8px;
+    margin-bottom: 6px;
   }
   .chip-group {
     display: flex;
-    gap: 6px;
+    gap: 5px;
     flex-wrap: wrap;
   }
   .chip {
     border: 1px solid var(--line);
     background: #f8f8fa;
     color: var(--sub);
-    padding: 4px 10px;
+    padding: 3px 9px;
     border-radius: 999px;
-    font-size: 12.5px;
+    font-size: 12px;
     font-weight: 600;
     cursor: pointer;
   }
@@ -379,48 +372,52 @@
   .alpha-bar {
     display: flex;
     flex-wrap: wrap;
-    gap: 4px;
-    margin-bottom: 10px;
-    padding: 6px;
+    gap: 3px;
+    margin-bottom: 8px;
+    padding: 4px 5px;
     background: #f8f8fa;
-    border-radius: 10px;
+    border-radius: 9px;
   }
   .alpha-btn {
     border: none;
     background: transparent;
-    min-width: 24px;
-    height: 24px;
-    border-radius: 6px;
-    font-size: 12px;
+    min-width: 22px;
+    height: 22px;
+    border-radius: 5px;
+    font-size: 11.5px;
     font-weight: 700;
     color: var(--sub);
     cursor: pointer;
-    padding: 0 4px;
+    padding: 0 3px;
   }
   .alpha-btn.active {
     background: var(--accent);
     color: #fff;
   }
 
-  /* Name Wall */
+  /* Compact Avatar Name Wall */
   .name-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
-    gap: 8px;
-    max-height: 520px;
+    grid-template-columns: repeat(auto-fill, minmax(122px, 1fr));
+    gap: 6px;
+    max-height: 540px;
     overflow-y: auto;
     padding-right: 2px;
   }
   .name-card {
     position: relative;
-    border: 1.5px solid var(--line);
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    border: 1px solid var(--line);
     background: #fff;
-    border-radius: 12px;
-    padding: 10px 8px;
-    text-align: center;
+    border-radius: 10px;
+    padding: 5px 7px;
+    text-align: left;
     cursor: pointer;
     transition: 0.1s;
     user-select: none;
+    min-height: 40px;
   }
   .name-card:active {
     transform: scale(0.96);
@@ -428,48 +425,81 @@
   }
   .name-card.has-today {
     border-color: var(--orange);
-    background: #fffcf7;
+    background: #fffaf2;
   }
   .name-card.card-holder {
     border-color: var(--blue-bd);
-    background: #f8fbff;
+    background: #f7fbff;
   }
   .name-card.card-holder.has-today {
     border-color: var(--blue);
-    background: #eef6ff;
+    background: #eaf4ff;
+  }
+  .avatar {
+    position: relative;
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 12.5px;
+    color: #fff;
+    flex-shrink: 0;
+    letter-spacing: -0.5px;
+  }
+  .avatar-card-dot {
+    position: absolute;
+    bottom: -3px;
+    right: -3px;
+    background: var(--blue);
+    color: #fff;
+    font-size: 8.5px;
+    font-weight: 800;
+    padding: 0 3px;
+    border-radius: 4px;
+    line-height: 12px;
+    border: 1px solid #fff;
+  }
+  .name-info {
+    min-width: 0;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
   }
   .name-title {
-    font-weight: 700;
-    font-size: 14px;
+    font-weight: 600;
+    font-size: 12.5px;
     color: var(--text);
-    word-break: break-all;
-    line-height: 1.3;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 1.25;
   }
   .name-meta {
-    margin-top: 4px;
-    font-size: 11.5px;
+    font-size: 10.5px;
     color: var(--sub);
-    min-height: 16px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 1.2;
   }
-  .tag-card {
-    position: absolute;
-    top: 4px;
-    left: 5px;
-    font-size: 10px;
+  .name-meta.today-hl {
+    color: #c96a00;
     font-weight: 700;
-    color: var(--blue);
-    background: var(--blue-bg);
-    border: 1px solid var(--blue-bd);
-    padding: 0 4px;
-    border-radius: 4px;
+  }
+  .card-holder .name-meta.today-hl {
+    color: #005ec4;
   }
 
   /* Today Records List */
   .record-list {
     display: flex;
     flex-direction: column;
-    gap: 8px;
-    max-height: 540px;
+    gap: 7px;
+    max-height: 560px;
     overflow-y: auto;
   }
   .record-item {
@@ -477,56 +507,59 @@
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    padding: 10px 12px;
+    padding: 8px 10px;
     border: 1px solid var(--line);
-    border-radius: 12px;
+    border-radius: 11px;
     background: #fcfcfd;
   }
   .rec-left {
     display: flex;
-    flex-direction: column;
-    gap: 2px;
+    align-items: center;
+    gap: 8px;
     min-width: 0;
   }
   .rec-name {
     font-weight: 700;
-    font-size: 14.5px;
+    font-size: 14px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   .rec-sub {
-    font-size: 12.5px;
+    font-size: 12px;
     color: var(--sub);
   }
   .rec-right {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 5px;
     flex-shrink: 0;
   }
   .mini-qty {
     display: inline-flex;
     align-items: center;
     border: 1px solid var(--line);
-    border-radius: 8px;
+    border-radius: 7px;
     background: #fff;
   }
   .mini-qty button {
     border: none;
     background: transparent;
-    width: 24px;
-    height: 26px;
+    width: 22px;
+    height: 24px;
     font-weight: 700;
     cursor: pointer;
   }
   .mini-qty span {
-    font-size: 12.5px;
+    font-size: 12px;
     font-weight: 700;
-    padding: 0 4px;
+    padding: 0 3px;
   }
   .status-pill {
     border: 1px solid;
-    border-radius: 8px;
-    padding: 4px 8px;
-    font-size: 12px;
+    border-radius: 7px;
+    padding: 3px 7px;
+    font-size: 11.5px;
     font-weight: 700;
     cursor: pointer;
     white-space: nowrap;
@@ -552,7 +585,7 @@
     color: #aeaeb2;
     font-size: 16px;
     cursor: pointer;
-    padding: 2px 5px;
+    padding: 2px 4px;
   }
   .del-btn:hover {
     color: var(--red);
@@ -563,7 +596,7 @@
     display: grid;
     grid-template-columns: repeat(4, 1fr);
     gap: 10px;
-    margin-bottom: 14px;
+    margin-bottom: 12px;
   }
   @media (max-width: 720px) {
     .kpi-row {
@@ -588,16 +621,16 @@
   .ledger-list {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 7px;
   }
   .ledger-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 10px;
-    padding: 12px 14px;
+    padding: 10px 12px;
     border: 1px solid var(--line);
-    border-radius: 13px;
+    border-radius: 12px;
     background: #fff;
     cursor: pointer;
   }
@@ -646,9 +679,9 @@
     transform: translateX(-50%);
     background: rgba(29, 29, 31, 0.94);
     color: #fff;
-    padding: 10px 16px;
+    padding: 9px 15px;
     border-radius: 999px;
-    font-size: 13.5px;
+    font-size: 13px;
     font-weight: 600;
     display: none;
     align-items: center;
@@ -672,8 +705,8 @@
   .empty-tip {
     text-align: center;
     color: var(--sub);
-    padding: 32px 12px;
-    font-size: 13.5px;
+    padding: 28px 12px;
+    font-size: 13px;
   }
   .hidden {
     display: none !important;
@@ -685,8 +718,8 @@
 <div class="topbar">
   <div class="topbar-inner">
     <div class="brand">
-      <div class="brand-badge">记</div>
-      <span>Iphoneduo 记餐本</span>
+      <img src="./icon-192.png" alt="职工订饭本" class="brand-icon" />
+      <span>职工订饭本</span>
     </div>
     <div class="nav-tabs">
       <button class="nav-tab active" data-tab="record" onclick="switchTab('record')">记一笔</button>
@@ -715,7 +748,7 @@
 
   <div class="container">
     <div class="grid-2">
-      <!-- Left: Quick Entry -->
+      <!-- Left: Compact Avatar Name Wall -->
       <div class="card">
         <div class="meal-bar">
           <button id="btnMealBf" class="meal-choice active bf" onclick="selectMeal('bf')">早餐 ¥<span id="lblBfPrice">5</span></button>
@@ -729,7 +762,7 @@
 
         <div class="search-row">
           <input type="text" id="memberSearchInput" class="input-box" placeholder="搜群名字 / 拼音首字母 (如 wh)，或填新名字..." oninput="renderNameWall()" />
-          <button id="quickAddNewBtn" class="btn btn-primary hidden" onclick="quickAddNewAndRecord()">新增并记一笔</button>
+          <button id="quickAddNewBtn" class="btn btn-primary hidden" onclick="quickAddNewAndRecord()">新增并记</button>
         </div>
 
         <div class="filter-bar">
@@ -738,7 +771,7 @@
             <button class="chip" data-filter="regular" onclick="setWallFilter('regular')">常挂账 (<span id="cntReg">0</span>)</button>
             <button class="chip" data-filter="card" onclick="setWallFilter('card')">手头有卡 (<span id="cntCard">0</span>)</button>
           </div>
-          <span style="font-size:12px;color:var(--sub);">点名字直接记一笔</span>
+          <span style="font-size:11.5px;color:var(--sub);">点头像/名字直接记一笔</span>
         </div>
 
         <div class="alpha-bar" id="alphaBar"></div>
@@ -805,7 +838,7 @@
 <!-- TAB 3: 人员管理 -->
 <div id="tab-members" class="hidden">
   <div class="container">
-    <div class="card" style="margin-bottom:14px;">
+    <div class="card" style="margin-bottom:12px;">
       <div class="card-title">
         <span>新增或批量导入群成员</span>
         <span style="font-size:12px;color:var(--sub);font-weight:400;">默认按群备注名录入，随时可改名或设为手头有卡</span>
@@ -839,7 +872,7 @@
 <!-- TAB 4: 备份设置 -->
 <div id="tab-settings" class="hidden">
   <div class="container">
-    <div class="card" style="margin-bottom:14px;">
+    <div class="card" style="margin-bottom:12px;">
       <div class="card-title">餐费单价设置（修改后仅对新记账生效，历史账单不变）</div>
       <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;">
         <label>早餐单价 (元)：<input type="number" id="setBfPrice" class="input-box" style="width:90px;" min="0" step="0.5" /></label>
@@ -848,7 +881,7 @@
       </div>
     </div>
 
-    <div class="card" style="margin-bottom:14px;">
+    <div class="card" style="margin-bottom:12px;">
       <div class="card-title">导出 Excel 表格与本地备份</div>
       <div style="display:flex;gap:10px;flex-wrap:wrap;">
         <button class="btn btn-green" onclick="exportSummaryCSV()">导出按人汇总表 (.csv / Excel)</button>
@@ -868,7 +901,7 @@
       <div class="card-title" style="color:var(--red);">危险操作</div>
       <div style="display:flex;gap:10px;flex-wrap:wrap;">
         <button class="btn btn-danger" onclick="clearAllRecordsOnly()">清空所有订餐记录（保留人员名单）</button>
-        <button class="btn" onclick="resetDefaultMembers()">恢复预置 146 人群名单</button>
+        <button class="btn" onclick="resetDefaultMembers()">恢复预置 145 人群名单</button>
       </div>
     </div>
   </div>
@@ -878,9 +911,10 @@
 <div class="modal-backdrop" id="personModal" onclick="if(event.target===this) closePersonModal()">
   <div class="modal">
     <div class="modal-head">
-      <div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <div id="modalAvatar" class="avatar"></div>
         <strong id="modalPersonName" style="font-size:17px;">姓名</strong>
-        <span id="modalCardBadge" class="status-pill st-pending-card" style="margin-left:6px;cursor:default;">手头有卡</span>
+        <span id="modalCardBadge" class="status-pill st-pending-card" style="cursor:default;">手头有卡</span>
       </div>
       <button class="btn btn-sm" onclick="closePersonModal()">关闭</button>
     </div>
@@ -909,10 +943,45 @@ const DEFAULT_MEMBERS = ["布清", "曹亚萍", "陈海棠", "大东关王新宇
 
 const STORAGE_KEY = 'iphoneduo_mealbook_data_v2';
 
+// 12 distinct, refined avatar colors for quick visual recognition
+const AVATAR_COLORS = [
+  '#FF6B6B', '#FF922B', '#F59F00', '#51CF66',
+  '#20C997', '#22B8CF', '#339AF0', '#5C7CFA',
+  '#845EF7', '#CC5DE8', '#F06595', '#495057'
+];
+
+const DEPT_PREFIXES = [
+  '大东关资料室', '广汗法病房', '预防保健', '康复科', '大东关', '广汗法',
+  '体检科', '中药房', '中药库', '西药房', '资料室', '收费间',
+  '康复', '发热', '社区', '食堂', '收费', '司机', '心电', '建北', '120', '24专硕'
+];
+
+function getAvatarInfo(name) {
+  // Compute deterministic color hash
+  let hash = 0;
+  for (let i = 0; i < name.length; i++) {
+    hash = name.charCodeAt(i) + ((hash << 5) - hash);
+  }
+  const color = AVATAR_COLORS[Math.abs(hash) % AVATAR_COLORS.length];
+
+  // Smartly extract core surname/char for avatar
+  let clean = name.trim();
+  for (const pre of DEPT_PREFIXES) {
+    if (clean.startsWith(pre) && clean.length > pre.length) {
+      clean = clean.slice(pre.length).replace(/^[\s+，,、\-_~～*一]+/, '');
+      break;
+    }
+  }
+  // Extract first Chinese character if available, else first 2 chars
+  const cnMatch = clean.match(/[一-龥]/);
+  let text = cnMatch ? cnMatch[0] : (clean.slice(0, 2) || name.slice(0, 1));
+  return { color, text };
+}
+
 let state = {
   prices: { bf: 5, ln: 15 },
-  members: [], // { id, name, hasCard, count }
-  records: []  // { id, date, memberId, meal: 'bf'|'ln', qty, price, status: 'unpaid'|'pending_card'|'settled', createdAt }
+  members: [],
+  records: []
 };
 
 let currentDate = getTodayStr();
@@ -969,7 +1038,6 @@ function updatePriceLabels() {
   document.getElementById('lblLnPrice').textContent = state.prices.ln;
 }
 
-/* Chinese Pinyin Initial Helper using localeCompare boundaries */
 const PINYIN_BOUNDARIES = [
   ['A', '阿'], ['B', '芭'], ['C', '擦'], ['D', '搭'], ['E', '蛾'],
   ['F', '发'], ['G', '噶'], ['H', '哈'], ['J', '击'], ['K', '喀'],
@@ -1010,7 +1078,6 @@ function getFirstLetter(name) {
   return getCharInitial(trimmed[0]);
 }
 
-/* Navigation */
 function switchTab(tab) {
   ['record', 'ledger', 'members', 'settings'].forEach(t => {
     document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
@@ -1021,7 +1088,6 @@ function switchTab(tab) {
   refreshAll();
 }
 
-/* Date Controls */
 function onDateChange() {
   const val = document.getElementById('currentDateInput').value;
   if (val) {
@@ -1044,7 +1110,6 @@ function goToday() {
   refreshAll();
 }
 
-/* Meal & Qty */
 function selectMeal(meal) {
   selectedMeal = meal;
   document.getElementById('btnMealBf').classList.toggle('active', meal === 'bf');
@@ -1086,7 +1151,6 @@ function selectAlpha(l) {
   renderNameWall();
 }
 
-/* Core Action: Record Meal */
 function recordForMember(memberId) {
   const m = state.members.find(x => x.id === memberId);
   if (!m) return;
@@ -1152,7 +1216,6 @@ function showToast(msg, canUndo) {
   }, 4500);
 }
 
-/* Render Name Wall */
 function renderNameWall() {
   const kw = document.getElementById('memberSearchInput').value.trim().toLowerCase();
   const exactExists = state.members.some(m => m.name.toLowerCase() === kw);
@@ -1180,37 +1243,41 @@ function renderNameWall() {
     return true;
   });
 
-  // Sort: frequent first when no alpha selected, or keep natural order
   list = [...list].sort((a, b) => (b.count || 0) - (a.count || 0));
 
   const grid = document.getElementById('nameWallGrid');
   if (list.length === 0) {
-    grid.innerHTML = `<div class="empty-tip" style="grid-column:1/-1;">没有找到匹配人员，可直接点上方「新增并记一笔」</div>`;
+    grid.innerHTML = `<div class="empty-tip" style="grid-column:1/-1;">没有找到匹配人员，可直接点上方「新增并记」</div>`;
     return;
   }
 
   grid.innerHTML = list.map(m => {
+    const av = getAvatarInfo(m.name);
     const todayInfo = dayMap[m.id];
-    let todayText = '';
+    let metaHtml = '';
     if (todayInfo) {
       const parts = [];
       if (todayInfo.bf) parts.push(`早${todayInfo.bf}`);
       if (todayInfo.ln) parts.push(`午${todayInfo.ln}`);
-      todayText = '今日:' + parts.join(' ');
+      metaHtml = `<div class="name-meta today-hl">今日 ${parts.join(' ')}</div>`;
     } else if (m.count > 0) {
-      todayText = `已记${m.count}次`;
+      metaHtml = `<div class="name-meta">记过${m.count}次</div>`;
     }
     return `
-      <div class="name-card ${todayInfo ? 'has-today' : ''} ${m.hasCard ? 'card-holder' : ''}" onclick="recordForMember('${m.id}')">
-        ${m.hasCard ? '<span class="tag-card">卡</span>' : ''}
-        <div class="name-title">${escapeHtml(m.name)}</div>
-        <div class="name-meta">${todayText}</div>
+      <div class="name-card ${todayInfo ? 'has-today' : ''} ${m.hasCard ? 'card-holder' : ''}" title="${escapeHtml(m.name)}" onclick="recordForMember('${m.id}')">
+        <div class="avatar" style="background:${av.color};">
+          ${escapeHtml(av.text)}
+          ${m.hasCard ? '<span class="avatar-card-dot">卡</span>' : ''}
+        </div>
+        <div class="name-info">
+          <div class="name-title">${escapeHtml(m.name)}</div>
+          ${metaHtml}
+        </div>
       </div>
     `;
   }).join('');
 }
 
-/* Render Day Records */
 function renderDayRecords() {
   const allDay = state.records.filter(r => r.date === currentDate);
   let bfQty = 0, lnQty = 0, unpaidAmt = 0, pendingCardQty = 0, settledAmt = 0;
@@ -1237,21 +1304,25 @@ function renderDayRecords() {
   document.getElementById('dayListTitle').textContent = `当日明细 (${filtered.length} 笔)`;
   const listEl = document.getElementById('dayRecordList');
   if (filtered.length === 0) {
-    listEl.innerHTML = `<div class="empty-tip">这一天还没有订餐记录，点击左侧人名即可记账</div>`;
+    listEl.innerHTML = `<div class="empty-tip">这一天还没有订餐记录，点击左侧头像即可记账</div>`;
     return;
   }
 
   listEl.innerHTML = filtered.map(r => {
     const m = state.members.find(x => x.id === r.memberId);
     const name = m ? m.name : '未知人员';
+    const av = getAvatarInfo(name);
     const mealLabel = r.meal === 'bf' ? `早餐 ¥${r.price}` : `午餐 ¥${r.price}`;
     const total = r.price * r.qty;
     const stInfo = getStatusDisplay(r, m);
     return `
       <div class="record-item">
         <div class="rec-left">
-          <div class="rec-name">${escapeHtml(name)}</div>
-          <div class="rec-sub">${mealLabel} · 小计 ¥${total}</div>
+          <div class="avatar" style="background:${av.color};width:26px;height:26px;font-size:12px;">${escapeHtml(av.text)}</div>
+          <div style="min-width:0;">
+            <div class="rec-name">${escapeHtml(name)}</div>
+            <div class="rec-sub">${mealLabel} · 小计 ¥${total}</div>
+          </div>
         </div>
         <div class="rec-right">
           <div class="mini-qty">
@@ -1268,12 +1339,8 @@ function renderDayRecords() {
 }
 
 function getStatusDisplay(r, m) {
-  if (r.status === 'unpaid') {
-    return { label: '欠款', cls: 'st-unpaid' };
-  }
-  if (r.status === 'pending_card') {
-    return { label: '待代刷', cls: 'st-pending-card' };
-  }
+  if (r.status === 'unpaid') return { label: '欠款', cls: 'st-unpaid' };
+  if (r.status === 'pending_card') return { label: '待代刷', cls: 'st-pending-card' };
   return { label: m && m.hasCard ? '已刷(记本)' : '已结清', cls: 'st-settled' };
 }
 
@@ -1281,9 +1348,7 @@ function toggleRecordStatus(recId) {
   const r = state.records.find(x => x.id === recId);
   if (!r) return;
   const m = state.members.find(x => x.id === r.memberId);
-  if (r.status === 'unpaid') {
-    r.status = 'settled';
-  } else if (r.status === 'pending_card') {
+  if (r.status === 'unpaid' || r.status === 'pending_card') {
     r.status = 'settled';
   } else {
     r.status = (m && m.hasCard) ? 'pending_card' : 'unpaid';
@@ -1312,7 +1377,6 @@ function deleteRecord(recId) {
   if (activeModalMemberId) openPersonModal(activeModalMemberId);
 }
 
-/* Global Top Pills & Ledger */
 function updateTopSummary() {
   let totalUnpaid = 0;
   let totalPendingCard = 0;
@@ -1384,31 +1448,41 @@ function renderLedger() {
     return;
   }
 
-  listEl.innerHTML = filtered.map(x => `
-    <div class="ledger-row" onclick="openPersonModal('${x.member.id}')">
-      <div>
-        <div style="font-weight:700;font-size:15px;">
-          ${escapeHtml(x.member.name)}
-          ${x.member.hasCard ? '<span class="status-pill st-pending-card" style="font-size:11px;padding:1px 6px;margin-left:4px;">手头有卡</span>' : ''}
+  listEl.innerHTML = filtered.map(x => {
+    const av = getAvatarInfo(x.member.name);
+    return `
+      <div class="ledger-row" onclick="openPersonModal('${x.member.id}')">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div class="avatar" style="background:${av.color};">${escapeHtml(av.text)}</div>
+          <div>
+            <div style="font-weight:700;font-size:14.5px;">
+              ${escapeHtml(x.member.name)}
+              ${x.member.hasCard ? '<span class="status-pill st-pending-card" style="font-size:11px;padding:1px 6px;margin-left:4px;">手头有卡</span>' : ''}
+            </div>
+            <div style="font-size:12px;color:var(--sub);margin-top:2px;">
+              累计 ${x.totalQty} 份 · 已结/已刷 ¥${x.settledAmt}
+            </div>
+          </div>
         </div>
-        <div style="font-size:12.5px;color:var(--sub);margin-top:3px;">
-          累计 ${x.totalQty} 份 · 已结/已刷 ¥${x.settledAmt}
+        <div style="text-align:right;">
+          ${x.unpaidAmt > 0 ? `<div style="font-weight:800;font-size:15.5px;color:#c96a00;">欠款 ¥${x.unpaidAmt} (${x.unpaidQty}份)</div>` : ''}
+          ${x.pendingCardQty > 0 ? `<div style="font-weight:700;font-size:13px;color:#005ec4;">待代刷 ${x.pendingCardQty} 份</div>` : ''}
+          ${x.unpaidAmt === 0 && x.pendingCardQty === 0 ? `<div style="font-weight:700;font-size:13px;color:#1f8b3b;">已全部结清</div>` : ''}
         </div>
       </div>
-      <div style="text-align:right;">
-        ${x.unpaidAmt > 0 ? `<div style="font-weight:800;font-size:16px;color:#c96a00;">欠款 ¥${x.unpaidAmt} (${x.unpaidQty}份)</div>` : ''}
-        ${x.pendingCardQty > 0 ? `<div style="font-weight:700;font-size:13.5px;color:#005ec4;">待代刷 ${x.pendingCardQty} 份</div>` : ''}
-        ${x.unpaidAmt === 0 && x.pendingCardQty === 0 ? `<div style="font-weight:700;font-size:13.5px;color:#1f8b3b;">已全部结清</div>` : ''}
-      </div>
-    </div>
-  `).join('');
+    `;
+  }).join('');
 }
 
-/* Person Modal */
 function openPersonModal(memberId) {
   activeModalMemberId = memberId;
   const m = state.members.find(x => x.id === memberId);
   if (!m) return;
+
+  const av = getAvatarInfo(m.name);
+  const modalAv = document.getElementById('modalAvatar');
+  modalAv.style.background = av.color;
+  modalAv.textContent = av.text;
 
   const recs = state.records.filter(r => r.memberId === memberId).sort((a, b) => a.date.localeCompare(b.date));
   let unpaidAmt = 0, unpaidQty = 0, pendingCardQty = 0, settledAmt = 0;
@@ -1443,8 +1517,10 @@ function openPersonModal(memberId) {
       return `
         <div class="record-item">
           <div class="rec-left">
-            <div class="rec-name">${r.date} · ${r.meal === 'bf' ? '早餐' : '午餐'} × ${r.qty}份</div>
-            <div class="rec-sub">单价 ¥${r.price} · 小计 ¥${r.price * r.qty}</div>
+            <div>
+              <div class="rec-name">${r.date} · ${r.meal === 'bf' ? '早餐' : '午餐'} × ${r.qty}份</div>
+              <div class="rec-sub">单价 ¥${r.price} · 小计 ¥${r.price * r.qty}</div>
+            </div>
           </div>
           <div class="rec-right">
             <button class="status-pill ${stInfo.cls}" onclick="toggleRecordStatus('${r.id}')">${stInfo.label}</button>
@@ -1533,7 +1609,7 @@ function copyPersonBill(memberId) {
     total += amt;
     return `${r.date} ${r.meal === 'bf' ? '早餐' : '午餐'}${r.qty}份 (¥${amt})`;
   });
-  const text = `【订餐对账单 - ${m.name}】\n` + lines.join('\n') + `\n合计欠款：¥${total}`;
+  const text = `【职工订饭对账单 - ${m.name}】\n` + lines.join('\n') + `\n合计欠款：¥${total}`;
   copyText(text);
 }
 
@@ -1556,7 +1632,7 @@ function copyAllUnpaidSummary() {
     sum += v.amt;
     return `${name}：${v.qty}份，¥${v.amt}`;
   });
-  copyText(`【食堂订餐欠款汇总】\n` + lines.join('\n') + `\n总计：¥${sum}`);
+  copyText(`【职工订饭欠款汇总】\n` + lines.join('\n') + `\n总计：¥${sum}`);
 }
 
 function copyText(text) {
@@ -1577,28 +1653,33 @@ function fallbackCopy(text) {
   showToast('已复制到剪贴板', false);
 }
 
-/* Member Management */
 function renderManageMembers() {
   document.getElementById('totalMemberCount').textContent = state.members.length;
   const kw = document.getElementById('manageSearchInput').value.trim().toLowerCase();
   const list = state.members.filter(m => !kw || m.name.toLowerCase().includes(kw) || getNameInitials(m.name).includes(kw));
 
   const el = document.getElementById('manageMemberList');
-  el.innerHTML = list.map(m => `
-    <div class="ledger-row" style="cursor:default;">
-      <div>
-        <strong style="font-size:15px;">${escapeHtml(m.name)}</strong>
-        <span style="font-size:12px;color:var(--sub);margin-left:8px;">已记 ${m.count || 0} 次</span>
+  el.innerHTML = list.map(m => {
+    const av = getAvatarInfo(m.name);
+    return `
+      <div class="ledger-row" style="cursor:default;">
+        <div style="display:flex;align-items:center;gap:9px;">
+          <div class="avatar" style="background:${av.color};">${escapeHtml(av.text)}</div>
+          <div>
+            <strong style="font-size:14.5px;">${escapeHtml(m.name)}</strong>
+            <span style="font-size:12px;color:var(--sub);margin-left:6px;">已记 ${m.count || 0} 次</span>
+          </div>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="btn btn-sm ${m.hasCard ? 'btn-blue' : ''}" onclick="toggleMemberCard('${m.id}')">
+            ${m.hasCard ? '手头有卡(代刷)' : '设为手头有卡'}
+          </button>
+          <button class="btn btn-sm" onclick="renameMember('${m.id}')">改名</button>
+          <button class="btn btn-sm btn-danger" onclick="deleteMember('${m.id}')">删除</button>
+        </div>
       </div>
-      <div style="display:flex;gap:6px;flex-wrap:wrap;">
-        <button class="btn btn-sm ${m.hasCard ? 'btn-blue' : ''}" onclick="toggleMemberCard('${m.id}')">
-          ${m.hasCard ? '手头有卡(代刷)' : '设为手头有卡'}
-        </button>
-        <button class="btn btn-sm" onclick="renameMember('${m.id}')">改名</button>
-        <button class="btn btn-sm btn-danger" onclick="deleteMember('${m.id}')">删除</button>
-      </div>
-    </div>
-  `).join('');
+    `;
+  }).join('');
 }
 
 function addSingleMember() {
@@ -1678,7 +1759,6 @@ function deleteMember(memberId) {
   showToast('已删除人员', false);
 }
 
-/* Settings & Exports */
 function savePrices() {
   const bf = parseFloat(document.getElementById('setBfPrice').value);
   const ln = parseFloat(document.getElementById('setLnPrice').value);
@@ -1710,7 +1790,7 @@ function exportSummaryCSV() {
   Object.values(map).filter(x => x.bfQty + x.lnQty > 0).forEach(x => {
     lines.push(`"${x.name}",${x.type},${x.bfQty},${x.lnQty},${x.unpaidAmt},${x.pendingCardQty},${x.settledAmt}`);
   });
-  downloadFile(`订餐按人汇总_${getTodayStr()}.csv`, '\uFEFF' + lines.join('\n'), 'text/csv;charset=utf-8');
+  downloadFile(`职工订饭按人汇总_${getTodayStr()}.csv`, '\uFEFF' + lines.join('\n'), 'text/csv;charset=utf-8');
 }
 
 function exportDetailCSV() {
@@ -1721,11 +1801,11 @@ function exportDetailCSV() {
     const st = getStatusDisplay(r, m).label;
     lines.push(`${r.date},"${name}",${r.meal === 'bf' ? '早餐' : '午餐'},${r.qty},${r.price},${r.price * r.qty},${st}`);
   });
-  downloadFile(`订餐完整明细_${getTodayStr()}.csv`, '\uFEFF' + lines.join('\n'), 'text/csv;charset=utf-8');
+  downloadFile(`职工订饭完整明细_${getTodayStr()}.csv`, '\uFEFF' + lines.join('\n'), 'text/csv;charset=utf-8');
 }
 
 function exportJSONBackup() {
-  downloadFile(`Iphoneduo记餐本备份_${getTodayStr()}.json`, JSON.stringify(state, null, 2), 'application/json');
+  downloadFile(`职工订饭本备份_${getTodayStr()}.json`, JSON.stringify(state, null, 2), 'application/json');
 }
 
 function importJSONBackup(e) {
@@ -1754,7 +1834,7 @@ function importJSONBackup(e) {
 }
 
 function clearAllRecordsOnly() {
-  if (!confirm('确定要清空所有订餐流水记录吗？（146位人员名单会保留，建议先下载备份）')) return;
+  if (!confirm('确定要清空所有订餐流水记录吗？（人员名单会保留，建议先下载备份）')) return;
   state.records = [];
   state.members.forEach(m => m.count = 0);
   saveState();
@@ -1763,7 +1843,7 @@ function clearAllRecordsOnly() {
 }
 
 function resetDefaultMembers() {
-  if (!confirm('确定把缺失的预置 146 位群成员补充回名单吗？（已有人员和账目不会丢失）')) return;
+  if (!confirm('确定把缺失的预置 145 位群成员补充回名单吗？（已有人员和账目不会丢失）')) return;
   let added = 0;
   DEFAULT_MEMBERS.forEach(name => {
     if (!state.members.some(m => m.name === name)) {

@@ -1,8 +1,10 @@
-const CACHE_NAME = 'iphoneduo-mealbook-v1';
+const CACHE_NAME = 'zhigong-dingfanben-v3';
 const ASSETS = [
   './',
   './index.html',
-  './manifest.json'
+  './manifest.json',
+  './icon-192.png',
+  './icon-512.png'
 ];
 
 self.addEventListener('install', event => {
