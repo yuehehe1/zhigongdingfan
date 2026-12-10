@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-title" content="职工订饭本" />
   <meta name="theme-color" content="#f5f5f7" />
   <link rel="manifest" href="./manifest.json" />
-  <title>职工订饭本 v16（即时预览版）</title>
+  <title>职工订饭本 v17（即时预览版）</title>
   <style>
     /* ==========================================================================
        1. iPhone Duo (iOS PWA) 防下沉与视口规范基础样式
@@ -1453,7 +1453,7 @@
         </svg>
       </div>
       <span class="brand-title">职工订饭本</span>
-      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v16</button>
+      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v17</button>
     </div>
 
     <nav class="top-tabs">
@@ -1738,7 +1738,7 @@
 
 <script>
 /* ==========================================================================
-   1. 145 位预置建北订餐群成员 & 同姓同色低调莫兰迪头像引擎
+   1. 145 位预置成员 & 同姓同色低调莫兰迪头像引擎
    ========================================================================== */
 const INITIAL_NAMES = [
   "布清","曹亚萍","陈海棠","大东关王新宇","大东关袁灵蓉","大东关资料室张雨","段晓莹","端智",
@@ -2052,11 +2052,12 @@ let detailTab = 'unpaid';
 let handCopyScope = 'all';
 
 /* ==========================================================================
-   3. iPhone Duo 视口自愈与手动归位引擎
+   3. iPhone Duo 视口自愈与手动归位引擎（严格按规范防上浮/下沉）
    ========================================================================== */
 const vpMaxHeightByWidth = new Map();
 let healTimer1 = null;
 let healTimer2 = null;
+let healTimer3 = null;
 
 function detectStandalone() {
   const isStandalone = window.matchMedia('(display-mode: standalone)').matches
@@ -2072,6 +2073,22 @@ function isInputFocused() {
   return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || el.isContentEditable;
 }
 
+function forceReflowApp() {
+  const appEl = document.getElementById('app');
+  if (!appEl) return;
+  const scrollEls = Array.from(document.querySelectorAll('.scroll-y'));
+  const saved = scrollEls.map(el => el.scrollTop);
+  appEl.style.display = 'none';
+  void appEl.offsetHeight;
+  appEl.style.display = '';
+  requestAnimationFrame(() => {
+    window.scrollTo(0, 0);
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
+    scrollEls.forEach((el, i) => { el.scrollTop = saved[i]; });
+  });
+}
+
 function checkAndHealViewport(force = false) {
   if (!force && isInputFocused()) return;
   const w = window.innerWidth;
@@ -2083,28 +2100,24 @@ function checkAndHealViewport(force = false) {
   const maxH = vpMaxHeightByWidth.get(w) || curH;
   const gap = maxH - curH;
   const offsetTop = vv ? Math.abs(vv.offsetTop) : 0;
-  const scrollY = Math.abs(window.scrollY || window.pageYOffset || 0);
+  const scrollY = Math.abs(window.scrollY || window.pageYOffset || document.documentElement.scrollTop || document.body.scrollTop || 0);
   const appEl = document.getElementById('app');
-  const appTop = appEl ? Math.abs(appEl.getBoundingClientRect().top) : 0;
+  const rect = appEl ? appEl.getBoundingClientRect() : null;
+  const appTop = rect ? Math.abs(rect.top) : 0;
+  const heightDrift = rect ? Math.abs(Math.round(rect.height) - curH) : 0;
 
-  if (force || (gap > 4 && gap < 240) || offsetTop > 2 || scrollY > 1 || appTop > 2) {
-    const scrollEls = Array.from(document.querySelectorAll('.scroll-y'));
-    const saved = scrollEls.map(el => el.scrollTop);
-    appEl.style.display = 'none';
-    void appEl.offsetHeight;
-    appEl.style.display = '';
-    window.scrollTo(0, 0);
-    document.documentElement.scrollTop = 0;
-    document.body.scrollTop = 0;
-    scrollEls.forEach((el, i) => { el.scrollTop = saved[i]; });
+  if (force || (gap > 4 && gap < 240) || offsetTop > 2 || scrollY > 1 || appTop > 2 || (heightDrift > 4 && heightDrift < 240)) {
+    forceReflowApp();
   }
 }
 
-function scheduleTwoStageHeal() {
+function scheduleMultiStageHeal() {
   clearTimeout(healTimer1);
   clearTimeout(healTimer2);
+  clearTimeout(healTimer3);
   healTimer1 = setTimeout(() => checkAndHealViewport(false), 120);
   healTimer2 = setTimeout(() => checkAndHealViewport(false), 380);
+  healTimer3 = setTimeout(() => checkAndHealViewport(false), 720);
 }
 
 function manualResetViewport() {
@@ -2117,15 +2130,20 @@ function manualResetViewport() {
 }
 
 detectStandalone();
-window.addEventListener('resize', scheduleTwoStageHeal);
-window.addEventListener('focus', scheduleTwoStageHeal);
-window.addEventListener('pageshow', scheduleTwoStageHeal);
-window.addEventListener('orientationchange', () => { vpMaxHeightByWidth.clear(); scheduleTwoStageHeal(); });
-document.addEventListener('visibilitychange', () => { if (!document.hidden) scheduleTwoStageHeal(); });
-document.addEventListener('focusout', scheduleTwoStageHeal);
+window.addEventListener('scroll', () => {
+  if (!isInputFocused() && (window.scrollY !== 0 || document.documentElement.scrollTop !== 0)) {
+    window.scrollTo(0, 0);
+  }
+}, { passive: true });
+window.addEventListener('resize', scheduleMultiStageHeal);
+window.addEventListener('focus', scheduleMultiStageHeal);
+window.addEventListener('pageshow', scheduleMultiStageHeal);
+window.addEventListener('orientationchange', () => { vpMaxHeightByWidth.clear(); scheduleMultiStageHeal(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) scheduleMultiStageHeal(); });
+document.addEventListener('focusout', scheduleMultiStageHeal);
 if (window.visualViewport) {
-  window.visualViewport.addEventListener('resize', scheduleTwoStageHeal);
-  window.visualViewport.addEventListener('scroll', scheduleTwoStageHeal);
+  window.visualViewport.addEventListener('resize', scheduleMultiStageHeal);
+  window.visualViewport.addEventListener('scroll', scheduleMultiStageHeal);
 }
 
 /* ==========================================================================
@@ -2621,13 +2639,12 @@ function buildHandCopyDataUrl(scope) {
   const normalQty = normalRecs.reduce((s, r) => s + r.qty, 0);
   const cardQty = cardRecs.reduce((s, r) => s + r.qty, 0);
 
-  const W = 580, pad = 26, contentW = W - pad * 2;
+  const W = 520, pad = 28, contentW = W - pad * 2;
   const rowH = 34;
-  const cardRowH = 44;
 
-  const normalBlockH = 36 + 28 + (normalRecs.length ? normalRecs.length * rowH : 34);
-  const cardBlockH = 44 + (cardRecs.length ? cardRecs.length * cardRowH : 34) + 14;
-  const H = 148 + normalBlockH + 22 + cardBlockH + 26;
+  const normalBlockH = 36 + (normalRecs.length ? normalRecs.length * rowH : 34);
+  const cardBlockH = 40 + (cardRecs.length ? cardRecs.length * rowH : 34) + 12;
+  const H = 112 + normalBlockH + 22 + cardBlockH + 24;
 
   const canvas = document.createElement('canvas');
   canvas.width = W * 2;
@@ -2635,178 +2652,97 @@ function buildHandCopyDataUrl(scope) {
   const ctx = canvas.getContext('2d');
   ctx.scale(2, 2);
 
-  // 纸白底色
+  // 纯白干净底色
   ctx.fillStyle = '#ffffff';
   ctx.fillRect(0, 0, W, H);
 
-  // 顶部深炭灰精致票据头
+  // 顶部简洁标题与汇总
   ctx.fillStyle = '#1d1d1f';
-  ctx.fillRect(0, 0, W, 86);
-
-  ctx.fillStyle = '#ffffff';
-  ctx.font = '700 21px -apple-system, PingFang SC, Microsoft YaHei, sans-serif';
-  ctx.fillText('职工订饭手抄单', pad, 38);
-
-  ctx.fillStyle = '#d1d1d6';
-  ctx.font = '500 13px -apple-system, PingFang SC, sans-serif';
-  ctx.fillText(`${yy}年${mm}月${dd}日 ${getWeekdayCN(currentDate)}`, pad, 64);
+  ctx.font = '700 20px -apple-system, PingFang SC, Microsoft YaHei, sans-serif';
+  ctx.fillText(`职工订饭手抄单 · ${yy}年${mm}月${dd}日`, pad, 40);
 
   const scopeText = scope === 'all' ? '全天' : `仅${mealName(scope)}`;
-  drawRoundRect(ctx, W - pad - 74, 24, 74, 26, 13);
-  ctx.fillStyle = 'rgba(255,255,255,0.16)';
-  ctx.fill();
-  ctx.fillStyle = '#ffffff';
-  ctx.font = '700 12px -apple-system, PingFang SC, sans-serif';
-  ctx.textAlign = 'center';
-  ctx.fillText(scopeText, W - pad - 37, 41);
-  ctx.textAlign = 'left';
+  ctx.fillStyle = '#636366';
+  ctx.font = '500 13px -apple-system, PingFang SC, sans-serif';
+  ctx.fillText(`${getWeekdayCN(currentDate)} · ${scopeText} · 共 ${totalQty} 份（普通 ${normalQty} 份 / 留卡 ${cardQty} 份）`, pad, 66);
 
-  // 3 格摘要徽章
-  const gap = 10;
-  const bW = (contentW - gap * 2) / 3;
-  [
-    { lbl: '总份数', val: `${totalQty} 份`, bg: '#f5f5f7', fg: '#1d1d1f', bd: '#e5e5ea' },
-    { lbl: '普通挂账', val: `${normalQty} 份`, bg: '#fffbeb', fg: '#d97706', bd: '#fde68a' },
-    { lbl: '留卡代刷', val: `${cardQty} 份`, bg: '#e0f2fe', fg: '#0284c7', bd: '#bae6fd' }
-  ].forEach((b, i) => {
-    const bx = pad + i * (bW + gap);
-    drawRoundRect(ctx, bx, 98, bW, 38, 8);
-    ctx.fillStyle = b.bg; ctx.fill();
-    ctx.strokeStyle = b.bd; ctx.lineWidth = 1; ctx.stroke();
+  ctx.fillStyle = '#1d1d1f';
+  ctx.fillRect(pad, 82, contentW, 1.5);
 
-    ctx.fillStyle = '#636366'; ctx.font = '600 11.5px -apple-system, PingFang SC, sans-serif';
-    ctx.fillText(b.lbl, bx + 12, 121);
-    ctx.textAlign = 'right';
-    ctx.fillStyle = b.fg; ctx.font = '800 14.5px -apple-system, PingFang SC, sans-serif';
-    ctx.fillText(b.val, bx + bW - 12, 122);
-    ctx.textAlign = 'left';
-  });
+  // 统一极简行绘制：无小方框、无花哨角标、无余额横线，仅左侧「序号. 姓名」+ 右侧「15 午餐」
+  function drawCleanRows(recs, startY, startX, width) {
+    let curY = startY;
+    recs.forEach((r, idx) => {
+      const m = getMember(r.memberId) || { name: '未知' };
+      const midY = curY + 22;
 
-  // 区块 1：普通挂账抄写区（按登记顺序）
-  let y = 160;
+      if (idx > 0) {
+        ctx.fillStyle = '#f0f0f5';
+        ctx.fillRect(startX, curY, width, 1);
+      }
+
+      // 序号 + 姓名
+      ctx.fillStyle = '#8e8e93';
+      ctx.font = '500 13px -apple-system, PingFang SC, sans-serif';
+      ctx.fillText(`${idx + 1}.`, startX, midY);
+
+      ctx.fillStyle = '#1d1d1f';
+      ctx.font = '600 14.5px -apple-system, PingFang SC, Microsoft YaHei, sans-serif';
+      ctx.fillText(m.name, startX + 26, midY);
+
+      // 右侧纯手账格式：5 早餐 / 15 午餐 / 15×2 午餐
+      const mTxt = mealName(r.meal);
+      const rightLabel = r.qty > 1 ? `${r.price}×${r.qty} ${mTxt}` : `${r.price} ${mTxt}`;
+      ctx.textAlign = 'right';
+      ctx.fillStyle = r.qty > 1 ? '#dc2626' : '#3a3a3c';
+      ctx.font = r.qty > 1 ? '800 14.5px -apple-system, PingFang SC, sans-serif' : '600 14px -apple-system, PingFang SC, sans-serif';
+      ctx.fillText(rightLabel, startX + width, midY);
+      ctx.textAlign = 'left';
+
+      curY += rowH;
+    });
+    return curY;
+  }
+
+  // 区块 1：普通挂账名单
+  let y = 112;
   ctx.fillStyle = '#1d1d1f';
   ctx.font = '700 14.5px -apple-system, PingFang SC, Microsoft YaHei, sans-serif';
-  ctx.fillText(`普通挂账抄写区（${normalRecs.length}人 · ${normalQty}份）`, pad, y);
-  y += 12;
-
-  // 浅灰表头
-  ctx.fillStyle = '#f2f2f7';
-  ctx.fillRect(pad, y, contentW, 26);
-  ctx.fillStyle = '#636366';
-  ctx.font = '600 11.5px -apple-system, PingFang SC, sans-serif';
-  ctx.fillText('抄写', pad + 10, y + 17);
-  ctx.fillText('姓名', pad + 62, y + 17);
-  ctx.textAlign = 'right';
-  ctx.fillText('餐次与手账算式', W - pad - 12, y + 17);
-  ctx.textAlign = 'left';
-  y += 26;
+  ctx.fillText(`普通挂账（${normalRecs.length}人 · ${normalQty}份）`, pad, y);
+  y += 10;
+  ctx.fillStyle = '#e5e5ea';
+  ctx.fillRect(pad, y, contentW, 1);
+  y += 4;
 
   if (!normalRecs.length) {
     ctx.fillStyle = '#8e8e93';
     ctx.font = '400 13px -apple-system, PingFang SC, sans-serif';
-    ctx.fillText('无普通挂账记录', pad + 12, y + 22);
+    ctx.fillText('无普通挂账记录', pad, y + 22);
     y += 34;
   } else {
-    normalRecs.forEach((r, idx) => {
-      const m = getMember(r.memberId) || { name: '未知' };
-      if (idx % 2 === 1) {
-        ctx.fillStyle = '#fafafa';
-        ctx.fillRect(pad, y, contentW, rowH);
-      }
-      ctx.fillStyle = '#ececef';
-      ctx.fillRect(pad, y + rowH - 1, contentW, 1);
-
-      const midY = y + 22;
-      // 方框勾选 ☐
-      ctx.strokeStyle = '#8e8e93';
-      ctx.lineWidth = 1.2;
-      ctx.strokeRect(pad + 10, midY - 11, 12, 12);
-
-      // 序号
-      ctx.fillStyle = '#8e8e93';
-      ctx.font = '500 12px -apple-system, PingFang SC, sans-serif';
-      ctx.fillText(`${idx + 1}.`, pad + 30, midY);
-
-      // 姓名
-      ctx.fillStyle = '#1d1d1f';
-      ctx.font = '600 14px -apple-system, PingFang SC, Microsoft YaHei, sans-serif';
-      ctx.fillText(m.name, pad + 62, midY);
-
-      // 右侧餐次角标 + 算式
-      const formula = r.qty > 1 ? `= ${r.price}×${r.qty}=${recAmt(r)}` : `= ${r.price}`;
-      ctx.textAlign = 'right';
-      ctx.fillStyle = r.qty > 1 ? '#dc2626' : '#1d1d1f';
-      ctx.font = r.qty > 1 ? '800 14px -apple-system, PingFang SC, sans-serif' : '700 14px -apple-system, PingFang SC, sans-serif';
-      ctx.fillText(formula, W - pad - 12, midY);
-
-      const fW = ctx.measureText(formula).width;
-      const badgeX = W - pad - 12 - fW - 32;
-      drawRoundRect(ctx, badgeX, midY - 13, 24, 18, 4);
-      ctx.fillStyle = r.meal === 'bf' ? '#fef3c7' : '#dbeafe';
-      ctx.fill();
-      ctx.fillStyle = r.meal === 'bf' ? '#d97706' : '#2563eb';
-      ctx.font = '700 11px -apple-system, PingFang SC, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText(mealShort(r.meal), badgeX + 12, midY);
-      ctx.textAlign = 'left';
-
-      y += rowH;
-    });
+    y = drawCleanRows(normalRecs, y, pad, contentW);
   }
 
-  // 区块 2：💳 留卡代刷专区（独立浅蓝卡片框出，方便拿着卡逐个刷卡抄余额）
-  y += 22;
-  drawRoundRect(ctx, pad, y, contentW, cardBlockH, 12);
-  ctx.fillStyle = '#f0f9ff';
+  // 区块 2：留卡代刷（独立浅蓝框摘出，格式与上面完全一致，不要余额横线）
+  y += 20;
+  drawRoundRect(ctx, pad, y, contentW, cardBlockH, 10);
+  ctx.fillStyle = '#f5faff';
   ctx.fill();
-  ctx.strokeStyle = '#7dd3fc';
-  ctx.lineWidth = 1.5;
+  ctx.strokeStyle = '#bae6fd';
+  ctx.lineWidth = 1.2;
   ctx.stroke();
 
   ctx.fillStyle = '#0369a1';
   ctx.font = '700 14px -apple-system, PingFang SC, Microsoft YaHei, sans-serif';
-  ctx.fillText(`💳 留卡代刷专区（共 ${cardRecs.length} 人 · ${cardQty} 份）`, pad + 14, y + 26);
+  ctx.fillText(`留卡代刷（${cardRecs.length}人 · ${cardQty}份）`, pad + 14, y + 26);
 
-  let cy = y + 44;
+  let cy = y + 36;
   if (!cardRecs.length) {
     ctx.fillStyle = '#64748b';
-    ctx.font = '400 12.5px -apple-system, PingFang SC, sans-serif';
-    ctx.fillText('今日无留卡代刷人员', pad + 14, cy + 16);
+    ctx.font = '400 13px -apple-system, PingFang SC, sans-serif';
+    ctx.fillText('今日无留卡代刷人员', pad + 14, cy + 20);
   } else {
-    cardRecs.forEach((r, idx) => {
-      const m = getMember(r.memberId) || { name: '未知' };
-      const midY = cy + 24;
-
-      if (idx > 0) {
-        ctx.fillStyle = '#bae6fd';
-        ctx.fillRect(pad + 14, cy, contentW - 28, 1);
-      }
-
-      // 勾选框
-      ctx.strokeStyle = '#0284c7';
-      ctx.lineWidth = 1.3;
-      ctx.strokeRect(pad + 14, midY - 11, 12, 12);
-
-      // 姓名 + 餐次金额
-      const amt = recAmt(r);
-      const cName = m.name.length > 7 ? m.name.slice(0, 7) + '…' : m.name;
-      ctx.fillStyle = '#1d1d1f';
-      ctx.font = '700 13.5px -apple-system, PingFang SC, Microsoft YaHei, sans-serif';
-      ctx.fillText(`${cName}`, pad + 34, midY);
-
-      ctx.fillStyle = r.qty > 1 ? '#dc2626' : '#0369a1';
-      ctx.font = '700 13px -apple-system, PingFang SC, sans-serif';
-      ctx.fillText(`${mealShort(r.meal)} = ${r.qty > 1 ? `${r.price}×${r.qty}` : r.price}`, pad + 148, midY);
-
-      // 右侧手写余额算式横线
-      ctx.textAlign = 'right';
-      ctx.fillStyle = '#334155';
-      ctx.font = '500 13px -apple-system, PingFang SC, sans-serif';
-      ctx.fillText(`余：______ - ${amt} = ______`, W - pad - 14, midY);
-      ctx.textAlign = 'left';
-
-      cy += cardRowH;
-    });
+    drawCleanRows(cardRecs, cy, pad + 14, contentW - 28);
   }
 
   return canvas.toDataURL('image/png');
