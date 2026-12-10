@@ -1,4 +1,4 @@
-const CACHE_NAME = 'zhigong-dingfanben-v23';
+const CACHE_NAME = 'zhigong-dingfanben-v24';
 const ASSETS = [
   './',
   './index.html',
@@ -25,6 +25,21 @@ self.addEventListener('activate', event => {
 
 self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET') return;
+  const isNav = event.request.mode === 'navigate' || event.request.url.endsWith('.html');
+  if (isNav) {
+    event.respondWith(
+      fetch(event.request)
+        .then(res => {
+          if (res && res.status === 200) {
+            const clone = res.clone();
+            caches.open(CACHE_NAME).then(cache => cache.put(event.request, clone));
+          }
+          return res;
+        })
+        .catch(() => caches.match(event.request, { ignoreSearch: true }) || caches.match('./index.html'))
+    );
+    return;
+  }
   event.respondWith(
     caches.match(event.request, { ignoreSearch: true }).then(cached => {
       const networkFetch = fetch(event.request)
@@ -35,7 +50,7 @@ self.addEventListener('fetch', event => {
           }
           return res;
         })
-        .catch(() => cached || caches.match('./index.html'));
+        .catch(() => cached);
       return cached || networkFetch;
     })
   );

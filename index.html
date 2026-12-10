@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-title" content="职工订饭本" />
   <meta name="theme-color" content="#f4f2ee" />
   <link rel="manifest" href="./manifest.json" />
-  <title>职工订饭本 v23</title>
+  <title>职工订饭本 v24</title>
   <style>
     /* ==========================================================================
        1. 严格遵循 iPhone Duo (iOS PWA) 防下沉与视口适配规范
@@ -1072,7 +1072,7 @@
             <rect x="24" y="48" width="16" height="4.5" rx="2" fill="#ffffff" />
           </svg>
         </div>
-        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v23</button>
+        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v24</button>
       </div>
 
       <nav class="rail-nav">
@@ -1109,7 +1109,7 @@
   <header class="mobile-top-bar">
     <div style="display:flex; align-items:center; gap:8px;">
       <strong style="font-size:15px;">职工订饭本</strong>
-      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v23</button>
+      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v24</button>
     </div>
     <div style="display:flex; align-items:center; gap:6px;">
       <button type="button" class="rail-status-btn" style="padding:3px 8px;" id="mobBfBtn" onclick="jumpToMeal('bf')"><span class="status-dot"></span><span>早</span></button>
@@ -1710,15 +1710,16 @@ function checkAndHealViewport(force = false) {
   const appEl = document.getElementById('app');
   const rect = appEl ? appEl.getBoundingClientRect() : null;
   const appTop = rect ? Math.abs(rect.top) : 0;
+  const heightDrift = rect ? Math.abs(Math.round(rect.height) - curH) : 0;
 
-  if (force || (gap > 4 && gap < 240) || offsetTop > 2 || scrollY > 1 || appTop > 2) {
+  if (force || (gap > 4 && gap < 240) || offsetTop > 2 || scrollY > 1 || appTop > 2 || (heightDrift > 4 && heightDrift < 240)) {
     forceReflowApp();
   }
 }
 
-function scheduleMultiStageHeal(forceOnResume = false) {
+function scheduleMultiStageHeal() {
   clearTimeout(healTimer1); clearTimeout(healTimer2); clearTimeout(healTimer3);
-  healTimer1 = setTimeout(() => checkAndHealViewport(forceOnResume), 120);
+  healTimer1 = setTimeout(() => checkAndHealViewport(false), 120);
   healTimer2 = setTimeout(() => checkAndHealViewport(false), 380);
   healTimer3 = setTimeout(() => checkAndHealViewport(false), 750);
 }
@@ -1756,15 +1757,15 @@ document.addEventListener('touchmove', e => {
   e.preventDefault();
 }, { passive: false });
 
-window.addEventListener('resize', () => scheduleMultiStageHeal(false));
-window.addEventListener('focus', () => scheduleMultiStageHeal(true));
-window.addEventListener('pageshow', e => scheduleMultiStageHeal(e.persisted));
-window.addEventListener('orientationchange', () => { vpMaxHeightByWidth.clear(); scheduleMultiStageHeal(true); });
-document.addEventListener('visibilitychange', () => { if (!document.hidden) scheduleMultiStageHeal(true); });
-document.addEventListener('focusout', () => scheduleMultiStageHeal(false));
+window.addEventListener('resize', scheduleMultiStageHeal);
+window.addEventListener('focus', scheduleMultiStageHeal);
+window.addEventListener('pageshow', scheduleMultiStageHeal);
+window.addEventListener('orientationchange', () => { vpMaxHeightByWidth.clear(); scheduleMultiStageHeal(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) scheduleMultiStageHeal(); });
+document.addEventListener('focusout', scheduleMultiStageHeal);
 if (window.visualViewport) {
-  window.visualViewport.addEventListener('resize', () => scheduleMultiStageHeal(false));
-  window.visualViewport.addEventListener('scroll', () => scheduleMultiStageHeal(false));
+  window.visualViewport.addEventListener('resize', scheduleMultiStageHeal);
+  window.visualViewport.addEventListener('scroll', scheduleMultiStageHeal);
 }
 
 /* ==========================================================================
