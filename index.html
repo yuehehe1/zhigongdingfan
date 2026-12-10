@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-title" content="职工订饭本" />
   <meta name="theme-color" content="#f4f2ee" />
   <link rel="manifest" href="./manifest.json" />
-  <title>职工订饭本 v35</title>
+  <title>职工订饭本 v36</title>
   <style>
     /* ==========================================================================
        1. 严格遵循 iPhone Duo (iOS PWA) 防下沉与视口适配规范
@@ -107,8 +107,8 @@
       overflow: hidden;
       overscroll-behavior: none;
       padding-top: var(--safe-top);
-      padding-left: env(safe-area-inset-left, 0px);
-      padding-right: env(safe-area-inset-right, 0px);
+      padding-left: 0px;
+      padding-right: 0px;
     }
 
     /* 独立 PWA 模式下必须配合 100vh，防止 black-translucent 产生底部留缝 */
@@ -1651,6 +1651,45 @@
       .tos-metric-val { font-size: 16px !important; }
     }
 
+  
+    /* v36 满屏无内缩 & 顶部单排融合搜索框 */
+    .date-bar {
+      padding: 8px 10px 4px !important;
+    }
+    .entry-layout {
+      padding: 4px 10px 10px !important;
+      gap: 8px !important;
+    }
+    @media (min-width: 681px) {
+      .entry-unified-bar {
+        flex-wrap: nowrap !important;
+        gap: 6px !important;
+      }
+      .meal-btn {
+        padding: 0 8px !important;
+        font-size: 12px !important;
+      }
+      .meal-more-btn {
+        padding: 0 7px !important;
+        font-size: 11.5px !important;
+      }
+      .filter-pill-xs {
+        padding: 0 7px !important;
+        font-size: 11.5px !important;
+      }
+      .mini-search-wrap {
+        flex: 1 1 88px !important;
+        min-width: 78px !important;
+        max-width: 160px !important;
+        margin-left: auto;
+      }
+      .mini-search-input {
+        height: 32px !important;
+        padding: 0 9px !important;
+        font-size: 16px;
+      }
+    }
+
   </style>
 </head>
 <body>
@@ -1678,7 +1717,7 @@
             <rect x="24" y="48" width="16" height="4.5" rx="2" fill="#ffffff" />
           </svg>
         </div>
-        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v35</button>
+        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v36</button>
       </div>
 
       <nav class="rail-nav">
@@ -1715,7 +1754,7 @@
   <header class="mobile-top-bar">
     <div style="display:flex; align-items:center; gap:8px;">
       <strong style="font-size:15px;">职工订饭本</strong>
-      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v35</button>
+      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v36</button>
     </div>
     <div style="display:flex; align-items:center; gap:6px;">
       <button type="button" class="rail-status-btn" style="padding:3px 8px;" id="mobBfBtn" onclick="jumpToMeal('bf')"><span class="status-dot"></span><span>早</span></button>
@@ -1994,19 +2033,7 @@
    1. 145 位预置成员 & 头像引擎 & 字母检索
    ========================================================================== */
 const INITIAL_NAMES = [
-  "布清","曹亚萍","陈海棠","大东关王新宇","大东关袁灵蓉","大东关资料室张雨","段晓莹","端智",
-  "樊凌云","樊梦豪","发热胡婷婷","发热王晶","发热王志峰","冯建朝","封娟","冯文文",
-  "高嘉祥120","高三彦","高懿","广汗法 李丹","广汗法+丰卫萍","广汗法病房+关春霞","广汗法病房+王翔","广汗法病房+赵怡赟","广汗法单增天","广汗法王玉芬",
-  "郭宝宝","郭建军","郭冉冉","郭晓燕","韩琪琪","郝荣","何亚男","红叶","霍粉花","胡晓梦",
-  "贾飞","建北刘月峰","姜丽芳","瑾星冉","康复 任启发","康复范春芳","康复侯润荫","康复科 王鑫","康复科 郭沁","康复科 张红红","康复科 田蓉蓉","康复科 王郑好","康复科 朱亚新","康复科曹艺姣","康复科郭晓敏","康复科黄镜冰","康复科，蒋亚静","康复科刘彦星","康复科李霞","康复科吴婷","康复科杨艳","康复科张良玉","康复科赵志华","康复科郑娟霞","康复科朱越","康复科～平卫燕","康复，王瑾","康复薛加","康建英120",
-  "梁玉红","李德秀建北120","李国华","李晶","李晋鹏","林深时见🦌","李少卿","李淑蕊","刘吖媛","刘欢","刘志东","李卫娣","李鑫","李雅鸣","李玥婷","罗秀娟",
-  "马艳","孟飞","苗林利","乔琪","乔振威","齐海帆","权志叶","任君利","戎艳霞",
-  "社区蔡林娟","社区土玲玲","食堂蓉蓉","史晓霞","收费*闫宇静","收费间小花","司机孙建强","孙玉梅",
-  "田丽娜","田牧瑶","体检科白雪梅","体检科李秀",
-  "王芳","王宏红","王宏霞","王洁","王丽萍","王雅倩","王一帆","王茹春","王志恒","蔚昊","武红",
-  "小杨","心电冯建英","西药房崔严格","旭锋","杨建明","杨柳风","杨园园","岳亮","预防保健高娟娟",
-  "张爱华","张凯玲120","张莉红","张瑞","张鑫-体检科","张中华","赵磊","张雅丽120","中药房李颖残","中药库一毕文龙","周燕","朱玲平","资料室 刘芯","资料室，薛馥亭",
-  "120 王玲锋","120 王嘉","120 杨泽","120_周晋鹏","120 常伟","120 郝如林","120 冀星宇","120 王博","24专硕乔晨龙18535481616"
+  "布清","曹亚萍","陈海棠","王新宇","袁灵蓉","张雨","段晓莹","端智","樊凌云","樊梦豪","胡婷婷","王晶","王志峰","冯建朝","封娟","冯文文","高嘉祥","高三彦","高懿","李丹","丰卫萍","关春霞","王翔","赵怡赟","单增天","王玉芬","郭宝宝","郭建军","郭冉冉","郭晓燕","韩琪琪","郝荣","何亚男","红叶","霍粉花","胡晓梦","贾飞","刘月峰","姜丽芳","瑾星冉","任启发","范春芳","侯润荫","王鑫","郭沁","张红红","田蓉蓉","王郑好","朱亚新","曹艺姣","郭晓敏","黄镜冰","蒋亚静","刘彦星","李霞","吴婷","杨艳","张良玉","赵志华","郑娟霞","朱越","平卫燕","王瑾","薛加","康建英","梁玉红","李德秀","李国华","李晶","李晋鹏","林深时见🦌","李少卿","李淑蕊","刘吖媛","刘欢","刘志东","李卫娣","李鑫","李雅鸣","李玥婷","罗秀娟","马艳","孟飞","苗林利","乔琪","乔振威","齐海帆","权志叶","任君利","戎艳霞","蔡林娟","土玲玲","蓉蓉","史晓霞","闫宇静","小花","孙建强","孙玉梅","田丽娜","田牧瑶","白雪梅","李秀","王芳","王宏红","王宏霞","王洁","王丽萍","王雅倩","王一帆","王茹春","王志恒","蔚昊","武红","小杨","冯建英","崔严格","旭锋","杨建明","杨柳风","杨园园","岳亮","高娟娟","张爱华","张凯玲","张莉红","张瑞","张鑫","张中华","赵磊","张雅丽","李颖残","毕文龙","周燕","朱玲平","刘芯","薛馥亭","王玲锋","王嘉","杨泽","周晋鹏","常伟","郝如林","冀星宇","王博","乔晨龙"
 ];
 
 const MORANDI_PALETTE = [
@@ -2022,6 +2049,24 @@ const DEPT_PREFIXES = [
   '大东关', '广汗法', '康复科', '体检科', '收费间', '中药房', '中药库', '西药房', '资料室', '120',
   '康复', '发热', '社区', '食堂', '收费', '司机', '心电', '建北'
 ];
+
+function cleanMemberName(rawName) {
+  let s = (rawName || '').trim();
+  if (!s) return '';
+  let changed = true;
+  while (changed) {
+    changed = false;
+    for (const pre of DEPT_PREFIXES) {
+      if (s.startsWith(pre) && s.length > pre.length) {
+        s = s.slice(pre.length).replace(/^[\s+*、，,～~_一-]+/, '');
+        changed = true;
+        break;
+      }
+    }
+  }
+  s = s.replace(/(-体检科|建北120|120|\d{11})$/, '').trim();
+  return s || rawName.trim();
+}
 
 function extractSurnameChar(rawName) {
   let s = (rawName || '').trim();
@@ -2192,7 +2237,7 @@ function normalizeMeal(m) {
 function createDemoDB() {
   const members = INITIAL_NAMES.map((name, i) => {
     const meta = buildMeta(name);
-    const isCardHolder = (name === '发热胡婷婷' || name === '大东关王新宇');
+    const isCardHolder = (name === '胡婷婷' || name === '王新宇');
     return {
       id: `m_${i + 1}`, name, group: meta.group, surnameInitial: meta.surnameInitial,
       initials: meta.initials, py: meta.py, cardHeld: isCardHolder
@@ -2219,9 +2264,9 @@ function createDemoDB() {
   addRec('武红', d1, 'ln', 1); addRec('武红', today, 'ln', 1);
   addRec('段晓莹', d2, 'ln', 1); addRec('段晓莹', today, 'ln', 2);
   addRec('陈海棠', d1, 'ln', 1); addRec('陈海棠', today, 'bf', 1); addRec('陈海棠', today, 'ln', 1);
-  addRec('大东关资料室张雨', today, 'ln', 1); addRec('布清', today, 'bf', 1);
-  addRec('发热胡婷婷', today, 'bf', 1); addRec('发热胡婷婷', today, 'ln', 1);
-  addRec('大东关王新宇', today, 'ln', 1);
+  addRec('张雨', today, 'ln', 1); addRec('布清', today, 'bf', 1);
+  addRec('胡婷婷', today, 'bf', 1); addRec('胡婷婷', today, 'ln', 1);
+  addRec('王新宇', today, 'ln', 1);
 
   const vouchers = [];
   const wuhongId = findId('武红');
@@ -2251,6 +2296,7 @@ function createDemoDB() {
     });
   }
 
+  members.sort((a, b) => (a.group === '#' ? 'ZZ' : a.group).localeCompare(b.group === '#' ? 'ZZ' : b.group) || a.name.localeCompare(b.name, 'zh-CN'));
   return {
     settings: { breakfastPrice: 5, lunchPrice: 15, dineBreakfastPrice: 10, dineDinnerPrice: 6, showHistoryCount: false },
     members, records, vouchers, confirmations: {}
@@ -2268,12 +2314,26 @@ function loadStateSafe() {
         p.settings = Object.assign({ breakfastPrice: 5, lunchPrice: 15, dineBreakfastPrice: 10, dineDinnerPrice: 6, showHistoryCount: false }, p.settings || {});
         p.vouchers = Array.isArray(p.vouchers) ? p.vouchers : [];
         p.confirmations = (p.confirmations && typeof p.confirmations === 'object') ? p.confirmations : {};
+        let migrated = false;
         p.members.forEach(m => {
+          const cleaned = cleanMemberName(m.name);
+          if (cleaned && cleaned !== m.name) {
+            m.name = cleaned;
+            migrated = true;
+          }
           const meta = buildMeta(m.name);
           m.group = meta.group; m.surnameInitial = meta.surnameInitial;
           m.initials = meta.initials; m.py = meta.py; m.cardHeld = !!m.cardHeld;
         });
+        if (migrated) {
+          const mMap = new Map(p.members.map(m => [m.id, m.name]));
+          p.vouchers.forEach(v => {
+            if (mMap.has(v.memberId)) v.memberName = mMap.get(v.memberId);
+          });
+        }
+        p.members.sort((a, b) => (a.group === '#' ? 'ZZ' : a.group).localeCompare(b.group === '#' ? 'ZZ' : b.group) || a.name.localeCompare(b.name, 'zh-CN'));
         state = p;
+        if (migrated) saveDB();
         return;
       }
     }
@@ -2706,9 +2766,18 @@ function renderWall() {
     <button type="button" class="filter-pill-xs ${wallFilter === 'card' ? 'active' : ''}" onclick="setWallFilter('card')">有卡<span class="num" style="opacity:.7;margin-left:2px;">${cardCnt}</span></button>
   `;
 
+  const activeAlphaSet = new Set();
+  state.members.forEach(m => {
+    if (m.group) activeAlphaSet.add(m.group);
+    if (m.surnameInitial) activeAlphaSet.add(m.surnameInitial);
+  });
+  const allAZ = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').filter(ch => activeAlphaSet.has(ch));
+  if (activeAlphaSet.has('#')) allAZ.push('#');
+  if (selectedAlpha !== 'ALL' && !activeAlphaSet.has(selectedAlpha)) selectedAlpha = 'ALL';
+
   document.getElementById('alphaStrip').innerHTML =
     `<button type="button" class="alpha-btn ${selectedAlpha === 'ALL' ? 'active' : ''}" onclick="setAlpha('ALL')">全</button>` +
-    GROUP_ORDER.map(g => `<button type="button" class="alpha-btn ${selectedAlpha === g ? 'active' : ''}" onclick="setAlpha('${g}')">${g}</button>`).join('');
+    allAZ.map(g => `<button type="button" class="alpha-btn ${selectedAlpha === g ? 'active' : ''}" onclick="setAlpha('${g}')">${g}</button>`).join('');
 
   const todayMealMap = new Map();
   state.records.filter(r => r.date === currentDate && r.meal === selectedMeal)
