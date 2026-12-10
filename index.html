@@ -3,13 +3,14 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="职工订饭本" />
+<meta name="theme-color" content="#f5f5f7" />
 <title>职工订饭本</title>
-<link rel="manifest" href="./manifest.json">
-<link rel="icon" type="image/png" href="./icon-192.png">
-<link rel="apple-touch-icon" href="./icon-192.png">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="职工订饭本">
+<link rel="manifest" href="./manifest.json" />
+<link rel="icon" type="image/png" href="./icon-192.png" />
+<link rel="apple-touch-icon" href="./icon-192.png" />
 <script>
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
@@ -19,129 +20,206 @@
 </script>
 <style>
   :root {
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
     --bg: #f5f5f7;
     --card: #ffffff;
     --text: #1d1d1f;
     --sub: #6e6e73;
     --line: #e5e5ea;
-    --accent: #1d1d1f;
-    --orange: #ff9500;
-    --orange-bg: #fff5e6;
-    --orange-bd: #ffd599;
-    --blue: #007aff;
-    --blue-bg: #eef6ff;
-    --blue-bd: #b8daff;
-    --green: #34c759;
-    --green-bg: #eafaf0;
-    --green-bd: #b7ebca;
-    --red: #ff3b30;
-    --radius: 16px;
+    --accent: #2c3038;
+    --orange: #d97706;
+    --orange-bg: #fff8eb;
+    --orange-bd: #f3d299;
+    --blue: #2563eb;
+    --blue-bg: #eff6ff;
+    --blue-bd: #bfdbfe;
+    --green: #16a34a;
+    --green-bg: #f0fdf4;
+    --green-bd: #bbf7d0;
+    --red: #dc2626;
+    --radius: 14px;
   }
+
   * {
     box-sizing: border-box;
     -webkit-tap-highlight-color: transparent;
   }
+
   html, body {
     margin: 0;
     padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    overscroll-behavior: none;
     background: var(--bg);
     color: var(--text);
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Helvetica Neue", sans-serif;
-    font-size: 15px;
-    line-height: 1.45;
-    padding-bottom: env(safe-area-inset-bottom);
+    font-size: 14.5px;
+    line-height: 1.4;
   }
-  button, input, select, textarea {
+
+  /* 防止 iOS 输入框聚焦时自动放大视口 */
+  input, textarea, select {
     font-family: inherit;
-    font-size: inherit;
+    font-size: 16px;
   }
+  button {
+    font-family: inherit;
+  }
+
+  /* iPhone Duo 防下沉主外壳 */
+  #app {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    overscroll-behavior: none;
+    background: var(--bg);
+    padding-top: var(--safe-top);
+    padding-left: env(safe-area-inset-left, 0px);
+    padding-right: env(safe-area-inset-right, 0px);
+  }
+
+  @media (display-mode: standalone), (display-mode: fullscreen) {
+    html, body, #app {
+      height: 100vh;
+    }
+  }
+  html.is-standalone,
+  html.is-standalone body,
+  html.is-standalone #app {
+    height: 100vh;
+  }
+
   /* Top Header */
   .topbar {
-    position: sticky;
-    top: 0;
-    z-index: 40;
-    background: rgba(255, 255, 255, 0.92);
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
+    flex-shrink: 0;
+    background: rgba(255, 255, 255, 0.94);
     border-bottom: 1px solid var(--line);
-    padding-top: env(safe-area-inset-top);
+    z-index: 20;
   }
   .topbar-inner {
     max-width: 1240px;
     margin: 0 auto;
-    padding: 8px 14px;
+    padding: 7px 12px;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
     flex-wrap: wrap;
   }
-  .brand {
+  .brand-wrap {
     display: flex;
     align-items: center;
-    gap: 8px;
-    font-weight: 700;
-    font-size: 16px;
-    letter-spacing: -0.2px;
+    gap: 7px;
   }
   .brand-icon {
-    width: 28px;
-    height: 28px;
-    border-radius: 7px;
+    width: 26px;
+    height: 26px;
+    border-radius: 6px;
     object-fit: cover;
-    box-shadow: 0 1px 4px rgba(255,149,0,0.3);
   }
+  .brand-title {
+    font-weight: 700;
+    font-size: 15.5px;
+    letter-spacing: -0.2px;
+  }
+  .ver-reset-btn {
+    border: 1px solid var(--line);
+    background: #f2f2f5;
+    color: var(--sub);
+    border-radius: 6px;
+    padding: 2px 6px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    line-height: 1.3;
+  }
+  .ver-reset-btn:active {
+    background: #e5e5ea;
+    color: var(--text);
+  }
+
   .nav-tabs {
     display: flex;
     background: #efeff4;
-    padding: 3px;
-    border-radius: 11px;
+    padding: 2.5px;
+    border-radius: 10px;
     gap: 2px;
   }
   .nav-tab {
     border: none;
     background: transparent;
-    padding: 6px 12px;
-    border-radius: 8px;
-    font-size: 13.5px;
+    padding: 5px 11px;
+    border-radius: 7.5px;
+    font-size: 13px;
     font-weight: 600;
     color: var(--sub);
     cursor: pointer;
-    transition: 0.15s;
     white-space: nowrap;
   }
   .nav-tab.active {
     background: #fff;
     color: var(--text);
-    box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
   }
   .summary-pills {
     display: flex;
     align-items: center;
     gap: 6px;
-    font-size: 12.5px;
+    font-size: 12px;
     font-weight: 600;
   }
   .pill-orange {
     background: var(--orange-bg);
-    color: #c96a00;
+    color: #b45309;
     border: 1px solid var(--orange-bd);
-    padding: 4px 9px;
+    padding: 3px 8px;
     border-radius: 999px;
   }
   .pill-blue {
     background: var(--blue-bg);
-    color: #005ec4;
+    color: #1d4ed8;
     border: 1px solid var(--blue-bd);
-    padding: 4px 9px;
+    padding: 3px 8px;
     border-radius: 999px;
+  }
+
+  /* Main Flex Body */
+  .main-area {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .tab-panel {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .scroll-y {
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
   }
 
   /* Date Subbar */
   .subbar {
+    flex-shrink: 0;
     max-width: 1240px;
-    margin: 8px auto 0;
-    padding: 0 14px;
+    width: 100%;
+    margin: 7px auto 0;
+    padding: 0 12px;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -153,16 +231,16 @@
     align-items: center;
     background: var(--card);
     border: 1px solid var(--line);
-    border-radius: 12px;
+    border-radius: 10px;
     padding: 2px 3px;
-    gap: 4px;
+    gap: 2px;
   }
   .date-btn {
     border: none;
     background: transparent;
-    padding: 5px 9px;
-    border-radius: 8px;
-    font-size: 13px;
+    padding: 4px 8px;
+    border-radius: 7px;
+    font-size: 12.5px;
     font-weight: 600;
     color: var(--text);
     cursor: pointer;
@@ -174,13 +252,14 @@
     border: none;
     background: transparent;
     font-weight: 700;
-    font-size: 13.5px;
+    font-size: 16px;
     color: var(--text);
-    padding: 4px 6px;
+    padding: 2px 4px;
     cursor: pointer;
+    max-width: 146px;
   }
   .day-stats {
-    font-size: 13px;
+    font-size: 12.5px;
     color: var(--sub);
     font-weight: 500;
   }
@@ -188,113 +267,146 @@
     color: var(--text);
   }
 
-  /* Main Container */
-  .container {
+  /* Record Split Workspace */
+  .record-workspace {
+    flex: 1;
+    min-height: 0;
     max-width: 1240px;
-    margin: 10px auto 32px;
-    padding: 0 14px;
-  }
-  .grid-2 {
+    width: 100%;
+    margin: 8px auto 0;
+    padding: 0 12px calc(10px + var(--safe-bottom));
     display: grid;
-    grid-template-columns: 1.25fr 0.75fr;
-    gap: 12px;
-    align-items: start;
+    grid-template-columns: 1.28fr 0.72fr;
+    gap: 10px;
+    overflow: hidden;
   }
-  @media (max-width: 820px) {
-    .grid-2 {
-      grid-template-columns: 1fr;
+
+  .panel-card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  /* Mobile / Narrow Portrait fallback: whole tab scrolls smoothly */
+  @media (max-width: 760px) {
+    .record-workspace {
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+    }
+    .panel-card {
+      flex-shrink: 0;
+      overflow: visible;
+    }
+    .name-grid-wrap {
+      max-height: 360px;
     }
   }
 
+  /* Generic Container for other tabs */
+  .page-scroll-container {
+    flex: 1;
+    min-height: 0;
+    padding: 10px 12px calc(20px + var(--safe-bottom));
+  }
+  .page-inner {
+    max-width: 1240px;
+    margin: 0 auto;
+  }
   .card {
     background: var(--card);
     border: 1px solid var(--line);
     border-radius: var(--radius);
     padding: 12px;
-    box-shadow: 0 2px 10px rgba(0,0,0,0.02);
   }
   .card-title {
-    font-size: 15px;
+    font-size: 14.5px;
     font-weight: 700;
-    margin: 0 0 10px;
+    margin: 0 0 8px;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
     flex-wrap: wrap;
+    flex-shrink: 0;
   }
 
   /* Meal & Qty Control */
   .meal-bar {
+    flex-shrink: 0;
     display: grid;
     grid-template-columns: 1fr 1fr auto;
-    gap: 8px;
-    margin-bottom: 8px;
+    gap: 7px;
+    margin-bottom: 7px;
   }
   .meal-choice {
     border: 1.5px solid var(--line);
     background: #fafafa;
-    border-radius: 11px;
-    padding: 8px 6px;
+    border-radius: 10px;
+    padding: 7px 6px;
     font-weight: 700;
-    font-size: 14px;
+    font-size: 13.5px;
     color: var(--sub);
     cursor: pointer;
     text-align: center;
-    transition: 0.12s;
   }
   .meal-choice.active.bf {
     background: var(--orange-bg);
     border-color: var(--orange);
-    color: #b85d00;
+    color: #92400e;
   }
   .meal-choice.active.ln {
     background: var(--blue-bg);
     border-color: var(--blue);
-    color: #0055b3;
+    color: #1e40af;
   }
   .qty-box {
     display: flex;
     align-items: center;
     border: 1.5px solid var(--line);
-    border-radius: 11px;
+    border-radius: 10px;
     background: #fff;
     overflow: hidden;
   }
   .qty-btn {
-    width: 32px;
-    height: 36px;
+    width: 30px;
+    height: 34px;
     border: none;
     background: transparent;
-    font-size: 17px;
+    font-size: 16px;
     font-weight: 700;
     cursor: pointer;
     color: var(--text);
   }
-  .qty-btn:active {
-    background: #f2f2f7;
-  }
   .qty-val {
-    min-width: 38px;
+    min-width: 36px;
     text-align: center;
     font-weight: 700;
-    font-size: 13.5px;
+    font-size: 13px;
   }
 
-  /* Search & Quick Add */
+  /* Search & Buttons */
   .search-row {
+    flex-shrink: 0;
     display: flex;
-    gap: 8px;
-    margin-bottom: 8px;
+    gap: 7px;
+    margin-bottom: 7px;
   }
   .input-box {
     flex: 1;
-    border: 1.5px solid var(--line);
-    border-radius: 10px;
-    padding: 7px 11px;
-    font-size: 14px;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    padding: 6px 10px;
     outline: none;
     background: #fafafa;
+    min-width: 0;
   }
   .input-box:focus {
     border-color: var(--accent);
@@ -304,10 +416,10 @@
     border: 1px solid var(--line);
     background: #fff;
     color: var(--text);
-    border-radius: 10px;
-    padding: 7px 12px;
+    border-radius: 9px;
+    padding: 6px 11px;
     font-weight: 600;
-    font-size: 13px;
+    font-size: 12.5px;
     cursor: pointer;
     white-space: nowrap;
   }
@@ -321,46 +433,47 @@
   }
   .btn-blue {
     background: var(--blue-bg);
-    color: #005ec4;
+    color: #1d4ed8;
     border-color: var(--blue-bd);
   }
   .btn-green {
     background: var(--green-bg);
-    color: #1f8b3b;
+    color: #15803d;
     border-color: var(--green-bd);
   }
   .btn-danger {
-    background: #fff1f0;
+    background: #fef2f2;
     color: var(--red);
-    border-color: #ffccc7;
+    border-color: #fecaca;
   }
   .btn-sm {
-    padding: 4px 9px;
+    padding: 4px 8px;
     font-size: 12px;
-    border-radius: 8px;
+    border-radius: 7px;
   }
 
   /* Filter & Alpha Index */
   .filter-bar {
+    flex-shrink: 0;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 6px;
     flex-wrap: wrap;
-    margin-bottom: 6px;
+    margin-bottom: 5px;
   }
   .chip-group {
     display: flex;
-    gap: 5px;
+    gap: 4px;
     flex-wrap: wrap;
   }
   .chip {
     border: 1px solid var(--line);
     background: #f8f8fa;
     color: var(--sub);
-    padding: 3px 9px;
+    padding: 2.5px 8px;
     border-radius: 999px;
-    font-size: 12px;
+    font-size: 11.5px;
     font-weight: 600;
     cursor: pointer;
   }
@@ -370,21 +483,22 @@
     border-color: var(--accent);
   }
   .alpha-bar {
+    flex-shrink: 0;
     display: flex;
     flex-wrap: wrap;
-    gap: 3px;
-    margin-bottom: 8px;
-    padding: 4px 5px;
-    background: #f8f8fa;
-    border-radius: 9px;
+    gap: 2px;
+    margin-bottom: 7px;
+    padding: 3px 4px;
+    background: #f6f6f8;
+    border-radius: 8px;
   }
   .alpha-btn {
     border: none;
     background: transparent;
-    min-width: 22px;
-    height: 22px;
+    min-width: 21px;
+    height: 21px;
     border-radius: 5px;
-    font-size: 11.5px;
+    font-size: 11px;
     font-weight: 700;
     color: var(--sub);
     cursor: pointer;
@@ -395,59 +509,66 @@
     color: #fff;
   }
 
-  /* Compact Avatar Name Wall */
+  /* Compact Avatar Name Wall — 严格遵守防切后台拉高规范 */
+  .name-grid-wrap {
+    flex: 1;
+    min-height: 0;
+    padding-right: 2px;
+  }
   .name-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(122px, 1fr));
-    gap: 6px;
-    max-height: 540px;
-    overflow-y: auto;
-    padding-right: 2px;
+    grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+    grid-auto-rows: max-content;
+    align-content: start;
+    align-items: start;
+    gap: 5px;
   }
   .name-card {
     position: relative;
+    align-self: start;
+    height: auto;
+    max-height: 52px;
     display: flex;
     align-items: center;
-    gap: 7px;
-    border: 1px solid var(--line);
+    gap: 6px;
+    border: 1px solid #e6e6eb;
     background: #fff;
-    border-radius: 10px;
-    padding: 5px 7px;
+    border-radius: 9px;
+    padding: 4px 6px;
     text-align: left;
     cursor: pointer;
-    transition: 0.1s;
     user-select: none;
-    min-height: 40px;
   }
   .name-card:active {
-    transform: scale(0.96);
-    background: #f2f2f7;
+    transform: scale(0.97);
+    background: #f2f2f5;
   }
   .name-card.has-today {
     border-color: var(--orange);
-    background: #fffaf2;
+    background: #fffbf4;
   }
   .name-card.card-holder {
     border-color: var(--blue-bd);
-    background: #f7fbff;
+    background: #f8fbff;
   }
   .name-card.card-holder.has-today {
     border-color: var(--blue);
-    background: #eaf4ff;
+    background: #eff6ff;
   }
+
+  /* 低调莫兰迪同姓头像 */
   .avatar {
     position: relative;
-    width: 28px;
-    height: 28px;
-    border-radius: 8px;
+    width: 25px;
+    height: 25px;
+    border-radius: 7px;
+    border: 1px solid transparent;
     display: flex;
     align-items: center;
     justify-content: center;
     font-weight: 700;
-    font-size: 12.5px;
-    color: #fff;
+    font-size: 12px;
     flex-shrink: 0;
-    letter-spacing: -0.5px;
   }
   .avatar-card-dot {
     position: absolute;
@@ -455,11 +576,11 @@
     right: -3px;
     background: var(--blue);
     color: #fff;
-    font-size: 8.5px;
+    font-size: 8px;
     font-weight: 800;
-    padding: 0 3px;
-    border-radius: 4px;
-    line-height: 12px;
+    padding: 0 2.5px;
+    border-radius: 3.5px;
+    line-height: 11px;
     border: 1px solid #fff;
   }
   .name-info {
@@ -479,54 +600,56 @@
     line-height: 1.25;
   }
   .name-meta {
-    font-size: 10.5px;
+    font-size: 10px;
     color: var(--sub);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    line-height: 1.2;
+    line-height: 1.15;
   }
   .name-meta.today-hl {
-    color: #c96a00;
+    color: #b45309;
     font-weight: 700;
   }
   .card-holder .name-meta.today-hl {
-    color: #005ec4;
+    color: #1d4ed8;
   }
 
   /* Today Records List */
+  .record-list-wrap {
+    flex: 1;
+    min-height: 0;
+  }
   .record-list {
     display: flex;
     flex-direction: column;
-    gap: 7px;
-    max-height: 560px;
-    overflow-y: auto;
+    gap: 6px;
   }
   .record-item {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
-    padding: 8px 10px;
+    gap: 6px;
+    padding: 7px 9px;
     border: 1px solid var(--line);
-    border-radius: 11px;
+    border-radius: 10px;
     background: #fcfcfd;
   }
   .rec-left {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 7px;
     min-width: 0;
   }
   .rec-name {
     font-weight: 700;
-    font-size: 14px;
+    font-size: 13.5px;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
   .rec-sub {
-    font-size: 12px;
+    font-size: 11.5px;
     color: var(--sub);
   }
   .rec-right {
@@ -551,7 +674,7 @@
     cursor: pointer;
   }
   .mini-qty span {
-    font-size: 12px;
+    font-size: 11.5px;
     font-weight: 700;
     padding: 0 3px;
   }
@@ -559,24 +682,24 @@
     border: 1px solid;
     border-radius: 7px;
     padding: 3px 7px;
-    font-size: 11.5px;
+    font-size: 11px;
     font-weight: 700;
     cursor: pointer;
     white-space: nowrap;
   }
   .st-unpaid {
     background: var(--orange-bg);
-    color: #c96a00;
+    color: #b45309;
     border-color: var(--orange-bd);
   }
   .st-pending-card {
     background: var(--blue-bg);
-    color: #005ec4;
+    color: #1d4ed8;
     border-color: var(--blue-bd);
   }
   .st-settled {
     background: var(--green-bg);
-    color: #1f8b3b;
+    color: #15803d;
     border-color: var(--green-bd);
   }
   .del-btn {
@@ -587,58 +710,57 @@
     cursor: pointer;
     padding: 2px 4px;
   }
-  .del-btn:hover {
-    color: var(--red);
-  }
 
-  /* Ledger Table & Summary */
+  /* Ledger & KPI */
   .kpi-row {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    gap: 10px;
-    margin-bottom: 12px;
+    grid-auto-rows: max-content;
+    align-content: start;
+    align-items: start;
+    gap: 9px;
+    margin-bottom: 10px;
   }
-  @media (max-width: 720px) {
+  @media (max-width: 680px) {
     .kpi-row {
       grid-template-columns: repeat(2, 1fr);
     }
   }
   .kpi-box {
+    align-self: start;
+    height: auto;
     background: var(--card);
     border: 1px solid var(--line);
-    border-radius: 14px;
-    padding: 12px 14px;
+    border-radius: 12px;
+    padding: 10px 12px;
   }
   .kpi-label {
-    font-size: 12.5px;
+    font-size: 12px;
     color: var(--sub);
-    margin-bottom: 4px;
+    margin-bottom: 3px;
   }
   .kpi-val {
-    font-size: 20px;
+    font-size: 19px;
     font-weight: 800;
   }
   .ledger-list {
     display: flex;
     flex-direction: column;
-    gap: 7px;
+    gap: 6px;
   }
   .ledger-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 10px;
-    padding: 10px 12px;
+    padding: 9px 11px;
     border: 1px solid var(--line);
-    border-radius: 12px;
+    border-radius: 11px;
     background: #fff;
     cursor: pointer;
   }
-  .ledger-row:hover {
-    background: #fafafa;
-  }
 
-  /* Modal */
+  /* Modal (含安全区避让) */
   .modal-backdrop {
     position: fixed;
     inset: 0;
@@ -647,47 +769,55 @@
     align-items: center;
     justify-content: center;
     z-index: 100;
-    padding: 14px;
+    padding: calc(12px + var(--safe-top)) 12px calc(12px + var(--safe-bottom));
   }
   .modal-backdrop.open {
     display: flex;
   }
   .modal {
     background: #fff;
-    border-radius: 18px;
+    border-radius: 16px;
     width: 100%;
-    max-width: 540px;
-    max-height: 86vh;
-    overflow-y: auto;
-    padding: 18px;
+    max-width: 520px;
+    max-height: 100%;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    padding: 15px;
     box-shadow: 0 12px 36px rgba(0,0,0,0.18);
   }
   .modal-head {
+    flex-shrink: 0;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-bottom: 12px;
-    padding-bottom: 10px;
+    margin-bottom: 10px;
+    padding-bottom: 8px;
     border-bottom: 1px solid var(--line);
   }
+  .modal-body {
+    flex: 1;
+    min-height: 0;
+  }
 
-  /* Toast */
+  /* Toast (含安全区避让) */
   .toast {
     position: fixed;
-    bottom: 22px;
+    top: calc(10px + var(--safe-top));
     left: 50%;
     transform: translateX(-50%);
-    background: rgba(29, 29, 31, 0.94);
+    background: rgba(34, 38, 46, 0.94);
     color: #fff;
-    padding: 9px 15px;
+    padding: 8px 14px;
     border-radius: 999px;
-    font-size: 13px;
+    font-size: 12.5px;
     font-weight: 600;
     display: none;
     align-items: center;
     gap: 10px;
     z-index: 120;
     box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+    max-width: 92vw;
   }
   .toast.show {
     display: flex;
@@ -697,15 +827,16 @@
     color: var(--text);
     border: none;
     border-radius: 999px;
-    padding: 3px 10px;
-    font-size: 12px;
+    padding: 2px 9px;
+    font-size: 11.5px;
     font-weight: 700;
     cursor: pointer;
+    flex-shrink: 0;
   }
   .empty-tip {
     text-align: center;
     color: var(--sub);
-    padding: 28px 12px;
+    padding: 24px 10px;
     font-size: 13px;
   }
   .hidden {
@@ -714,194 +845,206 @@
 </style>
 </head>
 <body>
-
-<div class="topbar">
-  <div class="topbar-inner">
-    <div class="brand">
-      <img src="./icon-192.png" alt="职工订饭本" class="brand-icon" />
-      <span>职工订饭本</span>
-    </div>
-    <div class="nav-tabs">
-      <button class="nav-tab active" data-tab="record" onclick="switchTab('record')">记一笔</button>
-      <button class="nav-tab" data-tab="ledger" onclick="switchTab('ledger')">总账统计</button>
-      <button class="nav-tab" data-tab="members" onclick="switchTab('members')">人员管理</button>
-      <button class="nav-tab" data-tab="settings" onclick="switchTab('settings')">备份设置</button>
-    </div>
-    <div class="summary-pills">
-      <span class="pill-orange" id="topUnpaidPill">总欠款 ¥0</span>
-      <span class="pill-blue" id="topPendingCardPill">待代刷 0份</span>
+<div id="app">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-wrap">
+        <img src="./icon-192.png" alt="职工订饭本" class="brand-icon" />
+        <span class="brand-title">职工订饭本</span>
+        <button type="button" id="resetViewportBtn" class="ver-reset-btn" title="点击归位界面" onclick="manualResetViewport()">v5</button>
+      </div>
+      <div class="nav-tabs">
+        <button type="button" class="nav-tab active" data-tab="record" onclick="switchTab('record')">记一笔</button>
+        <button type="button" class="nav-tab" data-tab="ledger" onclick="switchTab('ledger')">总账统计</button>
+        <button type="button" class="nav-tab" data-tab="members" onclick="switchTab('members')">人员管理</button>
+        <button type="button" class="nav-tab" data-tab="settings" onclick="switchTab('settings')">备份设置</button>
+      </div>
+      <div class="summary-pills">
+        <span class="pill-orange" id="topUnpaidPill">总欠款 ¥0</span>
+        <span class="pill-blue" id="topPendingCardPill">待代刷 0份</span>
+      </div>
     </div>
   </div>
-</div>
 
-<!-- TAB 1: 记一笔 -->
-<div id="tab-record">
-  <div class="subbar">
-    <div class="date-nav">
-      <button class="date-btn" onclick="shiftDate(-1)">&lt; 前一天</button>
-      <input type="date" id="currentDateInput" class="date-input" onchange="onDateChange()" />
-      <button class="date-btn" onclick="shiftDate(1)">后一天 &gt;</button>
-      <button class="date-btn" onclick="goToday()" style="color:#007aff;">今天</button>
-    </div>
-    <div class="day-stats" id="dayStatsText">早 0 份 · 午 0 份 · 欠款 ¥0 · 待代刷 0 份 · 已结/已刷 ¥0</div>
-  </div>
+  <div class="main-area">
+    <!-- TAB 1: 记一笔 -->
+    <div id="tab-record" class="tab-panel">
+      <div class="subbar">
+        <div class="date-nav">
+          <button type="button" class="date-btn" onclick="shiftDate(-1)">&lt; 前一天</button>
+          <input type="date" id="currentDateInput" class="date-input" onchange="onDateChange()" />
+          <button type="button" class="date-btn" onclick="shiftDate(1)">后一天 &gt;</button>
+          <button type="button" class="date-btn" onclick="goToday()" style="color:#2563eb;">今天</button>
+        </div>
+        <div class="day-stats" id="dayStatsText">早 0 份 · 午 0 份 · 欠款 ¥0 · 待代刷 0 份 · 已结/已刷 ¥0</div>
+      </div>
 
-  <div class="container">
-    <div class="grid-2">
-      <!-- Left: Compact Avatar Name Wall -->
-      <div class="card">
-        <div class="meal-bar">
-          <button id="btnMealBf" class="meal-choice active bf" onclick="selectMeal('bf')">早餐 ¥<span id="lblBfPrice">5</span></button>
-          <button id="btnMealLn" class="meal-choice ln" onclick="selectMeal('ln')">午餐 ¥<span id="lblLnPrice">15</span></button>
-          <div class="qty-box">
-            <button class="qty-btn" onclick="changeDraftQty(-1)">-</button>
-            <div class="qty-val"><span id="draftQty">1</span>份</div>
-            <button class="qty-btn" onclick="changeDraftQty(1)">+</button>
+      <div class="record-workspace">
+        <!-- Left: Compact Low-key Same-Surname Avatar Wall -->
+        <div class="panel-card">
+          <div class="meal-bar">
+            <button type="button" id="btnMealBf" class="meal-choice active bf" onclick="selectMeal('bf')">早餐 ¥<span id="lblBfPrice">5</span></button>
+            <button type="button" id="btnMealLn" class="meal-choice ln" onclick="selectMeal('ln')">午餐 ¥<span id="lblLnPrice">15</span></button>
+            <div class="qty-box">
+              <button type="button" class="qty-btn" onclick="changeDraftQty(-1)">-</button>
+              <div class="qty-val"><span id="draftQty">1</span>份</div>
+              <button type="button" class="qty-btn" onclick="changeDraftQty(1)">+</button>
+            </div>
+          </div>
+
+          <div class="search-row">
+            <input type="text" id="memberSearchInput" class="input-box" placeholder="搜群名字 / 拼音首字母，或填新名字..." oninput="renderNameWall()" />
+            <button type="button" id="quickAddNewBtn" class="btn btn-primary hidden" onclick="quickAddNewAndRecord()">新增并记</button>
+          </div>
+
+          <div class="filter-bar">
+            <div class="chip-group">
+              <button type="button" class="chip active" data-filter="all" onclick="setWallFilter('all')">全部 (<span id="cntAll">0</span>)</button>
+              <button type="button" class="chip" data-filter="regular" onclick="setWallFilter('regular')">常挂账 (<span id="cntReg">0</span>)</button>
+              <button type="button" class="chip" data-filter="card" onclick="setWallFilter('card')">手头有卡 (<span id="cntCard">0</span>)</button>
+            </div>
+            <span style="font-size:11px;color:var(--sub);">同姓同色 · 点击记账</span>
+          </div>
+
+          <div class="alpha-bar" id="alphaBar"></div>
+          <div class="name-grid-wrap scroll-y">
+            <div class="name-grid" id="nameWallGrid"></div>
           </div>
         </div>
 
-        <div class="search-row">
-          <input type="text" id="memberSearchInput" class="input-box" placeholder="搜群名字 / 拼音首字母 (如 wh)，或填新名字..." oninput="renderNameWall()" />
-          <button id="quickAddNewBtn" class="btn btn-primary hidden" onclick="quickAddNewAndRecord()">新增并记</button>
-        </div>
-
-        <div class="filter-bar">
-          <div class="chip-group">
-            <button class="chip active" data-filter="all" onclick="setWallFilter('all')">全部 (<span id="cntAll">0</span>)</button>
-            <button class="chip" data-filter="regular" onclick="setWallFilter('regular')">常挂账 (<span id="cntReg">0</span>)</button>
-            <button class="chip" data-filter="card" onclick="setWallFilter('card')">手头有卡 (<span id="cntCard">0</span>)</button>
+        <!-- Right: Day Records -->
+        <div class="panel-card">
+          <div class="card-title">
+            <span id="dayListTitle">当日明细 (0 笔)</span>
+            <div class="chip-group">
+              <button type="button" class="chip active" data-rfilter="all" onclick="setRecordFilter('all')">全部</button>
+              <button type="button" class="chip" data-rfilter="bf" onclick="setRecordFilter('bf')">早餐</button>
+              <button type="button" class="chip" data-rfilter="ln" onclick="setRecordFilter('ln')">午餐</button>
+              <button type="button" class="chip" data-rfilter="pending_card" onclick="setRecordFilter('pending_card')">待代刷</button>
+            </div>
           </div>
-          <span style="font-size:11.5px;color:var(--sub);">点头像/名字直接记一笔</span>
-        </div>
-
-        <div class="alpha-bar" id="alphaBar"></div>
-        <div class="name-grid" id="nameWallGrid"></div>
-      </div>
-
-      <!-- Right: Day Records -->
-      <div class="card">
-        <div class="card-title">
-          <span id="dayListTitle">当日明细 (0 笔)</span>
-          <div class="chip-group">
-            <button class="chip active" data-rfilter="all" onclick="setRecordFilter('all')">全部</button>
-            <button class="chip" data-rfilter="bf" onclick="setRecordFilter('bf')">早餐</button>
-            <button class="chip" data-rfilter="ln" onclick="setRecordFilter('ln')">午餐</button>
-            <button class="chip" data-rfilter="pending_card" onclick="setRecordFilter('pending_card')">待代刷</button>
+          <div class="record-list-wrap scroll-y">
+            <div class="record-list" id="dayRecordList"></div>
           </div>
         </div>
-        <div class="record-list" id="dayRecordList"></div>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- TAB 2: 总账统计 -->
-<div id="tab-ledger" class="hidden">
-  <div class="container">
-    <div class="kpi-row">
-      <div class="kpi-box">
-        <div class="kpi-label">累计总欠款</div>
-        <div class="kpi-val" style="color:#c96a00;" id="kpiUnpaid">¥0</div>
-      </div>
-      <div class="kpi-box">
-        <div class="kpi-label">欠款人数</div>
-        <div class="kpi-val" id="kpiUnpaidPeople">0 人</div>
-      </div>
-      <div class="kpi-box">
-        <div class="kpi-label">待代刷提醒</div>
-        <div class="kpi-val" style="color:#005ec4;" id="kpiPendingCard">0 份</div>
-      </div>
-      <div class="kpi-box">
-        <div class="kpi-label">累计已结清 / 已刷(记本)</div>
-        <div class="kpi-val" style="color:#1f8b3b;" id="kpiSettled">¥0</div>
       </div>
     </div>
 
-    <div class="card">
-      <div class="card-title">
-        <span>按人统计总账（点击人名可结清/部分核销）</span>
-        <button class="btn btn-sm" onclick="copyAllUnpaidSummary()">复制所有欠款催收清单</button>
-      </div>
-      <div class="search-row">
-        <input type="text" id="ledgerSearchInput" class="input-box" placeholder="搜索姓名或拼音首字母..." oninput="renderLedger()" />
-        <select id="ledgerFilterSelect" class="input-box" style="max-width:165px;" onchange="renderLedger()">
-          <option value="unpaid">只看有欠款</option>
-          <option value="pending_card">只看有待代刷</option>
-          <option value="all">全部有记录人员</option>
-        </select>
-      </div>
-      <div class="ledger-list" id="ledgerList"></div>
-    </div>
-  </div>
-</div>
+    <!-- TAB 2: 总账统计 -->
+    <div id="tab-ledger" class="tab-panel hidden">
+      <div class="page-scroll-container scroll-y">
+        <div class="page-inner">
+          <div class="kpi-row">
+            <div class="kpi-box">
+              <div class="kpi-label">累计总欠款</div>
+              <div class="kpi-val" style="color:#b45309;" id="kpiUnpaid">¥0</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label">欠款人数</div>
+              <div class="kpi-val" id="kpiUnpaidPeople">0 人</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label">待代刷提醒</div>
+              <div class="kpi-val" style="color:#1d4ed8;" id="kpiPendingCard">0 份</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label">累计已结清 / 已刷(记本)</div>
+              <div class="kpi-val" style="color:#15803d;" id="kpiSettled">¥0</div>
+            </div>
+          </div>
 
-<!-- TAB 3: 人员管理 -->
-<div id="tab-members" class="hidden">
-  <div class="container">
-    <div class="card" style="margin-bottom:12px;">
-      <div class="card-title">
-        <span>新增或批量导入群成员</span>
-        <span style="font-size:12px;color:var(--sub);font-weight:400;">默认按群备注名录入，随时可改名或设为手头有卡</span>
-      </div>
-      <div class="search-row">
-        <input type="text" id="newMemberNameInput" class="input-box" placeholder="输入单个群备注名..." />
-        <label style="display:inline-flex;align-items:center;gap:5px;font-size:13px;white-space:nowrap;cursor:pointer;">
-          <input type="checkbox" id="newMemberHasCard" /> 手头有卡(代刷)
-        </label>
-        <button class="btn btn-primary" onclick="addSingleMember()">添加人员</button>
-      </div>
-      <details style="margin-top:8px;">
-        <summary style="cursor:pointer;font-size:13px;color:var(--blue);font-weight:600;">展开批量导入（一行一个名字）</summary>
-        <div style="margin-top:8px;">
-          <textarea id="batchMembersText" rows="4" class="input-box" style="width:100%;" placeholder="每行粘贴一个群备注名，自动跳过已存在的名字..."></textarea>
-          <button class="btn btn-primary btn-sm" style="margin-top:6px;" onclick="batchImportMembers()">批量导入</button>
+          <div class="card">
+            <div class="card-title">
+              <span>按人统计总账（点击人名可结清/部分核销）</span>
+              <button type="button" class="btn btn-sm" onclick="copyAllUnpaidSummary()">复制欠款催收清单</button>
+            </div>
+            <div class="search-row">
+              <input type="text" id="ledgerSearchInput" class="input-box" placeholder="搜索姓名或拼音首字母..." oninput="renderLedger()" />
+              <select id="ledgerFilterSelect" class="input-box" style="max-width:160px;" onchange="renderLedger()">
+                <option value="unpaid">只看有欠款</option>
+                <option value="pending_card">只看有待代刷</option>
+                <option value="all">全部有记录人员</option>
+              </select>
+            </div>
+            <div class="ledger-list" id="ledgerList"></div>
+          </div>
         </div>
-      </details>
-    </div>
-
-    <div class="card">
-      <div class="card-title">
-        <span>全部人员名单 (<span id="totalMemberCount">0</span> 人)</span>
-        <input type="text" id="manageSearchInput" class="input-box" style="max-width:220px;padding:6px 10px;" placeholder="搜索姓名..." oninput="renderManageMembers()" />
-      </div>
-      <div class="ledger-list" id="manageMemberList"></div>
-    </div>
-  </div>
-</div>
-
-<!-- TAB 4: 备份设置 -->
-<div id="tab-settings" class="hidden">
-  <div class="container">
-    <div class="card" style="margin-bottom:12px;">
-      <div class="card-title">餐费单价设置（修改后仅对新记账生效，历史账单不变）</div>
-      <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;">
-        <label>早餐单价 (元)：<input type="number" id="setBfPrice" class="input-box" style="width:90px;" min="0" step="0.5" /></label>
-        <label>午餐单价 (元)：<input type="number" id="setLnPrice" class="input-box" style="width:90px;" min="0" step="0.5" /></label>
-        <button class="btn btn-primary" onclick="savePrices()">保存单价</button>
       </div>
     </div>
 
-    <div class="card" style="margin-bottom:12px;">
-      <div class="card-title">导出 Excel 表格与本地备份</div>
-      <div style="display:flex;gap:10px;flex-wrap:wrap;">
-        <button class="btn btn-green" onclick="exportSummaryCSV()">导出按人汇总表 (.csv / Excel)</button>
-        <button class="btn btn-blue" onclick="exportDetailCSV()">导出全部订餐明细 (.csv / Excel)</button>
-        <button class="btn" onclick="exportJSONBackup()">下载完整数据备份 (.json)</button>
-        <label class="btn" style="cursor:pointer;">
-          从备份文件恢复 (.json)
-          <input type="file" accept=".json" style="display:none;" onchange="importJSONBackup(event)" />
-        </label>
+    <!-- TAB 3: 人员管理 -->
+    <div id="tab-members" class="tab-panel hidden">
+      <div class="page-scroll-container scroll-y">
+        <div class="page-inner">
+          <div class="card" style="margin-bottom:10px;">
+            <div class="card-title">
+              <span>新增或批量导入群成员</span>
+              <span style="font-size:12px;color:var(--sub);font-weight:400;">随时可改名或设为手头有卡</span>
+            </div>
+            <div class="search-row">
+              <input type="text" id="newMemberNameInput" class="input-box" placeholder="输入单个群备注名..." />
+              <label style="display:inline-flex;align-items:center;gap:5px;font-size:13px;white-space:nowrap;cursor:pointer;">
+                <input type="checkbox" id="newMemberHasCard" /> 手头有卡
+              </label>
+              <button type="button" class="btn btn-primary" onclick="addSingleMember()">添加</button>
+            </div>
+            <details style="margin-top:6px;">
+              <summary style="cursor:pointer;font-size:12.5px;color:#2563eb;font-weight:600;">展开批量导入（一行一个名字）</summary>
+              <div style="margin-top:6px;">
+                <textarea id="batchMembersText" rows="4" class="input-box" style="width:100%;" placeholder="每行粘贴一个群备注名，自动跳过已存在的名字..."></textarea>
+                <button type="button" class="btn btn-primary btn-sm" style="margin-top:6px;" onclick="batchImportMembers()">批量导入</button>
+              </div>
+            </details>
+          </div>
+
+          <div class="card">
+            <div class="card-title">
+              <span>全部人员名单 (<span id="totalMemberCount">0</span> 人)</span>
+              <input type="text" id="manageSearchInput" class="input-box" style="max-width:210px;padding:4px 9px;" placeholder="搜索姓名..." oninput="renderManageMembers()" />
+            </div>
+            <div class="ledger-list" id="manageMemberList"></div>
+          </div>
+        </div>
       </div>
-      <p style="font-size:12.5px;color:var(--sub);margin:10px 0 0;">
-        所有数据均保存在当前设备的浏览器本地存储中，完全离线可用。建议每周下载一次 .json 备份防误删。
-      </p>
     </div>
 
-    <div class="card">
-      <div class="card-title" style="color:var(--red);">危险操作</div>
-      <div style="display:flex;gap:10px;flex-wrap:wrap;">
-        <button class="btn btn-danger" onclick="clearAllRecordsOnly()">清空所有订餐记录（保留人员名单）</button>
-        <button class="btn" onclick="resetDefaultMembers()">恢复预置 145 人群名单</button>
+    <!-- TAB 4: 备份设置 -->
+    <div id="tab-settings" class="tab-panel hidden">
+      <div class="page-scroll-container scroll-y">
+        <div class="page-inner">
+          <div class="card" style="margin-bottom:10px;">
+            <div class="card-title">餐费单价设置（修改后仅对新记账生效）</div>
+            <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;">
+              <label>早餐 (元)：<input type="number" id="setBfPrice" class="input-box" style="width:88px;" min="0" step="0.5" /></label>
+              <label>午餐 (元)：<input type="number" id="setLnPrice" class="input-box" style="width:88px;" min="0" step="0.5" /></label>
+              <button type="button" class="btn btn-primary" onclick="savePrices()">保存单价</button>
+            </div>
+          </div>
+
+          <div class="card" style="margin-bottom:10px;">
+            <div class="card-title">导出 Excel 表格与本地备份</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-green" onclick="exportSummaryCSV()">导出按人汇总 (.csv)</button>
+              <button type="button" class="btn btn-blue" onclick="exportDetailCSV()">导出完整明细 (.csv)</button>
+              <button type="button" class="btn" onclick="exportJSONBackup()">下载备份 (.json)</button>
+              <label class="btn" style="cursor:pointer;">
+                恢复备份 (.json)
+                <input type="file" accept=".json" style="display:none;" onchange="importJSONBackup(event)" />
+              </label>
+            </div>
+            <p style="font-size:12px;color:var(--sub);margin:8px 0 0;">
+              所有数据保存在本机浏览器本地存储中，完全离线可用。如遇画面轻微偏移，点左上角 <b>v5</b> 按钮即可一键归位。
+            </p>
+          </div>
+
+          <div class="card">
+            <div class="card-title" style="color:var(--red);">危险操作</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-danger" onclick="clearAllRecordsOnly()">清空所有订餐记录（保留名单）</button>
+              <button type="button" class="btn" onclick="resetDefaultMembers()">补齐预置 145 人名单</button>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -913,41 +1056,132 @@
     <div class="modal-head">
       <div style="display:flex;align-items:center;gap:8px;">
         <div id="modalAvatar" class="avatar"></div>
-        <strong id="modalPersonName" style="font-size:17px;">姓名</strong>
+        <strong id="modalPersonName" style="font-size:16px;">姓名</strong>
         <span id="modalCardBadge" class="status-pill st-pending-card" style="cursor:default;">手头有卡</span>
       </div>
-      <button class="btn btn-sm" onclick="closePersonModal()">关闭</button>
+      <button type="button" class="btn btn-sm" onclick="closePersonModal()">关闭</button>
     </div>
-    <div id="modalPersonSummary" style="margin-bottom:12px;font-size:13.5px;"></div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;" id="modalActionBtns"></div>
-    <div id="modalPartialBox" style="background:#f8f8fa;padding:10px;border-radius:12px;margin-bottom:12px;">
-      <div style="font-size:12.5px;color:var(--sub);margin-bottom:6px;">按本次刷卡金额部分核销（自动按最早日期顺序结清）：</div>
-      <div style="display:flex;gap:8px;">
-        <input type="number" id="partialPayInput" class="input-box" placeholder="输入刷卡金额，如 50" min="1" />
-        <button class="btn btn-primary" onclick="settleByAmount()">按金额核销</button>
+    <div class="modal-body scroll-y">
+      <div id="modalPersonSummary" style="margin-bottom:10px;font-size:13px;"></div>
+      <div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:10px;" id="modalActionBtns"></div>
+      <div id="modalPartialBox" style="background:#f8f8fa;padding:9px;border-radius:10px;margin-bottom:10px;">
+        <div style="font-size:12px;color:var(--sub);margin-bottom:6px;">按本次刷卡金额部分核销（自动按最早日期顺序结清）：</div>
+        <div style="display:flex;gap:7px;">
+          <input type="number" id="partialPayInput" class="input-box" placeholder="输入刷卡金额，如 50" min="1" />
+          <button type="button" class="btn btn-primary" onclick="settleByAmount()">按金额核销</button>
+        </div>
       </div>
+      <div style="font-weight:700;font-size:13px;margin-bottom:6px;">历史明细（点状态标签可单笔切换）</div>
+      <div class="record-list" id="modalRecordList"></div>
     </div>
-    <div style="font-weight:700;font-size:13.5px;margin-bottom:8px;">历史明细（点状态标签可单笔切换）</div>
-    <div class="record-list" id="modalRecordList" style="max-height:300px;"></div>
   </div>
 </div>
 
 <!-- Toast -->
 <div class="toast" id="toastBox">
   <span id="toastMsg">已记一笔</span>
-  <button class="toast-undo hidden" id="toastUndoBtn" onclick="undoLastAction()">撤销</button>
+  <button type="button" class="toast-undo hidden" id="toastUndoBtn" onclick="undoLastAction()">撤销</button>
 </div>
 
 <script>
 const DEFAULT_MEMBERS = ["布清", "曹亚萍", "陈海棠", "大东关王新宇", "大东关袁灵蓉", "大东关资料室张雨", "段晓莹", "端智", "樊凌云", "樊梦豪", "发热胡婷婷", "发热王晶", "发热王志峰", "冯建朝", "封娟", "冯文文", "高嘉祥120", "高三彦", "高懿", "广汗法 李丹", "广汗法+丰卫萍", "广汗法病房+关春霞", "广汗法病房+王翔", "广汗法病房+赵怡赟", "广汗法单增天", "广汗法王玉芬", "郭宝宝", "郭建军", "郭冉冉", "郭晓燕", "韩琪琪", "郝荣", "何亚男", "红叶", "霍粉花", "胡晓梦", "贾飞", "建北刘月峰", "姜丽芳", "瑾星冉", "康复 任启发", "康复范春芳", "康复侯润荫", "康复科 王鑫", "康复科 郭沁", "康复科 张红红", "康复科 田蓉蓉", "康复科 王郑好", "康复科 朱亚新", "康复科曹艺姣", "康复科郭晓敏", "康复科黄镜冰", "康复科，蒋亚静", "康复科刘彦星", "康复科李霞", "康复科吴婷", "康复科杨艳", "康复科张良玉", "康复科赵志华", "康复科郑娟霞", "康复科朱越", "康复科～平卫燕", "康复，王瑾", "康复薛加", "康建英120", "梁玉红", "李德秀建北120", "李国华", "李晶", "李晋鹏", "林深时见🦌", "李少卿", "李淑蕊", "刘吖媛", "刘欢", "刘志东", "李卫娣", "李鑫", "李雅鸣", "李玥婷", "罗秀娟", "马艳", "孟飞", "苗林利", "乔琪", "乔振威", "齐海帆", "权志叶", "任君利", "戎艳霞", "社区蔡林娟", "社区土玲玲", "食堂蓉蓉", "史晓霞", "收费*闫宇静", "收费间小花", "司机孙建强", "孙玉梅", "田丽娜", "田牧瑶", "体检科白雪梅", "体检科李秀", "王芳", "王宏红", "王宏霞", "王洁", "王丽萍", "王雅倩", "王一帆", "王茹春", "王志恒", "蔚昊", "武红", "小杨", "心电冯建英", "西药房崔严格", "旭锋", "杨建明", "杨柳风", "杨园园", "岳亮", "预防保健高娟娟", "张爱华", "张凯玲120", "张莉红", "张瑞", "张鑫-体检科", "张中华", "赵磊", "张雅丽120", "中药房李颖残", "中药库一毕文龙", "周燕", "朱玲平", "资料室 刘芯", "资料室，薛馥亭", "120 王玲锋", "120 王嘉", "120 杨泽", "120_周晋鹏", "120 常伟", "120 郝如林", "120 冀星宇", "120 王博", "24专硕乔晨龙18535481616"];
-
 const STORAGE_KEY = 'iphoneduo_mealbook_data_v2';
 
-// 12 distinct, refined avatar colors for quick visual recognition
-const AVATAR_COLORS = [
-  '#FF6B6B', '#FF922B', '#F59F00', '#51CF66',
-  '#20C997', '#22B8CF', '#339AF0', '#5C7CFA',
-  '#845EF7', '#CC5DE8', '#F06595', '#495057'
+/* =========================================================
+   iPhone Duo (iOS PWA) 视口自愈与防下沉规范引擎
+   ========================================================= */
+const vpMaxHeightByWidth = {};
+
+function detectStandalone() {
+  const isStandalone =
+    (window.matchMedia && (window.matchMedia('(display-mode: standalone)').matches || window.matchMedia('(display-mode: fullscreen)').matches)) ||
+    window.navigator.standalone === true;
+  if (isStandalone) {
+    document.documentElement.classList.add('is-standalone');
+  }
+}
+
+function getCurrentViewportHeight() {
+  const vvH = window.visualViewport ? Math.round(window.visualViewport.height) : 0;
+  return Math.max(window.innerHeight, vvH);
+}
+
+function forceReflowKeepScroll() {
+  const app = document.getElementById('app');
+  if (!app) return;
+  const scrollers = Array.from(document.querySelectorAll('.scroll-y'));
+  const savedScrolls = scrollers.map(el => el.scrollTop);
+  app.style.display = 'none';
+  void app.offsetHeight;
+  app.style.display = '';
+  window.scrollTo(0, 0);
+  scrollers.forEach((el, i) => {
+    el.scrollTop = savedScrolls[i];
+  });
+}
+
+function checkAndHealViewport() {
+  const activeTag = document.activeElement ? document.activeElement.tagName : '';
+  if (activeTag === 'INPUT' || activeTag === 'TEXTAREA' || activeTag === 'SELECT') {
+    return; // 输入框聚焦时不干扰键盘
+  }
+  const w = Math.round(window.innerWidth);
+  const curH = getCurrentViewportHeight();
+  const prevMax = vpMaxHeightByWidth[w] || 0;
+  if (curH > prevMax) {
+    vpMaxHeightByWidth[w] = curH;
+  }
+  const gap = (vpMaxHeightByWidth[w] || curH) - curH;
+  const offsetTop = window.visualViewport ? Math.abs(window.visualViewport.offsetTop) : 0;
+  if ((gap > 4 && gap < 240) || offsetTop > 2) {
+    forceReflowKeepScroll();
+  }
+}
+
+function manualResetViewport() {
+  if (document.activeElement && typeof document.activeElement.blur === 'function') {
+    document.activeElement.blur();
+  }
+  for (const k in vpMaxHeightByWidth) {
+    delete vpMaxHeightByWidth[k];
+  }
+  setTimeout(() => {
+    forceReflowKeepScroll();
+    showToast('界面已归位', false);
+  }, 40);
+}
+
+detectStandalone();
+if (window.visualViewport) {
+  window.visualViewport.addEventListener('resize', () => setTimeout(checkAndHealViewport, 120));
+  window.visualViewport.addEventListener('scroll', () => setTimeout(checkAndHealViewport, 120));
+}
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) {
+    setTimeout(checkAndHealViewport, 180);
+  }
+});
+window.addEventListener('orientationchange', () => {
+  setTimeout(() => {
+    for (const k in vpMaxHeightByWidth) delete vpMaxHeightByWidth[k];
+    forceReflowKeepScroll();
+  }, 260);
+});
+
+/* =========================================================
+   低调同姓同色头像配色表 (莫兰迪浅底 + 沉稳深字 + 细边)
+   ========================================================= */
+const LOWKEY_AVATAR_PALETTE = [
+  { bg: '#eceae4', fg: '#4a4740', bd: '#ddd8ce' }, // 暖石
+  { bg: '#e8edf2', fg: '#3b4b5e', bd: '#d5dfe8' }, // 雾蓝灰
+  { bg: '#e8efe9', fg: '#3a5442', bd: '#d4e2d7' }, // 豆沙绿
+  { bg: '#f2ece2', fg: '#614f38', bd: '#e3d9c8' }, // 浅燕麦
+  { bg: '#f1e9ea', fg: '#634549', bd: '#e3d5d7' }, // 灰粉褐
+  { bg: '#ecefe6', fg: '#4b553b', bd: '#dbe0ce' }, // 浅橄榄
+  { bg: '#ebedf0', fg: '#464c54', bd: '#d8dce2' }, // 素灰
+  { bg: '#f2ebe5', fg: '#664a38', bd: '#e4d7cc' }, // 浅陶土
+  { bg: '#eceaf2', fg: '#4b455e', bd: '#dad6e6' }, // 烟熏紫灰
+  { bg: '#e7f0f0', fg: '#365557', bd: '#d2e2e2' }  // 淡青灰
 ];
 
 const DEPT_PREFIXES = [
@@ -957,14 +1191,6 @@ const DEPT_PREFIXES = [
 ];
 
 function getAvatarInfo(name) {
-  // Compute deterministic color hash
-  let hash = 0;
-  for (let i = 0; i < name.length; i++) {
-    hash = name.charCodeAt(i) + ((hash << 5) - hash);
-  }
-  const color = AVATAR_COLORS[Math.abs(hash) % AVATAR_COLORS.length];
-
-  // Smartly extract core surname/char for avatar
   let clean = name.trim();
   for (const pre of DEPT_PREFIXES) {
     if (clean.startsWith(pre) && clean.length > pre.length) {
@@ -972,12 +1198,21 @@ function getAvatarInfo(name) {
       break;
     }
   }
-  // Extract first Chinese character if available, else first 2 chars
   const cnMatch = clean.match(/[一-龥]/);
-  let text = cnMatch ? cnMatch[0] : (clean.slice(0, 2) || name.slice(0, 1));
-  return { color, text };
+  const surname = cnMatch ? cnMatch[0] : (clean.slice(0, 1) || name.slice(0, 1));
+
+  // 严格按提取出的「姓氏单字」做哈希：确保同一个姓永远同一个低调颜色
+  let hash = 0;
+  for (let i = 0; i < surname.length; i++) {
+    hash = surname.charCodeAt(i) * 31 + hash;
+  }
+  const pal = LOWKEY_AVATAR_PALETTE[Math.abs(hash) % LOWKEY_AVATAR_PALETTE.length];
+  return { text: surname, bg: pal.bg, fg: pal.fg, bd: pal.bd };
 }
 
+/* =========================================================
+   业务状态与核心逻辑
+   ========================================================= */
 let state = {
   prices: { bf: 5, ln: 15 },
   members: [],
@@ -996,10 +1231,7 @@ let toastTimer = null;
 
 function getTodayStr() {
   const d = new Date();
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, '0');
-  const day = String(d.getDate()).padStart(2, '0');
-  return `${y}-${m}-${day}`;
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
 function init() {
@@ -1141,7 +1373,7 @@ function renderAlphaBar() {
   const letters = ['ALL', 'A','B','C','D','F','G','H','J','K','L','M','Q','R','S','T','W','X','Y','Z','#'];
   const bar = document.getElementById('alphaBar');
   bar.innerHTML = letters.map(l => `
-    <button class="alpha-btn ${selectedAlpha === l ? 'active' : ''}" onclick="selectAlpha('${l}')">${l === 'ALL' ? '全' : l}</button>
+    <button type="button" class="alpha-btn ${selectedAlpha === l ? 'active' : ''}" onclick="selectAlpha('${l}')">${l === 'ALL' ? '全' : l}</button>
   `).join('');
 }
 
@@ -1213,7 +1445,14 @@ function showToast(msg, canUndo) {
   if (toastTimer) clearTimeout(toastTimer);
   toastTimer = setTimeout(() => {
     box.classList.remove('show');
-  }, 4500);
+  }, 4000);
+}
+
+function avatarHtml(name, extraStyle = '', hasCard = false) {
+  const av = getAvatarInfo(name);
+  return `<div class="avatar" style="background:${av.bg};color:${av.fg};border-color:${av.bd};${extraStyle}">
+    ${escapeHtml(av.text)}${hasCard ? '<span class="avatar-card-dot">卡</span>' : ''}
+  </div>`;
 }
 
 function renderNameWall() {
@@ -1252,7 +1491,6 @@ function renderNameWall() {
   }
 
   grid.innerHTML = list.map(m => {
-    const av = getAvatarInfo(m.name);
     const todayInfo = dayMap[m.id];
     let metaHtml = '';
     if (todayInfo) {
@@ -1265,10 +1503,7 @@ function renderNameWall() {
     }
     return `
       <div class="name-card ${todayInfo ? 'has-today' : ''} ${m.hasCard ? 'card-holder' : ''}" title="${escapeHtml(m.name)}" onclick="recordForMember('${m.id}')">
-        <div class="avatar" style="background:${av.color};">
-          ${escapeHtml(av.text)}
-          ${m.hasCard ? '<span class="avatar-card-dot">卡</span>' : ''}
-        </div>
+        ${avatarHtml(m.name, '', m.hasCard)}
         <div class="name-info">
           <div class="name-title">${escapeHtml(m.name)}</div>
           ${metaHtml}
@@ -1292,7 +1527,7 @@ function renderDayRecords() {
   });
 
   document.getElementById('dayStatsText').innerHTML =
-    `早 <b>${bfQty}</b> 份 · 午 <b>${lnQty}</b> 份 · 欠款 <b style="color:#c96a00;">¥${unpaidAmt}</b> · 待代刷 <b style="color:#005ec4;">${pendingCardQty}</b> 份 · 已结/已刷 <b style="color:#1f8b3b;">¥${settledAmt}</b>`;
+    `早 <b>${bfQty}</b> 份 · 午 <b>${lnQty}</b> 份 · 欠款 <b style="color:#b45309;">¥${unpaidAmt}</b> · 待代刷 <b style="color:#1d4ed8;">${pendingCardQty}</b> 份 · 已结/已刷 <b style="color:#15803d;">¥${settledAmt}</b>`;
 
   const filtered = allDay.filter(r => {
     if (recordFilter === 'bf') return r.meal === 'bf';
@@ -1304,21 +1539,20 @@ function renderDayRecords() {
   document.getElementById('dayListTitle').textContent = `当日明细 (${filtered.length} 笔)`;
   const listEl = document.getElementById('dayRecordList');
   if (filtered.length === 0) {
-    listEl.innerHTML = `<div class="empty-tip">这一天还没有订餐记录，点击左侧头像即可记账</div>`;
+    listEl.innerHTML = `<div class="empty-tip">这一天还没有订餐记录，点击左侧姓名即可记账</div>`;
     return;
   }
 
   listEl.innerHTML = filtered.map(r => {
     const m = state.members.find(x => x.id === r.memberId);
     const name = m ? m.name : '未知人员';
-    const av = getAvatarInfo(name);
     const mealLabel = r.meal === 'bf' ? `早餐 ¥${r.price}` : `午餐 ¥${r.price}`;
     const total = r.price * r.qty;
     const stInfo = getStatusDisplay(r, m);
     return `
       <div class="record-item">
         <div class="rec-left">
-          <div class="avatar" style="background:${av.color};width:26px;height:26px;font-size:12px;">${escapeHtml(av.text)}</div>
+          ${avatarHtml(name, 'width:24px;height:24px;font-size:11.5px;')}
           <div style="min-width:0;">
             <div class="rec-name">${escapeHtml(name)}</div>
             <div class="rec-sub">${mealLabel} · 小计 ¥${total}</div>
@@ -1326,12 +1560,12 @@ function renderDayRecords() {
         </div>
         <div class="rec-right">
           <div class="mini-qty">
-            <button onclick="updateRecordQty('${r.id}', -1)">-</button>
+            <button type="button" onclick="updateRecordQty('${r.id}', -1)">-</button>
             <span>${r.qty}份</span>
-            <button onclick="updateRecordQty('${r.id}', 1)">+</button>
+            <button type="button" onclick="updateRecordQty('${r.id}', 1)">+</button>
           </div>
-          <button class="status-pill ${stInfo.cls}" onclick="toggleRecordStatus('${r.id}')">${stInfo.label}</button>
-          <button class="del-btn" title="删除" onclick="deleteRecord('${r.id}')">×</button>
+          <button type="button" class="status-pill ${stInfo.cls}" onclick="toggleRecordStatus('${r.id}')">${stInfo.label}</button>
+          <button type="button" class="del-btn" title="删除" onclick="deleteRecord('${r.id}')">×</button>
         </div>
       </div>
     `;
@@ -1448,30 +1682,27 @@ function renderLedger() {
     return;
   }
 
-  listEl.innerHTML = filtered.map(x => {
-    const av = getAvatarInfo(x.member.name);
-    return `
-      <div class="ledger-row" onclick="openPersonModal('${x.member.id}')">
-        <div style="display:flex;align-items:center;gap:10px;">
-          <div class="avatar" style="background:${av.color};">${escapeHtml(av.text)}</div>
-          <div>
-            <div style="font-weight:700;font-size:14.5px;">
-              ${escapeHtml(x.member.name)}
-              ${x.member.hasCard ? '<span class="status-pill st-pending-card" style="font-size:11px;padding:1px 6px;margin-left:4px;">手头有卡</span>' : ''}
-            </div>
-            <div style="font-size:12px;color:var(--sub);margin-top:2px;">
-              累计 ${x.totalQty} 份 · 已结/已刷 ¥${x.settledAmt}
-            </div>
+  listEl.innerHTML = filtered.map(x => `
+    <div class="ledger-row" onclick="openPersonModal('${x.member.id}')">
+      <div style="display:flex;align-items:center;gap:9px;">
+        ${avatarHtml(x.member.name, '', x.member.hasCard)}
+        <div>
+          <div style="font-weight:700;font-size:14px;">
+            ${escapeHtml(x.member.name)}
+            ${x.member.hasCard ? '<span class="status-pill st-pending-card" style="font-size:10.5px;padding:1px 5px;margin-left:4px;">手头有卡</span>' : ''}
+          </div>
+          <div style="font-size:11.5px;color:var(--sub);margin-top:2px;">
+            累计 ${x.totalQty} 份 · 已结/已刷 ¥${x.settledAmt}
           </div>
         </div>
-        <div style="text-align:right;">
-          ${x.unpaidAmt > 0 ? `<div style="font-weight:800;font-size:15.5px;color:#c96a00;">欠款 ¥${x.unpaidAmt} (${x.unpaidQty}份)</div>` : ''}
-          ${x.pendingCardQty > 0 ? `<div style="font-weight:700;font-size:13px;color:#005ec4;">待代刷 ${x.pendingCardQty} 份</div>` : ''}
-          ${x.unpaidAmt === 0 && x.pendingCardQty === 0 ? `<div style="font-weight:700;font-size:13px;color:#1f8b3b;">已全部结清</div>` : ''}
-        </div>
       </div>
-    `;
-  }).join('');
+      <div style="text-align:right;">
+        ${x.unpaidAmt > 0 ? `<div style="font-weight:800;font-size:15px;color:#b45309;">欠款 ¥${x.unpaidAmt} (${x.unpaidQty}份)</div>` : ''}
+        ${x.pendingCardQty > 0 ? `<div style="font-weight:700;font-size:12.5px;color:#1d4ed8;">待代刷 ${x.pendingCardQty} 份</div>` : ''}
+        ${x.unpaidAmt === 0 && x.pendingCardQty === 0 ? `<div style="font-weight:700;font-size:12.5px;color:#15803d;">已全部结清</div>` : ''}
+      </div>
+    </div>
+  `).join('');
 }
 
 function openPersonModal(memberId) {
@@ -1481,7 +1712,9 @@ function openPersonModal(memberId) {
 
   const av = getAvatarInfo(m.name);
   const modalAv = document.getElementById('modalAvatar');
-  modalAv.style.background = av.color;
+  modalAv.style.background = av.bg;
+  modalAv.style.color = av.fg;
+  modalAv.style.borderColor = av.bd;
   modalAv.textContent = av.text;
 
   const recs = state.records.filter(r => r.memberId === memberId).sort((a, b) => a.date.localeCompare(b.date));
@@ -1495,16 +1728,16 @@ function openPersonModal(memberId) {
   document.getElementById('modalPersonName').textContent = m.name;
   document.getElementById('modalCardBadge').classList.toggle('hidden', !m.hasCard);
   document.getElementById('modalPersonSummary').innerHTML =
-    `未结欠款：<b style="color:#c96a00;">¥${unpaidAmt}</b> (${unpaidQty}份) ｜ 待代刷：<b style="color:#005ec4;">${pendingCardQty}份</b> ｜ 已结清/已刷：<b style="color:#1f8b3b;">¥${settledAmt}</b>`;
+    `未结欠款：<b style="color:#b45309;">¥${unpaidAmt}</b> (${unpaidQty}份) ｜ 待代刷：<b style="color:#1d4ed8;">${pendingCardQty}份</b> ｜ 已结清/已刷：<b style="color:#15803d;">¥${settledAmt}</b>`;
 
   let btnsHtml = '';
   if (unpaidAmt > 0) {
-    btnsHtml += `<button class="btn btn-green btn-sm" onclick="settleAllForMember('${m.id}', 'unpaid')">全部欠款结清 (¥${unpaidAmt})</button>`;
+    btnsHtml += `<button type="button" class="btn btn-green btn-sm" onclick="settleAllForMember('${m.id}', 'unpaid')">全部欠款结清 (¥${unpaidAmt})</button>`;
   }
   if (pendingCardQty > 0) {
-    btnsHtml += `<button class="btn btn-blue btn-sm" onclick="settleAllForMember('${m.id}', 'pending_card')">全部标记已刷(记本) (${pendingCardQty}份)</button>`;
+    btnsHtml += `<button type="button" class="btn btn-blue btn-sm" onclick="settleAllForMember('${m.id}', 'pending_card')">全部标记已刷(记本) (${pendingCardQty}份)</button>`;
   }
-  btnsHtml += `<button class="btn btn-sm" onclick="copyPersonBill('${m.id}')">复制个人对账明细</button>`;
+  btnsHtml += `<button type="button" class="btn btn-sm" onclick="copyPersonBill('${m.id}')">复制个人对账明细</button>`;
   document.getElementById('modalActionBtns').innerHTML = btnsHtml;
   document.getElementById('modalPartialBox').classList.toggle('hidden', unpaidAmt <= 0);
 
@@ -1523,8 +1756,8 @@ function openPersonModal(memberId) {
             </div>
           </div>
           <div class="rec-right">
-            <button class="status-pill ${stInfo.cls}" onclick="toggleRecordStatus('${r.id}')">${stInfo.label}</button>
-            <button class="del-btn" onclick="deleteRecord('${r.id}')">×</button>
+            <button type="button" class="status-pill ${stInfo.cls}" onclick="toggleRecordStatus('${r.id}')">${stInfo.label}</button>
+            <button type="button" class="del-btn" onclick="deleteRecord('${r.id}')">×</button>
           </div>
         </div>
       `;
@@ -1592,7 +1825,7 @@ function settleByAmount() {
   saveState();
   refreshAll();
   openPersonModal(activeModalMemberId);
-  showToast(`已按金额核销 ¥${settledSum}` + (budget > 0 ? `（剩余 ¥${budget} 不足一顿未扣）` : ''), false);
+  showToast(`已按金额核销 ¥${settledSum}` + (budget > 0 ? `（剩余 ¥${budget} 未扣）` : ''), false);
 }
 
 function copyPersonBill(memberId) {
@@ -1637,7 +1870,7 @@ function copyAllUnpaidSummary() {
 
 function copyText(text) {
   if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(text).then(() => showToast('已复制到剪贴板，可直接粘贴发微信', false)).catch(() => fallbackCopy(text));
+    navigator.clipboard.writeText(text).then(() => showToast('已复制到剪贴板', false)).catch(() => fallbackCopy(text));
   } else {
     fallbackCopy(text);
   }
@@ -1659,27 +1892,24 @@ function renderManageMembers() {
   const list = state.members.filter(m => !kw || m.name.toLowerCase().includes(kw) || getNameInitials(m.name).includes(kw));
 
   const el = document.getElementById('manageMemberList');
-  el.innerHTML = list.map(m => {
-    const av = getAvatarInfo(m.name);
-    return `
-      <div class="ledger-row" style="cursor:default;">
-        <div style="display:flex;align-items:center;gap:9px;">
-          <div class="avatar" style="background:${av.color};">${escapeHtml(av.text)}</div>
-          <div>
-            <strong style="font-size:14.5px;">${escapeHtml(m.name)}</strong>
-            <span style="font-size:12px;color:var(--sub);margin-left:6px;">已记 ${m.count || 0} 次</span>
-          </div>
-        </div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;">
-          <button class="btn btn-sm ${m.hasCard ? 'btn-blue' : ''}" onclick="toggleMemberCard('${m.id}')">
-            ${m.hasCard ? '手头有卡(代刷)' : '设为手头有卡'}
-          </button>
-          <button class="btn btn-sm" onclick="renameMember('${m.id}')">改名</button>
-          <button class="btn btn-sm btn-danger" onclick="deleteMember('${m.id}')">删除</button>
+  el.innerHTML = list.map(m => `
+    <div class="ledger-row" style="cursor:default;">
+      <div style="display:flex;align-items:center;gap:8px;">
+        ${avatarHtml(m.name, '', m.hasCard)}
+        <div>
+          <strong style="font-size:14px;">${escapeHtml(m.name)}</strong>
+          <span style="font-size:11.5px;color:var(--sub);margin-left:6px;">已记 ${m.count || 0} 次</span>
         </div>
       </div>
-    `;
-  }).join('');
+      <div style="display:flex;gap:5px;flex-wrap:wrap;">
+        <button type="button" class="btn btn-sm ${m.hasCard ? 'btn-blue' : ''}" onclick="toggleMemberCard('${m.id}')">
+          ${m.hasCard ? '手头有卡(代刷)' : '设为手头有卡'}
+        </button>
+        <button type="button" class="btn btn-sm" onclick="renameMember('${m.id}')">改名</button>
+        <button type="button" class="btn btn-sm btn-danger" onclick="deleteMember('${m.id}')">删除</button>
+      </div>
+    </div>
+  `).join('');
 }
 
 function addSingleMember() {
@@ -1834,7 +2064,7 @@ function importJSONBackup(e) {
 }
 
 function clearAllRecordsOnly() {
-  if (!confirm('确定要清空所有订餐流水记录吗？（人员名单会保留，建议先下载备份）')) return;
+  if (!confirm('确定要清空所有订餐流水记录吗？（人员名单会保留）')) return;
   state.records = [];
   state.members.forEach(m => m.count = 0);
   saveState();
