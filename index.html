@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-title" content="职工订饭本" />
   <meta name="theme-color" content="#f4f2ee" />
   <link rel="manifest" href="./manifest.json" />
-  <title>职工订饭本 v24</title>
+  <title>职工订饭本 v25</title>
   <style>
     /* ==========================================================================
        1. 严格遵循 iPhone Duo (iOS PWA) 防下沉与视口适配规范
@@ -1045,6 +1045,135 @@
     }
 
     .empty-tip { text-align: center; padding: 28px 14px; color: var(--ink-3); font-size: 13px; }
+  
+    /* v25 极简高质感升级样式 */
+    .member-qty-badge {
+      min-width: 19px;
+      height: 19px;
+      padding: 0 5px;
+      border-radius: 9999px;
+      font-size: 11px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      line-height: 1;
+    }
+    .member-qty-badge.bf { background: var(--bf-main); color: #ffffff; }
+    .member-qty-badge.ln { background: var(--ln-main); color: #ffffff; }
+    .member-qty-badge.multi { background: var(--red); color: #ffffff; }
+
+    /* 图2: 刷卡流水极简工具栏 */
+    .voucher-clean-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .voucher-clean-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .voucher-clean-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .voucher-meta-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 8px 14px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 12px;
+      font-size: 12.5px;
+      color: var(--ink-2);
+    }
+
+    /* 图5: 个人对账台分类排版 */
+    .acct-hero {
+      background: linear-gradient(135deg, #1c1917 0%, #2c2825 100%);
+      color: #ffffff;
+      border-radius: 14px;
+      padding: 16px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .acct-hero-amt {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.6px;
+      line-height: 1.1;
+      margin-top: 3px;
+    }
+    .acct-hero-right {
+      text-align: right;
+      background: rgba(255, 255, 255, 0.09);
+      padding: 8px 12px;
+      border-radius: 10px;
+      flex-shrink: 0;
+    }
+    .acct-cat-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+    .acct-cat-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 14px;
+      background: #faf9f6;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .acct-cat-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .acct-cat-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+    }
+    .acct-cat-dot.bf { background: var(--bf-main); }
+    .acct-cat-dot.ln { background: var(--ln-main); }
+    .acct-cat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(136px, 1fr));
+      grid-auto-rows: max-content;
+      align-content: start;
+      align-items: start;
+      gap: 6px;
+      padding: 10px 12px;
+    }
+    .acct-item-pill {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 10px;
+      border-radius: 9px;
+      background: var(--bg-subtle);
+      font-size: 12.5px;
+    }
+
   </style>
 </head>
 <body>
@@ -1072,7 +1201,7 @@
             <rect x="24" y="48" width="16" height="4.5" rx="2" fill="#ffffff" />
           </svg>
         </div>
-        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v24</button>
+        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v25</button>
       </div>
 
       <nav class="rail-nav">
@@ -1109,7 +1238,7 @@
   <header class="mobile-top-bar">
     <div style="display:flex; align-items:center; gap:8px;">
       <strong style="font-size:15px;">职工订饭本</strong>
-      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v24</button>
+      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v25</button>
     </div>
     <div style="display:flex; align-items:center; gap:6px;">
       <button type="button" class="rail-status-btn" style="padding:3px 8px;" id="mobBfBtn" onclick="jumpToMeal('bf')"><span class="status-dot"></span><span>早</span></button>
@@ -1209,26 +1338,27 @@
             <div id="tallyPeopleList"></div>
           </div>
 
-          <!-- 子视图 B: 食堂卡刷卡流水（默认折叠紧凑） -->
+          <!-- 子视图 B: 食堂卡刷卡流水（极简大气折叠版） -->
           <div id="tallyVouchersPane" style="display:none;">
-            <div class="voucher-summary-bar">
-              <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+            <div class="voucher-clean-toolbar">
+              <div class="voucher-clean-left">
                 <button type="button" class="filter-pill active" id="vDateModeAll" onclick="setVoucherDateMode('all')">全部日期</button>
                 <button type="button" class="filter-pill" id="vDateModeDay" onclick="setVoucherDateMode('day')">按日筛选</button>
-                <input type="date" id="voucherDateInput" class="input num" style="width:auto; padding:4px 10px; display:none;" onchange="onVoucherDateChange(this.value)" />
-                <input type="text" id="voucherSearchInput" class="input" style="width:130px; padding:4px 10px;" placeholder="搜刷卡人…" oninput="renderVouchersView()" />
+                <input type="date" id="voucherDateInput" class="input num" style="width:auto; padding:4px 10px; display:none; background:#ffffff; border-color:var(--border);" onchange="onVoucherDateChange(this.value)" />
+                <input type="text" id="voucherSearchInput" class="input" style="width:136px; padding:4px 10px; background:#ffffff; border-color:var(--border);" placeholder="搜刷卡人…" oninput="renderVouchersView()" />
               </div>
-              <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+              <div class="voucher-clean-right">
                 <button type="button" class="btn btn-outline btn-xs" id="btnToggleAllVouchers" onclick="toggleAllVouchersExpand()">全部展开</button>
                 <button type="button" class="btn btn-dark btn-xs" onclick="openVoucherHandCopyModal()">导出流水图</button>
               </div>
-              <div class="voucher-stat-chips num">
-                <span>刷卡 <strong id="vKpiCount" style="color:var(--ink-1);">0 笔</strong></span>
-                <span style="color:var(--border-strong);">·</span>
+            </div>
+            <div class="voucher-meta-strip num">
+              <div style="display:flex; align-items:center; gap:12px;">
+                <span>共 <strong id="vKpiCount" style="color:var(--ink-1);">0 笔</strong></span>
+                <span style="color:var(--border-strong);">|</span>
                 <span>核销 <strong id="vKpiMeals" style="color:var(--ink-1);">0 份</strong></span>
-                <span style="color:var(--border-strong);">·</span>
-                <span>实刷合计 <strong id="vKpiAmount" style="color:var(--green); font-size:14.5px;">¥0</strong></span>
               </div>
+              <div>实刷合计 <strong id="vKpiAmount" style="color:var(--green); font-size:15.5px; margin-left:4px;">¥0</strong></div>
             </div>
             <div id="voucherListMount"></div>
           </div>
@@ -2033,9 +2163,9 @@ function renderWall() {
     const lQty = todayMealMap.get(m.id) || 0;
     const hCnt = showHist ? (histMap.get(m.id) || 0) : 0;
     const cls = lQty > 0 ? `logged-${selectedMeal}` : '';
-    let subHtml = '';
-    if (lQty > 0) subHtml = `<span class="member-card-sub ${selectedMeal} num">今日 ${mealShort(selectedMeal)}${lQty}</span>`;
-    else if (showHist && hCnt > 0) subHtml = `<span class="member-card-sub hist num">记过${hCnt}次</span>`;
+    const subHtml = (lQty === 0 && showHist && hCnt > 0) ? `<span class="member-card-sub hist num">记过${hCnt}次</span>` : '';
+    const badgeCls = lQty >= 2 ? 'multi' : selectedMeal;
+    const badgeHtml = lQty > 0 ? `<span class="member-qty-badge ${badgeCls} num">${lQty}</span>` : '';
 
     return `<button type="button" class="member-card ${cls}" onclick="tapMember('${m.id}')">
       ${renderAvatarHTML(m)}
@@ -2043,6 +2173,7 @@ function renderWall() {
         <span class="member-card-name" title="${esc(m.name)}">${esc(m.name)}</span>
         ${subHtml}
       </div>
+      ${badgeHtml}
     </button>`;
   }).join('');
 }
@@ -2214,10 +2345,10 @@ function buildHandCopyDataUrl(scope) {
   const totalQty = scoped.reduce((s, r) => s + r.qty, 0);
   const cardQty = scoped.filter(isCard).reduce((s, r) => s + r.qty, 0);
 
-  const W = 540, pad = 32, contentW = W - pad * 2;
-  const rowH = 38;
-  const listH = scoped.length ? scoped.length * rowH : 48;
-  const H = 122 + listH + 46;
+  const W = 560, pad = 36, contentW = W - pad * 2;
+  const rowH = 42;
+  const listH = scoped.length ? scoped.length * rowH : 54;
+  const H = 128 + listH + 56;
 
   const canvas = document.createElement('canvas');
   canvas.width = W * 2; canvas.height = H * 2;
@@ -2225,46 +2356,62 @@ function buildHandCopyDataUrl(scope) {
   ctx.scale(2, 2);
 
   const fontSans = '"PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif';
-  ctx.fillStyle = '#fcfbf8'; ctx.fillRect(0, 0, W, H);
-  ctx.fillStyle = '#1c1917'; ctx.fillRect(pad, 24, contentW, 2.5);
+  ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H);
 
-  ctx.fillStyle = '#1c1917'; ctx.font = `700 20px ${fontSans}`;
-  ctx.fillText(`职工订饭手抄单`, pad, 58);
+  // 顶部简洁留白 + 左侧日期主标题 + 右侧份数徽章
+  ctx.fillStyle = '#1c1917';
+  ctx.font = `700 22px ${fontSans}`;
+  ctx.fillText(`${mm}月${dd}日 订饭单`, pad, 50);
 
-  ctx.textAlign = 'right'; ctx.fillStyle = '#57534e'; ctx.font = `600 13.5px ${fontSans}`;
-  ctx.fillText(`${yy}.${String(mm).padStart(2,'0')}.${String(dd).padStart(2,'0')}  ${getWeekdayCN(currentDate)}`, W - pad, 57);
+  const scopeText = scope === 'all' ? '全天' : `仅${mealName(scope)}`;
+  ctx.fillStyle = '#8c857d';
+  ctx.font = `500 12.5px ${fontSans}`;
+  ctx.fillText(`${yy}年 · ${getWeekdayCN(currentDate)} · ${scopeText}${cardQty > 0 ? ` · 含留卡 ${cardQty} 份` : ''}`, pad, 74);
+
+  // 右上角极简汇总胶囊
+  const pillText = `${scoped.length}人 · ${totalQty}份`;
+  ctx.font = `700 13px ${fontSans}`;
+  const pillW = Math.max(88, ctx.measureText(pillText).width + 26);
+  drawRoundRect(ctx, W - pad - pillW, 30, pillW, 32, 16);
+  ctx.fillStyle = '#f4f2ee'; ctx.fill();
+  ctx.fillStyle = '#1c1917';
+  ctx.textAlign = 'center';
+  ctx.fillText(pillText, W - pad - pillW / 2, 51);
   ctx.textAlign = 'left';
 
-  const scopeText = scope === 'all' ? '全天明细' : `仅${mealName(scope)}`;
-  ctx.fillStyle = '#8c857d'; ctx.font = `500 12.5px ${fontSans}`;
-  ctx.fillText(`${scopeText} · 共 ${scoped.length} 人 ${totalQty} 份${cardQty > 0 ? `（含留卡 ${cardQty} 份）` : ''}`, pad, 82);
-
-  ctx.fillStyle = '#1c1917'; ctx.fillRect(pad, 96, contentW, 1);
-  ctx.fillStyle = '#e2dfd8'; ctx.fillRect(pad, 99, contentW, 1);
+  // 轻柔分隔线
+  ctx.fillStyle = '#ece9e2';
+  ctx.fillRect(pad, 96, contentW, 1);
 
   let curY = 108;
   if (!scoped.length) {
-    ctx.fillStyle = '#8c857d'; ctx.font = `400 13.5px ${fontSans}`;
-    ctx.fillText('当日暂无订餐记录', pad, curY + 26);
+    ctx.fillStyle = '#a8a29e';
+    ctx.font = `400 14px ${fontSans}`;
+    ctx.fillText('当日暂无订餐记录', pad, curY + 28);
   } else {
     scoped.forEach((r, idx) => {
       const m = getMember(r.memberId) || { name: '未知', cardHeld: false };
-      const midY = curY + 24;
-      if (idx > 0) { ctx.fillStyle = '#ece9e2'; ctx.fillRect(pad, curY, contentW, 1); }
+      const midY = curY + 26;
 
-      ctx.fillStyle = '#a8a29e'; ctx.font = `600 12.5px ${fontSans}`;
+      if (idx > 0) {
+        ctx.fillStyle = '#f2f0ec';
+        ctx.fillRect(pad, curY, contentW, 1);
+      }
+
+      ctx.fillStyle = '#a8a29e';
+      ctx.font = `600 12.5px ${fontSans}`;
       ctx.fillText(String(idx + 1).padStart(2, '0'), pad, midY);
 
-      ctx.fillStyle = '#1c1917'; ctx.font = `600 15px ${fontSans}`;
-      ctx.fillText(m.name, pad + 30, midY);
+      ctx.fillStyle = '#1c1917';
+      ctx.font = `600 15.5px ${fontSans}`;
+      ctx.fillText(m.name, pad + 32, midY);
 
       if (m.cardHeld) {
         const nameW = ctx.measureText(m.name).width;
-        const badgeX = pad + 30 + nameW + 8;
-        const badgeY = midY - 13;
+        const badgeX = pad + 32 + nameW + 8;
+        const badgeY = midY - 13.5;
         drawRoundRect(ctx, badgeX, badgeY, 34, 18, 9);
         ctx.fillStyle = '#e6f4fa'; ctx.fill();
-        ctx.strokeStyle = '#bae0f2'; ctx.lineWidth = 0.8; ctx.stroke();
         ctx.fillStyle = '#0369a1'; ctx.font = `700 10.5px ${fontSans}`;
         ctx.textAlign = 'center'; ctx.fillText('有卡', badgeX + 17, midY - 0.5); ctx.textAlign = 'left';
       }
@@ -2272,20 +2419,25 @@ function buildHandCopyDataUrl(scope) {
       const mTxt = mealName(r.meal);
       const rightLabel = r.qty > 1 ? `${r.price}×${r.qty}  ${mTxt}` : `${r.price}  ${mTxt}`;
       ctx.textAlign = 'right';
-      ctx.fillStyle = r.qty > 1 ? '#be123c' : '#44403c';
-      ctx.font = r.qty > 1 ? `700 14.5px ${fontSans}` : `600 14px ${fontSans}`;
+      ctx.fillStyle = r.qty > 1 ? '#be123c' : '#57534e';
+      ctx.font = r.qty > 1 ? `700 15px ${fontSans}` : `600 14.5px ${fontSans}`;
       ctx.fillText(rightLabel, pad + contentW, midY);
       ctx.textAlign = 'left';
       curY += rowH;
     });
   }
 
-  const footY = H - 32;
-  ctx.fillStyle = '#e2dfd8'; ctx.fillRect(pad, footY - 12, contentW, 1);
-  ctx.fillStyle = '#8c857d'; ctx.font = `500 11.5px ${fontSans}`;
-  ctx.fillText(`职工订饭本 · 核对联`, pad, footY + 6);
-  ctx.textAlign = 'right'; ctx.fillStyle = '#1c1917'; ctx.font = `700 12.5px ${fontSans}`;
-  ctx.fillText(`合计 ${totalQty} 份`, W - pad, footY + 6);
+  // 极简底部留白收口
+  const footY = H - 24;
+  ctx.fillStyle = '#ece9e2';
+  ctx.fillRect(pad, footY - 22, contentW, 1);
+  ctx.fillStyle = '#a8a29e';
+  ctx.font = `500 11.5px ${fontSans}`;
+  ctx.fillText('职工订饭本', pad, footY);
+  ctx.textAlign = 'right';
+  ctx.fillStyle = '#57534e';
+  ctx.font = `600 12px ${fontSans}`;
+  ctx.fillText(`共 ${totalQty} 份`, W - pad, footY);
   ctx.textAlign = 'left';
 
   return canvas.toDataURL('image/png');
@@ -2617,48 +2769,70 @@ function renderMemberAccountModal() {
   const lastV = getMemberLastVoucher(m.id);
   const mealTotal = roundMoney(unpaid.reduce((s, r) => s + recAmt(r), 0));
   const totalQty = unpaid.reduce((s, r) => s + r.qty, 0);
-  const lastSwipeStr = lastV ? `${lastV.date} · ¥${lastV.actualPaid}` : '暂无刷卡记录';
+  const lastSwipeDate = lastV ? lastV.date.slice(5) : '暂无';
+  const lastSwipeAmt = lastV ? `¥${lastV.actualPaid}` : '—';
 
   let contentHtml = '';
+  let footHtml = '';
+
   if (detailTab === 'unpaid') {
-    contentHtml = `
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px;">
-        <div style="background:var(--bg-subtle); border-radius:12px; padding:10px 12px;">
-          <div style="font-size:11.5px; color:var(--ink-3);">上次刷卡</div>
-          <div class="num" style="font-size:14.5px; font-weight:700; margin-top:3px;">${lastSwipeStr}</div>
+    const bfRecs = unpaid.filter(r => r.meal === 'bf');
+    const lnRecs = unpaid.filter(r => r.meal === 'ln');
+    const bfQty = bfRecs.reduce((s, r) => s + r.qty, 0);
+    const bfAmt = roundMoney(bfRecs.reduce((s, r) => s + recAmt(r), 0));
+    const lnQty = lnRecs.reduce((s, r) => s + r.qty, 0);
+    const lnAmt = roundMoney(lnRecs.reduce((s, r) => s + recAmt(r), 0));
+
+    const renderCatBlock = (title, type, recs, qty, amt) => {
+      if (!recs.length) return '';
+      return `
+        <div class="acct-cat-card">
+          <div class="acct-cat-head">
+            <span class="acct-cat-tag"><span class="acct-cat-dot ${type}"></span><span>${title}</span></span>
+            <span class="num" style="font-size:12.5px; color:var(--ink-2);">${qty} 份 · <strong style="color:var(--ink-1);">¥${amt}</strong></span>
+          </div>
+          <div class="acct-cat-grid">
+            ${recs.map(r => `
+              <div class="acct-item-pill num">
+                <span style="color:var(--ink-2); font-weight:500;">${padDotDate(r.date)}${r.qty > 1 ? ` <strong style="color:var(--red);">×${r.qty}</strong>` : ''}</span>
+                <strong style="color:var(--ink-1);">¥${recAmt(r)}</strong>
+              </div>
+            `).join('')}
+          </div>
         </div>
-        <div style="background:var(--debt-bg); border:1px solid var(--debt-bd); border-radius:12px; padding:10px 12px;">
-          <div style="font-size:11.5px; color:var(--ink-2);" class="num">本次应刷金额（共 ${totalQty} 份）</div>
-          <div class="num" style="font-size:22px; font-weight:800; color:var(--debt); line-height:1.15; margin-top:2px;">¥${mealTotal}</div>
+      `;
+    };
+
+    contentHtml = `
+      <div class="acct-hero">
+        <div>
+          <div style="font-size:11.5px; color:rgba(255,255,255,0.65);">本次应刷金额 · 共 ${totalQty} 份</div>
+          <div class="acct-hero-amt num">¥${mealTotal}</div>
+        </div>
+        <div class="acct-hero-right num">
+          <div style="font-size:10.5px; color:rgba(255,255,255,0.6);">上次刷卡</div>
+          <div style="font-size:13.5px; font-weight:700; margin-top:2px;">${lastSwipeDate} · ${lastSwipeAmt}</div>
         </div>
       </div>
-      ${unpaid.length ? `
-        <div style="border:1px solid var(--border); border-radius:10px; max-height:240px; overflow-y:auto; margin-bottom:14px;">
-          ${unpaid.map(r => `
-            <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 12px; border-bottom:1px solid var(--border);">
-              <div>
-                <span class="num" style="font-weight:600; font-size:13px;">${r.date}</span>
-                <span style="font-size:12.5px; color:var(--ink-2); margin-left:8px;">${mealName(r.meal)} ×${r.qty}</span>
-              </div>
-              <strong class="num" style="font-size:13.5px;">¥${recAmt(r)}</strong>
-            </div>
-          `).join('')}
-        </div>
-        <button type="button" class="btn btn-green" style="width:100%; min-height:42px; font-size:15px;" onclick="requestConfirmFullSettlement('${m.id}')">
-          ✓ 确认刷卡 ¥${mealTotal}
-        </button>
-      ` : `<div class="empty-tip">当前没有未结餐费</div>`}
+      ${unpaid.length
+        ? renderCatBlock('早餐明细', 'bf', bfRecs, bfQty, bfAmt) + renderCatBlock('午餐明细', 'ln', lnRecs, lnQty, lnAmt)
+        : `<div class="empty-tip">当前没有未结餐费</div>`
+      }
     `;
+
+    if (unpaid.length) {
+      footHtml = `<button type="button" class="btn btn-green" style="width:100%; min-height:42px; font-size:15px;" onclick="requestConfirmFullSettlement('${m.id}')">✓ 确认刷卡 ¥${mealTotal}</button>`;
+    }
   } else {
     const histSum = roundMoney(myVouchers.reduce((s, v) => s + Number(v.actualPaid || 0), 0));
     contentHtml = myVouchers.length
-      ? `<div style="font-size:12px; color:var(--ink-2); margin-bottom:8px;" class="num">共 ${myVouchers.length} 笔刷卡 · 累计实刷 <strong style="color:var(--green);">¥${histSum}</strong>（点击单条可展开明细）</div>
+      ? `<div style="font-size:12px; color:var(--ink-2); margin-bottom:10px;" class="num">共 ${myVouchers.length} 笔刷卡 · 累计实刷 <strong style="color:var(--green);">¥${histSum}</strong>（点击单条可展开明细）</div>
          <div class="voucher-accordion-list">${myVouchers.map(v => renderCollapsibleVoucherItemHTML(v, false, false)).join('')}</div>`
       : `<div class="empty-tip">暂无历史刷卡记录</div>`;
   }
 
   const body = `
-    <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+    <div style="margin-bottom:12px;">
       <div class="seg-bar">
         <button type="button" class="seg-btn ${detailTab === 'unpaid' ? 'active' : ''}" onclick="openMemberAccountModal('${m.id}', 'unpaid')">未结明细 &amp; 核销</button>
         <button type="button" class="seg-btn ${detailTab === 'vouchers' ? 'active' : ''}" onclick="openMemberAccountModal('${m.id}', 'vouchers')">刷卡记录 (${myVouchers.length})</button>
@@ -2667,7 +2841,7 @@ function renderMemberAccountModal() {
     ${contentHtml}
   `;
 
-  openModal(`${m.name} · 个人对账台`, body, `<button type="button" class="btn btn-subtle btn-sm" onclick="closeModal()">关闭</button>`);
+  openModal(`${m.name} · 个人对账台`, body, footHtml);
 }
 
 function requestConfirmFullSettlement(memberId) {
@@ -2990,115 +3164,104 @@ function openVoucherHandCopyModal() {
   const sumQty = list.reduce((s, v) => s + (v.itemsSnapshot || []).reduce((a, it) => a + (Number(it.qty) || 1), 0), 0);
 
   const fontSans = '"PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif';
-  const W = 760, pad = 32, cw = W - pad * 2;
-  const colIdxW = 42, colNameW = 104, colTimeW = 106, colAmtW = 86;
+  const W = 760, pad = 36, cw = W - pad * 2;
+  const colIdxW = 42, colNameW = 104, colTimeW = 108, colAmtW = 86;
   const colDetW = cw - colIdxW - colNameW - colTimeW - colAmtW;
 
   const measureCanvas = document.createElement('canvas');
   const mCtx = measureCanvas.getContext('2d');
-  mCtx.font = `400 12px ${fontSans}`;
+  mCtx.font = `400 12.5px ${fontSans}`;
 
   const prepared = list.map(v => {
     const det = (v.itemsSnapshot || []).map(it =>
-      `${padDotDate(it.date)}${mealShort(normalizeMeal(it.meal))}${it.qty > 1 ? `×${it.qty}` : ''}(¥${it.amt})`
-    ).join(' · ');
+      `${padDotDate(it.date)}${mealShort(normalizeMeal(it.meal))}${it.qty > 1 ? `×${it.qty}` : ''} ¥${it.amt}`
+    ).join('  ·  ');
     const lines = wrapCanvasText(mCtx, det || '无明细', colDetW - 18);
-    const rh = Math.max(40, lines.length * 18 + 18);
+    const rh = Math.max(44, lines.length * 19 + 20);
     return { v, lines, rh };
   });
 
-  const tableBodyH = prepared.length ? prepared.reduce((s, p) => s + p.rh, 0) : 48;
-  const H = 152 + 32 + tableBodyH + 46 + 34;
+  const tableBodyH = prepared.length ? prepared.reduce((s, p) => s + p.rh, 0) : 52;
+  const H = 136 + 34 + tableBodyH + 54 + 28;
 
   const canvas = document.createElement('canvas');
   canvas.width = W * 2; canvas.height = H * 2;
   const ctx = canvas.getContext('2d');
   ctx.scale(2, 2);
 
-  ctx.fillStyle = '#fcfbf8'; ctx.fillRect(0, 0, W, H);
-  ctx.fillStyle = '#1c1917'; ctx.fillRect(pad, 24, cw, 2.5);
+  // 纯净白底 + 现代留白层次
+  ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H);
 
-  ctx.fillStyle = '#1c1917'; ctx.font = `700 20px ${fontSans}`;
-  ctx.fillText('职工食堂卡 · 刷卡核销流水单', pad, 56);
+  ctx.fillStyle = '#1c1917'; ctx.font = `700 22px ${fontSans}`;
+  ctx.fillText('食堂卡刷卡核销流水', pad, 50);
 
-  const scopeDesc = voucherDateMode === 'all' ? '统计范围：全部有效刷卡记录' : `统计日期：${targetDate} (${getWeekdayCN(targetDate)})`;
+  const scopeDesc = voucherDateMode === 'all' ? '全部有效记录' : `${targetDate} ${getWeekdayCN(targetDate)}`;
   ctx.fillStyle = '#8c857d'; ctx.font = `500 12.5px ${fontSans}`;
-  ctx.fillText(scopeDesc, pad, 78);
+  ctx.fillText(`${scopeDesc}  ·  ${list.length} 笔  ·  共 ${sumQty} 份`, pad, 74);
 
+  // 右上角大气金额展示
   ctx.textAlign = 'right';
-  ctx.fillStyle = '#8c857d'; ctx.font = `500 11px ${fontSans}`; ctx.fillText('实刷总额', W - pad, 46);
-  ctx.fillStyle = '#15803d'; ctx.font = `700 24px ${fontSans}`; ctx.fillText(`¥${sumPaid}`, W - pad, 74);
+  ctx.fillStyle = '#8c857d'; ctx.font = `500 11.5px ${fontSans}`; ctx.fillText('实刷总额', W - pad, 42);
+  ctx.fillStyle = '#15803d'; ctx.font = `800 26px ${fontSans}`; ctx.fillText(`¥${sumPaid}`, W - pad, 72);
   ctx.textAlign = 'left';
 
-  drawRoundRect(ctx, pad, 94, cw, 38, 9);
-  ctx.fillStyle = '#ffffff'; ctx.fill();
-  ctx.strokeStyle = '#e5e2db'; ctx.lineWidth = 1; ctx.stroke();
-
-  ctx.fillStyle = '#57534e'; ctx.font = `500 12.5px ${fontSans}`;
-  ctx.fillText(`有效笔数：${list.length} 笔`, pad + 16, 118);
-  ctx.fillText(`核销餐份：${sumQty} 份`, pad + 170, 118);
-  ctx.textAlign = 'right'; ctx.fillStyle = '#1c1917'; ctx.font = `600 12.5px ${fontSans}`;
-  ctx.fillText(`食堂卡核销明细表`, W - pad - 16, 118); ctx.textAlign = 'left';
-
-  let y = 148;
-  ctx.fillStyle = '#f2f0ec'; ctx.fillRect(pad, y, cw, 32);
-  ctx.fillStyle = '#1c1917'; ctx.fillRect(pad, y, cw, 1);
-  ctx.fillStyle = '#57534e'; ctx.font = `700 12px ${fontSans}`;
-  ctx.textAlign = 'center'; ctx.fillText('序号', pad + colIdxW / 2, y + 20);
-  ctx.textAlign = 'left'; ctx.fillText('刷卡人', pad + colIdxW + 8, y + 20);
-  ctx.fillText('刷卡时间', pad + colIdxW + colNameW + 6, y + 20);
-  ctx.fillText('核销订餐明细', pad + colIdxW + colNameW + colTimeW + 8, y + 20);
-  ctx.textAlign = 'right'; ctx.fillText('实刷金额', W - pad - 10, y + 20);
+  // 圆角柔和表头
+  let y = 104;
+  drawRoundRect(ctx, pad, y, cw, 34, 8);
+  ctx.fillStyle = '#f4f2ee'; ctx.fill();
+  ctx.fillStyle = '#57534e'; ctx.font = `600 12px ${fontSans}`;
+  ctx.textAlign = 'center'; ctx.fillText('序号', pad + colIdxW / 2, y + 21);
+  ctx.textAlign = 'left'; ctx.fillText('刷卡人', pad + colIdxW + 8, y + 21);
+  ctx.fillText('刷卡时间', pad + colIdxW + colNameW + 6, y + 21);
+  ctx.fillText('核销订餐明细', pad + colIdxW + colNameW + colTimeW + 8, y + 21);
+  ctx.textAlign = 'right'; ctx.fillText('实刷金额', W - pad - 12, y + 21);
   ctx.textAlign = 'left';
-  y += 32;
+  y += 38;
 
   if (!prepared.length) {
-    ctx.fillStyle = '#8c857d'; ctx.font = `400 13px ${fontSans}`; ctx.textAlign = 'center';
-    ctx.fillText('当前暂无有效刷卡记录', W / 2, y + 28); ctx.textAlign = 'left';
-    y += 48;
+    ctx.fillStyle = '#a8a29e'; ctx.font = `400 13.5px ${fontSans}`; ctx.textAlign = 'center';
+    ctx.fillText('当前暂无有效刷卡记录', W / 2, y + 30); ctx.textAlign = 'left';
+    y += 52;
   } else {
     prepared.forEach(({ v, lines, rh }, idx) => {
-      if (idx % 2 === 1) { ctx.fillStyle = '#f7f5f0'; ctx.fillRect(pad, y, cw, rh); }
-      ctx.fillStyle = '#e8e5de'; ctx.fillRect(pad, y + rh - 1, cw, 1);
+      if (idx > 0) { ctx.fillStyle = '#f2f0ec'; ctx.fillRect(pad, y, cw, 1); }
 
       const midY = y + rh / 2 + 4;
       ctx.textAlign = 'center'; ctx.fillStyle = '#a8a29e'; ctx.font = `600 12px ${fontSans}`;
       ctx.fillText(String(idx + 1).padStart(2, '0'), pad + colIdxW / 2, midY);
 
-      ctx.textAlign = 'left'; ctx.fillStyle = '#1c1917'; ctx.font = `700 13.5px ${fontSans}`;
+      ctx.textAlign = 'left'; ctx.fillStyle = '#1c1917'; ctx.font = `700 14px ${fontSans}`;
       const sn = v.memberName.length > 6 ? v.memberName.slice(0, 6) + '…' : v.memberName;
       ctx.fillText(sn, pad + colIdxW + 8, midY);
 
-      ctx.fillStyle = '#57534e'; ctx.font = `500 12px ${fontSans}`;
+      ctx.fillStyle = '#8c857d'; ctx.font = `500 12px ${fontSans}`;
       ctx.fillText(`${v.date.slice(5)} ${v.time}`, pad + colIdxW + colNameW + 6, midY);
 
-      ctx.fillStyle = '#44403c'; ctx.font = `400 12px ${fontSans}`;
-      const startTextY = y + (rh - (lines.length - 1) * 18) / 2 + 4;
-      lines.forEach((ln, li) => ctx.fillText(ln, pad + colIdxW + colNameW + colTimeW + 8, startTextY + li * 18));
+      ctx.fillStyle = '#57534e'; ctx.font = `400 12.5px ${fontSans}`;
+      const startTextY = y + (rh - (lines.length - 1) * 19) / 2 + 4;
+      lines.forEach((ln, li) => ctx.fillText(ln, pad + colIdxW + colNameW + colTimeW + 8, startTextY + li * 19));
 
-      ctx.textAlign = 'right'; ctx.fillStyle = '#15803d'; ctx.font = `700 14px ${fontSans}`;
-      ctx.fillText(`¥${v.actualPaid}`, W - pad - 10, midY);
+      ctx.textAlign = 'right'; ctx.fillStyle = '#15803d'; ctx.font = `700 15px ${fontSans}`;
+      ctx.fillText(`¥${v.actualPaid}`, W - pad - 12, midY);
       ctx.textAlign = 'left';
       y += rh;
     });
   }
 
-  y += 10;
-  drawRoundRect(ctx, pad, y, cw, 36, 8);
-  ctx.fillStyle = '#edf8f1'; ctx.fill();
-  ctx.fillStyle = '#15803d'; ctx.font = `700 13px ${fontSans}`;
-  ctx.fillText(`合计：共 ${list.length} 笔有效刷卡 · 核销 ${sumQty} 份`, pad + 14, y + 23);
-  ctx.textAlign = 'right'; ctx.font = `700 15.5px ${fontSans}`;
-  ctx.fillText(`¥${sumPaid}`, W - pad - 14, y + 23);
+  // 底部简洁收口
+  y += 12;
+  ctx.fillStyle = '#ece9e2'; ctx.fillRect(pad, y, cw, 1);
+  y += 28;
+  ctx.fillStyle = '#a8a29e'; ctx.font = `500 11.5px ${fontSans}`;
+  ctx.fillText(`职工订饭本 · 生成于 ${todayStr()} ${nowTimeStr()}`, pad, y);
+  ctx.textAlign = 'right'; ctx.fillStyle = '#1c1917'; ctx.font = `700 13.5px ${fontSans}`;
+  ctx.fillText(`合计 ${list.length} 笔 · ${sumQty} 份 · ¥${sumPaid}`, W - pad, y);
   ctx.textAlign = 'left';
-
-  ctx.fillStyle = '#a8a29e'; ctx.font = `400 11px ${fontSans}`;
-  ctx.fillText(`生成时间：${todayStr()} ${nowTimeStr()}`, pad, H - 14);
 
   const url = canvas.toDataURL('image/png');
   openModal('刷卡核销流水单',
     `<div style="background:var(--bg-subtle); padding:10px; border-radius:12px;">
-      <img src="${url}" alt="刷卡核销流水单" style="max-width:100%; border-radius:8px; display:block; margin:0 auto; box-shadow:0 2px 10px rgba(28,25,23,0.06);" />
+      <img src="${url}" alt="刷卡核销流水单" style="max-width:100%; border-radius:8px; display:block; margin:0 auto; box-shadow:0 2px 12px rgba(28,25,23,0.06);" />
     </div>`,
     `<button type="button" class="btn btn-subtle btn-sm" onclick="closeModal()">关闭</button>
      <a class="btn btn-dark btn-sm" href="${url}" download="刷卡核销流水单_${targetDate}.png" style="text-decoration:none;">保存图片</a>`,
