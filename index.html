@@ -8,22 +8,20 @@
   <meta name="apple-mobile-web-app-title" content="职工订饭本" />
   <meta name="theme-color" content="#f4f2ee" />
   <link rel="manifest" href="./manifest.json" />
-  <title>职工订饭本 v22</title>
+  <title>职工订饭本 v23</title>
   <style>
     /* ==========================================================================
-       1. iPhone Duo (iOS PWA) 防下沉与视口规范 + 温润纸墨设计系统
+       1. 严格遵循 iPhone Duo (iOS PWA) 防下沉与视口适配规范
        ========================================================================== */
     :root {
       --safe-top: env(safe-area-inset-top, 0px);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
-      --safe-left: env(safe-area-inset-left, 0px);
-      --safe-right: env(safe-area-inset-right, 0px);
 
       --bg-app: #f4f2ee;
       --bg-rail: #ebe8e1;
       --bg-card: #ffffff;
-      --bg-subtle: #f2f0ec;
-      --bg-hover: #e9e6df;
+      --bg-subtle: #f3f1ec;
+      --bg-hover: #eae7e0;
 
       --ink-1: #1c1917;
       --ink-2: #57534e;
@@ -35,7 +33,7 @@
       --bf-bg: #fef7e6;
       --bf-bd: #f3d79e;
 
-      --ln-main: #1e40af;
+      --ln-main: #1d4ed8;
       --ln-bg: #eef2fa;
       --ln-bd: #c7d5f2;
 
@@ -68,22 +66,7 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    html {
-      margin: 0;
-      padding: 0;
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      overscroll-behavior: none;
-      background: var(--bg-app);
-    }
-
-    body {
-      position: fixed;
-      top: 0;
-      right: 0;
-      bottom: 0;
-      left: 0;
+    html, body {
       margin: 0;
       padding: 0;
       width: 100%;
@@ -111,7 +94,7 @@
       font-variant-numeric: tabular-nums;
     }
 
-    /* 主应用外壳：严格贴死物理四边，内部 safe-area 避开系统状态栏 */
+    /* 应用主外壳：严格按规范贴死物理四边，内部 safe-area 避开状态栏 */
     #app {
       position: fixed;
       top: 0;
@@ -124,11 +107,11 @@
       overflow: hidden;
       overscroll-behavior: none;
       padding-top: var(--safe-top);
-      padding-left: var(--safe-left);
-      padding-right: var(--safe-right);
+      padding-left: env(safe-area-inset-left, 0px);
+      padding-right: env(safe-area-inset-right, 0px);
     }
 
-    /* 独立 PWA 模式强制 100vh，防止 black-translucent 产生底部留缝 */
+    /* 独立 PWA 模式下必须配合 100vh，防止 black-translucent 产生底部留缝 */
     @media (display-mode: standalone), (display-mode: fullscreen) {
       html, body, #app { height: 100vh; }
     }
@@ -139,7 +122,7 @@
     }
 
     /* ==========================================================================
-       2. 极简窄版左侧栏（62px：图标 + 2字，释放中间选名与右栏空间）
+       2. 极简窄版左侧栏（62px：图标 + 2字）
        ========================================================================== */
     .side-rail {
       width: 62px;
@@ -221,9 +204,7 @@
       line-height: 1.1;
       transition: background-color 0.14s ease, color 0.14s ease;
     }
-    .rail-btn svg, .rail-btn span {
-      pointer-events: none;
-    }
+    .rail-btn svg, .rail-btn span { pointer-events: none; }
     .rail-btn:hover { background: rgba(255, 255, 255, 0.55); color: var(--ink-1); }
     .rail-btn.active {
       background: #ffffff;
@@ -258,21 +239,10 @@
       font-family: inherit;
     }
     .rail-status-btn span { pointer-events: none; }
-    .rail-status-btn.ok {
-      background: var(--green-bg);
-      border-color: var(--green-bd);
-      color: var(--green);
-    }
-    .status-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: var(--ink-3);
-      flex-shrink: 0;
-    }
+    .rail-status-btn.ok { background: var(--green-bg); border-color: var(--green-bd); color: var(--green); }
+    .status-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ink-3); flex-shrink: 0; }
     .rail-status-btn.ok .status-dot { background: var(--green); }
 
-    /* 外屏窄屏 (< 540px)：顶栏 + 底栏 */
     .mobile-top-bar { display: none; }
     .bottom-nav { display: none; }
 
@@ -375,7 +345,6 @@
     .btn-green { background: var(--green); color: #ffffff; }
     .btn-amber { background: var(--bf-main); color: #ffffff; }
     .btn-blue { background: var(--ln-main); color: #ffffff; }
-    .btn-debt { background: var(--debt); color: #ffffff; }
     .btn-red-soft { background: var(--red-bg); color: var(--red); border-color: var(--red-bd); }
 
     .btn-sm { min-height: 32px; padding: 0 11px; font-size: 12.5px; border-radius: 8px; }
@@ -396,10 +365,10 @@
     }
     .textarea { min-height: 100px; resize: vertical; }
 
-    .pill-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .pill-row { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
 
     .filter-pill {
-      border: 1px solid transparent;
+      border: none;
       background: transparent;
       color: var(--ink-2);
       padding: 4px 10px;
@@ -424,7 +393,7 @@
       border: none;
       background: transparent;
       color: var(--ink-2);
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 600;
       padding: 5px 14px;
       border-radius: 8px;
@@ -438,34 +407,10 @@
       box-shadow: 0 1px 3px rgba(28, 25, 23, 0.08);
     }
 
-    .ios-switch {
-      position: relative;
-      display: inline-block;
-      width: 42px;
-      height: 24px;
-      flex-shrink: 0;
-    }
+    .ios-switch { position: relative; display: inline-block; width: 42px; height: 24px; flex-shrink: 0; }
     .ios-switch input { opacity: 0; width: 0; height: 0; }
-    .ios-slider {
-      position: absolute;
-      inset: 0;
-      background: #d6d3cd;
-      border-radius: 24px;
-      cursor: pointer;
-      transition: background 0.18s ease;
-    }
-    .ios-slider::before {
-      content: "";
-      position: absolute;
-      width: 20px;
-      height: 20px;
-      left: 2px;
-      top: 2px;
-      background: #ffffff;
-      border-radius: 50%;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
-      transition: transform 0.18s ease;
-    }
+    .ios-slider { position: absolute; inset: 0; background: #d6d3cd; border-radius: 24px; cursor: pointer; transition: background 0.18s ease; }
+    .ios-slider::before { content: ""; position: absolute; width: 20px; height: 20px; left: 2px; top: 2px; background: #ffffff; border-radius: 50%; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18); transition: transform 0.18s ease; }
     .ios-switch input:checked + .ios-slider { background: var(--sky); }
     .ios-switch input:checked + .ios-slider::before { transform: translateX(18px); }
 
@@ -474,9 +419,9 @@
        ========================================================================== */
     .avatar-box {
       position: relative;
-      width: 25px;
-      height: 25px;
-      border-radius: 7px;
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -518,7 +463,7 @@
     }
 
     /* ==========================================================================
-       5. TAB 1: 记一笔（单排合并工具栏：早午切换 + 全部/挂账/有卡 + 搜索框）
+       5. TAB 1: 记一笔（单排合并工具栏）
        ========================================================================== */
     .date-bar {
       flex-shrink: 0;
@@ -530,11 +475,7 @@
       gap: 8px;
     }
 
-    .date-controls {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-    }
+    .date-controls { display: flex; align-items: center; gap: 5px; }
 
     .date-nav-btn {
       width: 28px;
@@ -562,22 +503,9 @@
       color: var(--ink-1);
       cursor: pointer;
     }
-    .date-trigger input[type="date"] {
-      position: absolute;
-      inset: 0;
-      opacity: 0;
-      width: 100%;
-      height: 100%;
-      cursor: pointer;
-    }
+    .date-trigger input[type="date"] { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; }
 
-    .date-stats {
-      font-size: 12.5px;
-      color: var(--ink-2);
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
+    .date-stats { font-size: 12.5px; color: var(--ink-2); display: flex; align-items: center; gap: 8px; }
 
     .entry-layout {
       flex: 1;
@@ -589,14 +517,8 @@
       overflow: hidden;
     }
 
-    .entry-col {
-      display: flex;
-      flex-direction: column;
-      min-height: 0;
-      overflow: hidden;
-    }
+    .entry-col { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
 
-    /* 单排工具栏：早午切换 + 全部/挂账/有卡 + 紧凑搜索框 */
     .entry-unified-bar {
       display: flex;
       align-items: center;
@@ -631,26 +553,11 @@
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      transition: all 0.14s ease;
     }
     .meal-btn svg, .meal-btn span { pointer-events: none; }
-    .meal-btn.active-bf {
-      background: #ffffff;
-      color: var(--bf-main);
-      box-shadow: 0 1px 3px rgba(28, 25, 23, 0.08);
-      font-weight: 700;
-    }
-    .meal-btn.active-ln {
-      background: #ffffff;
-      color: var(--ln-main);
-      box-shadow: 0 1px 3px rgba(28, 25, 23, 0.08);
-      font-weight: 700;
-    }
-    .meal-price-tag {
-      font-size: 11px;
-      opacity: 0.78;
-      font-weight: 600;
-    }
+    .meal-btn.active-bf { background: #ffffff; color: var(--bf-main); box-shadow: 0 1px 3px rgba(28, 25, 23, 0.08); font-weight: 700; }
+    .meal-btn.active-ln { background: #ffffff; color: var(--ln-main); box-shadow: 0 1px 3px rgba(28, 25, 23, 0.08); font-weight: 700; }
+    .meal-price-tag { font-size: 11px; opacity: 0.78; font-weight: 600; }
 
     .inline-filter-group {
       display: inline-flex;
@@ -675,20 +582,9 @@
       font-family: inherit;
       white-space: nowrap;
     }
-    .filter-pill-xs.active {
-      background: #ffffff;
-      color: var(--ink-1);
-      box-shadow: 0 1px 2px rgba(28, 25, 23, 0.08);
-      font-weight: 700;
-    }
+    .filter-pill-xs.active { background: #ffffff; color: var(--ink-1); box-shadow: 0 1px 2px rgba(28, 25, 23, 0.08); font-weight: 700; }
 
-    .mini-search-wrap {
-      flex: 1;
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      min-width: 110px;
-    }
+    .mini-search-wrap { flex: 1; display: flex; align-items: center; gap: 5px; min-width: 110px; }
 
     .mini-search-input {
       width: 100%;
@@ -700,12 +596,7 @@
       color: var(--ink-1);
       font-size: 16px;
     }
-    .mini-search-input:focus {
-      outline: none;
-      background: #ffffff;
-      border-color: var(--border-strong);
-      box-shadow: 0 0 0 3px rgba(28, 25, 23, 0.05);
-    }
+    .mini-search-input:focus { outline: none; background: #ffffff; border-color: var(--border-strong); }
 
     .alpha-strip {
       display: flex;
@@ -739,12 +630,7 @@
     }
     .alpha-btn.active { background: var(--ink-1); color: #ffffff; }
 
-    .scroll-y {
-      flex: 1;
-      min-height: 0;
-      overflow-y: auto;
-      -webkit-overflow-scrolling: touch;
-    }
+    .scroll-y { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; }
 
     /* 防切后台卡片拉高 CSS Grid 规范 */
     .name-grid {
@@ -772,265 +658,160 @@
       cursor: pointer;
       text-align: left;
       font-family: inherit;
-      transition: transform 0.1s ease, border-color 0.12s ease, background-color 0.12s ease;
     }
     .member-card:active { transform: scale(0.96); }
-    .member-card:hover { border-color: var(--border-strong); background: #fbfaf8; }
     .member-card.logged-bf { border-color: var(--bf-bd); background: var(--bf-bg); }
     .member-card.logged-ln { border-color: var(--ln-bd); background: var(--ln-bg); }
 
-    .member-card-info {
-      min-width: 0;
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-    }
-
-    .member-card-name {
-      font-size: 12.5px;
-      font-weight: 600;
-      color: var(--ink-1);
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      line-height: 1.25;
-    }
-
-    .member-card-sub {
-      font-size: 10px;
-      font-weight: 700;
-      line-height: 1.2;
-      margin-top: 1px;
-    }
+    .member-card-info { min-width: 0; flex: 1; display: flex; flex-direction: column; justify-content: center; }
+    .member-card-name { font-size: 12.5px; font-weight: 600; color: var(--ink-1); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.25; }
+    .member-card-sub { font-size: 10px; font-weight: 700; line-height: 1.2; margin-top: 1px; }
     .member-card-sub.bf { color: var(--bf-main); }
     .member-card-sub.ln { color: var(--ln-main); }
     .member-card-sub.hist { color: var(--ink-3); font-weight: 500; }
 
-    /* 右侧当日名单 */
-    .right-panel-head {
-      padding: 10px 12px;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      flex-shrink: 0;
-    }
-
-    .clean-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 9px 12px;
-      border-bottom: 1px solid var(--border);
-      background: #ffffff;
-    }
+    .right-panel-head { padding: 10px 12px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-shrink: 0; }
+    .clean-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 12px; border-bottom: 1px solid var(--border); background: #ffffff; }
     .clean-row:last-child { border-bottom: none; }
-
-    .clean-row-left {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      min-width: 0;
-      flex: 1;
-    }
-
-    .row-index {
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--ink-3);
-      min-width: 18px;
-      text-align: right;
-      flex-shrink: 0;
-    }
-
-    .row-name {
-      font-size: 13.5px;
-      font-weight: 600;
-      color: var(--ink-1);
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    .ledger-meal-btn {
-      border: 1px solid transparent;
-      background: transparent;
-      padding: 3px 8px;
-      border-radius: 7px;
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--ink-2);
-      cursor: pointer;
-      font-family: inherit;
-      white-space: nowrap;
-    }
+    .clean-row-left { display: flex; align-items: center; gap: 6px; min-width: 0; flex: 1; }
+    .row-index { font-size: 12px; font-weight: 600; color: var(--ink-3); min-width: 18px; text-align: right; flex-shrink: 0; }
+    .row-name { font-size: 13.5px; font-weight: 600; color: var(--ink-1); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .ledger-meal-btn { border: 1px solid transparent; background: transparent; padding: 3px 8px; border-radius: 7px; font-size: 13px; font-weight: 600; color: var(--ink-2); cursor: pointer; font-family: inherit; white-space: nowrap; }
     .ledger-meal-btn:hover { background: var(--bg-subtle); color: var(--ink-1); }
-    .ledger-meal-btn.multi {
-      background: var(--red-bg);
-      color: var(--red);
-      border-color: var(--red-bd);
-      font-weight: 800;
-    }
-
-    .del-btn {
-      width: 24px;
-      height: 24px;
-      border: none;
-      background: transparent;
-      color: var(--ink-3);
-      font-size: 16px;
-      border-radius: 50%;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
+    .ledger-meal-btn.multi { background: var(--red-bg); color: var(--red); border-color: var(--red-bd); font-weight: 800; }
+    .del-btn { width: 24px; height: 24px; border: none; background: transparent; color: var(--ink-3); font-size: 16px; border-radius: 50%; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
     .del-btn:hover { background: var(--red-bg); color: var(--red); }
-
-    .right-panel-foot {
-      flex-shrink: 0;
-      padding: 9px 12px;
-      border-top: 1px solid var(--border);
-      background: #faf9f6;
-    }
-
-    .confirmed-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      background: var(--green-bg);
-      border: 1px solid var(--green-bd);
-      color: var(--green);
-      border-radius: var(--r-sm);
-      padding: 7px 10px;
-      font-size: 12.5px;
-      font-weight: 700;
-    }
-
-    .unlock-btn {
-      border: 1px solid rgba(21, 128, 61, 0.3);
-      background: #ffffff;
-      color: var(--ink-2);
-      padding: 3px 9px;
-      border-radius: 7px;
-      font-size: 11.5px;
-      font-weight: 600;
-      cursor: pointer;
-      font-family: inherit;
-    }
+    .right-panel-foot { flex-shrink: 0; padding: 9px 12px; border-top: 1px solid var(--border); background: #faf9f6; }
+    .confirmed-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: var(--green-bg); border: 1px solid var(--green-bd); color: var(--green); border-radius: var(--r-sm); padding: 7px 10px; font-size: 12.5px; font-weight: 700; }
+    .unlock-btn { border: 1px solid rgba(21, 128, 61, 0.3); background: #ffffff; color: var(--ink-2); padding: 3px 9px; border-radius: 7px; font-size: 11.5px; font-weight: 600; cursor: pointer; font-family: inherit; }
 
     @media (max-width: 680px) {
-      .entry-layout {
-        display: flex;
-        flex-direction: column;
-        overflow-y: auto;
-        -webkit-overflow-scrolling: touch;
-        padding: 6px 10px 14px;
-      }
+      .entry-layout { display: flex; flex-direction: column; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 6px 10px 14px; }
       .entry-col { overflow: visible; flex-shrink: 0; }
       .wall-scroll { max-height: 44vh; }
     }
 
     /* ==========================================================================
-       6. TAB 2: 总账统计（主次分明 Hero KPI + 紧凑可折叠刷卡流水）
+       6. TAB 2: 全新升级「总账统计」（一体化财务总览条 + 现代账本行 + 折叠流水）
        ========================================================================== */
     .page-scroll {
       flex: 1;
       min-height: 0;
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
-      padding: 14px 16px 22px;
+      padding: 14px 18px 24px;
     }
 
     .page-inner { max-width: 960px; margin: 0 auto; }
 
-    .hero-kpi-grid {
+    /* 一体化高级财务总览条：左侧深炭黑主视觉 + 右侧平滑衔接三指标 */
+    .tally-overview-strip {
       display: grid;
-      grid-template-columns: 1.55fr 1fr 1fr 1fr;
+      grid-template-columns: 1.5fr 1fr 1fr 1fr;
       grid-auto-rows: max-content;
       align-content: start;
       align-items: stretch;
-      gap: 10px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: var(--shadow-card);
       margin-bottom: 14px;
     }
     @media (max-width: 720px) {
-      .hero-kpi-grid { grid-template-columns: 1fr 1fr; }
-      .kpi-hero { grid-column: 1 / -1; }
+      .tally-overview-strip { grid-template-columns: repeat(3, 1fr); }
+      .tos-hero { grid-column: 1 / -1; }
     }
 
-    .kpi-hero {
-      background: #1c1917;
+    .tos-hero {
+      background: linear-gradient(135deg, #1c1917 0%, #292524 100%);
       color: #ffffff;
-      border-radius: var(--r-lg);
-      padding: 14px 16px;
+      padding: 16px 18px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      box-shadow: 0 6px 20px rgba(28, 25, 23, 0.14);
     }
-
-    .kpi-hero-lbl { font-size: 11.5px; color: rgba(255, 255, 255, 0.68); font-weight: 500; }
-    .kpi-hero-val { font-size: 26px; font-weight: 800; letter-spacing: -0.5px; line-height: 1.15; margin-top: 2px; color: #ffffff; }
-
-    .kpi-hero-btn {
+    .tos-hero-lbl { font-size: 11.5px; color: rgba(255, 255, 255, 0.65); letter-spacing: 0.2px; }
+    .tos-hero-val { font-size: 28px; font-weight: 800; letter-spacing: -0.6px; line-height: 1.15; margin-top: 3px; }
+    .tos-hero-btn {
       border: 1px solid rgba(255, 255, 255, 0.22);
       background: rgba(255, 255, 255, 0.12);
       color: #ffffff;
-      padding: 7px 12px;
-      border-radius: 9px;
+      padding: 7px 13px;
+      border-radius: var(--r-pill);
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
       font-family: inherit;
       white-space: nowrap;
     }
-    .kpi-hero-btn:hover { background: rgba(255, 255, 255, 0.2); }
+    .tos-hero-btn:hover { background: rgba(255, 255, 255, 0.22); }
 
-    .kpi-sub {
-      background: #ffffff;
-      border: 1px solid var(--border);
-      border-radius: var(--r-lg);
-      padding: 12px 14px;
+    .tos-metric {
+      padding: 14px 16px;
       display: flex;
       flex-direction: column;
       justify-content: center;
-      box-shadow: var(--shadow-card);
+      border-left: 1px solid var(--border);
     }
-    .kpi-sub-lbl { font-size: 11.5px; color: var(--ink-3); font-weight: 500; }
-    .kpi-sub-val { font-size: 20px; font-weight: 700; color: var(--ink-1); margin-top: 3px; line-height: 1.15; }
+    @media (max-width: 720px) {
+      .tos-metric { border-top: 1px solid var(--border); border-left: 1px solid var(--border); padding: 11px 12px; }
+      .tos-metric:nth-child(2) { border-left: none; }
+    }
+    .tos-metric-lbl { font-size: 11.5px; color: var(--ink-3); font-weight: 500; }
+    .tos-metric-val { font-size: 20px; font-weight: 700; color: var(--ink-1); margin-top: 3px; line-height: 1.15; }
 
+    /* 视图切换 + 工具栏融合 */
+    .tally-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .tally-filter-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 8px 12px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 10px;
+    }
+
+    /* 现代微胶囊账本明细 */
     .compact-meal-grid {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      row-gap: 4px;
+      gap: 5px;
     }
-    .compact-meal-cell {
+    .meal-chip {
       display: inline-flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 0 6px;
-      border-right: 1px solid var(--border);
-      line-height: 1.15;
+      align-items: baseline;
+      gap: 3px;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--bg-subtle);
+      font-size: 11.5px;
+      line-height: 1.3;
     }
-    .compact-meal-cell:first-child { padding-left: 0; }
-    .compact-meal-cell:last-child { border-right: none; padding-right: 0; }
-    .cmc-amt { font-size: 12.5px; font-weight: 700; color: var(--ink-1); }
-    .cmc-amt.bf { color: var(--bf-main); }
-    .cmc-amt.ln { color: var(--ink-1); }
-    .cmc-amt.multi { color: var(--red); }
-    .cmc-date { font-size: 9.5px; font-weight: 500; color: var(--ink-3); margin-top: 1px; white-space: nowrap; }
+    .meal-chip-date { color: var(--ink-3); font-size: 10.5px; font-weight: 500; }
+    .meal-chip-amt { font-weight: 700; color: var(--ink-1); }
+    .meal-chip-amt.bf { color: var(--bf-main); }
+    .meal-chip-amt.multi { color: var(--red); }
 
+    /* 按人欠款总账列表 */
     .tally-ledger-list {
       background: #ffffff;
       border: 1px solid var(--border);
-      border-radius: var(--r-lg);
+      border-radius: 14px;
       box-shadow: var(--shadow-card);
       overflow: hidden;
     }
@@ -1038,8 +819,8 @@
     .tally-ledger-row {
       display: flex;
       align-items: center;
-      gap: 12px;
-      padding: 11px 15px;
+      gap: 14px;
+      padding: 12px 16px;
       border-bottom: 1px solid var(--border);
       cursor: pointer;
       transition: background-color 0.12s ease;
@@ -1047,54 +828,65 @@
     .tally-ledger-row:last-child { border-bottom: none; }
     .tally-ledger-row:hover { background: #faf9f6; }
 
-    .tlr-left { width: 162px; flex-shrink: 0; display: flex; align-items: center; gap: 9px; min-width: 0; }
+    .tlr-left { width: 168px; flex-shrink: 0; display: flex; align-items: center; gap: 10px; min-width: 0; }
     .tlr-name-wrap { min-width: 0; flex: 1; }
     .tlr-name-line { display: flex; align-items: center; gap: 5px; }
     .tlr-name { font-size: 14px; font-weight: 700; color: var(--ink-1); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .tlr-last-swipe { font-size: 11px; color: var(--ink-3); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .tlr-mid { flex: 1; min-width: 0; }
-    .tlr-right { width: 78px; flex-shrink: 0; text-align: right; display: flex; flex-direction: column; align-items: flex-end; justify-content: center; }
-    .tlr-amt { font-size: 17px; font-weight: 800; color: var(--debt); line-height: 1.15; }
+    .tlr-right { width: 84px; flex-shrink: 0; text-align: right; display: flex; flex-direction: column; align-items: flex-end; justify-content: center; }
+    .tlr-amt { font-size: 17.5px; font-weight: 800; color: var(--debt); line-height: 1.15; letter-spacing: -0.3px; }
     .tlr-qty { font-size: 11.5px; color: var(--ink-3); font-weight: 600; margin-top: 2px; }
 
     @media (max-width: 680px) {
-      .tally-ledger-row { flex-wrap: wrap; gap: 8px; padding: 10px 12px; }
+      .tally-ledger-row { flex-wrap: wrap; gap: 8px; padding: 11px 13px; }
       .tlr-left { width: auto; flex: 1; }
       .tlr-right { width: auto; flex-direction: row; align-items: baseline; gap: 5px; }
-      .tlr-mid { width: 100%; flex-basis: 100%; padding-top: 6px; border-top: 1px dashed var(--border); }
+      .tlr-mid { width: 100%; flex-basis: 100%; padding-top: 7px; border-top: 1px dashed var(--border); }
     }
 
-    .voucher-inline-bar {
+    /* 刷卡流水紧凑栏 & 精致折叠列表 */
+    .voucher-summary-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
       flex-wrap: wrap;
       gap: 8px;
-      padding: 10px 14px;
+      padding: 9px 13px;
       background: #ffffff;
       border: 1px solid var(--border);
-      border-radius: var(--r-md);
+      border-radius: 12px;
       margin-bottom: 10px;
-      box-shadow: var(--shadow-card);
     }
 
-    .voucher-summary-inline {
-      font-size: 12.5px;
-      color: var(--ink-2);
+    .voucher-stat-chips {
       display: flex;
       align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 12.5px;
+      color: var(--ink-2);
       padding-top: 8px;
       margin-top: 8px;
       border-top: 1px solid var(--border);
       width: 100%;
     }
 
+    .date-group-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 2px 4px 6px;
+      margin: 14px 0 4px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-2);
+    }
+    .date-group-header:first-child { margin-top: 4px; }
+
     .voucher-accordion-list {
       background: #ffffff;
       border: 1px solid var(--border);
-      border-radius: var(--r-md);
+      border-radius: 14px;
       overflow: hidden;
       box-shadow: var(--shadow-card);
     }
@@ -1107,20 +899,20 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding: 10px 14px;
+      padding: 11px 14px;
       cursor: pointer;
       background: #ffffff;
       user-select: none;
     }
     .v-acc-summary:hover { background: #faf9f6; }
 
-    .v-acc-left { display: flex; align-items: center; gap: 9px; min-width: 0; flex: 1; }
+    .v-acc-left { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
     .v-acc-meta { min-width: 0; flex: 1; }
     .v-acc-title-line { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; min-width: 0; }
     .v-acc-name { font-size: 14px; font-weight: 700; color: var(--ink-1); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .v-acc-sub { font-size: 11.5px; color: var(--ink-3); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .v-acc-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
-    .v-acc-amt { font-size: 15.5px; font-weight: 800; color: var(--green); }
+    .v-acc-sub { font-size: 11.5px; color: var(--ink-3); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .v-acc-right { display: flex; align-items: center; gap: 9px; flex-shrink: 0; }
+    .v-acc-amt { font-size: 16px; font-weight: 800; color: var(--green); letter-spacing: -0.2px; }
     .v-acc-chevron { font-size: 10px; color: var(--ink-3); transition: transform 0.16s ease; display: inline-block; }
     .v-acc-item.open .v-acc-chevron { transform: rotate(180deg); color: var(--ink-1); }
 
@@ -1132,38 +924,26 @@
     }
     .v-acc-item.open .v-acc-body { display: block; }
 
-    .date-group-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 4px 4px 6px;
-      margin: 14px 0 4px;
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--ink-2);
-    }
-    .date-group-header:first-child { margin-top: 4px; }
-
     /* ==========================================================================
-       7. 财务表 & 凭条明细表
+       7. 财务表 & 凭条明细表 & 个人对账台
        ========================================================================== */
-    .fin-sheet { background: #ffffff; border: 1px solid var(--border-strong); border-radius: 12px; padding: 16px 18px; }
+    .fin-sheet { background: #fcfbf8; border: 1px solid var(--border-strong); border-radius: 14px; padding: 18px 20px; }
     .fin-summary-bar {
       display: grid; grid-template-columns: repeat(4, 1fr);
       grid-auto-rows: max-content; align-content: start; align-items: start;
-      border: 1px solid var(--border); border-radius: 10px; overflow: hidden; margin-bottom: 12px; background: #faf9f6;
+      border: 1px solid var(--border); border-radius: 10px; overflow: hidden; margin-bottom: 14px; background: #ffffff;
     }
     @media (max-width: 560px) { .fin-summary-bar { grid-template-columns: repeat(2, 1fr); } }
-    .fin-sum-cell { align-self: start; height: auto; padding: 8px 10px; text-align: center; border-right: 1px solid var(--border); }
+    .fin-sum-cell { align-self: start; height: auto; padding: 9px 10px; text-align: center; border-right: 1px solid var(--border); }
     .fin-sum-cell:last-child { border-right: none; }
     .fin-sum-lbl { font-size: 11px; color: var(--ink-3); }
-    .fin-sum-val { font-size: 15px; font-weight: 800; margin-top: 2px; color: var(--ink-1); }
+    .fin-sum-val { font-size: 15.5px; font-weight: 800; margin-top: 2px; color: var(--ink-1); }
 
-    .fin-table { width: 100%; border-collapse: collapse; font-size: 13px; border: 1px solid var(--border); }
-    .fin-table thead th { background: var(--ink-1); color: #ffffff; font-size: 12px; font-weight: 700; padding: 7px 8px; text-align: left; }
-    .fin-table tbody td { padding: 6px 8px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    .fin-table { width: 100%; border-collapse: collapse; font-size: 13px; background: #ffffff; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+    .fin-table thead th { background: var(--ink-1); color: #ffffff; font-size: 12px; font-weight: 700; padding: 8px 10px; text-align: left; }
+    .fin-table tbody td { padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: middle; }
     .fin-table tbody tr:nth-child(even) { background: #faf9f6; }
-    .fin-table tfoot td { background: var(--bg-subtle); font-weight: 800; padding: 8px 8px; border-top: 1.5px solid var(--ink-1); }
+    .fin-table tfoot td { background: var(--bg-subtle); font-weight: 800; padding: 9px 10px; border-top: 1.5px solid var(--ink-1); }
     .fin-sign-bar { margin-top: 12px; padding-top: 8px; border-top: 1px dashed var(--border-strong); font-size: 12px; font-weight: 600; color: var(--ink-2); }
 
     .confirm-sheet-badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: var(--r-pill); font-size: 13px; font-weight: 700; }
@@ -1184,7 +964,7 @@
     .confirm-check-row:last-child { border-bottom: none; }
     .confirm-check-row:nth-child(even) { background: #faf9f6; }
 
-    .voucher-breakdown { background: #ffffff; border: 1px solid var(--border); border-radius: 8px; padding: 5px 10px; font-size: 11.5px; color: var(--ink-2); margin: 10px 0 8px; display: flex; flex-wrap: wrap; gap: 6px 12px; }
+    .voucher-breakdown { background: #ffffff; border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; font-size: 11.5px; color: var(--ink-2); margin: 10px 0 8px; display: flex; flex-wrap: wrap; gap: 6px 12px; }
     .receipt-table { width: 100%; border-collapse: collapse; font-size: 12px; margin-bottom: 8px; background: #ffffff; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
     .receipt-table th { text-align: left; font-size: 11px; font-weight: 600; color: var(--ink-3); padding: 5px 8px; background: var(--bg-subtle); border-bottom: 1px solid var(--border); }
     .receipt-table th:last-child, .receipt-table td:last-child { text-align: right; }
@@ -1292,7 +1072,7 @@
             <rect x="24" y="48" width="16" height="4.5" rx="2" fill="#ffffff" />
           </svg>
         </div>
-        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v22</button>
+        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v23</button>
       </div>
 
       <nav class="rail-nav">
@@ -1329,7 +1109,7 @@
   <header class="mobile-top-bar">
     <div style="display:flex; align-items:center; gap:8px;">
       <strong style="font-size:15px;">职工订饭本</strong>
-      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v22</button>
+      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v23</button>
     </div>
     <div style="display:flex; align-items:center; gap:6px;">
       <button type="button" class="rail-status-btn" style="padding:3px 8px;" id="mobBfBtn" onclick="jumpToMeal('bf')"><span class="status-dot"></span><span>早</span></button>
@@ -1354,10 +1134,8 @@
       </div>
 
       <div class="entry-layout">
-        <!-- 左侧：点名区 -->
         <div class="card entry-col" id="leftEntryCard">
           <div style="padding: 9px 10px; display:flex; flex-direction:column; flex:1; min-height:0;">
-            <!-- 单排合并工具栏：早午切换 + 全部/挂账/有卡 + 搜索框 -->
             <div class="entry-unified-bar">
               <div class="meal-switch" id="mealSwitchBox"></div>
               <div class="inline-filter-group" id="wallFilterRow"></div>
@@ -1366,17 +1144,13 @@
                 <button type="button" class="btn btn-dark btn-xs" id="btnQuickAdd" style="display:none; flex-shrink:0;" onclick="quickAddAndLog()">新增</button>
               </div>
             </div>
-
-            <!-- 字母索引条 -->
             <div class="alpha-strip" id="alphaStrip"></div>
-
             <div class="scroll-y wall-scroll" id="wallScroll">
               <div class="name-grid" id="nameGrid"></div>
             </div>
           </div>
         </div>
 
-        <!-- 右侧：当日名单 -->
         <div class="card entry-col">
           <div class="right-panel-head">
             <strong style="font-size:14px; white-space:nowrap;" id="rightPanelTitle" class="num">午餐名单 (0人·0份)</strong>
@@ -1388,55 +1162,56 @@
       </div>
     </section>
 
-    <!-- TAB 2: 总账统计 -->
+    <!-- TAB 2: 全新升级「总账统计」 -->
     <section id="pane-tally" class="tab-pane">
       <div class="page-scroll scroll-y">
         <div class="page-inner">
-          <div class="hero-kpi-grid">
-            <div class="kpi-hero">
+          <!-- 一体化高级财务总览条 -->
+          <div class="tally-overview-strip">
+            <div class="tos-hero">
               <div>
-                <div class="kpi-hero-lbl">累计实欠总额</div>
-                <div class="kpi-hero-val num" id="kpiUnpaidAmt">¥0</div>
+                <div class="tos-hero-lbl">累计实欠总额</div>
+                <div class="tos-hero-val num" id="kpiUnpaidAmt">¥0</div>
               </div>
-              <button type="button" class="kpi-hero-btn" onclick="openDebtBillExportModal()">现欠款总账单</button>
+              <button type="button" class="tos-hero-btn" onclick="openDebtBillExportModal()">现欠款总账单</button>
             </div>
-            <div class="kpi-sub">
-              <div class="kpi-sub-lbl">欠款人数</div>
-              <div class="kpi-sub-val num" id="kpiUnpaidPeople">0 人</div>
+            <div class="tos-metric">
+              <div class="tos-metric-lbl">欠款人数</div>
+              <div class="tos-metric-val num" id="kpiUnpaidPeople">0 人</div>
             </div>
-            <div class="kpi-sub">
-              <div class="kpi-sub-lbl">手头有卡</div>
-              <div class="kpi-sub-val num" style="color:var(--sky);" id="kpiCardHolders">0 人</div>
+            <div class="tos-metric">
+              <div class="tos-metric-lbl">手头有卡</div>
+              <div class="tos-metric-val num" style="color:var(--sky);" id="kpiCardHolders">0 人</div>
             </div>
-            <div class="kpi-sub" style="cursor:pointer;" onclick="setTallySubView('vouchers')">
-              <div class="kpi-sub-lbl">累计已核销实刷</div>
-              <div class="kpi-sub-val num" style="color:var(--green);" id="kpiVoucherPaid">¥0</div>
+            <div class="tos-metric" style="cursor:pointer;" onclick="setTallySubView('vouchers')">
+              <div class="tos-metric-lbl">累计已核销实刷</div>
+              <div class="tos-metric-val num" style="color:var(--green);" id="kpiVoucherPaid">¥0</div>
             </div>
           </div>
 
-          <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:10px;">
+          <div class="tally-toolbar">
             <div class="seg-bar">
               <button type="button" class="seg-btn active" id="subBtnPeople" onclick="setTallySubView('people')">按人欠款总账</button>
               <button type="button" class="seg-btn" id="subBtnVouchers" onclick="setTallySubView('vouchers')">食堂卡刷卡流水</button>
             </div>
           </div>
 
+          <!-- 子视图 A: 按人欠款总账 -->
           <div id="tallyPeoplePane">
-            <div class="card" style="padding: 9px 12px; margin-bottom: 10px;">
-              <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
-                <div class="pill-row">
-                  <button type="button" class="filter-pill active" data-tf="unpaid" onclick="setTallyFilter('unpaid')">只看有未结</button>
-                  <button type="button" class="filter-pill" data-tf="card" onclick="setTallyFilter('card')">手头有卡</button>
-                  <button type="button" class="filter-pill" data-tf="all" onclick="setTallyFilter('all')">全部有记录</button>
-                </div>
-                <input type="text" id="tallySearch" class="input" style="max-width:190px; padding:5px 10px;" placeholder="搜姓名/拼音…" oninput="renderTally()" />
+            <div class="tally-filter-strip">
+              <div class="pill-row">
+                <button type="button" class="filter-pill active" data-tf="unpaid" onclick="setTallyFilter('unpaid')">只看有未结</button>
+                <button type="button" class="filter-pill" data-tf="card" onclick="setTallyFilter('card')">手头有卡</button>
+                <button type="button" class="filter-pill" data-tf="all" onclick="setTallyFilter('all')">全部有记录</button>
               </div>
+              <input type="text" id="tallySearch" class="input" style="max-width:190px; padding:5px 10px;" placeholder="搜姓名/拼音…" oninput="renderTally()" />
             </div>
             <div id="tallyPeopleList"></div>
           </div>
 
+          <!-- 子视图 B: 食堂卡刷卡流水（默认折叠紧凑） -->
           <div id="tallyVouchersPane" style="display:none;">
-            <div class="voucher-inline-bar">
+            <div class="voucher-summary-bar">
               <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
                 <button type="button" class="filter-pill active" id="vDateModeAll" onclick="setVoucherDateMode('all')">全部日期</button>
                 <button type="button" class="filter-pill" id="vDateModeDay" onclick="setVoucherDateMode('day')">按日筛选</button>
@@ -1447,12 +1222,12 @@
                 <button type="button" class="btn btn-outline btn-xs" id="btnToggleAllVouchers" onclick="toggleAllVouchersExpand()">全部展开</button>
                 <button type="button" class="btn btn-dark btn-xs" onclick="openVoucherHandCopyModal()">导出流水图</button>
               </div>
-              <div class="voucher-summary-inline num">
+              <div class="voucher-stat-chips num">
                 <span>刷卡 <strong id="vKpiCount" style="color:var(--ink-1);">0 笔</strong></span>
-                <span style="color:var(--border-strong);">|</span>
+                <span style="color:var(--border-strong);">·</span>
                 <span>核销 <strong id="vKpiMeals" style="color:var(--ink-1);">0 份</strong></span>
-                <span style="color:var(--border-strong);">|</span>
-                <span>实刷合计 <strong id="vKpiAmount" style="color:var(--green); font-size:14px;">¥0</strong></span>
+                <span style="color:var(--border-strong);">·</span>
+                <span>实刷合计 <strong id="vKpiAmount" style="color:var(--green); font-size:14.5px;">¥0</strong></span>
               </div>
             </div>
             <div id="voucherListMount"></div>
@@ -1465,18 +1240,16 @@
     <section id="pane-members" class="tab-pane">
       <div class="page-scroll scroll-y">
         <div class="page-inner">
-          <div class="card" style="padding: 10px 12px; margin-bottom: 10px;">
-            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
-              <div class="pill-row">
-                <button type="button" class="filter-pill active" data-mf="all" onclick="setMemberFilter('all')">全部</button>
-                <button type="button" class="filter-pill" data-mf="normal" onclick="setMemberFilter('normal')">常挂账</button>
-                <button type="button" class="filter-pill" data-mf="card" onclick="setMemberFilter('card')">手头有卡</button>
-              </div>
-              <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
-                <input type="text" id="memberSearch" class="input" style="width:170px; padding:5px 10px;" placeholder="搜姓名/拼音…" oninput="renderMembers()" />
-                <button type="button" class="btn btn-outline btn-sm" onclick="openBatchAddModal()">批量导入</button>
-                <button type="button" class="btn btn-dark btn-sm" onclick="openAddMemberModal()">+ 新增人员</button>
-              </div>
+          <div class="tally-filter-strip">
+            <div class="pill-row">
+              <button type="button" class="filter-pill active" data-mf="all" onclick="setMemberFilter('all')">全部</button>
+              <button type="button" class="filter-pill" data-mf="normal" onclick="setMemberFilter('normal')">常挂账</button>
+              <button type="button" class="filter-pill" data-mf="card" onclick="setMemberFilter('card')">手头有卡</button>
+            </div>
+            <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+              <input type="text" id="memberSearch" class="input" style="width:160px; padding:5px 10px;" placeholder="搜姓名/拼音…" oninput="renderMembers()" />
+              <button type="button" class="btn btn-outline btn-xs" onclick="openBatchAddModal()">批量导入</button>
+              <button type="button" class="btn btn-dark btn-xs" onclick="openAddMemberModal()">+ 新增人员</button>
             </div>
           </div>
           <div class="card" id="membersList"></div>
@@ -1879,7 +1652,7 @@ let detailTab = 'unpaid';
 let handCopyScope = 'all';
 
 /* ==========================================================================
-   3. iPhone Duo 视口自愈 + 不误杀按钮点击的防橡皮筋引擎
+   3. 严格按 iPhone Duo 规范的视口自愈与防下沉引擎
    ========================================================================== */
 const vpMaxHeightByWidth = new Map();
 let healTimer1 = null, healTimer2 = null, healTimer3 = null;
@@ -1937,18 +1710,17 @@ function checkAndHealViewport(force = false) {
   const appEl = document.getElementById('app');
   const rect = appEl ? appEl.getBoundingClientRect() : null;
   const appTop = rect ? Math.abs(rect.top) : 0;
-  const heightDrift = rect ? Math.abs(Math.round(rect.height) - curH) : 0;
 
-  if (force || (gap > 4 && gap < 240) || offsetTop > 1 || scrollY > 1 || appTop > 1 || (heightDrift > 4 && heightDrift < 240)) {
+  if (force || (gap > 4 && gap < 240) || offsetTop > 2 || scrollY > 1 || appTop > 2) {
     forceReflowApp();
   }
 }
 
-function scheduleMultiStageHeal() {
+function scheduleMultiStageHeal(forceOnResume = false) {
   clearTimeout(healTimer1); clearTimeout(healTimer2); clearTimeout(healTimer3);
-  healTimer1 = setTimeout(() => checkAndHealViewport(false), 100);
-  healTimer2 = setTimeout(() => checkAndHealViewport(false), 360);
-  healTimer3 = setTimeout(() => checkAndHealViewport(false), 720);
+  healTimer1 = setTimeout(() => checkAndHealViewport(forceOnResume), 120);
+  healTimer2 = setTimeout(() => checkAndHealViewport(false), 380);
+  healTimer3 = setTimeout(() => checkAndHealViewport(false), 750);
 }
 
 function manualResetViewport() {
@@ -1968,7 +1740,6 @@ window.addEventListener('scroll', () => {
   }
 }, { passive: true });
 
-/* 关键修复：记录 touchstart 坐标，只有明显拖动(>8px)且在非滚动区才阻止，绝不误杀左侧按钮点击 */
 document.addEventListener('touchstart', e => {
   if (e.touches && e.touches.length === 1) {
     touchStartX = e.touches[0].clientX;
@@ -1980,29 +1751,20 @@ document.addEventListener('touchmove', e => {
   if (!e.touches || e.touches.length !== 1) return;
   const dx = Math.abs(e.touches[0].clientX - touchStartX);
   const dy = Math.abs(e.touches[0].clientY - touchStartY);
-  if (dx < 8 && dy < 8) return; // 轻微抖动放行，防止 iOS 吞掉 click
+  if (dx < 8 && dy < 8) return;
   if (e.target.closest('.scroll-y, .modal-body, .confirm-check-list, .alpha-strip, textarea, input')) return;
   e.preventDefault();
 }, { passive: false });
 
-document.addEventListener('touchend', () => {
-  if (!isInputFocused()) {
-    const vv = window.visualViewport;
-    if (window.scrollY !== 0 || (vv && Math.abs(vv.offsetTop) > 1)) {
-      snapWindowTop();
-    }
-  }
-}, { passive: true });
-
-window.addEventListener('resize', scheduleMultiStageHeal);
-window.addEventListener('focus', scheduleMultiStageHeal);
-window.addEventListener('pageshow', scheduleMultiStageHeal);
-window.addEventListener('orientationchange', () => { vpMaxHeightByWidth.clear(); scheduleMultiStageHeal(); });
-document.addEventListener('visibilitychange', () => { if (!document.hidden) scheduleMultiStageHeal(); });
-document.addEventListener('focusout', scheduleMultiStageHeal);
+window.addEventListener('resize', () => scheduleMultiStageHeal(false));
+window.addEventListener('focus', () => scheduleMultiStageHeal(true));
+window.addEventListener('pageshow', e => scheduleMultiStageHeal(e.persisted));
+window.addEventListener('orientationchange', () => { vpMaxHeightByWidth.clear(); scheduleMultiStageHeal(true); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) scheduleMultiStageHeal(true); });
+document.addEventListener('focusout', () => scheduleMultiStageHeal(false));
 if (window.visualViewport) {
-  window.visualViewport.addEventListener('resize', scheduleMultiStageHeal);
-  window.visualViewport.addEventListener('scroll', scheduleMultiStageHeal);
+  window.visualViewport.addEventListener('resize', () => scheduleMultiStageHeal(false));
+  window.visualViewport.addEventListener('scroll', () => scheduleMultiStageHeal(false));
 }
 
 /* ==========================================================================
@@ -2076,26 +1838,14 @@ function getMemberLastVoucher(memberId) {
 function updateHeaderStatusPills() {
   const bfTime = getConfirmTime(currentDate, 'bf');
   const lnTime = getConfirmTime(currentDate, 'ln');
-
-  ['railBfBtn', 'mobBfBtn'].forEach(id => {
-    const el = document.getElementById(id);
-    if (el) el.classList.toggle('ok', !!bfTime);
-  });
-  ['railLnBtn', 'mobLnBtn'].forEach(id => {
-    const el = document.getElementById(id);
-    if (el) el.classList.toggle('ok', !!lnTime);
-  });
+  ['railBfBtn', 'mobBfBtn'].forEach(id => { const el = document.getElementById(id); if (el) el.classList.toggle('ok', !!bfTime); });
+  ['railLnBtn', 'mobLnBtn'].forEach(id => { const el = document.getElementById(id); if (el) el.classList.toggle('ok', !!lnTime); });
 }
 
-function jumpToMeal(meal) {
-  selectedMeal = meal;
-  switchTab('entry');
-}
+function jumpToMeal(meal) { selectedMeal = meal; switchTab('entry'); }
 
 function switchTab(tab) {
-  if (document.activeElement && typeof document.activeElement.blur === 'function') {
-    document.activeElement.blur();
-  }
+  if (document.activeElement && typeof document.activeElement.blur === 'function') document.activeElement.blur();
   activeTab = tab;
   document.querySelectorAll('.rail-btn, .bottom-nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
   document.querySelectorAll('.tab-pane').forEach(p => p.classList.toggle('active', p.id === `pane-${tab}`));
@@ -2107,7 +1857,7 @@ function switchTab(tab) {
 }
 
 /* ==========================================================================
-   5. TAB 1: 记一笔（单排合并工具栏）
+   5. TAB 1: 记一笔
    ========================================================================== */
 function shiftDate(d) { currentDate = shiftDateStr(currentDate, d); renderEntry(); }
 function onPickDate(v) { if (v) { currentDate = v; renderEntry(); } }
@@ -2126,21 +1876,15 @@ function requestSwitchMeal(target) {
   const now = new Date();
   const h = now.getHours(), m = now.getMinutes();
   if (target === 'bf' && h >= 10) {
-    openModal(
-      '切换餐次确认',
-      `<p style="margin:0; font-size:14.5px;">当前已过上午 10 点，确定要切换为记【<strong>早餐</strong>】吗？</p>`,
+    openModal('切换餐次确认', `<p style="margin:0; font-size:14.5px;">当前已过上午 10 点，确定要切换为记【<strong>早餐</strong>】吗？</p>`,
       `<button type="button" class="btn btn-subtle btn-sm" onclick="closeModal()">取消</button>
-       <button type="button" class="btn btn-amber btn-sm" onclick="selectedMeal='bf'; closeModal(); renderEntry();">确定切到早餐</button>`
-    );
+       <button type="button" class="btn btn-amber btn-sm" onclick="selectedMeal='bf'; closeModal(); renderEntry();">确定切到早餐</button>`);
     return;
   }
   if (target === 'ln' && (h < 9 || (h === 9 && m < 30))) {
-    openModal(
-      '切换餐次确认',
-      `<p style="margin:0; font-size:14.5px;">当前还未到上午 9:30，确定要切换为记【<strong>午餐</strong>】吗？</p>`,
+    openModal('切换餐次确认', `<p style="margin:0; font-size:14.5px;">当前还未到上午 9:30，确定要切换为记【<strong>午餐</strong>】吗？</p>`,
       `<button type="button" class="btn btn-subtle btn-sm" onclick="closeModal()">取消</button>
-       <button type="button" class="btn btn-blue btn-sm" onclick="selectedMeal='ln'; closeModal(); renderEntry();">确定切到午餐</button>`
-    );
+       <button type="button" class="btn btn-blue btn-sm" onclick="selectedMeal='ln'; closeModal(); renderEntry();">确定切到午餐</button>`);
     return;
   }
   selectedMeal = target;
@@ -2149,12 +1893,9 @@ function requestSwitchMeal(target) {
 
 function promptUnlockMealFirst(meal) {
   const mTxt = mealName(meal);
-  openModal(
-    `${mTxt}已确认上账`,
-    `<p style="margin:0; font-size:14.5px;">当日【<strong>${mTxt}</strong>】名单已确认上账并锁定。如需新增或修改，请先解锁。</p>`,
+  openModal(`${mTxt}已确认上账`, `<p style="margin:0; font-size:14.5px;">当日【<strong>${mTxt}</strong>】名单已确认上账并锁定。如需新增或修改，请先解锁。</p>`,
     `<button type="button" class="btn btn-subtle btn-sm" onclick="closeModal()">取消</button>
-     <button type="button" class="btn btn-dark btn-sm" onclick="unlockMealConfirmation('${meal}')">解锁${mTxt}修改</button>`
-  );
+     <button type="button" class="btn btn-dark btn-sm" onclick="unlockMealConfirmation('${meal}')">解锁${mTxt}修改</button>`);
 }
 
 function requestConfirmMeal(meal) {
@@ -2166,26 +1907,17 @@ function requestConfirmMeal(meal) {
   const normalPeople = totalPeople - cardPeople;
 
   const listHtml = recs.length
-    ? `<div class="confirm-check-list">
-        ${recs.map((r, idx) => {
-          const m = getMember(r.memberId) || { name: '未知', cardHeld: false };
-          return `
-            <div class="confirm-check-row">
-              <div style="display:flex; align-items:center; gap:8px; min-width:0;">
-                <span class="num" style="color:var(--ink-3); min-width:20px;">${idx + 1}.</span>
-                <strong style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${esc(m.name)}</strong>
-                ${m.cardHeld ? `<span class="subtle-card-pill">有卡</span>` : ''}
-              </div>
-              <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
-                ${r.qty >= 2
-                  ? `<span style="background:var(--red-bg); color:var(--red); padding:1px 7px; border-radius:99px; font-size:11.5px; font-weight:800;" class="num">×${r.qty}份</span>`
-                  : `<span class="num" style="color:var(--ink-2); font-size:12.5px;">1份</span>`
-                }
-              </div>
-            </div>
-          `;
-        }).join('')}
-      </div>`
+    ? `<div class="confirm-check-list">${recs.map((r, idx) => {
+        const m = getMember(r.memberId) || { name: '未知', cardHeld: false };
+        return `<div class="confirm-check-row">
+          <div style="display:flex; align-items:center; gap:8px; min-width:0;">
+            <span class="num" style="color:var(--ink-3); min-width:20px;">${idx + 1}.</span>
+            <strong style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${esc(m.name)}</strong>
+            ${m.cardHeld ? `<span class="subtle-card-pill">有卡</span>` : ''}
+          </div>
+          <div style="flex-shrink:0;">${r.qty >= 2 ? `<span style="background:var(--red-bg); color:var(--red); padding:1px 7px; border-radius:99px; font-size:11.5px; font-weight:800;" class="num">×${r.qty}份</span>` : `<span class="num" style="color:var(--ink-2); font-size:12.5px;">1份</span>`}</div>
+        </div>`;
+      }).join('')}</div>`
     : `<div class="empty-tip" style="padding:18px;">当前暂无${mTxt}订餐人员</div>`;
 
   const body = `
@@ -2202,12 +1934,9 @@ function requestConfirmMeal(meal) {
     ${listHtml}
   `;
 
-  openModal(
-    `核对并确认${mTxt}上账`,
-    body,
+  openModal(`核对并确认${mTxt}上账`, body,
     `<button type="button" class="btn btn-subtle btn-sm" onclick="closeModal()">返回修改</button>
-     <button type="button" class="btn btn-green btn-sm" onclick="executeConfirmMeal('${meal}')">✓ 确认无误，正式上账</button>`
-  );
+     <button type="button" class="btn btn-green btn-sm" onclick="executeConfirmMeal('${meal}')">✓ 确认无误，正式上账</button>`);
 }
 
 function executeConfirmMeal(meal) {
@@ -2271,9 +2000,7 @@ function renderWall() {
 
   const showHist = !!state.settings.showHistoryCount;
   const histMap = new Map();
-  if (showHist) {
-    state.records.forEach(r => histMap.set(r.memberId, (histMap.get(r.memberId) || 0) + 1));
-  }
+  if (showHist) state.records.forEach(r => histMap.set(r.memberId, (histMap.get(r.memberId) || 0) + 1));
 
   let list = state.members.filter(m => {
     if (!matchMember(m, q)) return false;
@@ -2309,15 +2036,13 @@ function renderWall() {
     if (lQty > 0) subHtml = `<span class="member-card-sub ${selectedMeal} num">今日 ${mealShort(selectedMeal)}${lQty}</span>`;
     else if (showHist && hCnt > 0) subHtml = `<span class="member-card-sub hist num">记过${hCnt}次</span>`;
 
-    return `
-      <button type="button" class="member-card ${cls}" onclick="tapMember('${m.id}')">
-        ${renderAvatarHTML(m)}
-        <div class="member-card-info">
-          <span class="member-card-name" title="${esc(m.name)}">${esc(m.name)}</span>
-          ${subHtml}
-        </div>
-      </button>
-    `;
+    return `<button type="button" class="member-card ${cls}" onclick="tapMember('${m.id}')">
+      ${renderAvatarHTML(m)}
+      <div class="member-card-info">
+        <span class="member-card-name" title="${esc(m.name)}">${esc(m.name)}</span>
+        ${subHtml}
+      </div>
+    </button>`;
   }).join('');
 }
 
@@ -2326,10 +2051,7 @@ function quickAddAndLog() {
   const name = document.getElementById('wallSearch').value.trim();
   if (!name) return;
   const meta = buildMeta(name);
-  const m = {
-    id: uid('m'), name, group: meta.group, surnameInitial: meta.surnameInitial,
-    initials: meta.initials, py: meta.py, cardHeld: false
-  };
+  const m = { id: uid('m'), name, group: meta.group, surnameInitial: meta.surnameInitial, initials: meta.initials, py: meta.py, cardHeld: false };
   state.members.push(m);
   resetSearchAndAlphaToAll();
   tapMember(m.id);
@@ -2343,19 +2065,14 @@ function tapMember(memberId) {
   const existing = state.records.find(r => r.memberId === memberId && r.date === currentDate && r.meal === selectedMeal);
   if (existing) {
     const nextQty = existing.qty + 1;
-    openModal(
-      '重复点餐确认',
+    openModal('重复点餐确认',
       `<p style="margin:0; font-size:14.5px; line-height:1.6;">「<strong>${esc(m.name)}</strong>」今天已记 <strong class="num">${existing.qty}</strong> 份【${mealName(selectedMeal)}】，确认要增加为 <strong class="num" style="color:var(--red);">${nextQty}</strong> 份吗？</p>`,
       `<button type="button" class="btn btn-subtle btn-sm" onclick="closeModal()">取消</button>
-       <button type="button" class="btn btn-dark btn-sm" onclick="confirmAdjustRecordQty('${existing.id}', ${nextQty}, true)">确认改为 ${nextQty} 份</button>`
-    );
+       <button type="button" class="btn btn-dark btn-sm" onclick="confirmAdjustRecordQty('${existing.id}', ${nextQty}, true)">确认改为 ${nextQty} 份</button>`);
     return;
   }
 
-  const rec = {
-    id: uid('r'), date: currentDate, memberId: m.id, meal: selectedMeal,
-    qty: 1, price: mealPrice(selectedMeal), status: 'unpaid', voucherId: null, createdAt: Date.now()
-  };
+  const rec = { id: uid('r'), date: currentDate, memberId: m.id, meal: selectedMeal, qty: 1, price: mealPrice(selectedMeal), status: 'unpaid', voucherId: null, createdAt: Date.now() };
   state.records.push(rec);
   resetSearchAndAlphaToAll();
   saveDB();
@@ -2373,8 +2090,7 @@ function openAdjustQtyModal(recId) {
   if (rec.voucherId) { showToast('该笔已在总账核销，如需处理请至备份设置撤销'); return; }
   const m = getMember(rec.memberId) || { name: '该成员' };
   const mTxt = mealName(rec.meal);
-  openModal(
-    '调整份数',
+  openModal('调整份数',
     `<div style="text-align:center; padding:6px 0;">
       <div style="font-size:16px; font-weight:700; margin-bottom:4px;">${esc(m.name)}</div>
       <div class="num" style="font-size:14px; color:var(--ink-2); margin-bottom:16px;">当前：${rec.qty > 1 ? `${rec.price}×${rec.qty}` : rec.price} ${mTxt}</div>
@@ -2383,8 +2099,7 @@ function openAdjustQtyModal(recId) {
         <button type="button" class="btn btn-dark" onclick="confirmAdjustRecordQty('${rec.id}', ${rec.qty + 1})">+ 加 1 份（变为 ${rec.qty + 1} 份）</button>
       </div>
     </div>`,
-    `<button type="button" class="btn btn-subtle btn-sm" onclick="closeModal()">取消</button>`
-  );
+    `<button type="button" class="btn btn-subtle btn-sm" onclick="closeModal()">取消</button>`);
 }
 
 function confirmAdjustRecordQty(recId, nextQty, autoReturnAll = false) {
@@ -2396,9 +2111,7 @@ function confirmAdjustRecordQty(recId, nextQty, autoReturnAll = false) {
   if (autoReturnAll) resetSearchAndAlphaToAll();
   saveDB(); closeModal(); renderEntry();
   const m = getMember(rec.memberId);
-  showToast(`已调整：${m ? m.name : ''} ${rec.qty} 份`, () => {
-    rec.qty = prevQty; saveDB(); renderEntry();
-  });
+  showToast(`已调整：${m ? m.name : ''} ${rec.qty} 份`, () => { rec.qty = prevQty; saveDB(); renderEntry(); });
 }
 
 function delRec(recId) {
@@ -2438,47 +2151,31 @@ function renderRightPanel() {
       const m = getMember(r.memberId) || { name: '已删成员', cardHeld: false };
       const isMulti = r.qty >= 2;
       const mealLabel = isMulti ? `${r.price}×${r.qty} ${mTxt}` : `${r.price} ${mTxt}`;
-      return `
-        <div class="clean-row">
-          <div class="clean-row-left">
-            <span class="row-index num">${idx + 1}.</span>
-            <span class="row-name" title="${esc(m.name)}">${esc(m.name)}</span>
-            ${m.cardHeld ? `<span class="subtle-card-pill">有卡</span>` : ''}
-          </div>
-          <div style="display:flex; align-items:center; gap:3px; flex-shrink:0;">
-            <button type="button" class="ledger-meal-btn ${isMulti ? 'multi' : ''} num" onclick="openAdjustQtyModal('${r.id}')">${mealLabel}</button>
-            <button type="button" class="del-btn" onclick="delRec('${r.id}')">×</button>
-          </div>
+      return `<div class="clean-row">
+        <div class="clean-row-left">
+          <span class="row-index num">${idx + 1}.</span>
+          <span class="row-name" title="${esc(m.name)}">${esc(m.name)}</span>
+          ${m.cardHeld ? `<span class="subtle-card-pill">有卡</span>` : ''}
         </div>
-      `;
+        <div style="display:flex; align-items:center; gap:3px; flex-shrink:0;">
+          <button type="button" class="ledger-meal-btn ${isMulti ? 'multi' : ''} num" onclick="openAdjustQtyModal('${r.id}')">${mealLabel}</button>
+          <button type="button" class="del-btn" onclick="delRec('${r.id}')">×</button>
+        </div>
+      </div>`;
     }).join('');
   }
 
   const footEl = document.getElementById('rightFootMount');
   const confTime = getConfirmTime(currentDate, selectedMeal);
-  if (confTime) {
-    footEl.innerHTML = `
-      <div class="confirmed-bar">
-        <span class="num">✓ ${mTxt}已确认 (${confTime})</span>
-        <button type="button" class="unlock-btn" onclick="unlockMealConfirmation('${selectedMeal}')">解锁修改</button>
-      </div>
-    `;
-  } else {
-    footEl.innerHTML = `
-      <button type="button" class="btn btn-dark" style="width:100%;" onclick="requestConfirmMeal('${selectedMeal}')">
-        ✓ 确认${mTxt}已上账
-      </button>
-    `;
-  }
+  footEl.innerHTML = confTime
+    ? `<div class="confirmed-bar"><span class="num">✓ ${mTxt}已确认 (${confTime})</span><button type="button" class="unlock-btn" onclick="unlockMealConfirmation('${selectedMeal}')">解锁修改</button></div>`
+    : `<button type="button" class="btn btn-dark" style="width:100%;" onclick="requestConfirmMeal('${selectedMeal}')">✓ 确认${mTxt}已上账</button>`;
 }
 
 /* ==========================================================================
    6. 手抄账本图生成器
    ========================================================================== */
-function openHandCopyModal(defaultScope = 'all') {
-  handCopyScope = defaultScope;
-  renderHandCopyModal();
-}
+function openHandCopyModal(defaultScope = 'all') { handCopyScope = defaultScope; renderHandCopyModal(); }
 function setHandCopyScope(s) { handCopyScope = s; renderHandCopyModal(); }
 
 function drawRoundRect(ctx, x, y, w, h, r) {
@@ -2500,12 +2197,8 @@ function wrapCanvasText(ctx, text, maxWidth) {
   let current = '';
   for (const ch of text) {
     const test = current + ch;
-    if (ctx.measureText(test).width > maxWidth && current) {
-      lines.push(current);
-      current = ch;
-    } else {
-      current = test;
-    }
+    if (ctx.measureText(test).width > maxWidth && current) { lines.push(current); current = ch; }
+    else current = test;
   }
   if (current) lines.push(current);
   return lines;
@@ -2599,8 +2292,7 @@ function buildHandCopyDataUrl(scope) {
 
 function renderHandCopyModal() {
   const url = buildHandCopyDataUrl(handCopyScope);
-  openModal(
-    '手抄账本图',
+  openModal('手抄账本图',
     `<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
       <div class="pill-row">
         <button type="button" class="filter-pill ${handCopyScope === 'all' ? 'active' : ''}" onclick="setHandCopyScope('all')">全部</button>
@@ -2613,12 +2305,11 @@ function renderHandCopyModal() {
       <img src="${url}" alt="手抄账本图" style="max-width:100%; border-radius:8px; display:block; margin:0 auto; box-shadow:0 2px 10px rgba(28,25,23,0.06);" />
     </div>`,
     `<button type="button" class="btn btn-subtle btn-sm" onclick="closeModal()">关闭</button>
-     <a class="btn btn-dark btn-sm" href="${url}" download="职工订饭手抄单_${currentDate}.png" style="text-decoration:none;">保存图片</a>`
-  );
+     <a class="btn btn-dark btn-sm" href="${url}" download="职工订饭手抄单_${currentDate}.png" style="text-decoration:none;">保存图片</a>`);
 }
 
 /* ==========================================================================
-   7. TAB 2: 总账统计 + 个人对账台 + 可折叠刷卡流水
+   7. TAB 2: 总账统计（现代财务风格 + 精致导出图）
    ========================================================================== */
 function setTallySubView(v) {
   tallySubView = v;
@@ -2661,9 +2352,9 @@ function renderCompactMealsHTML(recs) {
     ${recs.map(r => {
       const amtLabel = r.qty > 1 ? `${r.price}×${r.qty}` : `¥${r.price}`;
       const amtCls = r.qty > 1 ? 'multi' : r.meal;
-      return `<span class="compact-meal-cell num">
-        <span class="cmc-amt ${amtCls}">${amtLabel}</span>
-        <span class="cmc-date">${padDotDate(r.date)}${mealShort(r.meal)}</span>
+      return `<span class="meal-chip num">
+        <span class="meal-chip-date">${padDotDate(r.date)}${mealShort(r.meal)}</span>
+        <span class="meal-chip-amt ${amtCls}">${amtLabel}</span>
       </span>`;
     }).join('')}
   </div>`;
@@ -2907,15 +2598,13 @@ function openSingleVoucherImageModal(voucherId) {
   ctx.textAlign = 'left';
 
   const url = canvas.toDataURL('image/png');
-  openModal(
-    `刷卡凭证图 · ${v.memberName}`,
+  openModal(`刷卡凭证图 · ${v.memberName}`,
     `<div style="font-size:12px; color:var(--ink-3); margin-bottom:8px;">长按图片可直接保存或发微信对账</div>
      <div style="background:var(--bg-subtle); padding:10px; border-radius:12px;">
        <img src="${url}" alt="刷卡核销凭证" style="max-width:100%; border-radius:8px; display:block; margin:0 auto;" />
      </div>`,
     `<button type="button" class="btn btn-subtle btn-sm" onclick="closeModal()">关闭</button>
-     <a class="btn btn-dark btn-sm" href="${url}" download="刷卡凭证_${v.memberName}_${v.date}.png" style="text-decoration:none;">保存凭证图片</a>`
-  );
+     <a class="btn btn-dark btn-sm" href="${url}" download="刷卡凭证_${v.memberName}_${v.date}.png" style="text-decoration:none;">保存凭证图片</a>`);
 }
 
 function renderMemberAccountModal() {
@@ -2990,8 +2679,7 @@ function requestConfirmFullSettlement(memberId) {
   const qtyTotal = unpaid.reduce((s, r) => s + r.qty, 0);
   const spanStr = unpaid[0].date === unpaid[unpaid.length - 1].date ? unpaid[0].date : `${unpaid[0].date} 至 ${unpaid[unpaid.length - 1].date}`;
 
-  openModal(
-    '刷卡核销二次确认',
+  openModal('刷卡核销二次确认',
     `<div style="padding:4px 0;">
       <div style="background:var(--bg-subtle); border-radius:12px; padding:12px 14px; margin-bottom:12px; line-height:1.8; font-size:13.5px;">
         <div>刷卡人：<strong>${esc(m.name)}</strong> ${m.cardHeld ? '<span class="subtle-card-pill">有卡</span>' : ''}</div>
@@ -3004,8 +2692,7 @@ function requestConfirmFullSettlement(memberId) {
       </div>
     </div>`,
     `<button type="button" class="btn btn-subtle btn-sm" onclick="openMemberAccountModal('${m.id}', 'unpaid')">取消</button>
-     <button type="button" class="btn btn-green btn-sm" onclick="submitFullSettlement('${m.id}')">确认已刷卡并记入流水</button>`
-  );
+     <button type="button" class="btn btn-green btn-sm" onclick="submitFullSettlement('${m.id}')">确认已刷卡并记入流水</button>`);
 }
 
 function submitFullSettlement(memberId) {
@@ -3128,8 +2815,8 @@ function openDebtBillImageModal() {
   const W = 820, pad = 28;
   const colIdxW = 42, colNameW = 114, colQtyW = 58, colAmtW = 84;
   const colDetW = W - pad * 2 - colIdxW - colNameW - colQtyW - colAmtW;
-  const cellW = 46, cellsPerRow = Math.max(1, Math.floor(colDetW / cellW));
-  const rowHeights = list.map(x => Math.max(36, Math.ceil(x.uRecs.length / cellsPerRow) * 28 + 10));
+  const cellW = 48, cellsPerRow = Math.max(1, Math.floor(colDetW / cellW));
+  const rowHeights = list.map(x => Math.max(38, Math.ceil(x.uRecs.length / cellsPerRow) * 28 + 12));
   const H = 166 + 32 + rowHeights.reduce((a, b) => a + b, 0) + 36 + 40;
 
   const canvas = document.createElement('canvas');
@@ -3180,7 +2867,7 @@ function openDebtBillImageModal() {
 
     const midY = y + rh / 2 + 4;
     ctx.textAlign = 'center'; ctx.fillStyle = '#8c857d'; ctx.font = `500 12.5px ${fontSans}`;
-    ctx.fillText(String(idx + 1), pad + colIdxW / 2, midY);
+    ctx.fillText(String(idx + 1).padStart(2, '0'), pad + colIdxW / 2, midY);
 
     ctx.textAlign = 'left'; ctx.fillStyle = '#1c1917'; ctx.font = `700 13px ${fontSans}`;
     const shortName = x.member.name.length > 7 ? x.member.name.slice(0, 7) + '…' : x.member.name;
@@ -3191,7 +2878,7 @@ function openDebtBillImageModal() {
       const rRow = Math.floor(ci / cellsPerRow);
       const rCol = ci % cellsPerRow;
       const cx = detX + rCol * cellW + cellW / 2;
-      const cy = y + 16 + rRow * 28;
+      const cy = y + 17 + rRow * 28;
       if (rCol > 0) { ctx.fillStyle = '#e5e2db'; ctx.fillRect(detX + rCol * cellW, cy - 9, 1, 20); }
       ctx.textAlign = 'center';
       ctx.fillStyle = r.qty > 1 ? '#be123c' : (r.meal === 'bf' ? '#b45309' : '#1c1917');
@@ -3222,15 +2909,13 @@ function openDebtBillImageModal() {
   ctx.fillText(rangeTxt, pad, H - 14);
 
   const url = canvas.toDataURL('image/png');
-  openModal(
-    '现欠款总账单高清长图',
+  openModal('现欠款总账单高清长图',
     `<div style="background:var(--bg-subtle); padding:10px; border-radius:12px;">
       <img src="${url}" alt="现欠款总账单" style="max-width:100%; border-radius:8px; display:block; margin:0 auto;" />
     </div>`,
     `<button type="button" class="btn btn-outline btn-sm" onclick="openDebtBillExportModal()">返回预览表</button>
      <a class="btn btn-dark btn-sm" href="${url}" download="职工订饭本_现欠款总账单_${todayStr()}.png" style="text-decoration:none;">保存高清图片</a>`,
-    { wide: true }
-  );
+    { wide: true });
 }
 
 function copyDebtBillText() {
@@ -3410,15 +3095,13 @@ function openVoucherHandCopyModal() {
   ctx.fillText(`生成时间：${todayStr()} ${nowTimeStr()}`, pad, H - 14);
 
   const url = canvas.toDataURL('image/png');
-  openModal(
-    '刷卡核销流水单',
+  openModal('刷卡核销流水单',
     `<div style="background:var(--bg-subtle); padding:10px; border-radius:12px;">
       <img src="${url}" alt="刷卡核销流水单" style="max-width:100%; border-radius:8px; display:block; margin:0 auto; box-shadow:0 2px 10px rgba(28,25,23,0.06);" />
     </div>`,
     `<button type="button" class="btn btn-subtle btn-sm" onclick="closeModal()">关闭</button>
      <a class="btn btn-dark btn-sm" href="${url}" download="刷卡核销流水单_${targetDate}.png" style="text-decoration:none;">保存图片</a>`,
-    { wide: true }
-  );
+    { wide: true });
 }
 
 /* ==========================================================================
@@ -3472,8 +3155,7 @@ function toggleCardHeld(id, val) {
 }
 
 function openAddMemberModal() {
-  openModal(
-    '新增人员',
+  openModal('新增人员',
     `<div style="display:flex; flex-direction:column; gap:12px;">
       <input type="text" id="newMemInput" class="input" placeholder="输入姓名" />
       <label style="display:flex; align-items:center; justify-content:space-between; cursor:pointer;">
@@ -3482,29 +3164,22 @@ function openAddMemberModal() {
       </label>
     </div>`,
     `<button type="button" class="btn btn-subtle btn-sm" onclick="closeModal()">取消</button>
-     <button type="button" class="btn btn-dark btn-sm" onclick="confirmAddMember()">添加</button>`
-  );
+     <button type="button" class="btn btn-dark btn-sm" onclick="confirmAddMember()">添加</button>`);
 }
 
 function confirmAddMember() {
   const name = document.getElementById('newMemInput').value.trim();
   if (!name) return;
   const meta = buildMeta(name);
-  state.members.push({
-    id: uid('m'), name, group: meta.group, surnameInitial: meta.surnameInitial,
-    initials: meta.initials, py: meta.py, cardHeld: document.getElementById('newMemCard').checked
-  });
+  state.members.push({ id: uid('m'), name, group: meta.group, surnameInitial: meta.surnameInitial, initials: meta.initials, py: meta.py, cardHeld: document.getElementById('newMemCard').checked });
   saveDB(); closeModal(); renderMembers();
   showToast(`已添加「${name}」`);
 }
 
 function openBatchAddModal() {
-  openModal(
-    '批量导入成员',
-    `<textarea id="batchInput" class="textarea" placeholder="每行一个名字"></textarea>`,
+  openModal('批量导入成员', `<textarea id="batchInput" class="textarea" placeholder="每行一个名字"></textarea>`,
     `<button type="button" class="btn btn-subtle btn-sm" onclick="closeModal()">取消</button>
-     <button type="button" class="btn btn-dark btn-sm" onclick="confirmBatchAdd()">导入</button>`
-  );
+     <button type="button" class="btn btn-dark btn-sm" onclick="confirmBatchAdd()">导入</button>`);
 }
 
 function confirmBatchAdd() {
@@ -3514,10 +3189,7 @@ function confirmBatchAdd() {
     if (!set.has(name)) {
       set.add(name);
       const meta = buildMeta(name);
-      state.members.push({
-        id: uid('m'), name, group: meta.group, surnameInitial: meta.surnameInitial,
-        initials: meta.initials, py: meta.py, cardHeld: false
-      });
+      state.members.push({ id: uid('m'), name, group: meta.group, surnameInitial: meta.surnameInitial, initials: meta.initials, py: meta.py, cardHeld: false });
       cnt++;
     }
   });
@@ -3528,12 +3200,9 @@ function confirmBatchAdd() {
 function openRenameModal(id) {
   const m = getMember(id);
   if (!m) return;
-  openModal(
-    '修改姓名',
-    `<input type="text" id="renameInput" class="input" value="${esc(m.name)}" />`,
+  openModal('修改姓名', `<input type="text" id="renameInput" class="input" value="${esc(m.name)}" />`,
     `<button type="button" class="btn btn-subtle btn-sm" onclick="closeModal()">取消</button>
-     <button type="button" class="btn btn-dark btn-sm" onclick="confirmRename('${id}')">保存</button>`
-  );
+     <button type="button" class="btn btn-dark btn-sm" onclick="confirmRename('${id}')">保存</button>`);
 }
 
 function confirmRename(id) {
@@ -3541,8 +3210,7 @@ function confirmRename(id) {
   const m = getMember(id);
   if (!val || !m) return;
   const meta = buildMeta(val);
-  m.name = val; m.group = meta.group; m.surnameInitial = meta.surnameInitial;
-  m.initials = meta.initials; m.py = meta.py;
+  m.name = val; m.group = meta.group; m.surnameInitial = meta.surnameInitial; m.initials = meta.initials; m.py = meta.py;
   state.vouchers.forEach(v => { if (v.memberId === id) v.memberName = val; });
   saveDB(); closeModal(); renderMembers();
   showToast('姓名已更新');
@@ -3551,12 +3219,9 @@ function confirmRename(id) {
 function deleteMember(id) {
   const m = getMember(id);
   if (!m) return;
-  openModal(
-    '删除成员',
-    `<p style="margin:0;">确定删除「<strong>${esc(m.name)}</strong>」及其关联记录吗？</p>`,
+  openModal('删除成员', `<p style="margin:0;">确定删除「<strong>${esc(m.name)}</strong>」及其关联记录吗？</p>`,
     `<button type="button" class="btn btn-subtle btn-sm" onclick="closeModal()">取消</button>
-     <button type="button" class="btn btn-red-soft btn-sm" onclick="state.members=state.members.filter(x=>x.id!=='${id}'); state.records=state.records.filter(x=>x.memberId!=='${id}'); saveDB(); closeModal(); renderMembers(); showToast('已删除');">确定删除</button>`
-  );
+     <button type="button" class="btn btn-red-soft btn-sm" onclick="state.members=state.members.filter(x=>x.id!=='${id}'); state.records=state.records.filter(x=>x.memberId!=='${id}'); saveDB(); closeModal(); renderMembers(); showToast('已删除');">确定删除</button>`);
 }
 
 /* ==========================================================================
@@ -3570,11 +3235,7 @@ function renderSettings() {
   document.getElementById('backupInfo').textContent = `本地已存：${state.members.length} 位成员 · ${state.records.length} 条订餐 · ${validVouchers} 张有效刷卡凭条`;
 }
 
-function toggleShowHistory(val) {
-  state.settings.showHistoryCount = val;
-  saveDB();
-  showToast(val ? '已开启显示历史记餐次数' : '已隐藏历史记餐次数');
-}
+function toggleShowHistory(val) { state.settings.showHistoryCount = val; saveDB(); showToast(val ? '已开启显示历史记餐次数' : '已隐藏历史记餐次数'); }
 
 function savePrices() {
   state.settings.breakfastPrice = roundMoney(Math.max(0, parseFloat(document.getElementById('inBfPrice').value) || 0));
@@ -3606,14 +3267,12 @@ function openHiddenRevokeManagerModal() {
 function requestHiddenRevokeConfirm(voucherId) {
   const v = state.vouchers.find(x => x.id === voucherId);
   if (!v || v.revoked) return;
-  openModal(
-    '输入验证：撤销刷卡',
+  openModal('输入验证：撤销刷卡',
     `<p style="margin:0 0 10px; font-size:13.5px; line-height:1.6;">即将撤销 <strong>${esc(v.memberName)}</strong>（${esc(v.voucherNo)}，实刷 <strong class="num">¥${v.actualPaid}</strong>），关联餐费将退回未结状态。</p>
      <div style="font-size:12px; color:var(--ink-2); margin-bottom:6px;">请在下方输入 <strong>撤销</strong> 二字以确认：</div>
      <input type="text" id="revokeVerifyInput" class="input" placeholder="输入：撤销" autocomplete="off" />`,
     `<button type="button" class="btn btn-subtle btn-sm" onclick="openHiddenRevokeManagerModal()">返回</button>
-     <button type="button" class="btn btn-red-soft btn-sm" onclick="executeRevokeVoucher('${v.id}')">确认撤销</button>`
-  );
+     <button type="button" class="btn btn-red-soft btn-sm" onclick="executeRevokeVoucher('${v.id}')">确认撤销</button>`);
 }
 
 function executeRevokeVoucher(voucherId) {
@@ -3678,8 +3337,7 @@ function importJSON(e) {
       p.settings = Object.assign({ breakfastPrice: 5, lunchPrice: 15, showHistoryCount: false }, p.settings || {});
       p.members.forEach(m => {
         const meta = buildMeta(m.name);
-        m.group = meta.group; m.surnameInitial = meta.surnameInitial;
-        m.initials = meta.initials; m.py = meta.py;
+        m.group = meta.group; m.surnameInitial = meta.surnameInitial; m.initials = meta.initials; m.py = meta.py;
       });
       state = p; saveDB(); renderSettings(); renderEntry();
       showToast('备份已恢复');
@@ -3690,12 +3348,9 @@ function importJSON(e) {
 }
 
 function openClearRecordsModal() {
-  openModal(
-    '清空演示/全部记账',
-    `<p style="margin:0;">确定清空全部订餐记录、确认状态与刷卡凭条吗？（145 位人员名单会完整保留）</p>`,
+  openModal('清空演示/全部记账', `<p style="margin:0;">确定清空全部订餐记录、确认状态与刷卡凭条吗？（145 位人员名单会完整保留）</p>`,
     `<button type="button" class="btn btn-subtle btn-sm" onclick="closeModal()">取消</button>
-     <button type="button" class="btn btn-red-soft btn-sm" onclick="state.records=[]; state.vouchers=[]; state.confirmations={}; saveDB(); closeModal(); renderSettings(); renderEntry(); showToast('已清空全部记账');">确定清空</button>`
-  );
+     <button type="button" class="btn btn-red-soft btn-sm" onclick="state.records=[]; state.vouchers=[]; state.confirmations={}; saveDB(); closeModal(); renderSettings(); renderEntry(); showToast('已清空全部记账');">确定清空</button>`);
 }
 
 function restorePreset145() {
@@ -3704,10 +3359,7 @@ function restorePreset145() {
   INITIAL_NAMES.forEach(name => {
     if (!set.has(name)) {
       const meta = buildMeta(name);
-      state.members.push({
-        id: uid('m'), name, group: meta.group, surnameInitial: meta.surnameInitial,
-        initials: meta.initials, py: meta.py, cardHeld: false
-      });
+      state.members.push({ id: uid('m'), name, group: meta.group, surnameInitial: meta.surnameInitial, initials: meta.initials, py: meta.py, cardHeld: false });
       added++;
     }
   });
