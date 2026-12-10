@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-title" content="职工订饭本" />
   <meta name="theme-color" content="#f5f5f7" />
   <link rel="manifest" href="./manifest.json" />
-  <title>职工订饭本 v17（即时预览版）</title>
+  <title>职工订饭本 v19（即时预览版）</title>
   <style>
     /* ==========================================================================
        1. iPhone Duo (iOS PWA) 防下沉与视口规范基础样式
@@ -475,7 +475,7 @@
     }
 
     /* ==========================================================================
-       5. TAB 1: 记一笔（极致压缩左侧顶部 + 手账风清爽右栏）
+       5. TAB 1: 记一笔（左侧顶部合并为超紧凑单排 + 手账风右栏）
        ========================================================================== */
     .date-bar {
       flex-shrink: 0;
@@ -527,7 +527,7 @@
       flex: 1;
       min-height: 0;
       display: grid;
-      grid-template-columns: 1.25fr 0.75fr;
+      grid-template-columns: 1.28fr 0.72fr;
       gap: 10px;
       padding: 10px 14px calc(10px + var(--safe-bottom));
       max-width: 1320px;
@@ -547,20 +547,17 @@
       border-top-width: 3px;
       transition: border-color 0.2s ease;
     }
-    .left-entry-card.mode-bf {
-      border-top-color: var(--bf-bright);
-    }
-    .left-entry-card.mode-ln {
-      border-top-color: var(--ln-main);
-    }
+    .left-entry-card.mode-bf { border-top-color: var(--bf-bright); }
+    .left-entry-card.mode-ln { border-top-color: var(--ln-main); }
 
-    /* 极致压缩第 1 行：早午切换 + 锁 + 搜索 */
-    .compact-top-bar {
+    /* 单排融合工具栏：早午切换 + 锁 + 筛选胶囊 + 小搜索框 */
+    .unified-top-bar {
       display: flex;
       align-items: center;
       gap: 6px;
       margin-bottom: 6px;
       flex-shrink: 0;
+      flex-wrap: wrap;
     }
 
     .meal-switch {
@@ -577,34 +574,28 @@
     .meal-btn {
       border: 1px solid transparent;
       background: transparent;
-      height: 32px;
-      padding: 0 9px;
+      height: 30px;
+      padding: 0 8px;
       border-radius: 7px;
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 700;
       color: var(--ink-2);
       cursor: pointer;
       font-family: inherit;
       white-space: nowrap;
     }
-    .meal-btn.active-bf {
-      background: var(--bf-main);
-      color: #ffffff;
-    }
-    .meal-btn.active-ln {
-      background: var(--ln-main);
-      color: #ffffff;
-    }
+    .meal-btn.active-bf { background: var(--bf-main); color: #ffffff; }
+    .meal-btn.active-ln { background: var(--ln-main); color: #ffffff; }
 
     .lock-btn {
-      height: 36px;
-      width: 36px;
+      height: 34px;
+      width: 32px;
       padding: 0;
-      border-radius: 9px;
+      border-radius: 8px;
       border: 1.5px solid var(--border-strong);
       background: #ffffff;
       color: var(--ink-2);
-      font-size: 14px;
+      font-size: 13px;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
@@ -618,57 +609,61 @@
       color: #ffffff;
     }
 
-    .compact-search-wrap {
-      flex: 1;
-      min-width: 100px;
-      display: flex;
+    .inline-filter-group {
+      display: inline-flex;
       align-items: center;
-      gap: 5px;
-    }
-
-    .compact-search-input {
-      width: 100%;
-      height: 36px;
+      gap: 3px;
       background: var(--bg-subtle);
-      border: 1.5px solid transparent;
-      border-radius: 9px;
-      padding: 0 10px;
-      color: var(--ink-1);
-      font-size: 16px;
-    }
-    .compact-search-input:focus {
-      outline: none;
-      background: #ffffff;
-      border-color: var(--ink-1);
-    }
-
-    /* 极致压缩第 2 行：极小筛选胶囊 */
-    .compact-filter-bar {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      margin-bottom: 5px;
+      padding: 2px;
+      border-radius: 8px;
       flex-shrink: 0;
     }
 
     .filter-pill-xs {
       border: none;
-      background: rgba(118, 118, 128, 0.11);
+      background: transparent;
       color: var(--ink-2);
-      padding: 2px 8px;
-      border-radius: var(--r-pill);
-      font-size: 11px;
+      height: 30px;
+      padding: 0 7px;
+      border-radius: 6px;
+      font-size: 11.5px;
       font-weight: 600;
       cursor: pointer;
       font-family: inherit;
       white-space: nowrap;
     }
     .filter-pill-xs.active {
-      background: var(--ink-1);
-      color: #ffffff;
+      background: #ffffff;
+      color: var(--ink-1);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
     }
 
-    /* 极致压缩第 3 行：单行不换行字母索引条 */
+    .mini-search-wrap {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex: 0 1 136px;
+      min-width: 106px;
+    }
+
+    .mini-search-input {
+      width: 100%;
+      height: 34px;
+      background: var(--bg-subtle);
+      border: 1.5px solid transparent;
+      border-radius: 8px;
+      padding: 0 9px;
+      color: var(--ink-1);
+      font-size: 16px;
+    }
+    .mini-search-input:focus {
+      outline: none;
+      background: #ffffff;
+      border-color: var(--ink-1);
+    }
+
+    /* 单行不换行字母索引条 */
     .alpha-strip {
       display: flex;
       align-items: center;
@@ -690,10 +685,10 @@
       background: transparent;
       color: var(--ink-2);
       min-width: 22px;
-      height: 21px;
+      height: 22px;
       padding: 0 4px;
       border-radius: 5px;
-      font-size: 11px;
+      font-size: 11.5px;
       font-weight: 700;
       cursor: pointer;
       flex-shrink: 0;
@@ -903,10 +898,14 @@
       .wall-scroll {
         max-height: 46vh;
       }
+      .mini-search-wrap {
+        margin-left: 0;
+        flex: 1 1 110px;
+      }
     }
 
     /* ==========================================================================
-       6. TAB 2: 单列三段财务行 + 紧凑「上金额 / 下日期 / 细竖线」明细格
+       6. TAB 2: 单列三段财务行 + 极紧凑「上饱满粗体金额 / 下小号日期 / 细竖线」
        ========================================================================== */
     .page-scroll {
       flex: 1;
@@ -944,12 +943,12 @@
       box-shadow: var(--shadow-sm);
     }
 
-    /* 通用紧凑明细格：上金额 / 下日期 / 细竖线隔开 */
+    /* 紧凑明细格：上饱满粗体金额 / 下小号日期 / 细竖线隔开 */
     .compact-meal-grid {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      row-gap: 6px;
+      row-gap: 4px;
     }
 
     .compact-meal-cell {
@@ -957,27 +956,32 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 1px 8px;
+      padding: 0 6px;
       border-right: 1px solid #e5e5ea;
-      line-height: 1.2;
+      line-height: 1.15;
     }
     .compact-meal-cell:first-child { padding-left: 0; }
     .compact-meal-cell:last-child { border-right: none; padding-right: 0; }
 
     .cmc-amt {
+      font-family: "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif;
       font-size: 12.5px;
-      font-weight: 800;
+      font-weight: 700;
       color: var(--ink-1);
+      letter-spacing: -0.2px;
     }
     .cmc-amt.bf { color: var(--bf-main); }
     .cmc-amt.ln { color: var(--ink-1); }
     .cmc-amt.multi { color: var(--red); }
 
     .cmc-date {
-      font-size: 10.5px;
+      font-family: "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif;
+      font-size: 9.5px;
+      font-weight: 500;
       color: var(--ink-3);
       margin-top: 1px;
       white-space: nowrap;
+      letter-spacing: -0.2px;
     }
 
     /* 单列三段财务行 */
@@ -993,7 +997,7 @@
       display: flex;
       align-items: center;
       gap: 12px;
-      padding: 11px 14px;
+      padding: 10px 14px;
       border-bottom: 1px solid var(--border);
       cursor: pointer;
       transition: background-color 0.12s ease;
@@ -1092,7 +1096,7 @@
       background: #ffffff;
       border: 1px solid #d1d1d6;
       border-radius: 12px;
-      padding: 18px 20px;
+      padding: 16px 18px;
     }
 
     .fin-summary-bar {
@@ -1104,7 +1108,7 @@
       border: 1px solid var(--border);
       border-radius: 10px;
       overflow: hidden;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
       background: #fafafc;
     }
     @media (max-width: 560px) {
@@ -1132,11 +1136,11 @@
       color: #ffffff;
       font-size: 12px;
       font-weight: 700;
-      padding: 8px 10px;
+      padding: 7px 8px;
       text-align: left;
     }
     .fin-table tbody td {
-      padding: 8px 10px;
+      padding: 6px 8px;
       border-bottom: 1px solid var(--border);
       vertical-align: middle;
     }
@@ -1144,20 +1148,20 @@
     .fin-table tfoot td {
       background: #f2f2f7;
       font-weight: 800;
-      padding: 9px 10px;
+      padding: 8px 8px;
       border-top: 1.5px solid #1d1d1f;
     }
 
     .fin-sign-bar {
-      margin-top: 14px;
-      padding-top: 10px;
+      margin-top: 12px;
+      padding-top: 8px;
       border-top: 1px dashed var(--border-strong);
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
       gap: 10px;
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 600;
       color: var(--ink-2);
     }
@@ -1453,7 +1457,7 @@
         </svg>
       </div>
       <span class="brand-title">职工订饭本</span>
-      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v17</button>
+      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v19</button>
     </div>
 
     <nav class="top-tabs">
@@ -1488,23 +1492,21 @@
       </div>
 
       <div class="entry-layout">
-        <!-- 左侧：极致压缩顶部工具区的点名墙 -->
+        <!-- 左侧：单排融合工具栏 + 字母索引 + 点名墙 -->
         <div class="card entry-col left-entry-card mode-ln" id="leftEntryCard">
           <div style="padding: 8px 10px; display:flex; flex-direction:column; flex:1; min-height:0;">
-            <!-- 第 1 行：早午切换 + 锁 + 搜索 -->
-            <div class="compact-top-bar">
+            <!-- 单排融合栏：早午切换 + 锁 + 全部/挂账/有卡 + 小搜索框 -->
+            <div class="unified-top-bar">
               <div class="meal-switch" id="mealSwitchBox"></div>
               <button type="button" class="lock-btn" id="mealLockBtn" onclick="toggleMealLock()" title="锁定/解锁餐次">🔓</button>
-              <div class="compact-search-wrap">
-                <input type="text" id="wallSearch" class="compact-search-input" placeholder="搜名字/拼音..." oninput="renderWall()" autocomplete="off" />
-                <button type="button" class="btn btn-dark btn-xs" id="btnQuickAdd" style="display:none;" onclick="quickAddAndLog()">新增并记</button>
+              <div class="inline-filter-group" id="wallFilterRow"></div>
+              <div class="mini-search-wrap">
+                <input type="text" id="wallSearch" class="mini-search-input" placeholder="搜名字..." oninput="renderWall()" autocomplete="off" />
+                <button type="button" class="btn btn-dark btn-xs" id="btnQuickAdd" style="display:none; flex-shrink:0;" onclick="quickAddAndLog()">新增</button>
               </div>
             </div>
 
-            <!-- 第 2 行：极小筛选胶囊 -->
-            <div class="compact-filter-bar" id="wallFilterRow"></div>
-
-            <!-- 第 3 行：单行不换行字母索引条 -->
+            <!-- 单行字母索引条（支持匹配姓氏与中间字） -->
             <div class="alpha-strip" id="alphaStrip"></div>
 
             <div class="scroll-y wall-scroll" id="wallScroll">
@@ -1593,8 +1595,8 @@
                   <div style="font-size:17px; font-weight:800; margin-top:2px;" id="vKpiCount">0 笔</div>
                 </div>
                 <div class="voucher-kpi-item">
-                  <div style="font-size:11px; color:var(--ink-3);">累计核销顿数</div>
-                  <div style="font-size:17px; font-weight:800; margin-top:2px;" id="vKpiMeals">0 顿</div>
+                  <div style="font-size:11px; color:var(--ink-3);">累计核销份数</div>
+                  <div style="font-size:17px; font-weight:800; margin-top:2px;" id="vKpiMeals">0 份</div>
                 </div>
                 <div class="voucher-kpi-item" style="background:var(--green-bg);">
                   <div style="font-size:11px; color:var(--green);">食堂卡实刷总额</div>
@@ -1687,9 +1689,11 @@
           </div>
 
           <div class="card" style="padding: 16px;">
-            <h3 style="margin:0 0 8px; font-size:15.5px; color:var(--red);">数据清理</h3>
+            <h3 style="margin:0 0 8px; font-size:15.5px; color:var(--red);">安全管理与数据清理</h3>
+            <div style="font-size:12px; color:var(--ink-3); margin-bottom:10px;">刷卡记录默认受保护不可在流水页直接撤回，若确有误操作可在此处验证撤销。</div>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
-              <button type="button" class="btn btn-red-soft btn-sm" onclick="openClearRecordsModal()">一键清空演示/全部记账（保留 145 人名单）</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="openHiddenRevokeManagerModal()">异常刷卡撤销管理</button>
+              <button type="button" class="btn btn-red-soft btn-sm" onclick="openClearRecordsModal()">清空演示/全部记账（保留名单）</button>
               <button type="button" class="btn btn-outline btn-sm" onclick="restorePreset145()">补齐预置 145 人名单</button>
             </div>
           </div>
@@ -1738,7 +1742,7 @@
 
 <script>
 /* ==========================================================================
-   1. 145 位预置成员 & 同姓同色低调莫兰迪头像引擎
+   1. 145 位预置成员 & 同姓同色低调莫兰迪头像引擎 & 增强字母检索
    ========================================================================== */
 const INITIAL_NAMES = [
   "布清","曹亚萍","陈海棠","大东关王新宇","大东关袁灵蓉","大东关资料室张雨","段晓莹","端智",
@@ -1815,10 +1819,26 @@ const PY_BOUNDS = [
   ['N','拿'],['O','哦'],['P','啪'],['Q','期'],['R','然'],['S','撒'],
   ['T','塌'],['W','挖'],['X','昔'],['Y','压'],['Z','匝']
 ];
+const POLYPHONIC_MAP = {
+  '单': ['S', 'D'],
+  '蔚': ['W', 'Y'],
+  '曾': ['Z', 'C'],
+  '重': ['C', 'Z'],
+  '解': ['X', 'J'],
+  '查': ['Z', 'C'],
+  '区': ['O', 'Q'],
+  '仇': ['Q', 'C'],
+  '郭': ['G'],
+  '高': ['G'],
+  '关': ['G'],
+  '广': ['G'],
+  '国': ['G']
+};
 const GROUP_ORDER = ['A','B','C','D','F','G','H','J','K','L','M','Q','R','S','T','W','X','Y','Z','#'];
 
 function charToInitial(ch) {
   if (!ch) return '#';
+  if (POLYPHONIC_MAP[ch]) return POLYPHONIC_MAP[ch][0];
   if (/[a-zA-Z]/.test(ch)) return ch.toUpperCase();
   if (/[0-9]/.test(ch)) return '#';
   if (/[\u4e00-\u9fa5]/.test(ch)) {
@@ -1829,26 +1849,65 @@ function charToInitial(ch) {
   return '#';
 }
 
+function charToAllInitials(ch) {
+  if (!ch) return [];
+  if (POLYPHONIC_MAP[ch]) return POLYPHONIC_MAP[ch];
+  const ini = charToInitial(ch);
+  return ini && ini !== '#' ? [ini] : [];
+}
+
 function buildMeta(name) {
   const clean = (name || '').trim();
   const group = charToInitial(clean[0]);
+  const surnameChar = extractSurnameChar(clean);
+  const surnameInitial = charToInitial(surnameChar);
+
   let py = '';
+  const initialSet = new Set();
+  if (group !== '#') initialSet.add(group);
+  if (surnameInitial !== '#') initialSet.add(surnameInitial);
+
   for (const ch of clean) {
-    if (/[a-zA-Z0-9]/.test(ch)) py += ch.toLowerCase();
-    else if (/[\u4e00-\u9fa5]/.test(ch)) {
-      const ini = charToInitial(ch);
-      if (ini !== '#') py += ini.toLowerCase();
+    if (/[a-zA-Z0-9]/.test(ch)) {
+      py += ch.toLowerCase();
+      if (/[a-zA-Z]/.test(ch)) initialSet.add(ch.toUpperCase());
+    } else if (/[\u4e00-\u9fa5]/.test(ch)) {
+      const inis = charToAllInitials(ch);
+      if (inis.length) {
+        py += inis[0].toLowerCase();
+        inis.forEach(x => initialSet.add(x));
+      }
     }
   }
-  const sIni = charToInitial(extractSurnameChar(clean));
-  if (sIni !== '#') py += ' ' + sIni.toLowerCase();
-  return { group, py };
+  // 附带剥离科室前缀后的简拼，方便直接搜姓名首字母
+  let stripped = clean;
+  for (const pre of DEPT_PREFIXES) {
+    if (stripped.startsWith(pre) && stripped.length > pre.length) {
+      stripped = stripped.slice(pre.length).replace(/^[\s+*、，,～~_一-]+/, '');
+      break;
+    }
+  }
+  let strippedPy = '';
+  for (const ch of stripped) {
+    if (/[\u4e00-\u9fa5]/.test(ch)) {
+      const ini = charToInitial(ch);
+      if (ini !== '#') strippedPy += ini.toLowerCase();
+    }
+  }
+  if (strippedPy) py += ' ' + strippedPy;
+
+  return {
+    group,
+    surnameInitial,
+    initials: Array.from(initialSet).join(''),
+    py
+  };
 }
 
 /* ==========================================================================
-   2. 本地存储引擎（首次无数据时填充演示账目，含普通挂账、留卡代刷与历史刷卡流水）
+   2. 本地存储引擎（容错读写，内置演示数据方便直接预览）
    ========================================================================== */
-const STORAGE_KEY = 'zhigong_dingfanben_v16_clean_db';
+const STORAGE_KEY = 'zhigong_dingfanben_v19_preview_db';
 
 function todayStr() {
   const d = new Date();
@@ -1890,7 +1949,15 @@ function createDemoDB() {
   const members = INITIAL_NAMES.map((name, i) => {
     const meta = buildMeta(name);
     const isCardHolder = (name === '发热胡婷婷' || name === '大东关王新宇');
-    return { id: `m_${i + 1}`, name, group: meta.group, py: meta.py, cardHeld: isCardHolder };
+    return {
+      id: `m_${i + 1}`,
+      name,
+      group: meta.group,
+      surnameInitial: meta.surnameInitial,
+      initials: meta.initials,
+      py: meta.py,
+      cardHeld: isCardHolder
+    };
   });
 
   const findId = name => {
@@ -1925,7 +1992,7 @@ function createDemoDB() {
     });
   };
 
-  // 武红：8 顿不同日期的早/午餐
+  // 武红：8 条不同日期的早/午餐记录
   addRec('武红', d7, 'bf', 1);
   addRec('武红', d6, 'ln', 1);
   addRec('武红', d5, 'bf', 1);
@@ -1948,7 +2015,7 @@ function createDemoDB() {
   addRec('大东关资料室张雨', today, 'ln', 1);
   addRec('布清', today, 'bf', 1);
 
-  // 留卡代刷人员（混在今日顺序中登记）
+  // 留卡代刷人员
   addRec('发热胡婷婷', today, 'bf', 1);
   addRec('发热胡婷婷', today, 'ln', 1);
   addRec('大东关王新宇', today, 'ln', 1);
@@ -2017,8 +2084,10 @@ function loadStateSafe() {
         p.confirmations = (p.confirmations && typeof p.confirmations === 'object') ? p.confirmations : {};
         p.members.forEach(m => {
           const meta = buildMeta(m.name);
-          m.group = m.group || meta.group;
-          m.py = m.py || meta.py;
+          m.group = meta.group;
+          m.surnameInitial = meta.surnameInitial;
+          m.initials = meta.initials;
+          m.py = meta.py;
           m.cardHeld = !!m.cardHeld;
         });
         state = p;
@@ -2052,7 +2121,7 @@ let detailTab = 'unpaid';
 let handCopyScope = 'all';
 
 /* ==========================================================================
-   3. iPhone Duo 视口自愈与手动归位引擎（严格按规范防上浮/下沉）
+   3. iPhone Duo 视口自愈与防上浮/下沉引擎（严格按规范落实）
    ========================================================================== */
 const vpMaxHeightByWidth = new Map();
 let healTimer1 = null;
@@ -2060,10 +2129,12 @@ let healTimer2 = null;
 let healTimer3 = null;
 
 function detectStandalone() {
-  const isStandalone = window.matchMedia('(display-mode: standalone)').matches
-    || window.matchMedia('(display-mode: fullscreen)').matches
-    || window.navigator.standalone === true;
-  if (isStandalone) document.documentElement.classList.add('is-standalone');
+  try {
+    const isStandalone = window.matchMedia('(display-mode: standalone)').matches
+      || window.matchMedia('(display-mode: fullscreen)').matches
+      || window.navigator.standalone === true;
+    if (isStandalone) document.documentElement.classList.add('is-standalone');
+  } catch (e) {}
 }
 
 function isInputFocused() {
@@ -2135,6 +2206,13 @@ window.addEventListener('scroll', () => {
     window.scrollTo(0, 0);
   }
 }, { passive: true });
+document.addEventListener('touchmove', e => {
+  if (e.touches && e.touches.length === 1) {
+    if (!e.target.closest('.scroll-y, .modal-body, .confirm-check-list, .alpha-strip, textarea, input')) {
+      e.preventDefault();
+    }
+  }
+}, { passive: false });
 window.addEventListener('resize', scheduleMultiStageHeal);
 window.addEventListener('focus', scheduleMultiStageHeal);
 window.addEventListener('pageshow', scheduleMultiStageHeal);
@@ -2151,6 +2229,7 @@ if (window.visualViewport) {
    ========================================================================== */
 function showToast(msg, undoFn = null) {
   const host = document.getElementById('toastHost');
+  if (!host) return;
   host.innerHTML = '';
   const bar = document.createElement('div');
   bar.className = 'toast-bar';
@@ -2241,13 +2320,19 @@ function switchTab(tab) {
 }
 
 /* ==========================================================================
-   5. TAB 1: 记一笔
+   5. TAB 1: 记一笔（字母检索支持中间字 + 选完自动回到全部名单）
    ========================================================================== */
 function shiftDate(d) { currentDate = shiftDateStr(currentDate, d); renderEntry(); }
 function onPickDate(v) { if (v) { currentDate = v; renderEntry(); } }
 function goToday() { currentDate = todayStr(); renderEntry(); }
 function setWallFilter(f) { wallFilter = f; renderWall(); }
 function setAlpha(a) { selectedAlpha = a; renderWall(); }
+
+function resetSearchAndAlphaToAll() {
+  const inp = document.getElementById('wallSearch');
+  if (inp && inp.value) inp.value = '';
+  selectedAlpha = 'ALL';
+}
 
 function toggleMealLock() {
   mealLocked = !mealLocked;
@@ -2356,7 +2441,6 @@ function executeConfirmMeal(meal) {
   state.confirmations[currentDate][meal] = nowTimeStr();
   saveDB(); closeModal(); renderEntry();
   showToast(`✓ ${mealName(meal)}已确认上账并锁定`, () => openHandCopyModal(meal));
-  // 把 Toast 的按钮文字改成「生成手抄图」
   const btn = document.querySelector('#toastHost .toast-undo');
   if (btn) btn.textContent = '生成手抄图';
 }
@@ -2374,8 +2458,8 @@ function renderEntry() {
 
   document.getElementById('leftEntryCard').className = `card entry-col left-entry-card mode-${selectedMeal}`;
   document.getElementById('mealSwitchBox').innerHTML = `
-    <button type="button" class="meal-btn ${selectedMeal === 'bf' ? 'active-bf' : ''}" onclick="requestSwitchMeal('bf')">☀ 早餐 <span class="num">¥${state.settings.breakfastPrice}</span></button>
-    <button type="button" class="meal-btn ${selectedMeal === 'ln' ? 'active-ln' : ''}" onclick="requestSwitchMeal('ln')">🍱 午餐 <span class="num">¥${state.settings.lunchPrice}</span></button>
+    <button type="button" class="meal-btn ${selectedMeal === 'bf' ? 'active-bf' : ''}" onclick="requestSwitchMeal('bf')">☀早<span class="num">¥${state.settings.breakfastPrice}</span></button>
+    <button type="button" class="meal-btn ${selectedMeal === 'ln' ? 'active-ln' : ''}" onclick="requestSwitchMeal('ln')">🍱午<span class="num">¥${state.settings.lunchPrice}</span></button>
   `;
 
   const lockBtn = document.getElementById('mealLockBtn');
@@ -2398,8 +2482,8 @@ function renderWall() {
 
   document.getElementById('wallFilterRow').innerHTML = `
     <button type="button" class="filter-pill-xs ${wallFilter === 'all' ? 'active' : ''}" onclick="setWallFilter('all')">全部(${total})</button>
-    <button type="button" class="filter-pill-xs ${wallFilter === 'normal' ? 'active' : ''}" onclick="setWallFilter('normal')">常挂账(${tabCnt})</button>
-    <button type="button" class="filter-pill-xs ${wallFilter === 'card' ? 'active' : ''}" onclick="setWallFilter('card')">手头有卡(${cardCnt})</button>
+    <button type="button" class="filter-pill-xs ${wallFilter === 'normal' ? 'active' : ''}" onclick="setWallFilter('normal')">挂账(${tabCnt})</button>
+    <button type="button" class="filter-pill-xs ${wallFilter === 'card' ? 'active' : ''}" onclick="setWallFilter('card')">有卡(${cardCnt})</button>
   `;
 
   document.getElementById('alphaStrip').innerHTML =
@@ -2416,17 +2500,35 @@ function renderWall() {
     state.records.forEach(r => histMap.set(r.memberId, (histMap.get(r.memberId) || 0) + 1));
   }
 
-  const list = state.members.filter(m => {
+  // 扩大字母搜索权限：不仅首字匹配，姓氏与中间任意字拼音首字母匹配均能搜出
+  let list = state.members.filter(m => {
     if (!matchMember(m, q)) return false;
     if (wallFilter === 'normal' && m.cardHeld) return false;
     if (wallFilter === 'card' && !m.cardHeld) return false;
-    if (!q && selectedAlpha !== 'ALL' && m.group !== selectedAlpha) return false;
+    if (!q && selectedAlpha !== 'ALL') {
+      if (selectedAlpha === '#') {
+        if (m.group !== '#' && !/[0-9]/.test(m.name)) return false;
+      } else {
+        const allIni = m.initials || m.group || '';
+        if (!allIni.includes(selectedAlpha)) return false;
+      }
+    }
     return true;
   });
 
+  // 按字母筛选时智能排序：姓氏匹配 > 首字匹配 > 中间字匹配
+  if (!q && selectedAlpha !== 'ALL' && selectedAlpha !== '#') {
+    const score = m => {
+      if (m.surnameInitial === selectedAlpha) return 0;
+      if (m.group === selectedAlpha) return 1;
+      return 2;
+    };
+    list = list.slice().sort((a, b) => score(a) - score(b));
+  }
+
   const grid = document.getElementById('nameGrid');
   if (!list.length) {
-    grid.innerHTML = `<div class="empty-tip" style="grid-column:1/-1;">没有找到匹配人员，可直接点上方「新增并记」</div>`;
+    grid.innerHTML = `<div class="empty-tip" style="grid-column:1/-1;">没有找到匹配人员，可直接点上方「新增」</div>`;
     return;
   }
 
@@ -2455,9 +2557,17 @@ function quickAddAndLog() {
   const name = document.getElementById('wallSearch').value.trim();
   if (!name) return;
   const meta = buildMeta(name);
-  const m = { id: uid('m'), name, group: meta.group, py: meta.py, cardHeld: false };
+  const m = {
+    id: uid('m'),
+    name,
+    group: meta.group,
+    surnameInitial: meta.surnameInitial,
+    initials: meta.initials,
+    py: meta.py,
+    cardHeld: false
+  };
   state.members.push(m);
-  document.getElementById('wallSearch').value = '';
+  resetSearchAndAlphaToAll();
   tapMember(m.id);
 }
 
@@ -2473,7 +2583,7 @@ function tapMember(memberId) {
       '重复点餐确认',
       `<p style="margin:0; font-size:14.5px; line-height:1.6;">「<strong>${esc(m.name)}</strong>」今天已记 <strong class="num">${existing.qty}</strong> 份【${mealName(selectedMeal)}】，确认要增加为 <strong class="num" style="color:var(--red);">${nextQty}</strong> 份吗？</p>`,
       `<button type="button" class="btn btn-subtle btn-sm" onclick="closeModal()">取消</button>
-       <button type="button" class="btn btn-dark btn-sm" onclick="confirmAdjustRecordQty('${existing.id}', ${nextQty})">确认改为 ${nextQty} 份</button>`
+       <button type="button" class="btn btn-dark btn-sm" onclick="confirmAdjustRecordQty('${existing.id}', ${nextQty}, true)">确认改为 ${nextQty} 份</button>`
     );
     return;
   }
@@ -2490,7 +2600,9 @@ function tapMember(memberId) {
     createdAt: Date.now()
   };
   state.records.push(rec);
-  saveDB(); renderEntry();
+  resetSearchAndAlphaToAll();
+  saveDB();
+  renderEntry();
   showToast(`已记：${m.name} ${mealName(rec.meal)}×1`, () => {
     state.records = state.records.filter(x => x.id !== rec.id);
     saveDB(); renderEntry();
@@ -2501,7 +2613,7 @@ function openAdjustQtyModal(recId) {
   const rec = state.records.find(r => r.id === recId);
   if (!rec) return;
   if (getConfirmTime(rec.date, rec.meal)) { promptUnlockMealFirst(rec.meal); return; }
-  if (rec.voucherId) { showToast('该笔已在总账核销，请先撤销对应刷卡凭条'); return; }
+  if (rec.voucherId) { showToast('该笔已在总账核销，如需处理请至备份设置撤销'); return; }
   const m = getMember(rec.memberId) || { name: '该成员' };
   const mTxt = mealName(rec.meal);
   openModal(
@@ -2518,12 +2630,13 @@ function openAdjustQtyModal(recId) {
   );
 }
 
-function confirmAdjustRecordQty(recId, nextQty) {
+function confirmAdjustRecordQty(recId, nextQty, autoReturnAll = false) {
   if (nextQty <= 0) { closeModal(); delRec(recId); return; }
   const rec = state.records.find(r => r.id === recId);
   if (!rec) { closeModal(); return; }
   const prevQty = rec.qty;
   rec.qty = Math.min(50, nextQty);
+  if (autoReturnAll) resetSearchAndAlphaToAll();
   saveDB(); closeModal(); renderEntry();
   const m = getMember(rec.memberId);
   showToast(`已调整：${m ? m.name : ''} ${rec.qty} 份`, () => {
@@ -2536,7 +2649,7 @@ function delRec(recId) {
   if (idx === -1) return;
   const rec = state.records[idx];
   if (getConfirmTime(rec.date, rec.meal)) { promptUnlockMealFirst(rec.meal); return; }
-  if (rec.voucherId) { showToast('该笔已在总账核销，请先撤销对应刷卡凭条'); return; }
+  if (rec.voucherId) { showToast('该笔已在总账核销，如需处理请至备份设置撤销'); return; }
   state.records.splice(idx, 1);
   saveDB(); renderEntry();
   showToast('已删除一条记录', () => { state.records.splice(idx, 0, rec); saveDB(); renderEntry(); });
@@ -2604,7 +2717,7 @@ function renderRightPanel() {
 }
 
 /* ==========================================================================
-   6. 精致手抄账本图生成器 (2x Retina Canvas -> PNG，留卡人员单独摘出)
+   6. 极简清爽手抄账本图生成器 (2x Retina Canvas -> PNG，留卡单独摘出)
    ========================================================================== */
 function openHandCopyModal(defaultScope = 'all') {
   handCopyScope = defaultScope;
@@ -2624,6 +2737,22 @@ function drawRoundRect(ctx, x, y, w, h, r) {
   ctx.lineTo(x, y + r);
   ctx.quadraticCurveTo(x, y, x + r, y);
   ctx.closePath();
+}
+
+function wrapCanvasText(ctx, text, maxWidth) {
+  const lines = [];
+  let current = '';
+  for (const ch of text) {
+    const test = current + ch;
+    if (ctx.measureText(test).width > maxWidth && current) {
+      lines.push(current);
+      current = ch;
+    } else {
+      current = test;
+    }
+  }
+  if (current) lines.push(current);
+  return lines;
 }
 
 function buildHandCopyDataUrl(scope) {
@@ -2652,24 +2781,21 @@ function buildHandCopyDataUrl(scope) {
   const ctx = canvas.getContext('2d');
   ctx.scale(2, 2);
 
-  // 纯白干净底色
   ctx.fillStyle = '#ffffff';
   ctx.fillRect(0, 0, W, H);
 
-  // 顶部简洁标题与汇总
   ctx.fillStyle = '#1d1d1f';
-  ctx.font = '700 20px -apple-system, PingFang SC, Microsoft YaHei, sans-serif';
+  ctx.font = '700 20px "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif';
   ctx.fillText(`职工订饭手抄单 · ${yy}年${mm}月${dd}日`, pad, 40);
 
   const scopeText = scope === 'all' ? '全天' : `仅${mealName(scope)}`;
   ctx.fillStyle = '#636366';
-  ctx.font = '500 13px -apple-system, PingFang SC, sans-serif';
+  ctx.font = '500 13px "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif';
   ctx.fillText(`${getWeekdayCN(currentDate)} · ${scopeText} · 共 ${totalQty} 份（普通 ${normalQty} 份 / 留卡 ${cardQty} 份）`, pad, 66);
 
   ctx.fillStyle = '#1d1d1f';
   ctx.fillRect(pad, 82, contentW, 1.5);
 
-  // 统一极简行绘制：无小方框、无花哨角标、无余额横线，仅左侧「序号. 姓名」+ 右侧「15 午餐」
   function drawCleanRows(recs, startY, startX, width) {
     let curY = startY;
     recs.forEach((r, idx) => {
@@ -2681,21 +2807,19 @@ function buildHandCopyDataUrl(scope) {
         ctx.fillRect(startX, curY, width, 1);
       }
 
-      // 序号 + 姓名
       ctx.fillStyle = '#8e8e93';
-      ctx.font = '500 13px -apple-system, PingFang SC, sans-serif';
+      ctx.font = '500 13px "PingFang SC", "Helvetica Neue", sans-serif';
       ctx.fillText(`${idx + 1}.`, startX, midY);
 
       ctx.fillStyle = '#1d1d1f';
-      ctx.font = '600 14.5px -apple-system, PingFang SC, Microsoft YaHei, sans-serif';
+      ctx.font = '600 14.5px "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif';
       ctx.fillText(m.name, startX + 26, midY);
 
-      // 右侧纯手账格式：5 早餐 / 15 午餐 / 15×2 午餐
       const mTxt = mealName(r.meal);
       const rightLabel = r.qty > 1 ? `${r.price}×${r.qty} ${mTxt}` : `${r.price} ${mTxt}`;
       ctx.textAlign = 'right';
       ctx.fillStyle = r.qty > 1 ? '#dc2626' : '#3a3a3c';
-      ctx.font = r.qty > 1 ? '800 14.5px -apple-system, PingFang SC, sans-serif' : '600 14px -apple-system, PingFang SC, sans-serif';
+      ctx.font = r.qty > 1 ? '700 14.5px "PingFang SC", "Helvetica Neue", sans-serif' : '600 14px "PingFang SC", "Helvetica Neue", sans-serif';
       ctx.fillText(rightLabel, startX + width, midY);
       ctx.textAlign = 'left';
 
@@ -2704,10 +2828,9 @@ function buildHandCopyDataUrl(scope) {
     return curY;
   }
 
-  // 区块 1：普通挂账名单
   let y = 112;
   ctx.fillStyle = '#1d1d1f';
-  ctx.font = '700 14.5px -apple-system, PingFang SC, Microsoft YaHei, sans-serif';
+  ctx.font = '700 14.5px "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif';
   ctx.fillText(`普通挂账（${normalRecs.length}人 · ${normalQty}份）`, pad, y);
   y += 10;
   ctx.fillStyle = '#e5e5ea';
@@ -2716,14 +2839,13 @@ function buildHandCopyDataUrl(scope) {
 
   if (!normalRecs.length) {
     ctx.fillStyle = '#8e8e93';
-    ctx.font = '400 13px -apple-system, PingFang SC, sans-serif';
+    ctx.font = '400 13px "PingFang SC", sans-serif';
     ctx.fillText('无普通挂账记录', pad, y + 22);
     y += 34;
   } else {
     y = drawCleanRows(normalRecs, y, pad, contentW);
   }
 
-  // 区块 2：留卡代刷（独立浅蓝框摘出，格式与上面完全一致，不要余额横线）
   y += 20;
   drawRoundRect(ctx, pad, y, contentW, cardBlockH, 10);
   ctx.fillStyle = '#f5faff';
@@ -2733,13 +2855,13 @@ function buildHandCopyDataUrl(scope) {
   ctx.stroke();
 
   ctx.fillStyle = '#0369a1';
-  ctx.font = '700 14px -apple-system, PingFang SC, Microsoft YaHei, sans-serif';
+  ctx.font = '700 14px "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif';
   ctx.fillText(`留卡代刷（${cardRecs.length}人 · ${cardQty}份）`, pad + 14, y + 26);
 
-  let cy = y + 36;
+  const cy = y + 36;
   if (!cardRecs.length) {
     ctx.fillStyle = '#64748b';
-    ctx.font = '400 13px -apple-system, PingFang SC, sans-serif';
+    ctx.font = '400 13px "PingFang SC", sans-serif';
     ctx.fillText('今日无留卡代刷人员', pad + 14, cy + 20);
   } else {
     drawCleanRows(cardRecs, cy, pad + 14, contentW - 28);
@@ -2888,7 +3010,7 @@ function renderTallyPeople() {
   `;
 }
 
-/* ---------- 极简个人对账台弹窗 ---------- */
+/* ---------- 极简个人对账台弹窗 & 单张凭证导出 ---------- */
 function openMemberAccountModal(memberId, tab = 'unpaid') {
   detailMemberId = memberId;
   detailTab = tab;
@@ -2938,7 +3060,7 @@ function renderReceiptCardHTML(v, showName = false) {
           ${v.revoked
             ? `<span style="background:var(--red-bg); color:var(--red); padding:2px 8px; border-radius:99px; font-size:11.5px; font-weight:700;">已撤销</span>`
             : `<div class="num" style="font-size:18px; font-weight:800; color:var(--green); line-height:1.1;">¥${v.actualPaid}</div>
-               <div class="num" style="font-size:11px; color:var(--ink-3); margin-top:2px;">共 ${items.length} 顿 / ${totalQty} 份</div>`}
+               <div class="num" style="font-size:11px; color:var(--ink-3); margin-top:2px;">共 ${totalQty} 份</div>`}
         </div>
       </div>
 
@@ -2955,12 +3077,119 @@ function renderReceiptCardHTML(v, showName = false) {
       <div class="receipt-foot">
         <span class="num">职工食堂卡核销 · 合计 <strong>¥${v.mealTotal}</strong></span>
         <div style="display:flex; gap:6px;">
-          <button type="button" class="btn btn-outline btn-xs" onclick="copyVoucherReceipt('${v.id}')">复制对账回执</button>
-          ${!v.revoked ? `<button type="button" class="btn btn-red-soft btn-xs" onclick="requestRevokeVoucher('${v.id}')">撤销此笔刷卡</button>` : ''}
+          <button type="button" class="btn btn-outline btn-xs" onclick="openSingleVoucherImageModal('${v.id}')">导出凭证图</button>
         </div>
       </div>
     </div>
   `;
+}
+
+function openSingleVoucherImageModal(voucherId) {
+  const v = state.vouchers.find(x => x.id === voucherId);
+  if (!v) return;
+  const items = v.itemsSnapshot || [];
+  const totalQty = items.reduce((s, it) => s + (Number(it.qty) || 1), 0);
+
+  const W = 500, pad = 26, cw = W - pad * 2;
+  const rowH = 30;
+  const H = 166 + (items.length ? items.length * rowH : 32) + 74;
+
+  const canvas = document.createElement('canvas');
+  canvas.width = W * 2;
+  canvas.height = H * 2;
+  const ctx = canvas.getContext('2d');
+  ctx.scale(2, 2);
+
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, W, H);
+
+  // 顶部细绿条
+  ctx.fillStyle = '#16a34a';
+  ctx.fillRect(0, 0, W, 5);
+
+  ctx.fillStyle = '#1d1d1f';
+  ctx.font = '700 19px "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif';
+  ctx.fillText('职工食堂卡 · 刷卡核销凭证', pad, 38);
+
+  ctx.fillStyle = '#636366';
+  ctx.font = '500 12.5px "PingFang SC", "Helvetica Neue", sans-serif';
+  ctx.fillText(`凭证号 ${v.voucherNo}  ·  ${v.date} ${v.time}`, pad, 60);
+
+  // 信息框
+  drawRoundRect(ctx, pad, 74, cw, 50, 10);
+  ctx.fillStyle = '#f8fafc';
+  ctx.fill();
+  ctx.strokeStyle = '#e2e8f0';
+  ctx.lineWidth = 1;
+  ctx.stroke();
+
+  ctx.fillStyle = '#1d1d1f';
+  ctx.font = '700 15px "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif';
+  ctx.fillText(`刷卡人：${v.memberName}`, pad + 14, 104);
+
+  ctx.textAlign = 'right';
+  ctx.fillStyle = '#16a34a';
+  ctx.font = '700 18px "PingFang SC", "Helvetica Neue", sans-serif';
+  ctx.fillText(`实刷 ¥${v.actualPaid}`, W - pad - 14, 105);
+  ctx.textAlign = 'left';
+
+  // 表头
+  let y = 140;
+  ctx.fillStyle = '#f2f4f7';
+  ctx.fillRect(pad, y, cw, 28);
+  ctx.fillStyle = '#636366';
+  ctx.font = '600 12px "PingFang SC", "Helvetica Neue", sans-serif';
+  ctx.fillText('订餐日期', pad + 10, y + 18);
+  ctx.fillText('餐次', pad + 150, y + 18);
+  ctx.fillText('份数', pad + 260, y + 18);
+  ctx.textAlign = 'right';
+  ctx.fillText('金额', W - pad - 10, y + 18);
+  ctx.textAlign = 'left';
+  y += 28;
+
+  items.forEach((it, i) => {
+    if (i % 2 === 1) {
+      ctx.fillStyle = '#fafafa';
+      ctx.fillRect(pad, y, cw, rowH);
+    }
+    ctx.fillStyle = '#e5e5ea';
+    ctx.fillRect(pad, y + rowH - 1, cw, 1);
+
+    const midY = y + 19;
+    ctx.fillStyle = '#1d1d1f';
+    ctx.font = '500 12.5px "PingFang SC", "Helvetica Neue", sans-serif';
+    ctx.fillText(String(it.date), pad + 10, midY);
+    ctx.fillText(mealName(normalizeMeal(it.meal)), pad + 150, midY);
+    ctx.fillText(`${it.qty}份`, pad + 260, midY);
+    ctx.textAlign = 'right';
+    ctx.font = '700 12.5px "PingFang SC", "Helvetica Neue", sans-serif';
+    ctx.fillText(`¥${it.amt}`, W - pad - 10, midY);
+    ctx.textAlign = 'left';
+    y += rowH;
+  });
+
+  // 底部合计条
+  y += 10;
+  drawRoundRect(ctx, pad, y, cw, 36, 8);
+  ctx.fillStyle = '#f0fdf4';
+  ctx.fill();
+  ctx.fillStyle = '#15803d';
+  ctx.font = '700 13px "PingFang SC", "Helvetica Neue", sans-serif';
+  ctx.fillText(`合计核销：${totalQty} 份`, pad + 12, y + 23);
+  ctx.textAlign = 'right';
+  ctx.fillText(`实刷合计 ¥${v.actualPaid}`, W - pad - 12, y + 23);
+  ctx.textAlign = 'left';
+
+  const url = canvas.toDataURL('image/png');
+  openModal(
+    `刷卡凭证图 · ${v.memberName}`,
+    `<div style="font-size:12px; color:var(--ink-3); margin-bottom:8px;">长按图片可直接保存或发微信对账</div>
+     <div style="background:var(--bg-subtle); padding:10px; border-radius:12px;">
+       <img src="${url}" alt="刷卡核销凭证" style="max-width:100%; border-radius:8px; display:block; margin:0 auto;" />
+     </div>`,
+    `<button type="button" class="btn btn-subtle btn-sm" onclick="closeModal()">关闭</button>
+     <a class="btn btn-dark btn-sm" href="${url}" download="刷卡凭证_${v.memberName}_${v.date}.png" style="text-decoration:none;">保存凭证图片</a>`
+  );
 }
 
 function renderMemberAccountModal() {
@@ -2970,9 +3199,10 @@ function renderMemberAccountModal() {
   const unpaid = state.records
     .filter(r => r.memberId === m.id && r.status === 'unpaid')
     .sort((a, b) => a.date.localeCompare(b.date));
-  const myVouchers = state.vouchers.filter(v => v.memberId === m.id).slice().reverse();
+  const myVouchers = state.vouchers.filter(v => v.memberId === m.id && !v.revoked).slice().reverse();
   const lastV = getMemberLastVoucher(m.id);
   const mealTotal = roundMoney(unpaid.reduce((s, r) => s + recAmt(r), 0));
+  const totalQty = unpaid.reduce((s, r) => s + r.qty, 0);
   const lastSwipeStr = lastV ? `${lastV.date} · ¥${lastV.actualPaid}` : '暂无刷卡记录';
 
   let contentHtml = '';
@@ -2984,7 +3214,7 @@ function renderMemberAccountModal() {
           <div class="num" style="font-size:14.5px; font-weight:700; margin-top:3px;">${lastSwipeStr}</div>
         </div>
         <div style="background:var(--orange-bg); border:1px solid var(--orange-bd); border-radius:12px; padding:10px 12px;">
-          <div style="font-size:11.5px; color:var(--ink-2);" class="num">本次应刷金额（共 ${unpaid.length} 顿）</div>
+          <div style="font-size:11.5px; color:var(--ink-2);" class="num">本次应刷金额（共 ${totalQty} 份）</div>
           <div class="num" style="font-size:22px; font-weight:800; color:var(--orange); line-height:1.15; margin-top:2px;">¥${mealTotal}</div>
         </div>
       </div>
@@ -3044,7 +3274,7 @@ function requestConfirmFullSettlement(memberId) {
     `<div style="padding:4px 0;">
       <div style="background:var(--bg-subtle); border-radius:12px; padding:12px 14px; margin-bottom:12px; line-height:1.8; font-size:13.5px;">
         <div>刷卡人：<strong>${esc(m.name)}</strong> ${m.cardHeld ? '<span class="subtle-card-pill">留卡</span>' : ''}</div>
-        <div class="num">核销餐次：<strong>${unpaid.length} 顿（共 ${qtyTotal} 份）</strong></div>
+        <div class="num">核销餐份：<strong>共 ${qtyTotal} 份</strong></div>
         <div class="num">订餐跨度：<strong>${spanStr}</strong></div>
       </div>
       <div style="background:var(--green-bg); border:1px solid var(--green-bd); border-radius:12px; padding:12px 14px; display:flex; justify-content:space-between; align-items:center;">
@@ -3093,38 +3323,6 @@ function submitFullSettlement(memberId) {
   showToast(`已确认刷卡 ¥${mealTotal}，生成凭条 ${voucherNo}`);
 }
 
-function copyVoucherReceipt(voucherId) {
-  const v = state.vouchers.find(x => x.id === voucherId);
-  if (!v) return;
-  const lines = [
-    `【刷卡回执 ${v.voucherNo}】`,
-    `姓名：${v.memberName}  时间：${v.date} ${v.time}`,
-    `实刷金额：¥${v.actualPaid}`,
-    ...(v.itemsSnapshot || []).map(it => `- ${it.date} ${mealName(normalizeMeal(it.meal))} ${it.qty}份 ¥${it.amt}`)
-  ];
-  copyText(lines.join('\n'), `已复制回执 ${v.voucherNo}`);
-}
-
-function requestRevokeVoucher(voucherId) {
-  const v = state.vouchers.find(x => x.id === voucherId);
-  if (!v || v.revoked) return;
-  openModal(
-    '撤销本次刷卡',
-    `<p style="margin:0;">确定撤销凭条 <strong>${esc(v.voucherNo)}</strong>（${esc(v.memberName)} 实刷 ¥${v.actualPaid}）吗？关联餐费将退回未结状态。</p>`,
-    `<button type="button" class="btn btn-subtle btn-sm" onclick="closeModal()">取消</button>
-     <button type="button" class="btn btn-red-soft btn-sm" onclick="executeRevokeVoucher('${v.id}')">确认撤销</button>`
-  );
-}
-
-function executeRevokeVoucher(voucherId) {
-  const v = state.vouchers.find(x => x.id === voucherId);
-  if (!v || v.revoked) { closeModal(); return; }
-  v.revoked = true;
-  state.records.forEach(r => { if (r.voucherId === voucherId) { r.status = 'unpaid'; r.voucherId = null; } });
-  saveDB(); closeModal(); renderTally();
-  showToast(`已撤销凭条 ${v.voucherNo}`);
-}
-
 /* ---------- 正式 A4 财务交账级「现欠款总账单」弹窗 & 2x Canvas 导出 ---------- */
 function getDebtDateRangeText() {
   const dates = state.records.filter(r => r.status === 'unpaid').map(r => r.date).filter(Boolean).sort();
@@ -3150,7 +3348,7 @@ function openDebtBillExportModal() {
 
   const body = `
     <div class="fin-sheet">
-      <div style="display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+      <div style="display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
         <strong style="font-size:17px;">职工订饭本 · 现欠款总账单</strong>
         <span class="num" style="font-size:12.5px; color:var(--ink-2); font-weight:600;">${rangeTxt}</span>
       </div>
@@ -3165,11 +3363,11 @@ function openDebtBillExportModal() {
       <table class="fin-table">
         <thead>
           <tr>
-            <th style="width:46px; text-align:center;">序号</th>
-            <th style="width:110px;">姓名</th>
+            <th style="width:42px; text-align:center;">序号</th>
+            <th style="width:106px;">姓名</th>
             <th>未结日期与金额明细</th>
-            <th style="width:62px; text-align:center;">份数</th>
-            <th style="width:82px; text-align:right;">实欠金额</th>
+            <th style="width:56px; text-align:center;">份数</th>
+            <th style="width:78px; text-align:right;">实欠金额</th>
           </tr>
         </thead>
         <tbody>
@@ -3223,29 +3421,32 @@ function openDebtBillImageModal() {
   const totalAmt = roundMoney(list.reduce((s, x) => s + x.mealSum, 0));
   const rangeTxt = getDebtDateRangeText();
 
-  const W = 820, pad = 28;
-  const colIdxW = 46, colNameW = 120, colQtyW = 64, colAmtW = 88;
+  // 紧凑间距 + 饱满常规粗体数字字体（不细长）+ 缩小下方日期
+  const W = 820, pad = 26;
+  const colIdxW = 42, colNameW = 114, colQtyW = 58, colAmtW = 84;
   const colDetW = W - pad * 2 - colIdxW - colNameW - colQtyW - colAmtW;
-  const cellW = 54, cellsPerRow = Math.max(1, Math.floor(colDetW / cellW));
+  const cellW = 46, cellsPerRow = Math.max(1, Math.floor(colDetW / cellW));
 
-  const rowHeights = list.map(x => Math.max(44, Math.ceil(x.uRecs.length / cellsPerRow) * 34 + 14));
-  const H = 166 + 34 + rowHeights.reduce((a, b) => a + b, 0) + 38 + 44;
+  const rowHeights = list.map(x => Math.max(36, Math.ceil(x.uRecs.length / cellsPerRow) * 28 + 10));
+  const H = 160 + 32 + rowHeights.reduce((a, b) => a + b, 0) + 36 + 40;
 
   const canvas = document.createElement('canvas');
   canvas.width = W * 2; canvas.height = H * 2;
   const ctx = canvas.getContext('2d');
   ctx.scale(2, 2);
 
+  const fontSans = '"PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif';
+
   ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H);
-  ctx.fillStyle = '#1d1d1f'; ctx.font = '700 22px -apple-system, PingFang SC, Microsoft YaHei, sans-serif';
-  ctx.fillText('职工订饭本 · 现欠款总账单', pad, 42);
-  ctx.fillStyle = '#636366'; ctx.font = '500 13px -apple-system, PingFang SC, sans-serif';
-  ctx.fillText(rangeTxt, pad, 66);
+  ctx.fillStyle = '#1d1d1f'; ctx.font = `700 21px ${fontSans}`;
+  ctx.fillText('职工订饭本 · 现欠款总账单', pad, 40);
+  ctx.fillStyle = '#636366'; ctx.font = `500 12.5px ${fontSans}`;
+  ctx.fillText(rangeTxt, pad, 62);
 
   // 4 格汇总条
   const boxW = (W - pad * 2) / 4;
-  ctx.fillStyle = '#fafafc'; ctx.fillRect(pad, 82, W - pad * 2, 54);
-  ctx.strokeStyle = '#e5e5ea'; ctx.lineWidth = 1; ctx.strokeRect(pad, 82, W - pad * 2, 54);
+  ctx.fillStyle = '#fafafc'; ctx.fillRect(pad, 78, W - pad * 2, 52);
+  ctx.strokeStyle = '#e5e5ea'; ctx.lineWidth = 1; ctx.strokeRect(pad, 78, W - pad * 2, 52);
   [
     ['欠款人数', `${list.length} 人`, '#1d1d1f'],
     ['未结早餐', `${bfQty} 份 / ¥${bfAmt}`, '#1d1d1f'],
@@ -3253,26 +3454,26 @@ function openDebtBillImageModal() {
     ['实欠总额', `¥${totalAmt}`, '#ea580c']
   ].forEach((b, i) => {
     const cx = pad + i * boxW + boxW / 2;
-    if (i > 0) { ctx.fillStyle = '#e5e5ea'; ctx.fillRect(pad + i * boxW, 82, 1, 54); }
+    if (i > 0) { ctx.fillStyle = '#e5e5ea'; ctx.fillRect(pad + i * boxW, 78, 1, 52); }
     ctx.textAlign = 'center';
-    ctx.fillStyle = '#8e8e93'; ctx.font = '500 11.5px -apple-system, PingFang SC, sans-serif';
-    ctx.fillText(b[0], cx, 102);
-    ctx.fillStyle = b[2]; ctx.font = '800 16px -apple-system, PingFang SC, sans-serif';
-    ctx.fillText(b[1], cx, 124);
+    ctx.fillStyle = '#8e8e93'; ctx.font = `500 11px ${fontSans}`;
+    ctx.fillText(b[0], cx, 98);
+    ctx.fillStyle = b[2]; ctx.font = `700 15.5px ${fontSans}`;
+    ctx.fillText(b[1], cx, 120);
   });
   ctx.textAlign = 'left';
 
   // 表头
-  let y = 154;
-  ctx.fillStyle = '#1d1d1f'; ctx.fillRect(pad, y, W - pad * 2, 34);
-  ctx.fillStyle = '#ffffff'; ctx.font = '700 12.5px -apple-system, PingFang SC, sans-serif';
-  ctx.textAlign = 'center'; ctx.fillText('序号', pad + colIdxW / 2, y + 21);
-  ctx.textAlign = 'left'; ctx.fillText('姓名', pad + colIdxW + 10, y + 21);
-  ctx.fillText('未结日期与金额明细', pad + colIdxW + colNameW + 10, y + 21);
-  ctx.textAlign = 'center'; ctx.fillText('份数', pad + colIdxW + colNameW + colDetW + colQtyW / 2, y + 21);
-  ctx.textAlign = 'right'; ctx.fillText('实欠金额', W - pad - 10, y + 21);
+  let y = 148;
+  ctx.fillStyle = '#1d1d1f'; ctx.fillRect(pad, y, W - pad * 2, 32);
+  ctx.fillStyle = '#ffffff'; ctx.font = `700 12px ${fontSans}`;
+  ctx.textAlign = 'center'; ctx.fillText('序号', pad + colIdxW / 2, y + 20);
+  ctx.textAlign = 'left'; ctx.fillText('姓名', pad + colIdxW + 8, y + 20);
+  ctx.fillText('未结日期与金额明细', pad + colIdxW + colNameW + 8, y + 20);
+  ctx.textAlign = 'center'; ctx.fillText('份数', pad + colIdxW + colNameW + colDetW + colQtyW / 2, y + 20);
+  ctx.textAlign = 'right'; ctx.fillText('实欠金额', W - pad - 8, y + 20);
   ctx.textAlign = 'left';
-  y += 34;
+  y += 32;
 
   // 逐行绘制
   list.forEach((x, idx) => {
@@ -3281,57 +3482,57 @@ function openDebtBillImageModal() {
     ctx.fillStyle = '#e5e5ea'; ctx.fillRect(pad, y + rh - 1, W - pad * 2, 1);
 
     const midY = y + rh / 2 + 4;
-    ctx.textAlign = 'center'; ctx.fillStyle = '#8e8e93'; ctx.font = '500 13px -apple-system, PingFang SC, sans-serif';
+    ctx.textAlign = 'center'; ctx.fillStyle = '#8e8e93'; ctx.font = `500 12.5px ${fontSans}`;
     ctx.fillText(String(idx + 1), pad + colIdxW / 2, midY);
 
-    ctx.textAlign = 'left'; ctx.fillStyle = '#1d1d1f'; ctx.font = '700 13.5px -apple-system, PingFang SC, Microsoft YaHei, sans-serif';
+    ctx.textAlign = 'left'; ctx.fillStyle = '#1d1d1f'; ctx.font = `700 13px ${fontSans}`;
     const shortName = x.member.name.length > 7 ? x.member.name.slice(0, 7) + '…' : x.member.name;
-    ctx.fillText(shortName, pad + colIdxW + 10, midY);
+    ctx.fillText(shortName, pad + colIdxW + 8, midY);
 
-    const detX = pad + colIdxW + colNameW + 8;
+    const detX = pad + colIdxW + colNameW + 6;
     x.uRecs.forEach((r, ci) => {
       const rRow = Math.floor(ci / cellsPerRow);
       const rCol = ci % cellsPerRow;
       const cx = detX + rCol * cellW + cellW / 2;
-      const cy = y + 20 + rRow * 34;
+      const cy = y + 16 + rRow * 28;
 
       if (rCol > 0) {
         ctx.fillStyle = '#e5e5ea';
-        ctx.fillRect(detX + rCol * cellW, cy - 11, 1, 24);
+        ctx.fillRect(detX + rCol * cellW, cy - 9, 1, 20);
       }
       ctx.textAlign = 'center';
       ctx.fillStyle = r.qty > 1 ? '#dc2626' : (r.meal === 'bf' ? '#d97706' : '#1d1d1f');
-      ctx.font = '800 12px -apple-system, PingFang SC, sans-serif';
+      ctx.font = `700 12px ${fontSans}`;
       ctx.fillText(r.qty > 1 ? `${r.price}×${r.qty}` : `¥${r.price}`, cx, cy);
 
       ctx.fillStyle = '#8e8e93';
-      ctx.font = '400 10px -apple-system, PingFang SC, sans-serif';
-      ctx.fillText(`${padDotDate(r.date)}${mealShort(r.meal)}`, cx, cy + 13);
+      ctx.font = `400 9px ${fontSans}`;
+      ctx.fillText(`${padDotDate(r.date)}${mealShort(r.meal)}`, cx, cy + 11);
     });
 
-    ctx.textAlign = 'center'; ctx.fillStyle = '#1d1d1f'; ctx.font = '600 13px -apple-system, PingFang SC, sans-serif';
+    ctx.textAlign = 'center'; ctx.fillStyle = '#1d1d1f'; ctx.font = `600 12.5px ${fontSans}`;
     ctx.fillText(`${x.qtySum}份`, pad + colIdxW + colNameW + colDetW + colQtyW / 2, midY);
 
-    ctx.textAlign = 'right'; ctx.fillStyle = '#ea580c'; ctx.font = '800 14px -apple-system, PingFang SC, sans-serif';
-    ctx.fillText(`¥${x.mealSum}`, W - pad - 10, midY);
+    ctx.textAlign = 'right'; ctx.fillStyle = '#ea580c'; ctx.font = `700 13.5px ${fontSans}`;
+    ctx.fillText(`¥${x.mealSum}`, W - pad - 8, midY);
     ctx.textAlign = 'left';
 
     y += rh;
   });
 
   // 合计行
-  ctx.fillStyle = '#f2f2f7'; ctx.fillRect(pad, y, W - pad * 2, 38);
+  ctx.fillStyle = '#f2f2f7'; ctx.fillRect(pad, y, W - pad * 2, 36);
   ctx.fillStyle = '#1d1d1f'; ctx.fillRect(pad, y, W - pad * 2, 1.5);
-  ctx.font = '800 13.5px -apple-system, PingFang SC, sans-serif';
-  ctx.textAlign = 'center'; ctx.fillText('合计', pad + (colIdxW + colNameW) / 2, y + 24);
-  ctx.textAlign = 'left'; ctx.fillText(`共 ${list.length} 人`, pad + colIdxW + colNameW + 10, y + 24);
-  ctx.textAlign = 'center'; ctx.fillText(`${totalQty}份`, pad + colIdxW + colNameW + colDetW + colQtyW / 2, y + 24);
-  ctx.textAlign = 'right'; ctx.fillStyle = '#ea580c'; ctx.fillText(`¥${totalAmt}`, W - pad - 10, y + 24);
+  ctx.font = `700 13px ${fontSans}`;
+  ctx.textAlign = 'center'; ctx.fillText('合计', pad + (colIdxW + colNameW) / 2, y + 23);
+  ctx.textAlign = 'left'; ctx.fillText(`共 ${list.length} 人`, pad + colIdxW + colNameW + 8, y + 23);
+  ctx.textAlign = 'center'; ctx.fillText(`${totalQty}份`, pad + colIdxW + colNameW + colDetW + colQtyW / 2, y + 23);
+  ctx.textAlign = 'right'; ctx.fillStyle = '#ea580c'; ctx.fillText(`¥${totalAmt}`, W - pad - 8, y + 23);
   ctx.textAlign = 'left';
 
-  // 底部仅显示账单起止日期（无制表人/核对人）
-  ctx.fillStyle = '#636366'; ctx.font = '600 12.5px -apple-system, PingFang SC, sans-serif';
-  ctx.fillText(rangeTxt, pad, H - 16);
+  // 底部仅显示账单起止日期
+  ctx.fillStyle = '#636366'; ctx.font = `600 12px ${fontSans}`;
+  ctx.fillText(rangeTxt, pad, H - 14);
 
   const url = canvas.toDataURL('image/png');
   openModal(
@@ -3350,7 +3551,8 @@ function copyDebtBillText() {
   if (!list.length) return;
   const total = roundMoney(list.reduce((s, x) => s + x.mealSum, 0));
   const lines = [
-    `【职工订饭本 · 现欠款总账单 (${todayStr()})】`,
+    `【职工订饭本 · 现欠款总账单】`,
+    getDebtDateRangeText(),
     `欠款人数：${list.length} 人 ｜ 实欠总额：¥${total}`,
     `--------------------------------`,
     ...list.map((x, i) => {
@@ -3374,20 +3576,20 @@ function exportDebtBillCSV() {
   showToast('已导出现欠款总账单 Excel (.csv)');
 }
 
-/* ---------- 职工食堂卡刷卡流水 ---------- */
+/* ---------- 职工食堂卡刷卡流水 & 升级版清爽财务流水单图片 ---------- */
 function renderVouchersView() {
   const q = (document.getElementById('voucherSearchInput')?.value || '').trim().toLowerCase();
   const inScope = state.vouchers.filter(v => {
+    if (v.revoked) return false;
     if (voucherDateMode === 'day' && v.date !== voucherDate) return false;
     if (q && !(v.memberName || '').toLowerCase().includes(q)) return false;
     return true;
   });
-  const valid = inScope.filter(v => !v.revoked);
-  const sum = roundMoney(valid.reduce((s, v) => s + Number(v.actualPaid || 0), 0));
-  const mealCnt = valid.reduce((s, v) => s + (v.itemsSnapshot || []).length, 0);
+  const sum = roundMoney(inScope.reduce((s, v) => s + Number(v.actualPaid || 0), 0));
+  const totalQty = inScope.reduce((s, v) => s + (v.itemsSnapshot || []).reduce((a, it) => a + (Number(it.qty) || 1), 0), 0);
 
-  document.getElementById('vKpiCount').textContent = `${valid.length} 笔`;
-  document.getElementById('vKpiMeals').textContent = `${mealCnt} 顿`;
+  document.getElementById('vKpiCount').textContent = `${inScope.length} 笔`;
+  document.getElementById('vKpiMeals').textContent = `${totalQty} 份`;
   document.getElementById('vKpiAmount').textContent = `¥${sum}`;
 
   const mount = document.getElementById('voucherListMount');
@@ -3404,13 +3606,12 @@ function renderVouchersView() {
 
   mount.innerHTML = Object.keys(byDate).sort((a, b) => b.localeCompare(a)).map(dt => {
     const arr = byDate[dt];
-    const dValid = arr.filter(v => !v.revoked);
-    const dSum = roundMoney(dValid.reduce((s, v) => s + Number(v.actualPaid || 0), 0));
+    const dSum = roundMoney(arr.reduce((s, v) => s + Number(v.actualPaid || 0), 0));
     const [yy, mm, dd] = dt.split('-');
     return `
       <div class="date-group-header num">
         <span>${yy}年${mm}月${dd}日 (${getWeekdayCN(dt)})</span>
-        <span style="color:var(--green);">共 ${dValid.length} 笔 · 实刷 ¥${dSum}</span>
+        <span style="color:var(--green);">共 ${arr.length} 笔 · 实刷 ¥${dSum}</span>
       </div>
       ${arr.map(v => renderReceiptCardHTML(v, true)).join('')}
     `;
@@ -3421,48 +3622,177 @@ function openVoucherHandCopyModal() {
   const targetDate = voucherDateMode === 'day' ? voucherDate : todayStr();
   const list = state.vouchers.filter(v => !v.revoked && (voucherDateMode === 'all' || v.date === targetDate));
   const sumPaid = roundMoney(list.reduce((s, v) => s + Number(v.actualPaid || 0), 0));
+  const sumQty = list.reduce((s, v) => s + (v.itemsSnapshot || []).reduce((a, it) => a + (Number(it.qty) || 1), 0), 0);
 
-  const W = 540, pad = 26;
-  const H = 148 + (list.length ? list.length * 60 : 40) + 28;
+  const fontSans = '"PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif';
+  const W = 760, pad = 28, cw = W - pad * 2;
+  const colIdxW = 42, colNameW = 104, colTimeW = 106, colAmtW = 86;
+  const colDetW = cw - colIdxW - colNameW - colTimeW - colAmtW;
+
+  const measureCanvas = document.createElement('canvas');
+  const mCtx = measureCanvas.getContext('2d');
+  mCtx.font = `400 12px ${fontSans}`;
+
+  const prepared = list.map(v => {
+    const det = (v.itemsSnapshot || []).map(it =>
+      `${padDotDate(it.date)}${mealShort(normalizeMeal(it.meal))}${it.qty > 1 ? `×${it.qty}` : ''}(¥${it.amt})`
+    ).join(' · ');
+    const lines = wrapCanvasText(mCtx, det || '无明细', colDetW - 18);
+    const rh = Math.max(38, lines.length * 18 + 18);
+    return { v, lines, rh };
+  });
+
+  const tableBodyH = prepared.length ? prepared.reduce((s, p) => s + p.rh, 0) : 44;
+  const H = 178 + 32 + tableBodyH + 40 + 36;
+
   const canvas = document.createElement('canvas');
-  canvas.width = W * 2; canvas.height = H * 2;
+  canvas.width = W * 2;
+  canvas.height = H * 2;
   const ctx = canvas.getContext('2d');
   ctx.scale(2, 2);
 
-  ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H);
-  ctx.fillStyle = '#1d1d1f'; ctx.font = '700 20px -apple-system, PingFang SC, Microsoft YaHei, sans-serif';
-  ctx.fillText('刷卡核销流水手抄单', pad, 40);
-  ctx.fillStyle = '#636366'; ctx.font = '500 13px -apple-system, PingFang SC, sans-serif';
-  ctx.fillText(voucherDateMode === 'all' ? '范围：全部有效刷卡' : `日期：${targetDate}`, pad, 64);
+  // 清爽浅白商务财务卡片（去掉沉重黑框与「顿」字）
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, W, H);
 
-  ctx.fillStyle = '#dcfce7'; ctx.fillRect(pad, 80, W - pad * 2, 42);
-  ctx.fillStyle = '#15803d'; ctx.font = '800 16px -apple-system, PingFang SC, sans-serif';
-  ctx.fillText(`实刷合计：¥${sumPaid}（共 ${list.length} 笔）`, pad + 12, 107);
+  // 顶部细绿品牌线
+  ctx.fillStyle = '#16a34a';
+  ctx.fillRect(0, 0, W, 5);
 
-  let y = 148;
-  if (!list.length) {
-    ctx.fillStyle = '#8e8e93'; ctx.font = '400 13px -apple-system, PingFang SC, sans-serif';
-    ctx.fillText('暂无有效刷卡记录', pad, y);
+  // 头部标题区（浅白留白，高级克制）
+  ctx.fillStyle = '#1d1d1f';
+  ctx.font = `700 20px ${fontSans}`;
+  ctx.fillText('职工食堂卡 · 刷卡核销流水单', pad, 42);
+
+  const scopeDesc = voucherDateMode === 'all' ? '统计范围：全部有效刷卡记录' : `统计日期：${targetDate} (${getWeekdayCN(targetDate)})`;
+  ctx.fillStyle = '#636366';
+  ctx.font = `500 12.5px ${fontSans}`;
+  ctx.fillText(scopeDesc, pad, 64);
+
+  // 右上角实刷徽章
+  drawRoundRect(ctx, W - pad - 148, 22, 148, 44, 10);
+  ctx.fillStyle = '#f0fdf4';
+  ctx.fill();
+  ctx.strokeStyle = '#bbf7d0';
+  ctx.lineWidth = 1;
+  ctx.stroke();
+
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#15803d';
+  ctx.font = `500 10.5px ${fontSans}`;
+  ctx.fillText('食堂卡实刷合计', W - pad - 74, 38);
+  ctx.font = `700 17px ${fontSans}`;
+  ctx.fillText(`¥${sumPaid}`, W - pad - 74, 58);
+  ctx.textAlign = 'left';
+
+  // 3 格轻质汇总卡片
+  const kGap = 10;
+  const kW = (cw - kGap * 2) / 3;
+  [
+    { lbl: '有效刷卡笔数', val: `${list.length} 笔`, bg: '#f8fafc', fg: '#1d1d1f' },
+    { lbl: '累计核销餐份', val: `${sumQty} 份`, bg: '#f8fafc', fg: '#1d1d1f' },
+    { lbl: '实刷总额', val: `¥${sumPaid}`, bg: '#f0fdf4', fg: '#16a34a' }
+  ].forEach((k, i) => {
+    const kx = pad + i * (kW + kGap);
+    drawRoundRect(ctx, kx, 82, kW, 56, 10);
+    ctx.fillStyle = k.bg;
+    ctx.fill();
+    ctx.strokeStyle = '#e5e5ea';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    ctx.fillStyle = '#64748b';
+    ctx.font = `500 11.5px ${fontSans}`;
+    ctx.fillText(k.lbl, kx + 14, 103);
+
+    ctx.fillStyle = k.fg;
+    ctx.font = `700 18px ${fontSans}`;
+    ctx.fillText(k.val, kx + 14, 127);
+  });
+
+  // 浅灰表头（告别双层黑块）
+  let y = 156;
+  drawRoundRect(ctx, pad, y, cw, 32, 6);
+  ctx.fillStyle = '#f1f5f9';
+  ctx.fill();
+
+  ctx.fillStyle = '#475569';
+  ctx.font = `700 12px ${fontSans}`;
+  ctx.textAlign = 'center'; ctx.fillText('序号', pad + colIdxW / 2, y + 20);
+  ctx.textAlign = 'left'; ctx.fillText('刷卡人', pad + colIdxW + 8, y + 20);
+  ctx.fillText('刷卡时间', pad + colIdxW + colNameW + 6, y + 20);
+  ctx.fillText('核销订餐明细', pad + colIdxW + colNameW + colTimeW + 8, y + 20);
+  ctx.textAlign = 'right'; ctx.fillText('实刷金额', W - pad - 10, y + 20);
+  ctx.textAlign = 'left';
+  y += 32;
+
+  if (!prepared.length) {
+    ctx.fillStyle = '#8e8e93';
+    ctx.font = `400 13px ${fontSans}`;
+    ctx.textAlign = 'center';
+    ctx.fillText('当前暂无有效刷卡记录', W / 2, y + 26);
+    ctx.textAlign = 'left';
+    y += 44;
   } else {
-    list.forEach((v, idx) => {
-      ctx.fillStyle = '#1d1d1f'; ctx.font = '700 14px -apple-system, PingFang SC, Microsoft YaHei, sans-serif';
-      ctx.fillText(`${idx + 1}. ${v.memberName} (${v.date} ${v.time})`, pad, y);
-      ctx.textAlign = 'right'; ctx.fillStyle = '#16a34a'; ctx.font = '800 14.5px -apple-system, PingFang SC, sans-serif';
-      ctx.fillText(`实刷 ¥${v.actualPaid}`, W - pad, y); ctx.textAlign = 'left';
+    prepared.forEach(({ v, lines, rh }, idx) => {
+      if (idx % 2 === 1) {
+        ctx.fillStyle = '#fafbfc';
+        ctx.fillRect(pad, y, cw, rh);
+      }
+      ctx.fillStyle = '#eef0f4';
+      ctx.fillRect(pad, y + rh - 1, cw, 1);
 
-      const det = (v.itemsSnapshot || []).map(it => `${padDotDate(it.date)}${mealShort(normalizeMeal(it.meal))}×${it.qty}`).join('、');
-      ctx.fillStyle = '#636366'; ctx.font = '400 12px -apple-system, PingFang SC, sans-serif';
-      ctx.fillText(`抵扣：${det.length > 38 ? det.slice(0, 38) + '…' : det}`, pad + 14, y + 20);
-      ctx.fillStyle = '#e5e5ea'; ctx.fillRect(pad, y + 32, W - pad * 2, 1);
-      y += 60;
+      const midY = y + rh / 2 + 4;
+      ctx.textAlign = 'center'; ctx.fillStyle = '#8e8e93'; ctx.font = `500 12px ${fontSans}`;
+      ctx.fillText(String(idx + 1), pad + colIdxW / 2, midY);
+
+      ctx.textAlign = 'left'; ctx.fillStyle = '#1d1d1f'; ctx.font = `700 13px ${fontSans}`;
+      const sn = v.memberName.length > 6 ? v.memberName.slice(0, 6) + '…' : v.memberName;
+      ctx.fillText(sn, pad + colIdxW + 8, midY);
+
+      ctx.fillStyle = '#636366'; ctx.font = `500 12px ${fontSans}`;
+      ctx.fillText(`${v.date.slice(5)} ${v.time}`, pad + colIdxW + colNameW + 6, midY);
+
+      ctx.fillStyle = '#334155'; ctx.font = `400 12px ${fontSans}`;
+      const startTextY = y + (rh - (lines.length - 1) * 18) / 2 + 4;
+      lines.forEach((ln, li) => {
+        ctx.fillText(ln, pad + colIdxW + colNameW + colTimeW + 8, startTextY + li * 18);
+      });
+
+      ctx.textAlign = 'right'; ctx.fillStyle = '#16a34a'; ctx.font = `700 14px ${fontSans}`;
+      ctx.fillText(`¥${v.actualPaid}`, W - pad - 10, midY);
+      ctx.textAlign = 'left';
+
+      y += rh;
     });
   }
 
+  // 浅绿合计底栏
+  y += 6;
+  drawRoundRect(ctx, pad, y, cw, 36, 8);
+  ctx.fillStyle = '#f0fdf4';
+  ctx.fill();
+  ctx.fillStyle = '#15803d';
+  ctx.font = `700 13px ${fontSans}`;
+  ctx.fillText(`合计：共 ${list.length} 笔有效刷卡 · 核销 ${sumQty} 份`, pad + 12, y + 23);
+  ctx.textAlign = 'right';
+  ctx.font = `700 15px ${fontSans}`;
+  ctx.fillText(`¥${sumPaid}`, W - pad - 12, y + 23);
+  ctx.textAlign = 'left';
+
+  ctx.fillStyle = '#94a3b8';
+  ctx.font = `400 11px ${fontSans}`;
+  ctx.fillText(`生成时间：${todayStr()} ${nowTimeStr()}`, pad, H - 14);
+
   const url = canvas.toDataURL('image/png');
   openModal(
-    '当日刷卡手抄图',
-    `<div style="background:var(--bg-subtle); padding:10px; border-radius:12px;"><img src="${url}" alt="刷卡流水手抄单" style="max-width:100%; border-radius:8px; display:block; margin:0 auto;" /></div>`,
-    `<button type="button" class="btn btn-subtle btn-sm" onclick="closeModal()">关闭</button><a class="btn btn-dark btn-sm" href="${url}" download="刷卡核销手抄单_${targetDate}.png" style="text-decoration:none;">保存图片</a>`
+    '刷卡核销流水单',
+    `<div style="background:var(--bg-subtle); padding:10px; border-radius:12px;">
+      <img src="${url}" alt="刷卡核销流水单" style="max-width:100%; border-radius:8px; display:block; margin:0 auto;" />
+    </div>`,
+    `<button type="button" class="btn btn-subtle btn-sm" onclick="closeModal()">关闭</button>
+     <a class="btn btn-dark btn-sm" href="${url}" download="刷卡核销流水单_${targetDate}.png" style="text-decoration:none;">保存图片</a>`,
+    { wide: true }
   );
 }
 
@@ -3535,7 +3865,15 @@ function confirmAddMember() {
   const name = document.getElementById('newMemInput').value.trim();
   if (!name) return;
   const meta = buildMeta(name);
-  state.members.push({ id: uid('m'), name, group: meta.group, py: meta.py, cardHeld: document.getElementById('newMemCard').checked });
+  state.members.push({
+    id: uid('m'),
+    name,
+    group: meta.group,
+    surnameInitial: meta.surnameInitial,
+    initials: meta.initials,
+    py: meta.py,
+    cardHeld: document.getElementById('newMemCard').checked
+  });
   saveDB(); closeModal(); renderMembers();
   showToast(`已添加「${name}」`);
 }
@@ -3556,7 +3894,15 @@ function confirmBatchAdd() {
     if (!set.has(name)) {
       set.add(name);
       const meta = buildMeta(name);
-      state.members.push({ id: uid('m'), name, group: meta.group, py: meta.py, cardHeld: false });
+      state.members.push({
+        id: uid('m'),
+        name,
+        group: meta.group,
+        surnameInitial: meta.surnameInitial,
+        initials: meta.initials,
+        py: meta.py,
+        cardHeld: false
+      });
       cnt++;
     }
   });
@@ -3580,7 +3926,11 @@ function confirmRename(id) {
   const m = getMember(id);
   if (!val || !m) return;
   const meta = buildMeta(val);
-  m.name = val; m.group = meta.group; m.py = meta.py;
+  m.name = val;
+  m.group = meta.group;
+  m.surnameInitial = meta.surnameInitial;
+  m.initials = meta.initials;
+  m.py = meta.py;
   state.vouchers.forEach(v => { if (v.memberId === id) v.memberName = val; });
   saveDB(); closeModal(); renderMembers();
   showToast('姓名已更新');
@@ -3598,13 +3948,14 @@ function deleteMember(id) {
 }
 
 /* ==========================================================================
-   9. TAB 4: 备份设置
+   9. TAB 4: 备份设置 & 隐藏式「异常刷卡撤销管理」
    ========================================================================== */
 function renderSettings() {
   document.getElementById('swShowHistory').checked = !!state.settings.showHistoryCount;
   document.getElementById('inBfPrice').value = state.settings.breakfastPrice;
   document.getElementById('inLnPrice').value = state.settings.lunchPrice;
-  document.getElementById('backupInfo').textContent = `本地已存：${state.members.length} 位成员 · ${state.records.length} 条订餐 · ${state.vouchers.length} 张刷卡凭条`;
+  const validVouchers = state.vouchers.filter(v => !v.revoked).length;
+  document.getElementById('backupInfo').textContent = `本地已存：${state.members.length} 位成员 · ${state.records.length} 条订餐 · ${validVouchers} 张有效刷卡凭条`;
 }
 
 function toggleShowHistory(val) {
@@ -3618,6 +3969,56 @@ function savePrices() {
   state.settings.lunchPrice = roundMoney(Math.max(0, parseFloat(document.getElementById('inLnPrice').value) || 0));
   saveDB();
   showToast(`单价已保存：早 ¥${state.settings.breakfastPrice} / 午 ¥${state.settings.lunchPrice}`);
+}
+
+function openHiddenRevokeManagerModal() {
+  const validList = state.vouchers.filter(v => !v.revoked).slice().reverse();
+  const body = validList.length
+    ? `<div style="font-size:12.5px; color:var(--ink-2); margin-bottom:10px;">仅用于处理误刷错人等异常情况，撤销需输入「撤销」二字验证。</div>
+       <div style="border:1px solid var(--border); border-radius:12px; max-height:320px; overflow-y:auto;">
+         ${validList.map(v => `
+           <div class="list-item">
+             <div>
+               <div style="font-weight:700; font-size:14px;">${esc(v.memberName)} <span class="num" style="font-weight:500; font-size:12px; color:var(--ink-3);">${esc(v.voucherNo)}</span></div>
+               <div class="num" style="font-size:12px; color:var(--ink-2);">${v.date} ${v.time} · 实刷 ¥${v.actualPaid}</div>
+             </div>
+             <button type="button" class="btn btn-red-soft btn-xs" onclick="requestHiddenRevokeConfirm('${v.id}')">申请撤销</button>
+           </div>
+         `).join('')}
+       </div>`
+    : `<div class="empty-tip">当前没有可撤销的有效刷卡记录</div>`;
+
+  openModal('异常刷卡撤销管理', body, `<button type="button" class="btn btn-subtle btn-sm" onclick="closeModal()">关闭</button>`);
+}
+
+function requestHiddenRevokeConfirm(voucherId) {
+  const v = state.vouchers.find(x => x.id === voucherId);
+  if (!v || v.revoked) return;
+  openModal(
+    '输入验证：撤销刷卡',
+    `<p style="margin:0 0 10px; font-size:13.5px; line-height:1.6;">即将撤销 <strong>${esc(v.memberName)}</strong>（${esc(v.voucherNo)}，实刷 <strong class="num">¥${v.actualPaid}</strong>），关联餐费将退回未结状态。</p>
+     <div style="font-size:12px; color:var(--ink-2); margin-bottom:6px;">请在下方输入 <strong>撤销</strong> 二字以确认：</div>
+     <input type="text" id="revokeVerifyInput" class="input" placeholder="输入：撤销" autocomplete="off" />`,
+    `<button type="button" class="btn btn-subtle btn-sm" onclick="openHiddenRevokeManagerModal()">返回</button>
+     <button type="button" class="btn btn-red-soft btn-sm" onclick="executeRevokeVoucher('${v.id}')">确认撤销</button>`
+  );
+}
+
+function executeRevokeVoucher(voucherId) {
+  const inp = document.getElementById('revokeVerifyInput');
+  if (!inp || inp.value.trim() !== '撤销') {
+    showToast('请准确输入“撤销”二字');
+    return;
+  }
+  const v = state.vouchers.find(x => x.id === voucherId);
+  if (!v || v.revoked) { closeModal(); return; }
+  v.revoked = true;
+  state.records.forEach(r => { if (r.voucherId === voucherId) { r.status = 'unpaid'; r.voucherId = null; } });
+  saveDB();
+  closeModal();
+  renderSettings();
+  if (activeTab === 'tally') renderTally();
+  showToast(`已撤销凭条 ${v.voucherNo}，关联餐费已退回未结`);
 }
 
 function dlFile(content, name, mime) {
@@ -3668,6 +4069,13 @@ function importJSON(e) {
       p.vouchers = Array.isArray(p.vouchers) ? p.vouchers : [];
       p.confirmations = (p.confirmations && typeof p.confirmations === 'object') ? p.confirmations : {};
       p.settings = Object.assign({ breakfastPrice: 5, lunchPrice: 15, showHistoryCount: false }, p.settings || {});
+      p.members.forEach(m => {
+        const meta = buildMeta(m.name);
+        m.group = meta.group;
+        m.surnameInitial = meta.surnameInitial;
+        m.initials = meta.initials;
+        m.py = meta.py;
+      });
       state = p; saveDB(); renderSettings(); renderEntry();
       showToast('备份已恢复');
     } catch (err) { showToast('备份文件格式错误'); }
@@ -3691,7 +4099,15 @@ function restorePreset145() {
   INITIAL_NAMES.forEach(name => {
     if (!set.has(name)) {
       const meta = buildMeta(name);
-      state.members.push({ id: uid('m'), name, group: meta.group, py: meta.py, cardHeld: false });
+      state.members.push({
+        id: uid('m'),
+        name,
+        group: meta.group,
+        surnameInitial: meta.surnameInitial,
+        initials: meta.initials,
+        py: meta.py,
+        cardHeld: false
+      });
       added++;
     }
   });
@@ -3700,7 +4116,7 @@ function restorePreset145() {
 }
 
 /* ==========================================================================
-   10. 初始化启动（带容错，确保绝不白屏）
+   10. 立即容错启动（兼容所有预览器，绝不白屏）
    ========================================================================== */
 function initApp() {
   try {
@@ -3715,7 +4131,11 @@ function initApp() {
   }
 }
 
-window.addEventListener('DOMContentLoaded', initApp);
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initApp);
+} else {
+  initApp();
+}
 </script>
 </body>
 </html>
