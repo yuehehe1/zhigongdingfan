@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-title" content="职工订饭本" />
   <meta name="theme-color" content="#f4f2ee" />
   <link rel="manifest" href="./manifest.json" />
-  <title>职工订饭本 v34</title>
+  <title>职工订饭本 v35</title>
   <style>
     /* ==========================================================================
        1. 严格遵循 iPhone Duo (iOS PWA) 防下沉与视口适配规范
@@ -1486,6 +1486,171 @@
     .meal-tile-val.dbf { color: #9d174d; }
     .meal-tile-val.ddn { color: #6b21a8; }
 
+  
+    /* ==========================================================================
+       9. iPhone Duo 分屏模式 & 外屏（<= 680px）专项紧凑适配
+       ========================================================================== */
+    .mobile-entry-switcher {
+      display: none;
+    }
+
+    @media (max-width: 680px) {
+      .mobile-top-bar {
+        padding: 5px 10px !important;
+        min-height: 38px;
+      }
+      .date-bar {
+        padding: 5px 10px 4px !important;
+        flex-wrap: nowrap !important;
+        gap: 6px !important;
+      }
+      .date-controls { gap: 4px !important; flex-shrink: 0; }
+      .date-nav-btn { width: 25px; height: 25px; font-size: 13px; }
+      .date-trigger { padding: 3px 8px; font-size: 12px; }
+      .date-stats {
+        font-size: 11.5px;
+        gap: 5px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      /* 窄屏单视图切换条：点名墙 / 已点名单，彻底告别嵌套滚动和裁切 */
+      .mobile-entry-switcher {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 4px;
+        margin: 0 10px 6px;
+        padding: 3px;
+        background: var(--bg-rail);
+        border-radius: 10px;
+        flex-shrink: 0;
+      }
+      .mes-btn {
+        border: none;
+        background: transparent;
+        color: var(--ink-2);
+        height: 30px;
+        border-radius: 8px;
+        font-size: 12.5px;
+        font-weight: 600;
+        cursor: pointer;
+        font-family: inherit;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        white-space: nowrap;
+      }
+      .mes-btn.active {
+        background: #ffffff;
+        color: var(--ink-1);
+        font-weight: 700;
+        box-shadow: 0 1px 3px rgba(28, 25, 23, 0.08);
+      }
+      .mes-badge {
+        background: var(--bg-subtle);
+        color: var(--ink-2);
+        font-size: 11px;
+        font-weight: 700;
+        padding: 1px 6px;
+        border-radius: 9999px;
+      }
+      .mes-btn.active .mes-badge {
+        background: var(--ink-1);
+        color: #ffffff;
+      }
+
+      /* 覆写旧的纵向堆叠，改为满高单屏容器 */
+      .entry-layout {
+        display: flex !important;
+        flex-direction: column !important;
+        flex: 1 !important;
+        min-height: 0 !important;
+        overflow: hidden !important;
+        padding: 0 10px 8px !important;
+        gap: 0 !important;
+      }
+      .entry-col {
+        flex: 1 !important;
+        min-height: 0 !important;
+        overflow: hidden !important;
+        display: none !important;
+      }
+      .entry-layout.mob-view-wall #leftEntryCard {
+        display: flex !important;
+        order: 0 !important;
+      }
+      .entry-layout.mob-view-list #rightEntryCard {
+        display: flex !important;
+        order: 0 !important;
+      }
+      .wall-scroll {
+        max-height: none !important;
+        flex: 1 !important;
+      }
+
+      /* 点名墙顶部工具栏在分屏/外屏下更紧凑 */
+      .entry-unified-bar {
+        gap: 5px !important;
+        margin-bottom: 6px !important;
+      }
+      .meal-btn { height: 28px; padding: 0 8px; font-size: 12px; }
+      .meal-more-btn { height: 32px; padding: 0 7px; font-size: 11.5px; }
+      .filter-pill-xs { height: 26px; padding: 0 7px; font-size: 11px; }
+      .mini-search-input { height: 30px; padding: 0 8px; }
+
+      /* 字母条在分屏下适度紧凑但不挤 */
+      .alpha-strip {
+        gap: 4px !important;
+        padding: 4px 6px !important;
+        margin-bottom: 6px !important;
+      }
+      .alpha-btn {
+        min-width: 25px !important;
+        height: 25px !important;
+        font-size: 12px !important;
+      }
+
+      /* 3列紧凑人名卡 */
+      .name-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        gap: 5px !important;
+      }
+      .member-card {
+        padding: 4px 6px !important;
+        min-height: 36px !important;
+        gap: 5px !important;
+      }
+      .avatar-box {
+        width: 22px !important;
+        height: 22px !important;
+        font-size: 11px !important;
+        border-radius: 6px !important;
+      }
+      .member-card-name {
+        font-size: 12px !important;
+      }
+
+      /* 底部导航更紧凑，释放垂直空间 */
+      .bottom-nav {
+        padding: 4px 4px calc(4px + var(--safe-bottom)) !important;
+      }
+      .bottom-nav-btn {
+        font-size: 10.5px !important;
+        padding: 2px 0 !important;
+      }
+
+      /* 总账 / 人员 / 设置页在分屏/外屏下减少外边距 */
+      .page-scroll {
+        padding: 10px 10px 16px !important;
+      }
+      .tos-hero { padding: 10px 12px !important; }
+      .tos-hero-val { font-size: 21px !important; }
+      .tos-metric { padding: 9px 10px !important; }
+      .tos-metric-val { font-size: 16px !important; }
+    }
+
   </style>
 </head>
 <body>
@@ -1513,7 +1678,7 @@
             <rect x="24" y="48" width="16" height="4.5" rx="2" fill="#ffffff" />
           </svg>
         </div>
-        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v34</button>
+        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v35</button>
       </div>
 
       <nav class="rail-nav">
@@ -1550,7 +1715,7 @@
   <header class="mobile-top-bar">
     <div style="display:flex; align-items:center; gap:8px;">
       <strong style="font-size:15px;">职工订饭本</strong>
-      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v34</button>
+      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v35</button>
     </div>
     <div style="display:flex; align-items:center; gap:6px;">
       <button type="button" class="rail-status-btn" style="padding:3px 8px;" id="mobBfBtn" onclick="jumpToMeal('bf')"><span class="status-dot"></span><span>早</span></button>
@@ -1574,9 +1739,18 @@
         <div class="date-stats num" id="dateStatsBar"></div>
       </div>
 
-      <div class="entry-layout">
+      <!-- 分屏/外屏专属单屏切换条 -->
+      <div class="mobile-entry-switcher" id="mobileEntrySwitcher">
+        <button type="button" class="mes-btn active" id="mesBtnWall" onclick="setMobileEntryView('wall')">选人点名</button>
+        <button type="button" class="mes-btn" id="mesBtnList" onclick="setMobileEntryView('list')">
+          <span>已点名单</span>
+          <span class="mes-badge num" id="mesListBadge">0份</span>
+        </button>
+      </div>
+
+      <div class="entry-layout mob-view-wall" id="entryLayout">
         <!-- 左侧：当日名单 -->
-        <div class="card entry-col">
+        <div class="card entry-col" id="rightEntryCard">
           <div class="right-panel-head">
             <strong style="font-size:14px; white-space:nowrap;" id="rightPanelTitle" class="num">午餐名单 (0人·0份)</strong>
             <button type="button" class="btn btn-outline btn-xs" onclick="openHandCopyModal()">手抄账本图</button>
@@ -2116,6 +2290,7 @@ let activeTab = 'entry';
 let currentDate = todayStr();
 let selectedMeal = new Date().getHours() < 10 ? 'bf' : 'ln';
 let wallFilter = 'all';
+let mobileEntryView = 'wall';
 let selectedAlpha = 'ALL';
 
 let tallySubView = 'people';
@@ -2355,6 +2530,18 @@ function onPickDate(v) { if (v) { currentDate = v; renderEntry(); } }
 function goToday() { currentDate = todayStr(); renderEntry(); }
 function setWallFilter(f) { wallFilter = f; renderWall(); }
 function setAlpha(a) { selectedAlpha = a; renderWall(); }
+function setMobileEntryView(v) {
+  mobileEntryView = v;
+  const lay = document.getElementById('entryLayout');
+  if (lay) {
+    lay.classList.toggle('mob-view-wall', v === 'wall');
+    lay.classList.toggle('mob-view-list', v === 'list');
+  }
+  const bW = document.getElementById('mesBtnWall');
+  const bL = document.getElementById('mesBtnList');
+  if (bW) bW.classList.toggle('active', v === 'wall');
+  if (bL) bL.classList.toggle('active', v === 'list');
+}
 
 function resetSearchAndAlphaToAll() {
   const inp = document.getElementById('wallSearch');
@@ -2677,6 +2864,8 @@ function renderRightPanel() {
   const curQty = curRecs.reduce((s, r) => s + r.qty, 0);
   const mTxt = mealName(selectedMeal);
   document.getElementById('rightPanelTitle').textContent = `${mTxt}名单 (${curRecs.length}人·${curQty}份)`;
+  const mesBadge = document.getElementById('mesListBadge');
+  if (mesBadge) mesBadge.textContent = `${curRecs.length}人·${curQty}份`;
 
   const listEl = document.getElementById('rightListMount');
   if (!curRecs.length) {
