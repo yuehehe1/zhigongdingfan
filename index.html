@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="apple-touch-icon-precomposed" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=49" />
-  <title>职工订饭本 v60</title>
+  <title>职工订饭本 v62</title>
   <style>
     /* ==========================================================================
        1. 严格遵循 iPhone Duo (iOS PWA) 防下沉与视口适配规范
@@ -2752,6 +2752,14 @@
       background: var(--green) !important;
     }
 
+
+    /* v62 人员页 4 标签外屏等宽单排 */
+    @media (max-width: 720px) {
+      #pane-members .tally-filter-strip .pill-row {
+        grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+      }
+    }
+
   </style>
 </head>
 <body>
@@ -2766,7 +2774,7 @@
             <text x="32" y="43" text-anchor="middle" fill="#ffffff" font-size="32" font-weight="700" font-family="PingFang SC, Helvetica Neue, Microsoft YaHei, sans-serif">饭</text>
           </svg>
         </div>
-        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v60</button>
+        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v62</button>
       </div>
 
       <nav class="rail-nav">
@@ -2803,7 +2811,7 @@
   <header class="mobile-top-bar">
     <div style="display:flex; align-items:center; gap:8px;">
       <strong style="font-size:15px;">职工订饭本</strong>
-      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v60</button>
+      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v62</button>
     </div>
     <div style="display:flex; align-items:center; gap:6px;">
       <button type="button" class="rail-status-btn" style="padding:3px 8px;" id="mobBfBtn" onclick="jumpToMeal('bf')"><span class="status-dot"></span><span>早</span></button>
@@ -2963,6 +2971,7 @@
               <button type="button" class="filter-pill active" data-mf="all" onclick="setMemberFilter('all')">全部</button>
               <button type="button" class="filter-pill" data-mf="normal" onclick="setMemberFilter('normal')">常挂账</button>
               <button type="button" class="filter-pill" data-mf="card" onclick="setMemberFilter('card')">手头有卡</button>
+              <button type="button" class="filter-pill" data-mf="inactive" onclick="setMemberFilter('inactive')">未订餐</button>
             </div>
             <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
               <input type="text" id="memberSearch" class="input" style="width:160px; padding:5px 10px;" placeholder="搜姓名/拼音…" oninput="renderMembers()" />
@@ -3041,6 +3050,7 @@
             <h3 style="margin:0 0 8px; font-size:15px; color:var(--red);">安全管理与数据清理</h3>
             <div style="font-size:12px; color:var(--ink-3); margin-bottom:10px;">刷卡记录默认受保护不可在流水页直接撤回，若确有误操作可在此处验证撤销。</div>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-outline btn-sm" onclick="openInactiveMonitorModal('never')">名单活跃度监测（未订餐排查）</button>
               <button type="button" class="btn btn-outline btn-sm" onclick="openHiddenRevokeManagerModal()">异常刷卡撤销管理</button>
               <button type="button" class="btn btn-red-soft btn-sm" onclick="openClearRecordsModal()">清空演示/全部记账（保留名单）</button>
               <button type="button" class="btn btn-outline btn-sm" onclick="restorePreset145()">补齐预置 144 人名单</button>
@@ -6010,10 +6020,19 @@ function renderMembers() {
       azList.map(g => `<button type="button" class="alpha-btn ${memberAlpha === g ? 'active' : ''}" onclick="setMemberAlpha('${g}')">${g}</button>`).join('');
   }
 
+  const actMap = new Map();
+  if (memberFilter === 'inactive') {
+    getMemberActivityStats().forEach(x => actMap.set(x.m.id, x));
+  }
+
   let list = state.members.filter(m => {
     if (!matchMember(m, q)) return false;
     if (memberFilter === 'normal' && m.cardHeld) return false;
     if (memberFilter === 'card' && !m.cardHeld) return false;
+    if (memberFilter === 'inactive') {
+      const st = actMap.get(m.id);
+      if (st && st.lastDate && st.daysIdle < 30) return false;
+    }
     if (!q && memberAlpha !== 'ALL') {
       if (memberAlpha === '#') {
         if (m.group !== '#' && !/[0-9]/.test(m.name)) return false;
@@ -6030,6 +6049,15 @@ function renderMembers() {
       const rDiff = memberSearchRank(a, q) - memberSearchRank(b, q);
       if (rDiff !== 0) return rDiff;
     }
+    if (memberFilter === 'inactive') {
+      const sa = actMap.get(a.id);
+      const sb = actMap.get(b.id);
+      if (sa && sb) {
+        if (!sa.lastDate && sb.lastDate) return -1;
+        if (sa.lastDate && !sb.lastDate) return 1;
+        if (sa.lastDate && sb.lastDate && sa.daysIdle !== sb.daysIdle) return sb.daysIdle - sa.daysIdle;
+      }
+    }
     const pinDiff = (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0);
     if (pinDiff !== 0) return pinDiff;
     const ga = (a.group === '#' ? 'ZZ' : (a.group || 'ZZ'));
@@ -6045,7 +6073,14 @@ function renderMembers() {
     <div class="list-item">
       <div style="display:flex; align-items:center; gap:9px; min-width:0;">
         ${renderAvatarHTML(m)}
-        <strong style="font-size:14px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${esc(m.name)}</strong>
+        <div style="min-width:0;">
+          <strong style="display:block; font-size:14px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${esc(m.name)}</strong>
+          ${memberFilter === 'inactive' ? (() => {
+            const st = actMap.get(m.id);
+            const txt = (!st || !st.lastDate) ? '从未点过餐' : `上次 ${padDotDate(st.lastDate)} · 已 ${st.daysIdle} 天未点`;
+            return `<div class="num" style="font-size:11px; color:var(--ink-3); margin-top:1px;">${txt}</div>`;
+          })() : ''}
+        </div>
       </div>
       <div style="display:flex; align-items:center; gap:8px; flex-shrink:0;">
         <label style="display:flex; align-items:center; gap:5px; font-size:12px; color:var(--ink-2); cursor:pointer;">
@@ -6209,6 +6244,151 @@ function savePrices() {
   state.settings.dineDinnerPrice = roundMoney(Math.max(0, parseFloat(document.getElementById('inDdnPrice').value) || 0));
   saveDB();
   showToast(`单价已保存`);
+}
+
+let inactiveMonitorTab = 'never';
+
+function diffDaysStr(fromDateStr, toDateStr) {
+  const [y1, m1, d1] = fromDateStr.split('-').map(Number);
+  const [y2, m2, d2] = toDateStr.split('-').map(Number);
+  const t1 = new Date(y1, m1 - 1, d1).getTime();
+  const t2 = new Date(y2, m2 - 1, d2).getTime();
+  return Math.max(0, Math.round((t2 - t1) / 86400000));
+}
+
+function getMemberActivityStats() {
+  const today = todayStr();
+  return state.members.map(m => {
+    const recs = state.records.filter(r => r.memberId === m.id);
+    const vouchers = state.vouchers.filter(v => v.memberId === m.id && !v.revoked);
+    const dates = [];
+    recs.forEach(r => { if (r.date) dates.push(r.date); });
+    vouchers.forEach(v => {
+      if (v.date) dates.push(v.date);
+      (v.itemsSnapshot || []).forEach(it => { if (it.date) dates.push(it.date); });
+    });
+    dates.sort();
+    const lastDate = dates.length ? dates[dates.length - 1] : null;
+    const daysIdle = lastDate ? diffDaysStr(lastDate, today) : Infinity;
+    const unpaidAmt = roundMoney(recs.filter(r => r.status === 'unpaid').reduce((s, r) => s + recAmt(r), 0));
+    const totalCount = recs.length;
+    return { m, lastDate, daysIdle, unpaidAmt, totalCount };
+  });
+}
+
+function openInactiveMonitorModal(tab) {
+  if (tab) inactiveMonitorTab = tab;
+  const stats = getMemberActivityStats();
+  const neverList = stats.filter(x => !x.lastDate).sort((a, b) => a.m.name.localeCompare(b.m.name, 'zh-CN'));
+  const over30List = stats.filter(x => x.lastDate && x.daysIdle >= 30).sort((a, b) => b.daysIdle - a.daysIdle);
+  const over60List = stats.filter(x => x.lastDate && x.daysIdle >= 60).sort((a, b) => b.daysIdle - a.daysIdle);
+  const allSorted = stats.slice().sort((a, b) => {
+    if (!a.lastDate && b.lastDate) return -1;
+    if (a.lastDate && !b.lastDate) return 1;
+    if (!a.lastDate && !b.lastDate) return a.m.name.localeCompare(b.m.name, 'zh-CN');
+    return b.daysIdle - a.daysIdle;
+  });
+
+  let curList = neverList;
+  if (inactiveMonitorTab === '30d') curList = over30List;
+  else if (inactiveMonitorTab === '60d') curList = over60List;
+  else if (inactiveMonitorTab === 'all') curList = allSorted;
+
+  const listHtml = curList.length
+    ? `<div style="border:1px solid var(--border); border-radius:12px; max-height:360px; overflow-y:auto;">
+        ${curList.map((x, idx) => {
+          const statusTxt = !x.lastDate
+            ? `<span style="color:var(--ink-3);">从未点过餐</span>`
+            : `<span class="num" style="color:${x.daysIdle >= 30 ? 'var(--debt)' : 'var(--ink-2)'};">上次 ${padDotDate(x.lastDate)} · 已 ${x.daysIdle} 天未点 · 累计 ${x.totalCount} 次</span>`;
+          let actionHtml = '';
+          if (x.unpaidAmt > 0) {
+            actionHtml = `<span class="num" style="font-size:11.5px; font-weight:700; color:var(--debt); background:var(--red-bg); padding:2px 7px; border-radius:99px;">欠 ¥${x.unpaidAmt}</span>`;
+          } else if (x.m.cardHeld) {
+            actionHtml = `<span class="subtle-card-pill">手头有卡</span>`;
+          } else {
+            actionHtml = `<button type="button" class="btn btn-red-soft btn-xs" onclick="confirmRemoveInactiveMember('${x.m.id}')">移出</button>`;
+          }
+          return `
+            <div class="list-item" style="padding:9px 12px;">
+              <div style="display:flex; align-items:center; gap:8px; min-width:0;">
+                <span class="num" style="font-size:11px; color:var(--ink-3); min-width:22px;">${idx + 1}.</span>
+                ${renderAvatarHTML(x.m)}
+                <div style="min-width:0;">
+                  <div style="font-size:13.5px; font-weight:700; color:var(--ink-1); display:flex; align-items:center; gap:5px;">
+                    <span>${esc(x.m.name)}</span>
+                    ${x.m.cardHeld ? '<span class="subtle-card-pill">有卡</span>' : ''}
+                  </div>
+                  <div style="font-size:11.5px; margin-top:2px;">${statusTxt}</div>
+                </div>
+              </div>
+              <div style="flex-shrink:0; margin-left:8px;">${actionHtml}</div>
+            </div>
+          `;
+        }).join('')}
+      </div>`
+    : `<div class="empty-tip" style="padding:26px 10px;">当前分类下没有符合条件的人员</div>`;
+
+  const body = `
+    <div style="font-size:12px; color:var(--ink-2); margin-bottom:10px;" class="num">
+      共 <strong>${stats.length}</strong> 人 · 从未点过 <strong>${neverList.length}</strong> 人 · 超30天未点 <strong>${over30List.length}</strong> 人 · 超60天未点 <strong>${over60List.length}</strong> 人
+    </div>
+    <div class="pill-row" style="margin-bottom:10px;">
+      <button type="button" class="filter-pill ${inactiveMonitorTab === 'never' ? 'active' : ''}" onclick="openInactiveMonitorModal('never')">从未点过 (${neverList.length})</button>
+      <button type="button" class="filter-pill ${inactiveMonitorTab === '30d' ? 'active' : ''}" onclick="openInactiveMonitorModal('30d')">超30天 (${over30List.length})</button>
+      <button type="button" class="filter-pill ${inactiveMonitorTab === '60d' ? 'active' : ''}" onclick="openInactiveMonitorModal('60d')">超60天 (${over60List.length})</button>
+      <button type="button" class="filter-pill ${inactiveMonitorTab === 'all' ? 'active' : ''}" onclick="openInactiveMonitorModal('all')">全部久远排</button>
+    </div>
+    ${listHtml}
+  `;
+
+  openModal('名单活跃度监测（未订餐排查）', body,
+    `<button type="button" class="btn btn-outline btn-sm" onclick="copyInactiveMonitorList()">复制当前名单</button>
+     <button type="button" class="btn btn-subtle btn-sm" onclick="closeModal()">关闭</button>`,
+    { wide: true });
+}
+
+function copyInactiveMonitorList() {
+  const stats = getMemberActivityStats();
+  let list = [];
+  let title = '';
+  if (inactiveMonitorTab === 'never') {
+    title = '从未点过餐人员';
+    list = stats.filter(x => !x.lastDate).sort((a, b) => a.m.name.localeCompare(b.m.name, 'zh-CN'));
+  } else if (inactiveMonitorTab === '30d') {
+    title = '超30天未点餐人员';
+    list = stats.filter(x => x.lastDate && x.daysIdle >= 30).sort((a, b) => b.daysIdle - a.daysIdle);
+  } else if (inactiveMonitorTab === '60d') {
+    title = '超60天未点餐人员';
+    list = stats.filter(x => x.lastDate && x.daysIdle >= 60).sort((a, b) => b.daysIdle - a.daysIdle);
+  } else {
+    title = '全部人员活跃度排行';
+    list = stats.slice().sort((a, b) => (!a.lastDate ? -1 : (!b.lastDate ? 1 : b.daysIdle - a.daysIdle)));
+  }
+  if (!list.length) { showToast('当前列表为空'); return; }
+  const lines = [
+    `【职工订饭本 · ${title}（${todayStr()}，共${list.length}人）】`,
+    ...list.map((x, i) => `${i + 1}. ${x.m.name}（${x.lastDate ? `上次 ${padDotDate(x.lastDate)}，已${x.daysIdle}天未点` : '从未点过餐'}）`)
+  ];
+  copyText(lines.join('\n'), `已复制 ${list.length} 人名单`);
+}
+
+function confirmRemoveInactiveMember(id) {
+  const m = getMember(id);
+  if (!m) return;
+  openModal('移出人员确认',
+    `<p style="margin:0; font-size:14px; line-height:1.6;">确定将长期未订餐的「<strong>${esc(m.name)}</strong>」从人员名单中移出吗？（历史刷卡流水会保留，以后若再订餐也可随时重新添加）</p>`,
+    `<button type="button" class="btn btn-subtle btn-sm" onclick="openInactiveMonitorModal()">返回</button>
+     <button type="button" class="btn btn-red-soft btn-sm" onclick="executeRemoveInactiveMember('${id}')">确认移出</button>`,
+    { compact: true });
+}
+
+function executeRemoveInactiveMember(id) {
+  state.members = state.members.filter(x => x.id !== id);
+  state.records = state.records.filter(x => x.memberId !== id);
+  saveDB();
+  syncAllViews();
+  openInactiveMonitorModal();
+  showToast('已将该人员移出名单');
 }
 
 function openHiddenRevokeManagerModal() {
