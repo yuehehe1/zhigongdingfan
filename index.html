@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="apple-touch-icon-precomposed" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=49" />
-  <title>职工订饭本 v58</title>
+  <title>职工订饭本 v60</title>
   <style>
     /* ==========================================================================
        1. 严格遵循 iPhone Duo (iOS PWA) 防下沉与视口适配规范
@@ -2730,6 +2730,28 @@
       }
     }
 
+
+    /* v60 左下角早/午三态精准控制：单餐亮起 / 双餐完成专属色 */
+    .rail-status-btn {
+      transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+    }
+    .rail-status-btn.is-active {
+      background: #e8f0fe !important;
+      border-color: #3b6fd8 !important;
+      color: #1d4ed8 !important;
+    }
+    .rail-status-btn.is-active .status-dot {
+      background: #2563eb !important;
+    }
+    .rail-status-btn.is-both-done {
+      background: var(--green-bg) !important;
+      border-color: var(--green-bd) !important;
+      color: var(--green) !important;
+    }
+    .rail-status-btn.is-both-done .status-dot {
+      background: var(--green) !important;
+    }
+
   </style>
 </head>
 <body>
@@ -2744,7 +2766,7 @@
             <text x="32" y="43" text-anchor="middle" fill="#ffffff" font-size="32" font-weight="700" font-family="PingFang SC, Helvetica Neue, Microsoft YaHei, sans-serif">饭</text>
           </svg>
         </div>
-        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v58</button>
+        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v60</button>
       </div>
 
       <nav class="rail-nav">
@@ -2781,7 +2803,7 @@
   <header class="mobile-top-bar">
     <div style="display:flex; align-items:center; gap:8px;">
       <strong style="font-size:15px;">职工订饭本</strong>
-      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v58</button>
+      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v60</button>
     </div>
     <div style="display:flex; align-items:center; gap:6px;">
       <button type="button" class="rail-status-btn" style="padding:3px 8px;" id="mobBfBtn" onclick="jumpToMeal('bf')"><span class="status-dot"></span><span>早</span></button>
@@ -3665,10 +3687,26 @@ function getMemberLastVoucher(memberId) {
 }
 
 function updateHeaderStatusPills() {
-  const bfTime = getConfirmTime(currentDate, 'bf');
-  const lnTime = getConfirmTime(currentDate, 'ln');
-  ['railBfBtn', 'mobBfBtn'].forEach(id => { const el = document.getElementById(id); if (el) el.classList.toggle('ok', !!bfTime); });
-  ['railLnBtn', 'mobLnBtn'].forEach(id => { const el = document.getElementById(id); if (el) el.classList.toggle('ok', !!lnTime); });
+  const bfDone = !!getConfirmTime(currentDate, 'bf');
+  const lnDone = !!getConfirmTime(currentDate, 'ln');
+  const bothDone = bfDone && lnDone;
+  const inEntry = (activeTab === 'entry');
+
+  const setBtnState = (ids, mealCode) => {
+    ids.forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.remove('ok', 'is-active', 'is-both-done');
+      if (bothDone) {
+        el.classList.add('is-both-done');
+      } else if (inEntry && selectedMeal === mealCode) {
+        el.classList.add('is-active');
+      }
+    });
+  };
+
+  setBtnState(['railBfBtn', 'mobBfBtn'], 'bf');
+  setBtnState(['railLnBtn', 'mobLnBtn'], 'ln');
 }
 
 function jumpToMeal(meal) { selectedMeal = meal; switchTab('entry'); }
@@ -3682,6 +3720,7 @@ function switchTab(tab) {
   if (tab === 'tally') renderTally();
   if (tab === 'members') renderMembers();
   if (tab === 'settings') renderSettings();
+  updateHeaderStatusPills();
   snapWindowTop();
 }
 
