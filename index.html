@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="apple-touch-icon-precomposed" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=49" />
-  <title>职工订饭本 v55</title>
+  <title>职工订饭本 v56</title>
   <style>
     /* ==========================================================================
        1. 严格遵循 iPhone Duo (iOS PWA) 防下沉与视口适配规范
@@ -2390,6 +2390,218 @@
       }
     }
 
+
+    /* ==========================================================================
+       v56 iPhone Duo 外屏 / 小屏 / 分屏 严格等比对齐整理
+       ========================================================================== */
+    @media (max-width: 720px) {
+      /* 1. 记笔页顶部日期栏：严格整理为 2 行满宽对齐 */
+      .date-bar {
+        display: grid !important;
+        grid-template-columns: 1fr auto !important;
+        align-items: center !important;
+        gap: 6px 8px !important;
+        padding: 8px 12px 4px !important;
+      }
+      .date-bar-left {
+        display: contents !important;
+      }
+      .date-controls {
+        grid-column: 1 / -1 !important;
+        display: flex !important;
+        width: 100% !important;
+        align-items: center !important;
+        gap: 6px !important;
+      }
+      .date-trigger {
+        flex: 1 !important;
+        text-align: center !important;
+      }
+      .date-stats {
+        grid-column: 1 / 2 !important;
+        display: flex !important;
+        flex-wrap: wrap !important;
+        gap: 5px !important;
+        min-width: 0 !important;
+      }
+      .date-overview-btn {
+        grid-column: 2 / 3 !important;
+        justify-self: end !important;
+        height: 27px !important;
+        padding: 0 10px !important;
+      }
+
+      /* 2. 记笔页点名区顶部栏：餐次行 & 筛选搜索行均满宽对齐 */
+      .entry-unified-bar {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 6px !important;
+      }
+      .meal-switch-wrap {
+        display: flex !important;
+        width: 100% !important;
+        gap: 6px !important;
+      }
+      .meal-switch {
+        flex: 1 !important;
+        display: grid !important;
+        grid-template-columns: 1fr 1fr !important;
+      }
+      .meal-btn {
+        justify-content: center !important;
+      }
+      .meal-more-btn {
+        flex-shrink: 0 !important;
+        padding: 0 12px !important;
+      }
+      .inline-filter-group {
+        display: grid !important;
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        width: 100% !important;
+      }
+      .filter-pill-xs {
+        justify-content: center !important;
+        width: 100% !important;
+      }
+      .mini-search-wrap {
+        width: 100% !important;
+        max-width: none !important;
+      }
+
+      /* 3. 总账页顶部财务总览卡：上 1 行满宽，下 3 列严格等宽 */
+      .tally-overview-strip {
+        display: grid !important;
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        overflow: hidden !important;
+      }
+      .tos-hero {
+        grid-column: 1 / -1 !important;
+        border-right: none !important;
+        border-bottom: 1px solid var(--border) !important;
+        padding: 12px 14px !important;
+      }
+      .tos-metric {
+        min-width: 0 !important;
+        padding: 10px 8px !important;
+        text-align: center !important;
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        justify-content: center !important;
+        border-right: 1px solid var(--border) !important;
+        border-top: none !important;
+      }
+      .tos-metric:last-child {
+        border-right: none !important;
+      }
+      .tos-metric-lbl {
+        white-space: nowrap !important;
+        font-size: 11px !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+        max-width: 100% !important;
+      }
+      .tos-metric-val {
+        font-size: 16px !important;
+        margin-top: 3px !important;
+        white-space: nowrap !important;
+      }
+
+      /* 4. 总账页视图切换条：2 列等宽撑满 */
+      .tally-toolbar {
+        width: 100% !important;
+      }
+      .tally-toolbar .seg-bar {
+        display: grid !important;
+        grid-template-columns: 1fr 1fr !important;
+        width: 100% !important;
+      }
+      .tally-toolbar .seg-btn {
+        width: 100% !important;
+        justify-content: center !important;
+        text-align: center !important;
+      }
+
+      /* 5. 总账页筛选搜索卡：上 3 列等宽，下按钮+搜索框满宽对齐 */
+      .tally-filter-strip {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 8px !important;
+        padding: 10px !important;
+      }
+      .tally-filter-strip .pill-row {
+        display: grid !important;
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        width: 100% !important;
+        gap: 6px !important;
+      }
+      .tally-filter-strip .filter-pill {
+        width: 100% !important;
+        justify-content: center !important;
+        text-align: center !important;
+        padding: 6px 4px !important;
+      }
+      .tally-filter-strip > div:last-child {
+        display: flex !important;
+        width: 100% !important;
+        flex-wrap: nowrap !important;
+        gap: 6px !important;
+      }
+      #tallySearch {
+        flex: 1 1 auto !important;
+        max-width: none !important;
+        min-width: 0 !important;
+        width: 100% !important;
+      }
+      #btnTallyCardSwipe {
+        flex-shrink: 0 !important;
+        white-space: nowrap !important;
+      }
+
+      /* 6. 总账页按人欠款卡片：姓名左上 / 金额右上 / 下方明细 5 列等宽网格 */
+      .tally-ledger-row {
+        display: grid !important;
+        grid-template-columns: minmax(0, 1fr) auto !important;
+        grid-template-areas:
+          "left right"
+          "mid mid" !important;
+        align-items: center !important;
+        gap: 8px 10px !important;
+        padding: 11px 12px !important;
+      }
+      .tlr-left {
+        grid-area: left !important;
+        min-width: 0 !important;
+      }
+      .tlr-right {
+        grid-area: right !important;
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: flex-end !important;
+        justify-content: center !important;
+        gap: 1px !important;
+      }
+      .tlr-mid {
+        grid-area: mid !important;
+        width: 100% !important;
+      }
+      .tlr-mid .compact-meal-grid {
+        display: grid !important;
+        grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+        gap: 5px !important;
+        width: 100% !important;
+      }
+      .tlr-mid .meal-tile {
+        width: 100% !important;
+        min-width: 0 !important;
+        padding: 4px 2px !important;
+        text-align: center !important;
+        align-items: center !important;
+      }
+    }
+
   </style>
 </head>
 <body>
@@ -2404,7 +2616,7 @@
             <text x="32" y="43" text-anchor="middle" fill="#ffffff" font-size="32" font-weight="700" font-family="PingFang SC, Helvetica Neue, Microsoft YaHei, sans-serif">饭</text>
           </svg>
         </div>
-        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v55</button>
+        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v56</button>
       </div>
 
       <nav class="rail-nav">
@@ -2441,7 +2653,7 @@
   <header class="mobile-top-bar">
     <div style="display:flex; align-items:center; gap:8px;">
       <strong style="font-size:15px;">职工订饭本</strong>
-      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v55</button>
+      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v56</button>
     </div>
     <div style="display:flex; align-items:center; gap:6px;">
       <button type="button" class="rail-status-btn" style="padding:3px 8px;" id="mobBfBtn" onclick="jumpToMeal('bf')"><span class="status-dot"></span><span>早</span></button>
