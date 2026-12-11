@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="apple-touch-icon-precomposed" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=49" />
-  <title>职工订饭本 v49</title>
+  <title>职工订饭本 v51</title>
   <style>
     /* ==========================================================================
        1. 严格遵循 iPhone Duo (iOS PWA) 防下沉与视口适配规范
@@ -2357,7 +2357,7 @@
             <text x="32" y="43" text-anchor="middle" fill="#ffffff" font-size="32" font-weight="700" font-family="PingFang SC, Helvetica Neue, Microsoft YaHei, sans-serif">饭</text>
           </svg>
         </div>
-        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v49</button>
+        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v51</button>
       </div>
 
       <nav class="rail-nav">
@@ -2394,7 +2394,7 @@
   <header class="mobile-top-bar">
     <div style="display:flex; align-items:center; gap:8px;">
       <strong style="font-size:15px;">职工订饭本</strong>
-      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v49</button>
+      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v51</button>
     </div>
     <div style="display:flex; align-items:center; gap:6px;">
       <button type="button" class="rail-status-btn" style="padding:3px 8px;" id="mobBfBtn" onclick="jumpToMeal('bf')"><span class="status-dot"></span><span>早</span></button>
@@ -2685,7 +2685,7 @@
    1. 145 位预置成员 & 头像引擎 & 字母检索
    ========================================================================== */
 const INITIAL_NAMES = [
-  "布清","曹亚萍","陈海滨","王新宇","袁灵蓉","张雨","段晓莹","端智","樊凌云","樊梦豪","胡婷婷","王晶","王志峥","冯建朝","封丽","冯文文","高嘉怿","高三彦","高懿","李丹","丰卫萍","关春霞","王翔","赵怡赟","单增天","王玉芬","郭宝宝","郭建军","郭冉冉","郭晓燕","韩琪琪","郝荣","何亚男","霍粉花","胡晓梦","贾飞","刘月峰","姜丽芳","珺星萌","任启发","范春芳","侯润萌","王鑫","郭沁","张红红","田蓉蓉","王郑好","朱亚新","曹艺姣","郭晓敏","黄镜冰","蒋亚静","刘彦星","李霞","吴婷","杨艳","张良玉","赵志华","郑娟霞","朱越","平卫燕","王曦","薛加","康建英","梁玉红","李德秀","李国华","李晶","李晋鹏","李少卿","李淑蕊","刘吖媛","刘欢","刘志东","李卫娜","李鑫","李雅鸣","李玥婷","罗秀娟","马艳","孟飞","苗林利","倩倩","乔琰","乔振威","亓海帆","权志叶","任君利","戎艳霞","蔡林娟","土玲玲","蓉蓉","史晓霞","闫宇静","闫小花","孙建强","孙玉梅","田丽娜","田牧瑶","白雪梅","李秀","王芳","王宏红","王宏霞","王洁","王丽萍","王雅倩","王一帆","王喆蓉","王志恒","蔚昊","武红","小杨","冯建英","崔严格","旭锋","雅丽","杨建明","杨园园","岳亮","高娟娟","张爱华","张凯玲","张莉红","张瑞","张鑫","张中华","赵磊","赵雅丽","李颖娥","毕文龙","周燕","朱玲平","刘芯","薛馥彦","王玲锋","王嘉","杨泽","周晋鹏","常伟","郝如林","冀星宇","王博","乔晨龙"
+  "布清","曹亚萍","陈海滨","王新宇","袁灵蓉","张雨","段晓莹","端智","樊凌云","樊梦豪","胡婷婷","王晶","王志峥","冯建朝","封丽","冯文文","高嘉怿","高三彦","高懿","李丹","丰卫萍","关春霞","王翔","赵怡赟","单增天","王玉芬","郭宝宝","郭建军","郭冉冉","郭晓燕","韩琪琪","郝荣","何亚男","霍粉花","胡晓梦","贾飞","刘月峰","姜丽芳","珺星萌","任启发","范春芳","侯润萌","王鑫","郭沁","张红红","田蓉蓉","王郑好","朱亚新","曹艺姣","郭晓敏","黄镜冰","蒋亚静","刘彦星","李霞","吴婷","杨艳","张良玉","赵志华","郑娟霞","朱越","平卫燕","王曦","薛加","康建英","梁玉红","李德秀","李国华","李晶","李晋鹏","李少卿","李淑蕊","刘吖媛","刘欢","刘志东","李卫娜","李鑫","李雅鸣","李玥婷","罗秀娟","马艳","孟飞","苗林利","倩倩","乔琰","乔振威","亓海帆","权志叶","任君利","戎艳霞","蔡林娟","土玲玲","蓉蓉","史晓霞","闫宇静","闫小花","孙建强","孙玉梅","田丽娜","田牧瑶","白雪梅","李秀","王芳","王宏红","王宏霞","王洁","王丽萍","王雅倩","王一帆","王喆蓉","王志恒","蔚昊","武红","小杨","冯建英","崔严格","旭锋","雅丽","杨建明","杨园园","岳亮","高娟娟","张爱华","张凯玲","张莉红","张瑞","张鑫","张中华","赵磊","赵雅丽","李颖娥","毕文龙","周燕","朱玲平","刘芯","薛靓彦","王玲锋","王嘉","杨泽","周晋鹏","常伟","郝如林","冀星宇","王博","乔晨龙"
 ];
 
 const MORANDI_PALETTE = [
@@ -2989,7 +2989,7 @@ function loadStateSafe() {
         const NAME_FIX_MAP = {
           '陈海棠': '陈海滨', '封娟': '封丽', '高嘉祥': '高嘉怿', '高嘉怪': '高嘉怿', '瑾星冉': '珺星萌',
           '王瑾': '王曦', '李卫娣': '李卫娜', '乔琪': '乔琰', '齐海帆': '亓海帆',
-          '王茹春': '王喆蓉', '张雅丽': '赵雅丽', '李颖残': '李颖娥', '薛馥亭': '薛馥彦', '小花': '闫小花', '收费间小花': '闫小花', '侯润荫': '侯润萌', '王志峰': '王志峥', '王磊': '王嘉', '倩倩🍀': '倩倩'
+          '王茹春': '王喆蓉', '张雅丽': '赵雅丽', '李颖残': '李颖娥', '薛馥亭': '薛馥彦', '小花': '闫小花', '收费间小花': '闫小花', '侯润荫': '侯润萌', '王志峰': '王志峥', '王磊': '王嘉', '倩倩🍀': '倩倩', '薛馥彦': '薛靓彦'
         };
         let migrated = false;
         p.members.forEach(m => {
@@ -3989,6 +3989,19 @@ function updateCardSwipeButtons() {
 }
 
 
+
+function isRecordSettled(r) {
+  return !!(r && (r.status === 'settled' || r.status === 'paid'));
+}
+
+function syncAllViews() {
+  renderEntry();
+  renderTally();
+  if (activeTab === 'members') renderMembers();
+  if (activeTab === 'settings') renderSettings();
+  updateCardSwipeButtons();
+}
+
 function openDayOverviewModal(filterMeal = 'all') {
   const allDayRecs = state.records.filter(r => r.date === currentDate);
   const dayRecs = filterMeal === 'all' ? allDayRecs : allDayRecs.filter(r => r.meal === filterMeal);
@@ -4013,7 +4026,7 @@ function openDayOverviewModal(filterMeal = 'all') {
 
   const totalPeople = new Set(dayRecs.map(r => r.memberId)).size;
   const totalQty = dayRecs.reduce((s, r) => s + r.qty, 0);
-  const paidCnt = dayRecs.filter(r => r.status === 'paid').length;
+  const paidCnt = dayRecs.filter(r => isRecordSettled(r)).length;
   const unpaidCnt = dayRecs.length - paidCnt;
   const pendingCardCnt = getPendingCardRecords('day').filter(r => filterMeal === 'all' || r.meal === filterMeal).length;
 
@@ -4046,7 +4059,7 @@ function openDayOverviewModal(filterMeal = 'all') {
             const name = m ? m.name : '未知';
             const isCard = !!(m && m.cardHeld);
             let badgeHtml = '';
-            if (r.status === 'paid') {
+            if (isRecordSettled(r)) {
               const v = r.voucherId ? voucherMap.get(r.voucherId) : null;
               const when = formatSwipeWhen(v);
               if (isCard) {
@@ -4168,7 +4181,7 @@ function executeCardSwipeConfirm() {
     const vNo = `C${dStr.replace(/-/g, '').slice(2)}${String(state.vouchers.length + 1).padStart(3, '0')}`;
     const snap = targetRecs.map(r => ({ date: r.date, meal: r.meal, qty: r.qty, amt: recAmt(r) }));
 
-    targetRecs.forEach(r => { r.status = 'paid'; r.voucherId = vid; });
+    targetRecs.forEach(r => { r.status = 'settled'; r.voucherId = vid; });
     state.vouchers.push({
       id: vid,
       voucherNo: vNo,
@@ -4177,6 +4190,8 @@ function executeCardSwipeConfirm() {
       memberId: mid,
       memberName: m ? m.name : '未知',
       actualPaid: amt,
+      mealTotal: amt,
+      recordIds: targetRecs.map(r => r.id),
       itemsSnapshot: snap,
       revoked: false,
       isCardSwipe: true
@@ -4187,9 +4202,8 @@ function executeCardSwipeConfirm() {
 
   saveDB();
   closeModal();
-  renderEntry();
-  if (activeTab === 'tally') renderTally();
-  showToast(`已确认 ${donePeople} 人刷卡完成（合计 ¥${doneAmt}）`);
+  syncAllViews();
+  showToast(`已确认 ${donePeople} 人刷卡完成（合计 ¥${doneAmt}，已记入流水）`);
 }
 
 function renderTally() {
@@ -4651,7 +4665,7 @@ function submitFullSettlement(memberId) {
 
   unpaid.forEach(r => { r.status = 'settled'; r.voucherId = voucherId; });
   state.vouchers.push(voucher);
-  saveDB(); renderTally();
+  saveDB(); syncAllViews();
   detailTab = 'vouchers';
   renderMemberAccountModal();
   showToast(`已确认刷卡 ¥${mealTotal}，生成凭条 ${voucherNo}`);
@@ -5376,7 +5390,7 @@ function exportRecordsCSV() {
   const rows = state.records.slice().sort((a, b) => a.date.localeCompare(b.date)).map(r => {
     const m = getMember(r.memberId);
     const v = r.voucherId ? state.vouchers.find(x => x.id === r.voucherId) : null;
-    return [r.date, m ? m.name : '', mealName(r.meal), r.price, r.qty, recAmt(r), r.status === 'settled' ? '已结清' : '未结', v ? v.voucherNo : '']
+    return [r.date, m ? m.name : '', mealName(r.meal), r.price, r.qty, recAmt(r), isRecordSettled(r) ? '已结清' : '未结', v ? v.voucherNo : '']
       .map(x => `"${String(x).replace(/"/g,'""')}"`).join(',');
   });
   dlFile('\uFEFF' + [head.join(','), ...rows].join('\n'), `职工订饭本_订餐明细_${todayStr()}.csv`, 'text/csv;charset=utf-8;');
