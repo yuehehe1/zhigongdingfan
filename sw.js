@@ -1,10 +1,11 @@
-const CACHE_NAME = 'zhigong-dingfanben-v48';
+const CACHE_NAME = 'zhigong-dingfanben-v49';
 const ASSETS = [
   './',
   './index.html',
   './manifest.json',
   './icon-192.png',
-  './icon-512.png'
+  './icon-512.png',
+  './apple-touch-icon.png'
 ];
 
 self.addEventListener('install', event => {

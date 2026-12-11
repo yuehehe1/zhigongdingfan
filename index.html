@@ -7,8 +7,11 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="职工订饭本" />
   <meta name="theme-color" content="#f6f8fa" />
-  <link rel="manifest" href="./manifest.json" />
-  <title>职工订饭本 v48</title>
+  <link rel="manifest" href="./manifest.json?v=49" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=49" />
+  <link rel="apple-touch-icon-precomposed" sizes="180x180" href="./apple-touch-icon.png?v=49" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=49" />
+  <title>职工订饭本 v49</title>
   <style>
     /* ==========================================================================
        1. 严格遵循 iPhone Duo (iOS PWA) 防下沉与视口适配规范
@@ -2260,6 +2263,86 @@
       border: 1px solid var(--border);
     }
 
+
+    /* v49 顶部日期栏合计胶囊 + 主次分明名单标题 */
+    .date-bar-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+    .date-stats {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+    .date-stat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 3px 9px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--ink-2);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      font-family: inherit;
+      line-height: 1.3;
+      transition: background .15s, border-color .15s;
+    }
+    .date-stat-pill:hover {
+      background: var(--accent-soft);
+      border-color: var(--border-strong);
+      color: var(--ink-1);
+    }
+    .date-stat-pill strong {
+      color: var(--ink-1);
+      font-weight: 700;
+    }
+    .date-overview-btn {
+      flex-shrink: 0;
+      font-weight: 600 !important;
+      color: var(--accent) !important;
+      border-color: rgba(59, 80, 107, 0.25) !important;
+      background: #ffffff !important;
+    }
+    .date-overview-btn:hover {
+      background: var(--accent-soft) !important;
+    }
+
+    /* 左侧名单标题主次分明：主标题稳重，人数份数缩小弱化 */
+    #rightPanelTitle {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 5px;
+      font-size: 14.5px !important;
+      font-weight: 700;
+      color: var(--ink-1);
+      white-space: nowrap;
+      min-width: 0;
+    }
+    .panel-sub-count {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--ink-3);
+      letter-spacing: 0.1px;
+    }
+
+    @media (max-width: 720px) {
+      .date-bar {
+        flex-wrap: wrap !important;
+        gap: 6px !important;
+      }
+      .date-stat-pill {
+        padding: 2px 7px;
+        font-size: 11.5px;
+      }
+    }
+
   </style>
 </head>
 <body>
@@ -2274,7 +2357,7 @@
             <text x="32" y="43" text-anchor="middle" fill="#ffffff" font-size="32" font-weight="700" font-family="PingFang SC, Helvetica Neue, Microsoft YaHei, sans-serif">饭</text>
           </svg>
         </div>
-        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v48</button>
+        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v49</button>
       </div>
 
       <nav class="rail-nav">
@@ -2311,7 +2394,7 @@
   <header class="mobile-top-bar">
     <div style="display:flex; align-items:center; gap:8px;">
       <strong style="font-size:15px;">职工订饭本</strong>
-      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v48</button>
+      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v49</button>
     </div>
     <div style="display:flex; align-items:center; gap:6px;">
       <button type="button" class="rail-status-btn" style="padding:3px 8px;" id="mobBfBtn" onclick="jumpToMeal('bf')"><span class="status-dot"></span><span>早</span></button>
@@ -2323,16 +2406,19 @@
     <!-- TAB 1: 记一笔 -->
     <section id="pane-entry" class="tab-pane active">
       <div class="date-bar">
-        <div class="date-controls">
-          <button type="button" class="date-nav-btn" onclick="shiftDate(-1)" aria-label="前一天">‹</button>
-          <div class="date-trigger">
-            <span id="dateLabel" class="num">今天</span>
-            <input type="date" id="datePicker" onchange="onPickDate(this.value)" />
+        <div class="date-bar-left">
+          <div class="date-controls">
+            <button type="button" class="date-nav-btn" onclick="shiftDate(-1)" aria-label="前一天">‹</button>
+            <div class="date-trigger">
+              <span id="dateLabel" class="num">今天</span>
+              <input type="date" id="datePicker" onchange="onPickDate(this.value)" />
+            </div>
+            <button type="button" class="date-nav-btn" onclick="shiftDate(1)" aria-label="后一天">›</button>
+            <button type="button" class="btn btn-outline btn-xs" onclick="goToday()">今天</button>
           </div>
-          <button type="button" class="date-nav-btn" onclick="shiftDate(1)" aria-label="后一天">›</button>
-          <button type="button" class="btn btn-outline btn-xs" onclick="goToday()">今天</button>
+          <div class="date-stats num" id="dateStatsBar"></div>
         </div>
-        <div class="date-stats num" id="dateStatsBar"></div>
+        <button type="button" class="btn btn-outline btn-xs date-overview-btn" onclick="openDayOverviewModal('all')">当日总览</button>
       </div>
 
       <!-- 分屏/外屏专属单屏切换条 -->
@@ -2351,8 +2437,7 @@
             <strong style="font-size:14px; white-space:nowrap;" id="rightPanelTitle" class="num">午餐名单 (0人·0份)</strong>
             <div style="display:flex; gap:5px; align-items:center; flex-wrap:nowrap;">
               <button type="button" class="btn btn-outline btn-xs" id="btnEntryCardSwipe" onclick="openCardSwipeConfirmModal('day')" style="display:none;">有卡待刷</button>
-              <button type="button" class="btn btn-outline btn-xs" onclick="openDayOverviewModal()">当日总览</button>
-              <button type="button" class="btn btn-outline btn-xs" onclick="openHandCopyModal()">手抄图</button>
+              <button type="button" class="btn btn-outline btn-xs" onclick="openHandCopyModal()">手抄账本图</button>
             </div>
           </div>
           <div class="scroll-y" id="rightListMount"></div>
@@ -3559,19 +3644,18 @@ function renderRightPanel() {
 
   const dbfQty = dayRecs.filter(r => r.meal === 'dbf').reduce((s, r) => s + r.qty, 0);
   const ddnQty = dayRecs.filter(r => r.meal === 'ddn').reduce((s, r) => s + r.qty, 0);
-  const extraStats = (dbfQty > 0 ? `<span style="color:var(--border-strong);">|</span><span>堂早 <strong>${dbfQty}</strong></span>` : '')
-    + (ddnQty > 0 ? `<span style="color:var(--border-strong);">|</span><span>堂晚 <strong>${ddnQty}</strong></span>` : '');
+  const extraStats = (dbfQty > 0 ? `<button type="button" class="date-stat-pill" onclick="openDayOverviewModal('dbf')">堂早 <strong>${dbfQty}</strong></button>` : '')
+    + (ddnQty > 0 ? `<button type="button" class="date-stat-pill" onclick="openDayOverviewModal('ddn')">堂晚 <strong>${ddnQty}</strong></button>` : '');
   document.getElementById('dateStatsBar').innerHTML = `
-    <span>早 <strong>${bfQty}</strong> 份${bfConf ? ` <span style="color:var(--green); font-weight:700;">✓</span>` : ''}</span>
-    <span style="color:var(--border-strong);">|</span>
-    <span>午 <strong>${lnQty}</strong> 份${lnConf ? ` <span style="color:var(--green); font-weight:700;">✓</span>` : ''}</span>
+    <button type="button" class="date-stat-pill" onclick="openDayOverviewModal('bf')">早 <strong>${bfQty}</strong> 份${bfConf ? `<span style="color:var(--green); font-weight:700;">✓</span>` : ''}</button>
+    <button type="button" class="date-stat-pill" onclick="openDayOverviewModal('ln')">午 <strong>${lnQty}</strong> 份${lnConf ? `<span style="color:var(--green); font-weight:700;">✓</span>` : ''}</button>
     ${extraStats}
   `;
 
   const curRecs = dayRecs.filter(r => r.meal === selectedMeal);
   const curQty = curRecs.reduce((s, r) => s + r.qty, 0);
   const mTxt = mealName(selectedMeal);
-  document.getElementById('rightPanelTitle').textContent = `${mTxt}名单 (${curRecs.length}人·${curQty}份)`;
+  document.getElementById('rightPanelTitle').innerHTML = `<span>${mTxt}名单</span><span class="panel-sub-count num">${curRecs.length}人·${curQty}份</span>`;
   const mesBadge = document.getElementById('mesListBadge');
   if (mesBadge) mesBadge.textContent = `${curRecs.length}人·${curQty}份`;
 
@@ -3905,27 +3989,38 @@ function updateCardSwipeButtons() {
 }
 
 
-function openDayOverviewModal() {
-  const dayRecs = state.records.filter(r => r.date === currentDate);
-  const mealDefs = [
+function openDayOverviewModal(filterMeal = 'all') {
+  const allDayRecs = state.records.filter(r => r.date === currentDate);
+  const dayRecs = filterMeal === 'all' ? allDayRecs : allDayRecs.filter(r => r.meal === filterMeal);
+  const allMealDefs = [
     { code: 'bf', title: '早餐' },
     { code: 'dbf', title: '堂食早餐' },
     { code: 'ln', title: '午餐' },
     { code: 'ddn', title: '堂食晚餐' }
   ];
+  const mealDefs = filterMeal === 'all' ? allMealDefs : allMealDefs.filter(x => x.code === filterMeal);
 
   const voucherMap = new Map();
   state.vouchers.forEach(v => { if (!v.revoked) voucherMap.set(v.id, v); });
+
+  const today = todayStr();
+  const formatSwipeWhen = v => {
+    if (!v) return '';
+    // 当天刷的只显示时间；过去今天以后自动带上日期+时间，方便回溯查账
+    if (v.date === today) return v.time || '';
+    return `${padDotDate(v.date)} ${v.time || ''}`.trim();
+  };
 
   const totalPeople = new Set(dayRecs.map(r => r.memberId)).size;
   const totalQty = dayRecs.reduce((s, r) => s + r.qty, 0);
   const paidCnt = dayRecs.filter(r => r.status === 'paid').length;
   const unpaidCnt = dayRecs.length - paidCnt;
-  const pendingCardCnt = getPendingCardRecords('day').length;
+  const pendingCardCnt = getPendingCardRecords('day').filter(r => filterMeal === 'all' || r.meal === filterMeal).length;
 
   let bodyHtml = '';
   if (!dayRecs.length) {
-    bodyHtml = `<div class="empty-tip" style="padding:28px 10px;">${currentDate} 暂无任何订餐登记记录</div>`;
+    const emptyLabel = filterMeal === 'all' ? '任何订餐' : mealName(filterMeal);
+    bodyHtml = `<div class="empty-tip" style="padding:28px 10px;">${padDotDate(currentDate)} 暂无${emptyLabel}登记记录</div>`;
   } else {
     bodyHtml = `
       <div class="day-ov-summary num">
@@ -3953,12 +4048,11 @@ function openDayOverviewModal() {
             let badgeHtml = '';
             if (r.status === 'paid') {
               const v = r.voucherId ? voucherMap.get(r.voucherId) : null;
+              const when = formatSwipeWhen(v);
               if (isCard) {
-                const tInfo = v ? ` (${v.date === currentDate ? v.time : padDotDate(v.date)})` : '';
-                badgeHtml = `<span class="day-ov-badge paid-card">已刷卡${tInfo}</span>`;
+                badgeHtml = `<span class="day-ov-badge paid-card">已刷卡${when ? ` (${when})` : ''}</span>`;
               } else {
-                const whenStr = v ? `${padDotDate(v.date)} ${v.time || ''}`.trim() : '已结清';
-                badgeHtml = `<span class="day-ov-badge paid-linked">已刷 · ${whenStr}</span>`;
+                badgeHtml = `<span class="day-ov-badge paid-linked">已刷${when ? ` · ${when}` : ''}</span>`;
               }
             } else {
               if (isCard) {
@@ -3984,12 +4078,19 @@ function openDayOverviewModal() {
     });
   }
 
-  const footHtml = pendingCardCnt > 0
-    ? `<button type="button" class="btn btn-subtle btn-sm" onclick="closeModal()">关闭</button>
-       <button type="button" class="btn btn-dark btn-sm" onclick="closeModal(); openCardSwipeConfirmModal('day');">确认有卡刷卡</button>`
-    : `<button type="button" class="btn btn-subtle btn-sm" onclick="closeModal()">关闭</button>`;
+  let footBtns = `<button type="button" class="btn btn-subtle btn-sm" onclick="closeModal()">关闭</button>`;
+  if (filterMeal !== 'all' && filterMeal !== selectedMeal) {
+    footBtns = `<button type="button" class="btn btn-outline btn-sm" onclick="selectedMeal='${filterMeal}'; closeModal(); renderEntry();">切到${mealName(filterMeal)}</button>` + footBtns;
+  }
+  if (pendingCardCnt > 0) {
+    footBtns += `<button type="button" class="btn btn-dark btn-sm" onclick="closeModal(); openCardSwipeConfirmModal('day');">确认有卡刷卡</button>`;
+  }
 
-  openModal(`当日登记总览 · ${padDotDate(currentDate)}`, bodyHtml, footHtml, { compact: true });
+  const modalTitle = filterMeal === 'all'
+    ? `当日登记总览 · ${padDotDate(currentDate)}`
+    : `${mealName(filterMeal)}明细 · ${padDotDate(currentDate)}`;
+
+  openModal(modalTitle, bodyHtml, footBtns, { compact: true });
 }
 
 function openCardSwipeConfirmModal(scope) {
