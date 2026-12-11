@@ -6,9 +6,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="职工订饭本" />
-  <meta name="theme-color" content="#f4f2ee" />
+  <meta name="theme-color" content="#f6f8fa" />
   <link rel="manifest" href="./manifest.json" />
-  <title>职工订饭本 v41</title>
+  <title>职工订饭本 v42</title>
   <style>
     /* ==========================================================================
        1. 严格遵循 iPhone Duo (iOS PWA) 防下沉与视口适配规范
@@ -17,46 +17,45 @@
       --safe-top: env(safe-area-inset-top, 0px);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
 
-      /* Quiet Luxury 静奢珠光象牙白 + 哑光香槟金 */
-      --bg-app: #faf8f5;
-      --bg-rail: #f4f0e8;
+      /* v42 极简晴雪白 + 低调灰蓝（Bright Minimalist Snow-White & Slate-Blue） */
+      --bg-app: #f6f8fa;
+      --bg-rail: #ffffff;
       --bg-card: #ffffff;
-      --bg-subtle: #f5f1ea;
-      --bg-hover: #efe9de;
+      --bg-subtle: #f1f4f8;
+      --bg-hover: #e8edf4;
 
-      --gold-main: #b59155;
-      --gold-deep: #8c6d3f;
-      --gold-soft: #f7f2e7;
-      --gold-line: rgba(181, 145, 85, 0.26);
-      --gold-line-strong: rgba(181, 145, 85, 0.46);
+      --accent: #3b506b;
+      --accent-deep: #2d3f57;
+      --accent-soft: #eef2f7;
+      --accent-line: rgba(59, 80, 107, 0.22);
 
-      --ink-1: #24211e;
-      --ink-2: #665e54;
-      --ink-3: #999084;
-      --border: rgba(181, 145, 85, 0.22);
-      --border-strong: rgba(181, 145, 85, 0.42);
+      --ink-1: #1e293b;
+      --ink-2: #526075;
+      --ink-3: #8a96a8;
+      --border: #e6ebf2;
+      --border-strong: #d5dde8;
 
-      --bf-main: #a16b2d;
-      --bf-bg: #fcf6ea;
-      --bf-bd: #e8d2a9;
+      --bf-main: #9a6b35;
+      --bf-bg: #fbf7f0;
+      --bf-bd: #e8dac2;
 
-      --ln-main: #3e5b78;
-      --ln-bg: #f2f5f8;
-      --ln-bd: #ccd7e3;
+      --ln-main: #3b506b;
+      --ln-bg: #eef2f7;
+      --ln-bd: #cbd6e4;
 
-      --debt: #9c4a2b;
-      --debt-bg: #fdf5f1;
-      --debt-bd: #ebd0c3;
+      --debt: #a64b3c;
+      --debt-bg: #fdf5f3;
+      --debt-bd: #ecd2cd;
 
-      --sky: #3d6b80;
-      --sky-bg: #eef5f8;
-      --sky-bd: #c6dce6;
+      --sky: #3b506b;
+      --sky-bg: #eef2f7;
+      --sky-bd: #cbd6e4;
 
-      --green: #3b7256;
-      --green-bg: #f1f7f3;
-      --green-bd: #c8dfd0;
+      --green: #386b56;
+      --green-bg: #eff7f3;
+      --green-bd: #c6dfd3;
 
-      --red: #a33b4a;
+      --red: #a34352;
       --red-bg: #fcf2f4;
       --red-bd: #eccad0;
 
@@ -64,8 +63,8 @@
       --r-md: 14px;
       --r-lg: 16px;
       --r-pill: 9999px;
-      --shadow-card: 0 1px 2px rgba(138, 114, 76, 0.04), 0 8px 24px rgba(138, 114, 76, 0.045);
-      --shadow-md: 0 18px 44px rgba(36, 33, 30, 0.14);
+      --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.03), 0 6px 18px rgba(15, 23, 42, 0.035);
+      --shadow-md: 0 18px 44px rgba(15, 23, 42, 0.14);
     }
 
     * {
@@ -1699,52 +1698,70 @@
 
   
     /* ==========================================================================
-       10. v41 简洁静奢风（Quiet Luxury）细节精修
+       10. v42 晴雪白 + 低调灰蓝 & 同姓氏莫兰迪分色精修
        ========================================================================== */
     .card, .tos-hero, .tos-metric, .voucher-item, .boss-bill-sheet {
       background: #ffffff;
-      border: 1px solid var(--gold-line) !important;
+      border: 1px solid var(--border) !important;
       box-shadow: var(--shadow-card) !important;
     }
 
-    .nav-rail {
-      background: var(--bg-rail);
-      border-right: 1px solid var(--gold-line);
+    .side-rail {
+      background: #ffffff;
+      border-right: 1px solid var(--border);
     }
 
-    .nav-btn.active {
-      background: #ffffff !important;
-      color: var(--gold-deep) !important;
-      border: 1px solid var(--gold-line) !important;
-      box-shadow: 0 2px 10px rgba(181, 145, 85, 0.10) !important;
+    .brand-icon {
+      box-shadow: 0 2px 8px rgba(59, 80, 107, 0.22);
+    }
+
+    .rail-btn {
+      position: relative;
+      color: var(--ink-2);
+    }
+    .rail-btn.active {
+      background: var(--accent-soft) !important;
+      color: var(--accent) !important;
+      border: 1px solid rgba(59, 80, 107, 0.12) !important;
+      box-shadow: none !important;
+    }
+    .rail-btn.active::before {
+      content: '';
+      position: absolute;
+      left: -5px;
+      top: 10px;
+      bottom: 10px;
+      width: 3px;
+      border-radius: 0 3px 3px 0;
+      background: var(--accent);
     }
 
     .bottom-nav {
-      background: rgba(250, 248, 245, 0.94);
-      border-top: 1px solid var(--gold-line);
+      background: rgba(255, 255, 255, 0.96);
+      border-top: 1px solid var(--border);
     }
     .bottom-nav-btn.active {
-      color: var(--gold-deep) !important;
+      color: var(--accent) !important;
     }
 
-    /* 奢华深炭黑金按钮（对应样图“确认保存并导出”质感） */
+    /* 低调沉稳灰蓝主按钮 */
     .btn-dark {
-      background: linear-gradient(180deg, #3c3630 0%, #26221e 100%) !important;
-      color: #f8f2e7 !important;
-      border: 1px solid rgba(192, 158, 102, 0.45) !important;
-      box-shadow: 0 2px 8px rgba(36, 33, 30, 0.12);
+      background: var(--accent) !important;
+      color: #ffffff !important;
+      border: 1px solid var(--accent-deep) !important;
+      box-shadow: 0 2px 6px rgba(59, 80, 107, 0.16);
     }
     .btn-dark:active {
-      filter: brightness(0.95);
+      background: var(--accent-deep) !important;
     }
 
     .btn-outline {
       background: #ffffff !important;
       color: var(--ink-1) !important;
-      border: 1px solid var(--gold-line-strong) !important;
+      border: 1px solid var(--border-strong) !important;
     }
     .btn-outline:hover {
-      background: var(--gold-soft) !important;
+      background: var(--bg-subtle) !important;
     }
 
     .btn-subtle {
@@ -1755,13 +1772,13 @@
 
     .filter-pill.active,
     .alpha-btn.active {
-      background: #2f2a25 !important;
-      color: #f7f1e6 !important;
+      background: var(--accent) !important;
+      color: #ffffff !important;
     }
 
     .seg-bar, .meal-switch, .inline-filter-group {
-      background: #f2ede4 !important;
-      border: 1px solid rgba(181, 145, 85, 0.14);
+      background: var(--bg-subtle) !important;
+      border: 1px solid var(--border);
     }
 
     .seg-btn.active,
@@ -1769,87 +1786,82 @@
     .meal-btn.active-ln,
     .filter-pill-xs.active {
       background: #ffffff !important;
-      box-shadow: 0 1px 4px rgba(140, 109, 63, 0.10) !important;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.07) !important;
     }
 
     .member-card {
       background: #ffffff;
-      border: 1px solid rgba(181, 145, 85, 0.20);
+      border: 1px solid var(--border);
     }
     .member-card:hover {
-      border-color: var(--gold-line-strong);
-      background: #fffdf9;
+      border-color: var(--border-strong);
+      background: #fbfcfe;
     }
     .member-card.logged-bf {
-      background: #fdf8ee !important;
-      border-color: #dfbe84 !important;
+      background: #fcf8f2 !important;
+      border-color: #e3cfa9 !important;
     }
     .member-card.logged-ln {
-      background: #f4f7fa !important;
-      border-color: #b8cada !important;
+      background: #f1f5fa !important;
+      border-color: #b5c6dc !important;
     }
 
-    .avatar-box {
-      background: #f5efe3 !important;
-      color: var(--gold-deep) !important;
-      border: 1px solid rgba(181, 145, 85, 0.24);
+    .avatar-card-badge {
+      background: var(--accent) !important;
+      color: #ffffff !important;
     }
 
     .mini-search-input, .input {
-      background: #fdfcf9 !important;
-      border: 1px solid var(--gold-line) !important;
+      background: #ffffff !important;
+      border: 1px solid var(--border-strong) !important;
       color: var(--ink-1) !important;
     }
     .mini-search-input:focus, .input:focus {
-      border-color: var(--gold-main) !important;
-      box-shadow: 0 0 0 3px rgba(181, 145, 85, 0.12) !important;
+      border-color: var(--accent) !important;
+      box-shadow: 0 0 0 3px rgba(59, 80, 107, 0.12) !important;
       outline: none;
     }
 
     .modal-backdrop {
-      background: rgba(36, 33, 30, 0.34) !important;
+      background: rgba(15, 23, 42, 0.30) !important;
       backdrop-filter: blur(4px);
       -webkit-backdrop-filter: blur(4px);
     }
     .modal-box {
-      background: #faf8f5 !important;
-      border: 1px solid var(--gold-line-strong) !important;
-      box-shadow: 0 24px 60px rgba(36, 33, 30, 0.20) !important;
+      background: #f9fafc !important;
+      border: 1px solid var(--border-strong) !important;
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.16) !important;
     }
     .modal-head {
       background: #ffffff;
-      border-bottom: 1px solid var(--gold-line) !important;
+      border-bottom: 1px solid var(--border) !important;
     }
     .modal-foot {
       background: #ffffff;
-      border-top: 1px solid var(--gold-line) !important;
+      border-top: 1px solid var(--border) !important;
     }
 
     .boss-bill-head {
-      border-bottom: 1.5px solid var(--gold-main) !important;
-    }
-    .boss-bill-title {
-      font-family: "Songti SC", "STSong", "Noto Serif SC", Georgia, serif;
-      letter-spacing: 0.4px;
+      border-bottom: 1.5px solid var(--accent) !important;
     }
     .boss-bill-subbar {
-      background: #faf6ee !important;
-      border: 1px solid var(--gold-line);
+      background: var(--bg-subtle) !important;
+      border: 1px solid var(--border);
     }
     .fin-table thead th {
-      background: #f6f1e7 !important;
-      color: var(--gold-deep) !important;
+      background: var(--bg-subtle) !important;
+      color: var(--ink-2) !important;
     }
     .fin-table tbody tr {
-      border-bottom: 1px solid rgba(181, 145, 85, 0.14) !important;
+      border-bottom: 1px solid var(--border) !important;
     }
     .meal-tile {
-      background: #faf7f1 !important;
-      border: 1px solid rgba(181, 145, 85, 0.24) !important;
+      background: #f8fafc !important;
+      border: 1px solid var(--border) !important;
     }
     .meal-tile.multi {
-      background: #fdf4f6 !important;
-      border-color: #e9c2cb !important;
+      background: #fdf2f4 !important;
+      border-color: #eccad0 !important;
     }
 
   </style>
@@ -1862,24 +1874,11 @@
       <div class="rail-brand">
         <div class="brand-icon" aria-hidden="true">
           <svg viewBox="0 0 64 64" width="30" height="30" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <linearGradient id="warmBowlGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#f59e0b" />
-                <stop offset="100%" stop-color="#d95d1e" />
-              </linearGradient>
-            </defs>
-            <rect width="64" height="64" rx="15" fill="url(#warmBowlGrad)" />
-            <rect x="21" y="13" width="3.6" height="9" rx="1.8" fill="#ffffff" />
-            <rect x="30.2" y="11" width="3.6" height="10" rx="1.8" fill="#ffffff" />
-            <rect x="39.4" y="13" width="3.6" height="9" rx="1.8" fill="#ffffff" />
-            <line x1="39" y1="29" x2="52" y2="18" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" />
-            <line x1="42" y1="33" x2="54" y2="24" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" />
-            <path d="M18 33 C18 24, 46 24, 46 33 Z" fill="#ffffff" />
-            <path d="M12 33 L52 33 C52 44, 44 50, 32 50 C20 50, 12 44, 12 33 Z" fill="#ffffff" />
-            <rect x="24" y="48" width="16" height="4.5" rx="2" fill="#ffffff" />
+            <rect width="64" height="64" rx="16" fill="#3b506b" />
+            <text x="32" y="43" text-anchor="middle" fill="#ffffff" font-size="32" font-weight="700" font-family="PingFang SC, Helvetica Neue, Microsoft YaHei, sans-serif">饭</text>
           </svg>
         </div>
-        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v41</button>
+        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v42</button>
       </div>
 
       <nav class="rail-nav">
@@ -1916,7 +1915,7 @@
   <header class="mobile-top-bar">
     <div style="display:flex; align-items:center; gap:8px;">
       <strong style="font-size:15px;">职工订饭本</strong>
-      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v41</button>
+      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v42</button>
     </div>
     <div style="display:flex; align-items:center; gap:6px;">
       <button type="button" class="rail-status-btn" style="padding:3px 8px;" id="mobBfBtn" onclick="jumpToMeal('bf')"><span class="status-dot"></span><span>早</span></button>
@@ -2199,11 +2198,16 @@ const INITIAL_NAMES = [
 ];
 
 const MORANDI_PALETTE = [
-  ['#eceae4', '#4a4740', '#dfdcd3'], ['#e8edf2', '#3b4b5e', '#d6dfe8'],
-  ['#e8efe9', '#3a5442', '#d5e3d7'], ['#f2ece2', '#614f38', '#e5dac8'],
-  ['#f1e9ea', '#634549', '#e3d5d7'], ['#ecefe6', '#4b553b', '#dce2d2'],
-  ['#ebedf0', '#464c54', '#d9dde2'], ['#f2ebe5', '#664a38', '#e5d8cd'],
-  ['#eceaf2', '#4b455e', '#dcd8e6'], ['#e7f0f0', '#365557', '#d2e3e3']
+  ['#e8eff7', '#354f6e', '#d3dfee'], // 雾霾蓝
+  ['#e9f0ec', '#385748', '#d4e2da'], // 灰豆绿
+  ['#eceaf5', '#4c4669', '#dad6ea'], // 烟熏紫
+  ['#f4efe6', '#69553a', '#e6dccb'], // 暖砂米
+  ['#f3eaec', '#6b454d', '#e4d3d7'], // 干枯玫瑰
+  ['#e7f1f2', '#34585c', '#cfe1e3'], // 雾青蓝
+  ['#edf0f4', '#455161', '#dae0e8'], // 浅岩灰
+  ['#f2ede8', '#664d3e', '#e3d8ce'], // 浅陶褐
+  ['#eef1e8', '#4c593c', '#dce2d1'], // 鼠尾草灰
+  ['#eaeef6', '#3d4c6b', '#d6deed']  // 靛青灰
 ];
 
 const DEPT_PREFIXES = [
@@ -3186,7 +3190,7 @@ function buildHandCopyDataUrl(scope) {
   const sections = [];
   if (scope === 'all' || scope === 'bf') {
     const r = dayRecs.filter(x => x.meal === 'bf');
-    if (r.length) sections.push({ title: '早餐', recs: r, accent: '#b45309' });
+    if (r.length) sections.push({ title: '早餐', recs: r, accent: '#9a6b35' });
   }
   if (scope === 'all') {
     const r = dayRecs.filter(x => x.meal === 'dbf');
@@ -3194,7 +3198,7 @@ function buildHandCopyDataUrl(scope) {
   }
   if (scope === 'all' || scope === 'ln') {
     const r = dayRecs.filter(x => x.meal === 'ln');
-    if (r.length) sections.push({ title: '午餐', recs: r, accent: '#1d4ed8' });
+    if (r.length) sections.push({ title: '午餐', recs: r, accent: '#3b506b' });
   }
   if (scope === 'all') {
     const r = dayRecs.filter(x => x.meal === 'ddn');
@@ -3226,10 +3230,10 @@ function buildHandCopyDataUrl(scope) {
   const fontSans = '"PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif';
 
   // 温润米白纸底 + 精致极细内框
-  ctx.fillStyle = '#fbfaf7';
+  ctx.fillStyle = '#ffffff';
   ctx.fillRect(0, 0, W, H);
   drawRoundRect(ctx, outerPad, outerPad, W - outerPad * 2, H - outerPad * 2, 10);
-  ctx.strokeStyle = '#e5e0d5';
+  ctx.strokeStyle = '#e2e8f0';
   ctx.lineWidth = 1;
   ctx.stroke();
 
@@ -3249,7 +3253,7 @@ function buildHandCopyDataUrl(scope) {
   // 细虚线分隔头部
   ctx.save();
   ctx.setLineDash([3, 3]);
-  ctx.strokeStyle = '#d6d1c7';
+  ctx.strokeStyle = '#cbd5e1';
   ctx.lineWidth = 1;
   ctx.beginPath();
   ctx.moveTo(pad, 56);
@@ -3322,7 +3326,7 @@ function buildHandCopyDataUrl(scope) {
         if (dotEnd > dotStart + 8) {
           ctx.save();
           ctx.setLineDash([1.5, 4]);
-          ctx.strokeStyle = '#dcd7cc';
+          ctx.strokeStyle = '#dbe2ec';
           ctx.lineWidth = 1;
           ctx.beginPath();
           ctx.moveTo(dotStart, midY - 3);
@@ -3583,43 +3587,10 @@ function openMemberAccountModal(memberId, tab = 'unpaid') {
 }
 
 
-/* Quiet Luxury 票据绘制辅助：香槟金圆徽章 / 财务核销方章 / 极简条码 / 齿轮票据底边 */
-function drawLuxGoldSeal(ctx, cx, cy, r) {
-  ctx.save();
-  ctx.strokeStyle = 'rgba(181, 145, 85, 0.58)';
-  ctx.lineWidth = 1.1;
-  ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
-  ctx.lineWidth = 0.6;
-  ctx.beginPath(); ctx.arc(cx, cy, r - 3.2, 0, Math.PI * 2); ctx.stroke();
-  ctx.fillStyle = 'rgba(154, 121, 66, 0.72)';
-  ctx.font = '600 9px "Songti SC", "STSong", Georgia, serif';
-  ctx.textAlign = 'center';
-  ctx.fillText('职工', cx, cy - 1);
-  ctx.font = '500 7.5px "Songti SC", "STSong", Georgia, serif';
-  ctx.fillText('订饭本', cx, cy + 8);
-  ctx.restore();
-}
-
-function drawLuxFinanceStamp(ctx, x, y) {
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.rotate(-0.14);
-  ctx.strokeStyle = 'rgba(168, 126, 78, 0.65)';
-  ctx.fillStyle = 'rgba(168, 126, 78, 0.06)';
-  ctx.lineWidth = 1.1;
-  drawRoundRect(ctx, -17, -14, 34, 28, 3);
-  ctx.fill(); ctx.stroke();
-  ctx.fillStyle = 'rgba(154, 110, 66, 0.80)';
-  ctx.font = '600 8.5px "Songti SC", "STSong", serif';
-  ctx.textAlign = 'center';
-  ctx.fillText('财务', 0, -2);
-  ctx.fillText('核销印', 0, 9);
-  ctx.restore();
-}
-
+/* 极简晴雪白 + 灰蓝票据绘制辅助 */
 function drawLuxBarcode(ctx, x, y, w, h, seedStr) {
   ctx.save();
-  ctx.fillStyle = 'rgba(74, 66, 56, 0.58)';
+  ctx.fillStyle = 'rgba(59, 80, 107, 0.55)';
   let hash = 2166136261;
   for (let i = 0; i < seedStr.length; i++) {
     hash ^= seedStr.charCodeAt(i);
@@ -3636,18 +3607,6 @@ function drawLuxBarcode(ctx, x, y, w, h, seedStr) {
   ctx.restore();
 }
 
-function drawTicketBottomEdge(ctx, x, y, w, bgColor) {
-  ctx.save();
-  ctx.fillStyle = bgColor;
-  const r = 4.5, step = 12;
-  for (let cx = x + step / 2; cx < x + w; cx += step) {
-    ctx.beginPath();
-    ctx.arc(cx, y, r, 0, Math.PI, true);
-    ctx.fill();
-  }
-  ctx.restore();
-}
-
 function openSingleVoucherImageModal(voucherId) {
   const v = state.vouchers.find(x => x.id === voucherId);
   if (!v) return;
@@ -3655,48 +3614,46 @@ function openSingleVoucherImageModal(voucherId) {
   const totalQty = items.reduce((s, it) => s + (Number(it.qty) || 1), 0);
 
   const fontSans = '"PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif';
-  const fontSerif = '"Songti SC", "STSong", "Noto Serif SC", Georgia, serif';
-  const W = 500, outerPad = 18, pad = 34, cw = W - pad * 2;
+  const W = 500, outerPad = 16, pad = 34, cw = W - pad * 2;
   const rowH = 32;
-  const H = 196 + (items.length ? items.length * rowH : 36) + 92;
+  const H = 192 + (items.length ? items.length * rowH : 36) + 92;
 
   const canvas = document.createElement('canvas');
   canvas.width = W * 2; canvas.height = H * 2;
   const ctx = canvas.getContext('2d');
   ctx.scale(2, 2);
 
-  ctx.fillStyle = '#f4f0e8'; ctx.fillRect(0, 0, W, H);
-  drawRoundRect(ctx, outerPad, outerPad, W - outerPad * 2, H - outerPad * 2, 10);
-  ctx.fillStyle = '#fdfbf7'; ctx.fill();
-  ctx.strokeStyle = 'rgba(181, 145, 85, 0.34)'; ctx.lineWidth = 1; ctx.stroke();
-
-  ctx.fillStyle = '#24211e'; ctx.font = `700 18.5px ${fontSerif}`;
-  ctx.fillText('职工订饭本 · 刷卡核销凭证', pad, 56);
-  ctx.fillStyle = '#8d8376'; ctx.font = `500 11px ${fontSans}`;
-  ctx.fillText(`日期：${v.date} ${v.time}   |   凭证号：${v.voucherNo}`, pad, 76);
-  drawLuxGoldSeal(ctx, W - pad - 18, 58, 19);
-
-  ctx.fillStyle = 'rgba(181, 145, 85, 0.45)'; ctx.fillRect(pad, 90, cw, 1);
-
-  drawRoundRect(ctx, pad, 104, cw, 48, 8);
+  ctx.fillStyle = '#f4f6f9'; ctx.fillRect(0, 0, W, H);
+  drawRoundRect(ctx, outerPad, outerPad, W - outerPad * 2, H - outerPad * 2, 12);
   ctx.fillStyle = '#ffffff'; ctx.fill();
-  ctx.strokeStyle = 'rgba(181, 145, 85, 0.28)'; ctx.lineWidth = 0.9; ctx.stroke();
+  ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1; ctx.stroke();
 
-  ctx.fillStyle = '#8d8376'; ctx.font = `500 11px ${fontSans}`;
-  ctx.fillText('刷卡人', pad + 14, 122);
-  ctx.fillStyle = '#24211e'; ctx.font = `700 15px ${fontSans}`;
-  ctx.fillText(v.memberName, pad + 14, 141);
+  ctx.fillStyle = '#1e293b'; ctx.font = `700 17.5px ${fontSans}`;
+  ctx.fillText('职工订饭本 · 刷卡核销凭证', pad, 54);
+  ctx.fillStyle = '#8a96a8'; ctx.font = `500 11px ${fontSans}`;
+  ctx.fillText(`日期：${v.date} ${v.time}   |   凭证号：${v.voucherNo}`, pad, 74);
+
+  ctx.fillStyle = '#e6ebf2'; ctx.fillRect(pad, 88, cw, 1);
+
+  drawRoundRect(ctx, pad, 100, cw, 48, 8);
+  ctx.fillStyle = '#f8fafc'; ctx.fill();
+  ctx.strokeStyle = '#e6ebf2'; ctx.lineWidth = 1; ctx.stroke();
+
+  ctx.fillStyle = '#8a96a8'; ctx.font = `500 11px ${fontSans}`;
+  ctx.fillText('刷卡人', pad + 14, 118);
+  ctx.fillStyle = '#1e293b'; ctx.font = `700 15px ${fontSans}`;
+  ctx.fillText(v.memberName, pad + 14, 138);
 
   ctx.textAlign = 'right';
-  ctx.fillStyle = '#8d8376'; ctx.font = `500 11px ${fontSans}`;
-  ctx.fillText('实刷金额', W - pad - 14, 122);
-  ctx.fillStyle = '#24211e'; ctx.font = `700 18px ${fontSans}`;
-  ctx.fillText(`¥${Number(v.actualPaid || 0).toFixed(2)}`, W - pad - 14, 142);
+  ctx.fillStyle = '#8a96a8'; ctx.font = `500 11px ${fontSans}`;
+  ctx.fillText('实刷金额', W - pad - 14, 118);
+  ctx.fillStyle = '#3b506b'; ctx.font = `700 18px ${fontSans}`;
+  ctx.fillText(`¥${Number(v.actualPaid || 0).toFixed(2)}`, W - pad - 14, 139);
   ctx.textAlign = 'left';
 
-  let y = 166;
-  ctx.fillStyle = '#f6f1e7'; ctx.fillRect(pad, y, cw, 28);
-  ctx.fillStyle = '#8c6d3f'; ctx.font = `600 11.5px ${fontSans}`;
+  let y = 162;
+  ctx.fillStyle = '#f1f4f8'; ctx.fillRect(pad, y, cw, 28);
+  ctx.fillStyle = '#526075'; ctx.font = `600 11.5px ${fontSans}`;
   ctx.fillText('订餐日期', pad + 10, y + 18);
   ctx.fillText('餐次', pad + 146, y + 18);
   ctx.fillText('份数', pad + 248, y + 18);
@@ -3704,38 +3661,35 @@ function openSingleVoucherImageModal(voucherId) {
   y += 28;
 
   items.forEach((it) => {
-    ctx.fillStyle = 'rgba(181, 145, 85, 0.16)'; ctx.fillRect(pad, y + rowH - 1, cw, 0.8);
+    ctx.fillStyle = '#eef2f6'; ctx.fillRect(pad, y + rowH - 1, cw, 0.8);
     const midY = y + 20;
-    ctx.fillStyle = '#24211e'; ctx.font = `500 12.5px ${fontSans}`;
+    ctx.fillStyle = '#1e293b'; ctx.font = `500 12.5px ${fontSans}`;
     ctx.fillText(String(it.date), pad + 10, midY);
     ctx.fillText(mealName(normalizeMeal(it.meal)), pad + 146, midY);
-    ctx.fillStyle = '#665e54';
+    ctx.fillStyle = '#526075';
     ctx.fillText(`${it.qty} 份`, pad + 248, midY);
-    ctx.textAlign = 'right'; ctx.fillStyle = '#24211e'; ctx.font = `600 12.5px ${fontSans}`;
+    ctx.textAlign = 'right'; ctx.fillStyle = '#1e293b'; ctx.font = `600 12.5px ${fontSans}`;
     ctx.fillText(`¥${Number(it.amt || 0).toFixed(2)}`, W - pad - 10, midY); ctx.textAlign = 'left';
     y += rowH;
   });
 
-  y += 18;
+  y += 20;
+  const totalStr = `核销总计：${totalQty} 份 · ¥${Number(v.actualPaid || 0).toFixed(2)}`;
   ctx.textAlign = 'right';
-  ctx.fillStyle = '#24211e'; ctx.font = `700 14.5px ${fontSans}`;
-  ctx.fillText(`核销总计：${totalQty} 份 · ¥${Number(v.actualPaid || 0).toFixed(2)}`, W - pad, y);
+  ctx.fillStyle = '#1e293b'; ctx.font = `700 14.5px ${fontSans}`;
+  ctx.fillText(totalStr, W - pad, y);
+  const tw = ctx.measureText(totalStr).width;
+  ctx.fillStyle = '#3b506b'; ctx.fillRect(W - pad - tw, y + 6, tw, 1.5);
+  ctx.fillStyle = '#cbd6e4'; ctx.fillRect(W - pad - tw, y + 9.5, tw, 0.8);
   ctx.textAlign = 'left';
 
-  y += 16;
-  ctx.save();
-  ctx.setLineDash([2.5, 3]);
-  ctx.strokeStyle = 'rgba(181, 145, 85, 0.36)';
-  ctx.lineWidth = 0.9;
-  ctx.beginPath(); ctx.moveTo(pad, y); ctx.lineTo(W - pad, y); ctx.stroke();
-  ctx.restore();
-
-  ctx.fillStyle = '#8d8376'; ctx.font = `500 9.5px ${fontSans}`;
-  ctx.fillText('财务核销专用印', pad, y + 16);
-  drawLuxBarcode(ctx, pad, y + 22, 132, 18, String(v.voucherNo || v.id));
-  drawLuxFinanceStamp(ctx, pad + 158, y + 24);
-
-  drawTicketBottomEdge(ctx, outerPad, H - outerPad, W - outerPad * 2, '#f4f0e8');
+  y += 24;
+  drawRoundRect(ctx, pad, y, 166, 42, 6);
+  ctx.fillStyle = '#f8fafc'; ctx.fill();
+  ctx.strokeStyle = '#e6ebf2'; ctx.lineWidth = 0.9; ctx.stroke();
+  ctx.fillStyle = '#8a96a8'; ctx.font = `500 9.5px ${fontSans}`;
+  ctx.fillText('财务核销专用印', pad + 10, y + 14);
+  drawLuxBarcode(ctx, pad + 10, y + 19, 146, 16, String(v.voucherNo || v.id));
 
   const url = canvas.toDataURL('image/png');
   openModal(`刷卡凭证图 · ${v.memberName}`,
@@ -4012,10 +3966,10 @@ function openDebtBillImageModal() {
   const ctx = canvas.getContext('2d');
   ctx.scale(2, 2);
 
-  // Quiet Luxury 象牙白香槟金财务总单
-  ctx.fillStyle = '#fdfbf7'; ctx.fillRect(0, 0, W, H);
+  // 晴雪白 + 灰蓝财务总单
+  ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H);
   drawRoundRect(ctx, 10, 10, W - 20, H - 20, 10);
-  ctx.strokeStyle = 'rgba(181, 145, 85, 0.30)'; ctx.lineWidth = 1; ctx.stroke();
+  ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1; ctx.stroke();
 
   // 主视觉头部：左标题与账单日期，右大字实欠总额（主次一眼分明）
   ctx.fillStyle = '#1c1917'; ctx.font = `800 20px ${fontSans}`;
@@ -4031,7 +3985,7 @@ function openDebtBillImageModal() {
   ctx.textAlign = 'left';
 
   // 头部底部分隔细线
-  ctx.fillStyle = '#b59155'; ctx.fillRect(pad, 70, cw, 1.2);
+  ctx.fillStyle = '#3b506b'; ctx.fillRect(pad, 70, cw, 1.2);
 
   // 次级摘要条（安静浅灰底，不抢总金额风头）
   drawRoundRect(ctx, pad, 82, cw, 32, 7);
@@ -4042,8 +3996,8 @@ function openDebtBillImageModal() {
   // 浅暖灰表头
   let y = 126;
   drawRoundRect(ctx, pad, y, cw, 28, 6);
-  ctx.fillStyle = '#f6f1e7'; ctx.fill();
-  ctx.fillStyle = '#8c6d3f'; ctx.font = `600 11.5px ${fontSans}`;
+  ctx.fillStyle = '#f1f4f8'; ctx.fill();
+  ctx.fillStyle = '#526075'; ctx.font = `600 11.5px ${fontSans}`;
   ctx.textAlign = 'center'; ctx.fillText('#', pad + colIdxW / 2, y + 18);
   ctx.textAlign = 'left'; ctx.fillText('姓名', pad + colIdxW + 6, y + 18);
   ctx.fillText('未结明细', pad + colIdxW + colNameW + 6, y + 18);
@@ -4080,7 +4034,7 @@ function openDebtBillImageModal() {
       drawRoundRect(ctx, fx, fy, cellW, cellH, 5);
       ctx.fillStyle = r.qty > 1 ? '#fff5f7' : '#f8f7f4';
       ctx.fill();
-      ctx.strokeStyle = r.qty > 1 ? '#f7cad5' : '#eae7e0';
+      ctx.strokeStyle = r.qty > 1 ? '#eccad0' : '#e2e8f0';
       ctx.lineWidth = 0.8;
       ctx.stroke();
 
@@ -4198,8 +4152,7 @@ function openVoucherHandCopyModal() {
   const sumQty = list.reduce((s, v) => s + (v.itemsSnapshot || []).reduce((a, it) => a + (Number(it.qty) || 1), 0), 0);
 
   const fontSans = '"PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif';
-  const fontSerif = '"Songti SC", "STSong", "Noto Serif SC", Georgia, serif';
-  const W = 720, outerPad = 20, pad = 38, cw = W - pad * 2;
+  const W = 720, outerPad = 18, pad = 38, cw = W - pad * 2;
   const colIdxW = 40, colNameW = 94, colTimeW = 98, colAmtW = 86;
   const colDetW = cw - colIdxW - colNameW - colTimeW - colAmtW;
 
@@ -4224,33 +4177,34 @@ function openVoucherHandCopyModal() {
   });
 
   const tableBodyH = prepared.length ? prepared.reduce((s, p) => s + p.rh, 0) : 48;
-  const H = 122 + 30 + tableBodyH + 114;
+  const H = 116 + 30 + tableBodyH + 114;
 
   const canvas = document.createElement('canvas');
   canvas.width = W * 2; canvas.height = H * 2;
   const ctx = canvas.getContext('2d');
   ctx.scale(2, 2);
 
-  ctx.fillStyle = '#f4f0e8'; ctx.fillRect(0, 0, W, H);
-  drawRoundRect(ctx, outerPad, outerPad, W - outerPad * 2, H - outerPad * 2, 10);
-  ctx.fillStyle = '#fdfbf7'; ctx.fill();
-  ctx.strokeStyle = 'rgba(181, 145, 85, 0.34)'; ctx.lineWidth = 1; ctx.stroke();
+  // 晴雪浅灰外衬 + 纯白极简票据卡片
+  ctx.fillStyle = '#f4f6f9'; ctx.fillRect(0, 0, W, H);
+  drawRoundRect(ctx, outerPad, outerPad, W - outerPad * 2, H - outerPad * 2, 12);
+  ctx.fillStyle = '#ffffff'; ctx.fill();
+  ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1; ctx.stroke();
 
-  ctx.fillStyle = '#24211e'; ctx.font = `700 20px ${fontSerif}`;
-  ctx.fillText('职工订饭本 · 食堂卡刷卡核销流水', pad, 60);
+  // 利落无衬线标题 + 流水号
+  ctx.fillStyle = '#1e293b'; ctx.font = `700 19px ${fontSans}`;
+  ctx.fillText('职工订饭本 · 食堂卡刷卡核销流水', pad, 56);
 
   const scopeDesc = voucherDateMode === 'all' ? `日期：${todayStr()}（全部有效流水）` : `日期：${targetDate} ${getWeekdayCN(targetDate)}`;
   const batchNo = `${targetDate.replace(/-/g, '').slice(2)}${String(list.length).padStart(2, '0')}`;
-  ctx.fillStyle = '#8d8376'; ctx.font = `500 11.5px ${fontSans}`;
-  ctx.fillText(`${scopeDesc}   |   流水号：${batchNo}`, pad, 82);
+  ctx.fillStyle = '#8a96a8'; ctx.font = `500 11.5px ${fontSans}`;
+  ctx.fillText(`${scopeDesc}   |   流水号：${batchNo}`, pad, 78);
 
-  drawLuxGoldSeal(ctx, W - pad - 20, 62, 21);
+  ctx.fillStyle = '#e6ebf2'; ctx.fillRect(pad, 92, cw, 1);
 
-  ctx.fillStyle = 'rgba(181, 145, 85, 0.45)'; ctx.fillRect(pad, 98, cw, 1);
-
-  let y = 110;
-  ctx.fillStyle = '#f6f1e7'; ctx.fillRect(pad, y, cw, 30);
-  ctx.fillStyle = '#8c6d3f'; ctx.font = `600 11.5px ${fontSans}`;
+  // 浅冰灰表头
+  let y = 104;
+  ctx.fillStyle = '#f1f4f8'; ctx.fillRect(pad, y, cw, 30);
+  ctx.fillStyle = '#526075'; ctx.font = `600 11.5px ${fontSans}`;
   ctx.textAlign = 'center'; ctx.fillText('序号', pad + colIdxW / 2, y + 19);
   ctx.textAlign = 'left'; ctx.fillText('刷卡人', pad + colIdxW + 8, y + 19);
   ctx.fillText('刷卡时间', pad + colIdxW + colNameW + 4, y + 19);
@@ -4260,61 +4214,60 @@ function openVoucherHandCopyModal() {
   y += 30;
 
   if (!prepared.length) {
-    ctx.fillStyle = '#999084'; ctx.font = `400 13px ${fontSans}`; ctx.textAlign = 'center';
+    ctx.fillStyle = '#8a96a8'; ctx.font = `400 13px ${fontSans}`; ctx.textAlign = 'center';
     ctx.fillText('当前暂无有效刷卡核销记录', W / 2, y + 28); ctx.textAlign = 'left';
     y += 48;
   } else {
     prepared.forEach(({ v, lines, rh }, idx) => {
       if (idx > 0) {
-        ctx.fillStyle = 'rgba(181, 145, 85, 0.16)';
+        ctx.fillStyle = '#eef2f6';
         ctx.fillRect(pad, y, cw, 0.8);
       }
 
       const midY = y + rh / 2 + 4;
-      ctx.textAlign = 'center'; ctx.fillStyle = '#999084'; ctx.font = `500 12px ${fontSans}`;
+      ctx.textAlign = 'center'; ctx.fillStyle = '#8a96a8'; ctx.font = `500 12px ${fontSans}`;
       ctx.fillText(String(idx + 1).padStart(2, '0'), pad + colIdxW / 2, midY);
 
-      ctx.textAlign = 'left'; ctx.fillStyle = '#24211e'; ctx.font = `600 13px ${fontSans}`;
+      ctx.textAlign = 'left'; ctx.fillStyle = '#1e293b'; ctx.font = `600 13px ${fontSans}`;
       const sn = v.memberName.length > 6 ? v.memberName.slice(0, 6) + '…' : v.memberName;
       ctx.fillText(sn, pad + colIdxW + 8, midY);
 
-      ctx.fillStyle = '#756b5f'; ctx.font = `500 11.5px ${fontSans}`;
+      ctx.fillStyle = '#64748b'; ctx.font = `500 11.5px ${fontSans}`;
       ctx.fillText(voucherDateMode === 'all' ? `${v.date.slice(5)} ${v.time}` : v.time, pad + colIdxW + colNameW + 4, midY);
 
-      ctx.fillStyle = '#5c544a'; ctx.font = `400 11.5px ${fontSans}`;
+      ctx.fillStyle = '#526075'; ctx.font = `400 11.5px ${fontSans}`;
       const startY = y + (rh - lines.length * 17) / 2 + 12.5;
       lines.forEach((ln, li) => {
         ctx.fillText(ln, pad + colIdxW + colNameW + colTimeW + 6, startY + li * 17);
       });
 
-      ctx.textAlign = 'right'; ctx.fillStyle = '#24211e'; ctx.font = `700 13px ${fontSans}`;
+      ctx.textAlign = 'right'; ctx.fillStyle = '#1e293b'; ctx.font = `700 13px ${fontSans}`;
       ctx.fillText(`¥${Number(v.actualPaid || 0).toFixed(2)}`, W - pad - 8, midY);
       ctx.textAlign = 'left';
       y += rh;
     });
   }
 
-  ctx.fillStyle = 'rgba(181, 145, 85, 0.34)'; ctx.fillRect(pad, y + 4, cw, 1);
+  // 右对齐核销总计 + 灰蓝双下划线
+  ctx.fillStyle = '#e6ebf2'; ctx.fillRect(pad, y + 4, cw, 1);
   y += 28;
+  const sumStr = `核销总计：${list.length} 笔 · ${sumQty} 份 · ¥${sumPaid.toFixed(2)}`;
   ctx.textAlign = 'right';
-  ctx.fillStyle = '#24211e'; ctx.font = `700 15.5px ${fontSans}`;
-  ctx.fillText(`核销总计：${list.length} 笔 · ${sumQty} 份 · ¥${sumPaid.toFixed(2)}`, W - pad, y);
+  ctx.fillStyle = '#1e293b'; ctx.font = `700 15.5px ${fontSans}`;
+  ctx.fillText(sumStr, W - pad, y);
+  const stw = ctx.measureText(sumStr).width;
+  ctx.fillStyle = '#3b506b'; ctx.fillRect(W - pad - stw, y + 6, stw, 1.5);
+  ctx.fillStyle = '#cbd6e4'; ctx.fillRect(W - pad - stw, y + 9.5, stw, 0.8);
   ctx.textAlign = 'left';
 
-  y += 18;
-  ctx.save();
-  ctx.setLineDash([2.5, 3]);
-  ctx.strokeStyle = 'rgba(181, 145, 85, 0.34)';
-  ctx.lineWidth = 0.9;
-  ctx.beginPath(); ctx.moveTo(pad, y); ctx.lineTo(W - pad, y); ctx.stroke();
-  ctx.restore();
-
-  ctx.fillStyle = '#8d8376'; ctx.font = `500 9.5px ${fontSans}`;
-  ctx.fillText('财务核销专用印', pad, y + 16);
-  drawLuxBarcode(ctx, pad, y + 22, 146, 18, `FLOW-${batchNo}-${sumPaid}`);
-  drawLuxFinanceStamp(ctx, pad + 174, y + 24);
-
-  drawTicketBottomEdge(ctx, outerPad, H - outerPad, W - outerPad * 2, '#f4f0e8');
+  // 底部极简财务核销专用印与条码卡片
+  y += 22;
+  drawRoundRect(ctx, pad, y, 186, 44, 6);
+  ctx.fillStyle = '#f8fafc'; ctx.fill();
+  ctx.strokeStyle = '#e6ebf2'; ctx.lineWidth = 0.9; ctx.stroke();
+  ctx.fillStyle = '#8a96a8'; ctx.font = `500 9.5px ${fontSans}`;
+  ctx.fillText('财务核销专用印', pad + 10, y + 14);
+  drawLuxBarcode(ctx, pad + 10, y + 20, 166, 17, `FLOW-${batchNo}-${sumPaid}`);
 
   const url = canvas.toDataURL('image/png');
   openModal('流水单导出预览',
