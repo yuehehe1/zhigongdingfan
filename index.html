@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-title" content="职工订饭本" />
   <meta name="theme-color" content="#f6f8fa" />
   <link rel="manifest" href="./manifest.json" />
-  <title>职工订饭本 v46</title>
+  <title>职工订饭本 v47</title>
   <style>
     /* ==========================================================================
        1. 严格遵循 iPhone Duo (iOS PWA) 防下沉与视口适配规范
@@ -1997,6 +1997,171 @@
       color: var(--ink-1);
     }
 
+
+    /* ==========================================================================
+       11. v47 紧凑对账台 + 有卡刷卡确认 + 人员字母条 + iPhone Duo 外屏/小屏/内屏分页修复
+       ========================================================================== */
+    .acct-date-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+      gap: 6px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 8px;
+    }
+    .acct-grid-cell {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      background: var(--bg-subtle);
+      border: 1px solid rgba(15, 23, 42, 0.05);
+      font-size: 12px;
+      line-height: 1.2;
+      min-width: 0;
+    }
+    .acct-grid-cell.multi {
+      background: #fdf4f6;
+      border-color: #eccad0;
+    }
+    .acct-gc-left {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+    .acct-gc-date { font-size: 11px; font-weight: 600; color: var(--ink-2); }
+    .acct-gc-meal { font-size: 11.5px; font-weight: 500; color: var(--ink-1); }
+    .acct-gc-x { font-size: 10.5px; font-weight: 700; color: var(--red); }
+    .acct-gc-amt { font-size: 12px; font-weight: 700; color: var(--ink-1); flex-shrink: 0; }
+
+    .member-alpha-wrap { margin-bottom: 10px; }
+
+    /* 有卡待刷确认弹窗清单 */
+    .card-swipe-list {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .card-swipe-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-bottom: 1px solid #f1f4f8;
+      cursor: pointer;
+    }
+    .card-swipe-row:last-child { border-bottom: none; }
+    .card-swipe-row input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--accent);
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .btn-card-pending {
+      background: var(--accent-soft) !important;
+      color: var(--accent) !important;
+      border: 1px solid rgba(59, 80, 107, 0.25) !important;
+      font-weight: 700;
+    }
+
+    /* iPhone Duo 外屏 / 小屏 / 内屏分屏统一分页修复（<= 720px 统一走满高单屏分页 + 底部导航） */
+    @media (max-width: 720px) {
+      #app { flex-direction: column !important; }
+      .side-rail { display: none !important; }
+      .mobile-top-bar {
+        display: flex !important;
+        flex-shrink: 0;
+        align-items: center;
+        justify-content: space-between;
+        padding: 5px 10px !important;
+        min-height: 38px;
+        background: #ffffff;
+        border-bottom: 1px solid var(--border);
+      }
+      .bottom-nav {
+        display: flex !important;
+        flex-shrink: 0;
+        padding: 4px 4px calc(4px + var(--safe-bottom)) !important;
+      }
+      .mobile-entry-switcher {
+        display: grid !important;
+        grid-template-columns: 1fr 1fr;
+        gap: 4px;
+        margin: 0 10px 6px !important;
+        padding: 3px;
+        background: var(--bg-subtle);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        flex-shrink: 0;
+      }
+      .entry-layout {
+        display: flex !important;
+        flex-direction: column !important;
+        flex: 1 !important;
+        min-height: 0 !important;
+        overflow: hidden !important;
+        padding: 0 10px 8px !important;
+        gap: 0 !important;
+      }
+      .entry-col {
+        flex: 1 !important;
+        min-height: 0 !important;
+        overflow: hidden !important;
+        display: none !important;
+      }
+      .entry-layout.mob-view-wall #leftEntryCard {
+        display: flex !important;
+        order: 0 !important;
+      }
+      .entry-layout.mob-view-list #rightEntryCard {
+        display: flex !important;
+        order: 0 !important;
+      }
+      .entry-unified-bar {
+        flex-wrap: wrap !important;
+        gap: 5px !important;
+      }
+      .mini-search-wrap {
+        flex: 1 1 110px !important;
+        max-width: none !important;
+      }
+      .name-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        gap: 5px !important;
+      }
+      .page-scroll {
+        padding: 10px 10px 16px !important;
+      }
+    }
+    @media (max-width: 380px) {
+      .name-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      }
+    }
+    @media (min-width: 721px) {
+      .mobile-entry-switcher { display: none !important; }
+      .mobile-top-bar { display: none !important; }
+      .bottom-nav { display: none !important; }
+      .entry-layout {
+        display: grid !important;
+        grid-template-columns: minmax(250px, 310px) 1fr !important;
+        padding: 4px 10px 10px !important;
+        gap: 10px !important;
+      }
+      .entry-col {
+        display: flex !important;
+      }
+    }
+
   </style>
 </head>
 <body>
@@ -2011,7 +2176,7 @@
             <text x="32" y="43" text-anchor="middle" fill="#ffffff" font-size="32" font-weight="700" font-family="PingFang SC, Helvetica Neue, Microsoft YaHei, sans-serif">饭</text>
           </svg>
         </div>
-        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v46</button>
+        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v47</button>
       </div>
 
       <nav class="rail-nav">
@@ -2048,7 +2213,7 @@
   <header class="mobile-top-bar">
     <div style="display:flex; align-items:center; gap:8px;">
       <strong style="font-size:15px;">职工订饭本</strong>
-      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v46</button>
+      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v47</button>
     </div>
     <div style="display:flex; align-items:center; gap:6px;">
       <button type="button" class="rail-status-btn" style="padding:3px 8px;" id="mobBfBtn" onclick="jumpToMeal('bf')"><span class="status-dot"></span><span>早</span></button>
@@ -2086,7 +2251,10 @@
         <div class="card entry-col" id="rightEntryCard">
           <div class="right-panel-head">
             <strong style="font-size:14px; white-space:nowrap;" id="rightPanelTitle" class="num">午餐名单 (0人·0份)</strong>
-            <button type="button" class="btn btn-outline btn-xs" onclick="openHandCopyModal()">手抄账本图</button>
+            <div style="display:flex; gap:5px; align-items:center;">
+              <button type="button" class="btn btn-outline btn-xs" id="btnEntryCardSwipe" onclick="openCardSwipeConfirmModal('day')" style="display:none;">有卡待刷</button>
+              <button type="button" class="btn btn-outline btn-xs" onclick="openHandCopyModal()">手抄账本图</button>
+            </div>
           </div>
           <div class="scroll-y" id="rightListMount"></div>
           <div class="right-panel-foot" id="rightFootMount"></div>
@@ -2158,7 +2326,10 @@
                 <button type="button" class="filter-pill" data-tf="card" onclick="setTallyFilter('card')">手头有卡</button>
                 <button type="button" class="filter-pill" data-tf="all" onclick="setTallyFilter('all')">全部有记录</button>
               </div>
-              <input type="text" id="tallySearch" class="input" style="max-width:190px; padding:5px 10px;" placeholder="搜姓名/拼音…" oninput="renderTally()" />
+              <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+                <button type="button" class="btn btn-card-pending btn-xs" id="btnTallyCardSwipe" onclick="openCardSwipeConfirmModal('all')" style="display:none;">有卡待刷确认</button>
+                <input type="text" id="tallySearch" class="input" style="max-width:170px; padding:5px 10px;" placeholder="搜姓名/拼音…" oninput="renderTally()" />
+              </div>
             </div>
             <div id="tallyPeopleList"></div>
           </div>
@@ -2205,6 +2376,9 @@
               <button type="button" class="btn btn-outline btn-xs" onclick="openBatchAddModal()">批量导入</button>
               <button type="button" class="btn btn-dark btn-xs" onclick="openAddMemberModal()">+ 新增人员</button>
             </div>
+          </div>
+          <div class="member-alpha-wrap">
+            <div class="alpha-strip" id="memberAlphaStrip"></div>
           </div>
           <div class="card" id="membersList"></div>
         </div>
@@ -2440,23 +2614,28 @@ function buildMeta(name) {
   const surnameChar = extractSurnameChar(clean);
   const surnameInitial = charToInitial(surnameChar);
 
-  let py = '';
-  const initialSet = new Set();
-  if (group !== '#') initialSet.add(group);
-  if (surnameInitial !== '#') initialSet.add(surnameInitial);
+  let primaryPy = '';
+  let secondaryPy = '';
+  const primarySet = new Set();
+  const secondarySet = new Set();
+
+  if (group !== '#') primarySet.add(group);
+  if (surnameInitial !== '#') primarySet.add(surnameInitial);
 
   for (const ch of clean) {
     if (/[a-zA-Z0-9]/.test(ch)) {
-      py += ch.toLowerCase();
-      if (/[a-zA-Z]/.test(ch)) initialSet.add(ch.toUpperCase());
+      primaryPy += ch.toLowerCase();
+      if (/[a-zA-Z]/.test(ch)) primarySet.add(ch.toUpperCase());
     } else if (/[\u4e00-\u9fa5]/.test(ch)) {
       const inis = charToAllInitials(ch);
       if (inis.length) {
-        py += inis[0].toLowerCase();
-        inis.forEach(x => initialSet.add(x));
+        primaryPy += inis[0].toLowerCase();
+        secondarySet.add(inis[0]);
+        inis.slice(1).forEach(x => secondarySet.add(x));
       }
     }
   }
+
   let stripped = clean;
   for (const pre of DEPT_PREFIXES) {
     if (stripped.startsWith(pre) && stripped.length > pre.length) {
@@ -2471,9 +2650,19 @@ function buildMeta(name) {
       if (ini !== '#') strippedPy += ini.toLowerCase();
     }
   }
-  if (strippedPy) py += ' ' + strippedPy;
+  if (strippedPy) secondaryPy += strippedPy;
 
-  return { group, surnameInitial, initials: Array.from(initialSet).join(''), py };
+  const py = (primaryPy + (secondaryPy ? ' ' + secondaryPy : '')).trim();
+  return {
+    group,
+    surnameInitial,
+    primaryInitials: Array.from(primarySet).join(''),
+    secondaryInitials: Array.from(secondarySet).join(''),
+    initials: Array.from(new Set([...primarySet, ...secondarySet])).join(''),
+    py,
+    primaryPy,
+    secondaryPy
+  };
 }
 
 /* ==========================================================================
@@ -2686,6 +2875,8 @@ let voucherDateMode = 'all';
 let voucherDate = todayStr();
 let expandedVoucherIds = new Set();
 let memberFilter = 'all';
+let memberAlpha = 'ALL';
+function setMemberAlpha(a) { memberAlpha = a; renderMembers(); }
 
 let detailMemberId = null;
 let detailTab = 'unpaid';
@@ -2880,6 +3071,19 @@ function matchMember(m, q) {
   const l = q.toLowerCase();
   return m.name.toLowerCase().includes(l) || (m.py && m.py.includes(l));
 }
+
+function memberSearchRank(m, q) {
+  if (!q) return 0;
+  const l = q.toLowerCase();
+  if (/^[a-z]$/i.test(q)) {
+    const up = q.toUpperCase();
+    if (m.group === up || m.surnameInitial === up || (m.primaryInitials && m.primaryInitials.includes(up))) return 0;
+    return 1;
+  }
+  if ((m.primaryPy && m.primaryPy.startsWith(l)) || m.name.toLowerCase().startsWith(l)) return 0;
+  return 1;
+}
+
 function getConfirmTime(dateStr, meal) {
   return (state.confirmations[dateStr] && state.confirmations[dateStr][meal]) || null;
 }
@@ -3132,6 +3336,10 @@ function renderWall() {
   list = list.slice().sort((a, b) => {
     const pinDiff = (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0);
     if (pinDiff !== 0) return pinDiff;
+    if (q) {
+      const rDiff = memberSearchRank(a, q) - memberSearchRank(b, q);
+      if (rDiff !== 0) return rDiff;
+    }
     if (!q && selectedAlpha !== 'ALL' && selectedAlpha !== '#') {
       const score = m => (m.surnameInitial === selectedAlpha ? 0 : (m.group === selectedAlpha ? 1 : 2));
       return score(a) - score(b);
@@ -3536,7 +3744,8 @@ function setVoucherDateMode(mode) {
 function onVoucherDateChange(val) { if (val) { voucherDate = val; renderVouchersView(); } }
 
 function getActiveDebtList() {
-  return state.members.map(m => {
+  // 手头有卡人员不计入欠款总账单
+  return state.members.filter(m => !m.cardHeld).map(m => {
     const uRecs = state.records
       .filter(r => r.memberId === m.id && r.status === 'unpaid')
       .sort((a, b) => a.date.localeCompare(b.date) || (a.createdAt || 0) - (b.createdAt || 0));
@@ -3559,6 +3768,142 @@ function renderCompactMealsHTML(recs) {
   </div>`;
 }
 
+
+function getPendingCardRecords(scope) {
+  const cardIds = new Set(state.members.filter(m => m.cardHeld).map(m => m.id));
+  return state.records.filter(r =>
+    r.status === 'unpaid' &&
+    cardIds.has(r.memberId) &&
+    (scope === 'day' ? r.date === currentDate : true)
+  );
+}
+
+function updateCardSwipeButtons() {
+  const dayRecs = getPendingCardRecords('day');
+  const dayPeople = new Set(dayRecs.map(r => r.memberId)).size;
+  const btnEntry = document.getElementById('btnEntryCardSwipe');
+  if (btnEntry) {
+    if (dayPeople > 0) {
+      btnEntry.style.display = 'inline-flex';
+      btnEntry.className = 'btn btn-card-pending btn-xs';
+      btnEntry.textContent = `有卡待刷 (${dayPeople})`;
+    } else {
+      btnEntry.style.display = 'none';
+    }
+  }
+
+  const allRecs = getPendingCardRecords('all');
+  const allPeople = new Set(allRecs.map(r => r.memberId)).size;
+  const btnTally = document.getElementById('btnTallyCardSwipe');
+  if (btnTally) {
+    if (allPeople > 0) {
+      btnTally.style.display = 'inline-flex';
+      btnTally.textContent = `有卡待刷确认 (${allPeople}人)`;
+    } else {
+      btnTally.style.display = 'none';
+    }
+  }
+}
+
+function openCardSwipeConfirmModal(scope) {
+  const recs = getPendingCardRecords(scope);
+  if (!recs.length) {
+    showToast(scope === 'day' ? '当日暂无待刷卡的有卡人员' : '当前暂无待刷卡的有卡人员');
+    return;
+  }
+  const byMember = new Map();
+  recs.forEach(r => {
+    if (!byMember.has(r.memberId)) byMember.set(r.memberId, []);
+    byMember.get(r.memberId).push(r);
+  });
+
+  const rows = Array.from(byMember.entries()).map(([mid, list]) => {
+    const m = getMember(mid);
+    const sorted = list.slice().sort((a, b) => a.date.localeCompare(b.date));
+    const amt = roundMoney(sorted.reduce((s, r) => s + recAmt(r), 0));
+    const qty = sorted.reduce((s, r) => s + r.qty, 0);
+    const desc = sorted.map(r => `${padDotDate(r.date)}${mealShort(r.meal)}${r.qty > 1 ? `×${r.qty}` : ''}(¥${recAmt(r)})`).join(' · ');
+    return { mid, name: m ? m.name : '未知', amt, qty, desc, recIds: sorted.map(r => r.id) };
+  }).sort((a, b) => a.name.localeCompare(b.name, 'zh-CN'));
+
+  const totalAmt = roundMoney(rows.reduce((s, x) => s + x.amt, 0));
+  const scopeLabel = scope === 'day' ? `${currentDate} 当日有卡人员` : '全部待刷卡有卡人员';
+
+  const body = `
+    <div style="font-size:12.5px; color:var(--ink-2); margin-bottom:10px;">
+      ${scopeLabel}共 <strong>${rows.length}</strong> 人（合计 <strong class="num">¥${totalAmt}</strong>），勾选已完成刷卡的人员并点击确认：
+    </div>
+    <div class="card-swipe-list">
+      ${rows.map(x => `
+        <label class="card-swipe-row">
+          <div style="display:flex; align-items:center; gap:10px; min-width:0; flex:1;">
+            <input type="checkbox" class="cs-chk" value="${x.mid}" data-rec-ids="${x.recIds.join(',')}" checked />
+            <div style="min-width:0; flex:1;">
+              <div style="font-size:14px; font-weight:700; color:var(--ink-1);">${esc(x.name)}</div>
+              <div style="font-size:11.5px; color:var(--ink-3); margin-top:2px; word-break:break-all;">${esc(x.desc)}</div>
+            </div>
+          </div>
+          <div style="text-align:right; flex-shrink:0;" class="num">
+            <div style="font-size:14px; font-weight:700; color:var(--ink-1);">¥${x.amt}</div>
+            <div style="font-size:11px; color:var(--ink-3);">${x.qty}份</div>
+          </div>
+        </label>
+      `).join('')}
+    </div>
+  `;
+
+  openModal('有卡人员刷卡确认', body,
+    `<button type="button" class="btn btn-subtle btn-sm" onclick="closeModal()">取消</button>
+     <button type="button" class="btn btn-dark btn-sm" onclick="executeCardSwipeConfirm()">✓ 确认已刷卡</button>`,
+    { compact: true });
+}
+
+function executeCardSwipeConfirm() {
+  const chks = Array.from(document.querySelectorAll('.cs-chk:checked'));
+  if (!chks.length) { showToast('请至少勾选一位人员'); return; }
+  const now = new Date();
+  const dStr = todayStr();
+  const tStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+  let donePeople = 0;
+  let doneAmt = 0;
+
+  chks.forEach((chk, idx) => {
+    const mid = chk.value;
+    const recIdSet = new Set((chk.dataset.recIds || '').split(',').filter(Boolean));
+    const m = getMember(mid);
+    const targetRecs = state.records.filter(r => recIdSet.has(r.id) && r.status === 'unpaid');
+    if (!targetRecs.length) return;
+
+    const amt = roundMoney(targetRecs.reduce((s, r) => s + recAmt(r), 0));
+    const vid = uid('v');
+    const vNo = `C${dStr.replace(/-/g, '').slice(2)}${String(state.vouchers.length + 1).padStart(3, '0')}`;
+    const snap = targetRecs.map(r => ({ date: r.date, meal: r.meal, qty: r.qty, amt: recAmt(r) }));
+
+    targetRecs.forEach(r => { r.status = 'paid'; r.voucherId = vid; });
+    state.vouchers.push({
+      id: vid,
+      voucherNo: vNo,
+      date: dStr,
+      time: tStr,
+      memberId: mid,
+      memberName: m ? m.name : '未知',
+      actualPaid: amt,
+      itemsSnapshot: snap,
+      revoked: false,
+      isCardSwipe: true
+    });
+    donePeople++;
+    doneAmt = roundMoney(doneAmt + amt);
+  });
+
+  saveDB();
+  closeModal();
+  renderEntry();
+  if (activeTab === 'tally') renderTally();
+  showToast(`已确认 ${donePeople} 人刷卡完成（合计 ¥${doneAmt}）`);
+}
+
 function renderTally() {
   const debtList = getActiveDebtList();
   const totalDebt = roundMoney(debtList.reduce((s, x) => s + x.mealSum, 0));
@@ -3569,6 +3914,7 @@ function renderTally() {
   document.getElementById('kpiUnpaidPeople').textContent = `${debtList.length} 人`;
   document.getElementById('kpiCardHolders').textContent = `${cardHolders} 人`;
   document.getElementById('kpiVoucherPaid').textContent = `¥${totalVoucherPaid}`;
+  updateCardSwipeButtons();
 
   if (tallySubView === 'people') renderTallyPeople();
   else { document.getElementById('voucherDateInput').value = voucherDate; renderVouchersView(); }
@@ -3585,7 +3931,7 @@ function renderTallyPeople() {
     return { m, recs, uRecs, uAmt, uQty, lastV };
   }).filter(x => {
     if (!matchMember(x.m, q)) return false;
-    if (tallyFilter === 'unpaid') return x.uAmt > 0;
+    if (tallyFilter === 'unpaid') return x.uAmt > 0 && !x.m.cardHeld;
     if (tallyFilter === 'card') return x.m.cardHeld;
     return x.recs.length > 0 || !!x.lastV;
   }).sort((a, b) => (b.uAmt - a.uAmt) || (b.uQty - a.uQty));
@@ -3876,20 +4222,16 @@ function renderMemberAccountModal() {
     if (!unpaid.length) {
       listHtml = `<div class="empty-tip" style="padding:24px 10px;">当前没有未结餐费</div>`;
     } else if (detailGroupMode === 'date') {
-      // 默认：按日期先后顺序排列，极简清爽行
+      const shortMeal = mCode => mCode === 'dbf' ? '堂早' : (mCode === 'ddn' ? '堂晚' : (mCode === 'bf' ? '早' : '午'));
       listHtml = `
-        <div class="acct-date-list num">
+        <div class="acct-date-grid num">
           ${unpaid.map(r => `
-            <div class="acct-date-row">
-              <div class="acct-date-left">
-                <span class="acct-date-str">${padDotDate(r.date)}</span>
-                <span class="acct-meal-pill">
-                  <span class="acct-cat-dot ${r.meal}"></span>
-                  <span>${mealName(r.meal)}</span>
-                  ${r.qty > 1 ? `<span class="acct-qty-x">×${r.qty}</span>` : ''}
-                </span>
+            <div class="acct-grid-cell ${r.qty > 1 ? 'multi' : ''}">
+              <div class="acct-gc-left">
+                <span class="acct-gc-date">${padDotDate(r.date)}</span>
+                <span class="acct-gc-meal">${shortMeal(r.meal)}${r.qty > 1 ? `<span class="acct-gc-x">×${r.qty}</span>` : ''}</span>
               </div>
-              <span class="acct-date-amt">¥${recAmt(r)}</span>
+              <span class="acct-gc-amt">¥${recAmt(r)}</span>
             </div>
           `).join('')}
         </div>
@@ -4472,11 +4814,48 @@ function setMemberFilter(f) {
 
 function renderMembers() {
   const q = document.getElementById('memberSearch').value.trim();
-  const list = state.members.filter(m => {
+  const activeSet = new Set();
+  state.members.forEach(m => {
+    if (m.group) activeSet.add(m.group);
+    if (m.surnameInitial) activeSet.add(m.surnameInitial);
+  });
+  const azList = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').filter(ch => activeSet.has(ch));
+  if (activeSet.has('#')) azList.push('#');
+  if (memberAlpha !== 'ALL' && !activeSet.has(memberAlpha)) memberAlpha = 'ALL';
+
+  const stripEl = document.getElementById('memberAlphaStrip');
+  if (stripEl) {
+    stripEl.innerHTML =
+      `<button type="button" class="alpha-btn ${memberAlpha === 'ALL' ? 'active' : ''}" onclick="setMemberAlpha('ALL')">全</button>` +
+      azList.map(g => `<button type="button" class="alpha-btn ${memberAlpha === g ? 'active' : ''}" onclick="setMemberAlpha('${g}')">${g}</button>`).join('');
+  }
+
+  let list = state.members.filter(m => {
     if (!matchMember(m, q)) return false;
-    if (memberFilter === 'normal') return !m.cardHeld;
-    if (memberFilter === 'card') return m.cardHeld;
+    if (memberFilter === 'normal' && m.cardHeld) return false;
+    if (memberFilter === 'card' && !m.cardHeld) return false;
+    if (!q && memberAlpha !== 'ALL') {
+      if (memberAlpha === '#') {
+        if (m.group !== '#' && !/[0-9]/.test(m.name)) return false;
+      } else {
+        const iniStr = m.primaryInitials || m.initials || m.group || '';
+        if (!iniStr.includes(memberAlpha)) return false;
+      }
+    }
     return true;
+  });
+
+  list = list.slice().sort((a, b) => {
+    const pinDiff = (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0);
+    if (pinDiff !== 0) return pinDiff;
+    if (q) {
+      const rDiff = memberSearchRank(a, q) - memberSearchRank(b, q);
+      if (rDiff !== 0) return rDiff;
+    }
+    const ga = (a.group === '#' ? 'ZZ' : (a.group || 'ZZ'));
+    const gb = (b.group === '#' ? 'ZZ' : (b.group || 'ZZ'));
+    if (ga !== gb) return ga.localeCompare(gb);
+    return a.name.localeCompare(b.name, 'zh-CN');
   });
 
   const box = document.getElementById('membersList');
@@ -4507,8 +4886,27 @@ function renderMembers() {
 function toggleCardHeld(id, val) {
   const m = getMember(id);
   if (!m) return;
+  // 先恢复原状，等用户点击确认弹窗后再正式切换
+  renderMembers();
+  const title = val ? '确认标记为「手头有卡」' : '确认取消「手头有卡」';
+  const desc = val
+    ? `确定将 <strong>${esc(m.name)}</strong> 标记为「手头有卡」吗？<br><span style="font-size:12px; color:var(--ink-3);">开启后，该成员的订餐将不再计入欠款总账单，改由「有卡刷卡确认」名单单独核销。</span>`
+    : `确定取消 <strong>${esc(m.name)}</strong> 的「手头有卡」标记并改为「常挂账」吗？`;
+  openModal(title, `<p style="margin:0; line-height:1.6;">${desc}</p>`,
+    `<button type="button" class="btn btn-subtle btn-sm" onclick="closeModal()">取消</button>
+     <button type="button" class="btn btn-dark btn-sm" onclick="confirmToggleCardHeld('${id}', ${val ? 'true' : 'false'})">确定${val ? '开启' : '取消'}</button>`,
+    { compact: true });
+}
+
+function confirmToggleCardHeld(id, val) {
+  const m = getMember(id);
+  if (!m) { closeModal(); return; }
   m.cardHeld = val;
-  saveDB(); renderMembers();
+  saveDB();
+  closeModal();
+  renderMembers();
+  renderEntry();
+  if (activeTab === 'tally') renderTally();
   showToast(val ? `「${m.name}」已标记为手头有卡` : `「${m.name}」已改为常挂账`);
 }
 
