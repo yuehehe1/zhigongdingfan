@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="apple-touch-icon-precomposed" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=49" />
-  <title>职工订饭本 v52</title>
+  <title>职工订饭本 v53</title>
   <style>
     /* ==========================================================================
        1. 严格遵循 iPhone Duo (iOS PWA) 防下沉与视口适配规范
@@ -2343,6 +2343,53 @@
       }
     }
 
+
+    /* v53 字母条大屏单行撑满 / 小屏分屏两行紧凑 + 图片长按兼容 */
+    .preview-save-img {
+      -webkit-touch-callout: default !important;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+    @media (min-width: 721px) {
+      .alpha-strip {
+        display: flex !important;
+        flex-wrap: nowrap !important;
+        overflow-x: hidden !important;
+        gap: 2px !important;
+        padding: 4px 5px !important;
+        justify-content: space-between;
+      }
+      .alpha-btn {
+        flex: 1 1 0 !important;
+        min-width: 0 !important;
+        height: 26px !important;
+        padding: 0 2px !important;
+        font-size: 11.5px !important;
+        border-radius: 6px !important;
+        text-align: center;
+      }
+    }
+    @media (max-width: 720px) {
+      .alpha-strip {
+        display: grid !important;
+        grid-template-columns: repeat(10, minmax(0, 1fr)) !important;
+        gap: 3px !important;
+        padding: 4px 5px !important;
+        overflow-x: visible !important;
+      }
+      .alpha-btn {
+        width: 100% !important;
+        min-width: 0 !important;
+        height: 25px !important;
+        padding: 0 !important;
+        font-size: 11.5px !important;
+        border-radius: 6px !important;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+    }
+
   </style>
 </head>
 <body>
@@ -2357,7 +2404,7 @@
             <text x="32" y="43" text-anchor="middle" fill="#ffffff" font-size="32" font-weight="700" font-family="PingFang SC, Helvetica Neue, Microsoft YaHei, sans-serif">饭</text>
           </svg>
         </div>
-        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v52</button>
+        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v53</button>
       </div>
 
       <nav class="rail-nav">
@@ -2394,7 +2441,7 @@
   <header class="mobile-top-bar">
     <div style="display:flex; align-items:center; gap:8px;">
       <strong style="font-size:15px;">职工订饭本</strong>
-      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v52</button>
+      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v53</button>
     </div>
     <div style="display:flex; align-items:center; gap:6px;">
       <button type="button" class="rail-status-btn" style="padding:3px 8px;" id="mobBfBtn" onclick="jumpToMeal('bf')"><span class="status-dot"></span><span>早</span></button>
@@ -3568,17 +3615,18 @@ function renderWall() {
   });
 
   list = list.slice().sort((a, b) => {
-    const pinDiff = (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0);
-    if (pinDiff !== 0) return pinDiff;
     if (q) {
       const rDiff = memberSearchRank(a, q) - memberSearchRank(b, q);
       if (rDiff !== 0) return rDiff;
     }
     if (!q && selectedAlpha !== 'ALL' && selectedAlpha !== '#') {
-      const score = m => (m.surnameInitial === selectedAlpha ? 0 : (m.group === selectedAlpha ? 1 : 2));
-      return score(a) - score(b);
+      const isPrimary = m => (m.group === selectedAlpha || m.surnameInitial === selectedAlpha) ? 0 : 1;
+      const pDiff = isPrimary(a) - isPrimary(b);
+      if (pDiff !== 0) return pDiff;
     }
-    return 0;
+    const pinDiff = (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0);
+    if (pinDiff !== 0) return pinDiff;
+    return a.name.localeCompare(b.name, 'zh-CN');
   });
 
   const grid = document.getElementById('nameGrid');
@@ -4004,8 +4052,44 @@ function buildHandCopyDataUrl(scope) {
   return canvas.toDataURL('image/png');
 }
 
+
+let _lastExportImgUrl = '';
+
+async function saveGeneratedImage(filename) {
+  const dataUrl = _lastExportImgUrl;
+  if (!dataUrl) { showToast('图片尚未生成'); return; }
+  try {
+    const res = await fetch(dataUrl);
+    const blob = await res.blob();
+    const file = new File([blob], filename, { type: 'image/png' });
+
+    // iOS Safari / iOS PWA 优先调起系统分享菜单（点「存储图像」即可保存到相册，或直接发微信）
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try {
+        await navigator.share({ files: [file], title: filename });
+        return;
+      } catch (shareErr) {
+        if (shareErr && shareErr.name === 'AbortError') return;
+      }
+    }
+
+    // 桌面端或不支持文件分享的环境，回退为 Blob 下载
+    const blobUrl = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = blobUrl;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(blobUrl), 3000);
+    showToast('已开始下载（若手机未弹出，请直接长按上方图片存储）');
+  } catch (err) {
+    showToast('请直接长按上方图片，选择「存储到照片」');
+  }
+}
+
 function renderHandCopyModal() {
-  const url = buildHandCopyDataUrl(handCopyScope);
+  const url = buildHandCopyDataUrl(handCopyScope); _lastExportImgUrl = url;
   openModal('手抄账本图',
     `<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
       <div class="pill-row">
@@ -4016,10 +4100,10 @@ function renderHandCopyModal() {
       <span style="font-size:12px; color:var(--ink-3);">长按图片可直接保存</span>
     </div>
     <div style="text-align:center;">
-      <img src="${url}" alt="手抄账本图" style="max-width:100%; border-radius:10px; display:block; margin:0 auto; box-shadow:0 4px 18px rgba(28,25,23,0.08);" />
+      <img class="preview-save-img" src="${url}" alt="手抄账本图" style="max-width:100%; border-radius:10px; display:block; margin:0 auto; box-shadow:0 4px 18px rgba(28,25,23,0.08);" />
     </div>`,
     `<button type="button" class="btn btn-subtle btn-sm" onclick="closeModal()">关闭</button>
-     <a class="btn btn-dark btn-sm" href="${url}" download="职工订饭手抄单_${currentDate}.png" style="text-decoration:none;">保存图片</a>`,
+     <button type="button" class="btn btn-dark btn-sm" onclick="saveGeneratedImage('职工订饭手抄单_${currentDate}.png')">保存 / 分享图片</button>`,
     { compact: true });
 }
 
@@ -4610,13 +4694,14 @@ function openSingleVoucherImageModal(voucherId) {
   drawLuxBarcode(ctx, pad + 10, y + 19, 146, 16, String(v.voucherNo || v.id));
 
   const url = canvas.toDataURL('image/png');
+  _lastExportImgUrl = url;
   openModal(`刷卡凭证图 · ${v.memberName}`,
     `<div style="font-size:12px; color:var(--ink-3); margin-bottom:8px;">长按图片可直接保存或发微信对账</div>
      <div style="background:var(--bg-subtle); padding:10px; border-radius:12px;">
-       <img src="${url}" alt="刷卡核销凭证" style="max-width:100%; border-radius:8px; display:block; margin:0 auto;" />
+       <img class="preview-save-img" src="${url}" alt="刷卡核销凭证" style="max-width:100%; border-radius:8px; display:block; margin:0 auto;" />
      </div>`,
     `<button type="button" class="btn btn-subtle btn-sm" onclick="closeModal()">关闭</button>
-     <a class="btn btn-dark btn-sm" href="${url}" download="刷卡凭证_${v.memberName}_${v.date}.png" style="text-decoration:none;">确认保存并导出</a>`,
+     <button type="button" class="btn btn-dark btn-sm" onclick="saveGeneratedImage('刷卡凭证_${esc(v.memberName)}_${v.date}.png')">保存 / 分享图片</button>`,
     { compact: true });
 }
 
@@ -5023,12 +5108,13 @@ function openDebtBillImageModal() {
   ctx.textAlign = 'left';
 
   const url = canvas.toDataURL('image/png');
+  _lastExportImgUrl = url;
   openModal('现欠款总账单高清长图',
     `<div style="background:var(--bg-subtle); padding:10px; border-radius:12px;">
-      <img src="${url}" alt="现欠款总账单" style="max-width:100%; border-radius:8px; display:block; margin:0 auto;" />
+      <img class="preview-save-img" src="${url}" alt="现欠款总账单" style="max-width:100%; border-radius:8px; display:block; margin:0 auto;" />
     </div>`,
     `<button type="button" class="btn btn-outline btn-sm" onclick="openDebtBillExportModal()">返回预览表</button>
-     <a class="btn btn-dark btn-sm" href="${url}" download="职工订饭本_现欠款总账单_${todayStr()}.png" style="text-decoration:none;">保存高清图片</a>`,
+     <button type="button" class="btn btn-dark btn-sm" onclick="saveGeneratedImage('职工订饭本_现欠款总账单_${todayStr()}.png')">保存 / 分享高清图</button>`,
     { wide: true });
 }
 
@@ -5221,12 +5307,13 @@ function openVoucherHandCopyModal() {
   drawLuxBarcode(ctx, pad + 10, y + 20, 166, 17, `FLOW-${batchNo}-${sumPaid}`);
 
   const url = canvas.toDataURL('image/png');
+  _lastExportImgUrl = url;
   openModal('流水单导出预览',
     `<div style="background:var(--bg-subtle); padding:10px; border-radius:12px;">
-      <img src="${url}" alt="食堂卡刷卡核销流水" style="max-width:100%; border-radius:8px; display:block; margin:0 auto;" />
+      <img class="preview-save-img" src="${url}" alt="食堂卡刷卡核销流水" style="max-width:100%; border-radius:8px; display:block; margin:0 auto;" />
     </div>`,
     `<button type="button" class="btn btn-subtle btn-sm" onclick="closeModal()">关闭</button>
-     <a class="btn btn-dark btn-sm" href="${url}" download="食堂卡刷卡流水_${voucherDateMode === 'all' ? '全部' : targetDate}.png" style="text-decoration:none;">确认保存并导出</a>`,
+     <button type="button" class="btn btn-dark btn-sm" onclick="saveGeneratedImage('食堂卡刷卡流水_${voucherDateMode === 'all' ? '全部' : targetDate}.png')">保存 / 分享流水图</button>`,
     { wide: true });
 }
 
