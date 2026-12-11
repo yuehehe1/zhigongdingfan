@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-title" content="职工订饭本" />
   <meta name="theme-color" content="#f6f8fa" />
   <link rel="manifest" href="./manifest.json" />
-  <title>职工订饭本 v44</title>
+  <title>职工订饭本 v46</title>
   <style>
     /* ==========================================================================
        1. 严格遵循 iPhone Duo (iOS PWA) 防下沉与视口适配规范
@@ -706,10 +706,10 @@
       min-height: 0;
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
-      padding: 14px 18px 24px;
+      padding: 12px 12px 24px;
     }
 
-    .page-inner { max-width: 960px; margin: 0 auto; }
+    .page-inner { width: 100%; max-width: none; margin: 0; }
 
     /* 一体化高级财务总览条：左侧深炭黑主视觉 + 右侧平滑衔接三指标 */
     .tally-overview-strip {
@@ -1864,6 +1864,139 @@
       border-color: #eccad0 !important;
     }
 
+
+    /* v46 极简对账台（默认按日期 + 可选按餐次分类） */
+    .acct-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .acct-mode-switch {
+      display: inline-flex;
+      align-items: center;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .acct-mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--ink-2);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 7px;
+      cursor: pointer;
+      font-family: inherit;
+      line-height: 1.25;
+      transition: background .15s, color .15s;
+    }
+    .acct-mode-btn.active {
+      background: #ffffff;
+      color: var(--accent);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+    }
+    .acct-hero-v46 {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 13px 16px;
+      margin-bottom: 12px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.025);
+    }
+    .acct-hero-label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      color: var(--ink-3);
+      margin-bottom: 3px;
+    }
+    .acct-qty-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      color: var(--ink-2);
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .acct-hero-amt {
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--ink-1);
+      letter-spacing: -0.4px;
+      line-height: 1.1;
+    }
+    .acct-hero-amt .yen {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ink-2);
+      margin-right: 1px;
+    }
+    .acct-date-list {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      overflow: hidden;
+    }
+    .acct-date-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 14px;
+      border-bottom: 1px solid #f1f4f8;
+      font-size: 13px;
+    }
+    .acct-date-row:last-child {
+      border-bottom: none;
+    }
+    .acct-date-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .acct-date-str {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink-2);
+      min-width: 40px;
+    }
+    .acct-meal-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--ink-1);
+    }
+    .acct-qty-x {
+      display: inline-flex;
+      align-items: center;
+      padding: 0 5px;
+      border-radius: 5px;
+      background: var(--red-bg);
+      color: var(--red);
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1.45;
+    }
+    .acct-date-amt {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--ink-1);
+    }
+
   </style>
 </head>
 <body>
@@ -1878,7 +2011,7 @@
             <text x="32" y="43" text-anchor="middle" fill="#ffffff" font-size="32" font-weight="700" font-family="PingFang SC, Helvetica Neue, Microsoft YaHei, sans-serif">饭</text>
           </svg>
         </div>
-        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v44</button>
+        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v46</button>
       </div>
 
       <nav class="rail-nav">
@@ -1915,7 +2048,7 @@
   <header class="mobile-top-bar">
     <div style="display:flex; align-items:center; gap:8px;">
       <strong style="font-size:15px;">职工订饭本</strong>
-      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v44</button>
+      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v46</button>
     </div>
     <div style="display:flex; align-items:center; gap:6px;">
       <button type="button" class="rail-status-btn" style="padding:3px 8px;" id="mobBfBtn" onclick="jumpToMeal('bf')"><span class="status-dot"></span><span>早</span></button>
@@ -3714,11 +3847,21 @@ function openSingleVoucherImageModal(voucherId) {
     { compact: true });
 }
 
+let detailGroupMode = 'date'; // 'date' (默认按日期先后) | 'meal' (按餐次分类)
+
+function setDetailGroupMode(mode) {
+  detailGroupMode = mode;
+  renderMemberAccountModal();
+}
+
 function renderMemberAccountModal() {
   const m = getMember(detailMemberId);
   if (!m) { closeModal(); return; }
 
-  const unpaid = state.records.filter(r => r.memberId === m.id && r.status === 'unpaid').sort((a, b) => a.date.localeCompare(b.date));
+  const mealOrder = { bf: 1, dbf: 2, ln: 3, ddn: 4 };
+  const unpaid = state.records
+    .filter(r => r.memberId === m.id && r.status === 'unpaid')
+    .sort((a, b) => a.date.localeCompare(b.date) || (mealOrder[a.meal] || 9) - (mealOrder[b.meal] || 9));
   const myVouchers = state.vouchers.filter(v => v.memberId === m.id && !v.revoked).slice().reverse();
   const lastV = getMemberLastVoucher(m.id);
   const mealTotal = roundMoney(unpaid.reduce((s, r) => s + recAmt(r), 0));
@@ -3729,73 +3872,100 @@ function renderMemberAccountModal() {
   let footHtml = '';
 
   if (detailTab === 'unpaid') {
-    const bfRecs = unpaid.filter(r => r.meal === 'bf');
-    const lnRecs = unpaid.filter(r => r.meal === 'ln');
-    const dbfRecs = unpaid.filter(r => r.meal === 'dbf');
-    const ddnRecs = unpaid.filter(r => r.meal === 'ddn');
-    const bfQty = bfRecs.reduce((s, r) => s + r.qty, 0);
-    const bfAmt = roundMoney(bfRecs.reduce((s, r) => s + recAmt(r), 0));
-    const lnQty = lnRecs.reduce((s, r) => s + r.qty, 0);
-    const lnAmt = roundMoney(lnRecs.reduce((s, r) => s + recAmt(r), 0));
-    const dbfQty = dbfRecs.reduce((s, r) => s + r.qty, 0);
-    const dbfAmt = roundMoney(dbfRecs.reduce((s, r) => s + recAmt(r), 0));
-    const ddnQty = ddnRecs.reduce((s, r) => s + r.qty, 0);
-    const ddnAmt = roundMoney(ddnRecs.reduce((s, r) => s + recAmt(r), 0));
-
-    const renderSec = (title, type, recs, qty, amt) => {
-      if (!recs.length) return '';
-      return `
-        <div class="acct-compact-sec">
-          <div class="acct-compact-sec-head">
-            <span class="acct-cat-tag"><span class="acct-cat-dot ${type}"></span><span>${title}</span></span>
-            <span class="num">${qty}份 · <strong style="color:var(--ink-1);">¥${amt}</strong></span>
-          </div>
-          <div class="acct-chip-flow">
-            ${recs.map(r => `
-              <span class="acct-mini-chip num">
-                <span style="color:var(--ink-2);">${padDotDate(r.date)}${r.qty > 1 ? `<strong style="color:var(--red);margin-left:2px;">×${r.qty}</strong>` : ''}</span>
-                <strong style="color:var(--ink-1);">¥${recAmt(r)}</strong>
-              </span>
-            `).join('')}
-          </div>
+    let listHtml = '';
+    if (!unpaid.length) {
+      listHtml = `<div class="empty-tip" style="padding:24px 10px;">当前没有未结餐费</div>`;
+    } else if (detailGroupMode === 'date') {
+      // 默认：按日期先后顺序排列，极简清爽行
+      listHtml = `
+        <div class="acct-date-list num">
+          ${unpaid.map(r => `
+            <div class="acct-date-row">
+              <div class="acct-date-left">
+                <span class="acct-date-str">${padDotDate(r.date)}</span>
+                <span class="acct-meal-pill">
+                  <span class="acct-cat-dot ${r.meal}"></span>
+                  <span>${mealName(r.meal)}</span>
+                  ${r.qty > 1 ? `<span class="acct-qty-x">×${r.qty}</span>` : ''}
+                </span>
+              </div>
+              <span class="acct-date-amt">¥${recAmt(r)}</span>
+            </div>
+          `).join('')}
         </div>
       `;
-    };
+    } else {
+      // 可选：按餐次分类查看
+      const bfRecs = unpaid.filter(r => r.meal === 'bf');
+      const dbfRecs = unpaid.filter(r => r.meal === 'dbf');
+      const lnRecs = unpaid.filter(r => r.meal === 'ln');
+      const ddnRecs = unpaid.filter(r => r.meal === 'ddn');
+      const renderSec = (title, type, recs) => {
+        if (!recs.length) return '';
+        const qty = recs.reduce((s, r) => s + r.qty, 0);
+        const amt = roundMoney(recs.reduce((s, r) => s + recAmt(r), 0));
+        return `
+          <div class="acct-compact-sec">
+            <div class="acct-compact-sec-head">
+              <span class="acct-cat-tag"><span class="acct-cat-dot ${type}"></span><span>${title}</span></span>
+              <span class="num">${qty}份 · <strong style="color:var(--ink-1);">¥${amt}</strong></span>
+            </div>
+            <div class="acct-chip-flow">
+              ${recs.map(r => `
+                <span class="acct-mini-chip num">
+                  <span style="color:var(--ink-2);">${padDotDate(r.date)}${r.qty > 1 ? `<strong style="color:var(--red);margin-left:2px;">×${r.qty}</strong>` : ''}</span>
+                  <strong style="color:var(--ink-1);">¥${recAmt(r)}</strong>
+                </span>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      };
+      listHtml = `<div class="acct-compact-card">${renderSec('早餐', 'bf', bfRecs)}${renderSec('堂食早餐', 'dbf', dbfRecs)}${renderSec('午餐', 'ln', lnRecs)}${renderSec('堂食晚餐', 'ddn', ddnRecs)}</div>`;
+    }
 
     contentHtml = `
-      <div class="acct-compact-summary num">
+      <div class="acct-hero-v46 num">
         <div>
-          <span style="font-size:11.5px; color:var(--ink-3);">应刷 (${totalQty}份)</span>
-          <div style="font-size:22px; font-weight:800; color:var(--debt); line-height:1.15;">¥${mealTotal}</div>
+          <div class="acct-hero-label">
+            <span>应刷金额</span>
+            <span class="acct-qty-pill">${totalQty} 份</span>
+          </div>
+          <div class="acct-hero-amt"><span class="yen">¥</span>${mealTotal}</div>
         </div>
         <div style="text-align:right;">
-          <span style="font-size:11px; color:var(--ink-3);">上次刷卡</span>
-          <div style="font-size:12.5px; font-weight:600; color:var(--ink-2); margin-top:2px;">${lastSwipeStr}</div>
+          <div style="font-size:11px; color:var(--ink-3);">上次刷卡</div>
+          <div style="font-size:12.5px; font-weight:600; color:var(--ink-2); margin-top:3px;">${lastSwipeStr}</div>
         </div>
       </div>
-      ${unpaid.length
-        ? `<div class="acct-compact-card">${renderSec('早餐', 'bf', bfRecs, bfQty, bfAmt)}${renderSec('堂食早餐', 'dbf', dbfRecs, dbfQty, dbfAmt)}${renderSec('午餐', 'ln', lnRecs, lnQty, lnAmt)}${renderSec('堂食晚餐', 'ddn', ddnRecs, ddnQty, ddnAmt)}</div>`
-        : `<div class="empty-tip" style="padding:18px 10px;">当前没有未结餐费</div>`
-      }
+      ${listHtml}
     `;
 
     if (unpaid.length) {
-      footHtml = `<button type="button" class="btn btn-green" style="width:100%; min-height:38px; font-size:14px;" onclick="requestConfirmFullSettlement('${m.id}')">✓ 确认刷卡 ¥${mealTotal}</button>`;
+      footHtml = `<button type="button" class="btn btn-dark" style="width:100%; min-height:40px; font-size:14px; border-radius:11px;" onclick="requestConfirmFullSettlement('${m.id}')">✓ 确认刷卡 ¥${mealTotal}</button>`;
     }
   } else {
     const histSum = roundMoney(myVouchers.reduce((s, v) => s + Number(v.actualPaid || 0), 0));
     contentHtml = myVouchers.length
       ? `<div style="font-size:12px; color:var(--ink-2); margin-bottom:8px;" class="num">共 ${myVouchers.length} 笔 · 实刷 <strong style="color:var(--green);">¥${histSum}</strong></div>
          <div class="voucher-accordion-list">${myVouchers.map(v => renderCollapsibleVoucherItemHTML(v, false, false)).join('')}</div>`
-      : `<div class="empty-tip" style="padding:18px 10px;">暂无历史刷卡记录</div>`;
+      : `<div class="empty-tip" style="padding:24px 10px;">暂无历史刷卡记录</div>`;
   }
 
+  const modeSwitchHtml = (detailTab === 'unpaid' && unpaid.length)
+    ? `<div class="acct-mode-switch">
+         <button type="button" class="acct-mode-btn ${detailGroupMode === 'date' ? 'active' : ''}" onclick="setDetailGroupMode('date')">按日期</button>
+         <button type="button" class="acct-mode-btn ${detailGroupMode === 'meal' ? 'active' : ''}" onclick="setDetailGroupMode('meal')">按餐次</button>
+       </div>`
+    : '';
+
   const body = `
-    <div style="margin-bottom:10px;">
+    <div class="acct-top-bar">
       <div class="seg-bar">
         <button type="button" class="seg-btn ${detailTab === 'unpaid' ? 'active' : ''}" onclick="openMemberAccountModal('${m.id}', 'unpaid')">未结明细</button>
         <button type="button" class="seg-btn ${detailTab === 'vouchers' ? 'active' : ''}" onclick="openMemberAccountModal('${m.id}', 'vouchers')">刷卡记录 (${myVouchers.length})</button>
       </div>
+      ${modeSwitchHtml}
     </div>
     ${contentHtml}
   `;
