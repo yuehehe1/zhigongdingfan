@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="apple-touch-icon-precomposed" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=49" />
-  <title>职工订饭本 v51</title>
+  <title>职工订饭本 v52</title>
   <style>
     /* ==========================================================================
        1. 严格遵循 iPhone Duo (iOS PWA) 防下沉与视口适配规范
@@ -2357,7 +2357,7 @@
             <text x="32" y="43" text-anchor="middle" fill="#ffffff" font-size="32" font-weight="700" font-family="PingFang SC, Helvetica Neue, Microsoft YaHei, sans-serif">饭</text>
           </svg>
         </div>
-        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v51</button>
+        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v52</button>
       </div>
 
       <nav class="rail-nav">
@@ -2394,7 +2394,7 @@
   <header class="mobile-top-bar">
     <div style="display:flex; align-items:center; gap:8px;">
       <strong style="font-size:15px;">职工订饭本</strong>
-      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v51</button>
+      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v52</button>
     </div>
     <div style="display:flex; align-items:center; gap:6px;">
       <button type="button" class="rail-status-btn" style="padding:3px 8px;" id="mobBfBtn" onclick="jumpToMeal('bf')"><span class="status-dot"></span><span>早</span></button>
@@ -2986,6 +2986,7 @@ function loadStateSafe() {
         p.settings = Object.assign({ breakfastPrice: 5, lunchPrice: 15, dineBreakfastPrice: 10, dineDinnerPrice: 6, showHistoryCount: false }, p.settings || {});
         p.vouchers = Array.isArray(p.vouchers) ? p.vouchers : [];
         p.confirmations = (p.confirmations && typeof p.confirmations === 'object') ? p.confirmations : {};
+      p.auditLogs = Array.isArray(p.auditLogs) ? p.auditLogs : [];
         const NAME_FIX_MAP = {
           '陈海棠': '陈海滨', '封娟': '封丽', '高嘉祥': '高嘉怿', '高嘉怪': '高嘉怿', '瑾星冉': '珺星萌',
           '王瑾': '王曦', '李卫娣': '李卫娜', '乔琪': '乔琰', '齐海帆': '亓海帆',
@@ -3326,29 +3327,77 @@ function resetSearchAndAlphaToAll() {
 
 function requestSwitchMeal(target) {
   if (target === selectedMeal) return;
-  const now = new Date();
-  const h = now.getHours(), m = now.getMinutes();
-  if (target === 'bf' && h >= 10) {
-    openModal('切换餐次确认', `<p style="margin:0; font-size:14.5px;">当前已过上午 10 点，确定要切换为记【<strong>早餐</strong>】吗？</p>`,
-      `<button type="button" class="btn btn-subtle btn-sm" onclick="closeModal()">取消</button>
-       <button type="button" class="btn btn-amber btn-sm" onclick="selectedMeal='bf'; closeModal(); renderEntry();">确定切到早餐</button>`);
-    return;
-  }
-  if (target === 'ln' && (h < 9 || (h === 9 && m < 30))) {
-    openModal('切换餐次确认', `<p style="margin:0; font-size:14.5px;">当前还未到上午 9:30，确定要切换为记【<strong>午餐</strong>】吗？</p>`,
-      `<button type="button" class="btn btn-subtle btn-sm" onclick="closeModal()">取消</button>
-       <button type="button" class="btn btn-blue btn-sm" onclick="selectedMeal='ln'; closeModal(); renderEntry();">确定切到午餐</button>`);
-    return;
-  }
   selectedMeal = target;
   renderEntry();
 }
 
+function addAuditLog(targetDate, meal, action, detail, reason = '') {
+  if (!Array.isArray(state.auditLogs)) state.auditLogs = [];
+  state.auditLogs.push({
+    id: uid('log'),
+    date: todayStr(),
+    time: nowTimeStr(),
+    targetDate,
+    meal,
+    action,
+    detail,
+    reason: (reason || '').trim()
+  });
+}
+
 function promptUnlockMealFirst(meal) {
+  requestUnlockMealWithTrace(meal);
+}
+
+function requestUnlockMealWithTrace(meal) {
   const mTxt = mealName(meal);
-  openModal(`${mTxt}已确认上账`, `<p style="margin:0; font-size:14.5px;">当日【<strong>${mTxt}</strong>】名单已确认上账并锁定。如需新增或修改，请先解锁。</p>`,
+  const confTime = getConfirmTime(currentDate, meal);
+  const body = `
+    <p style="margin:0 0 10px; font-size:13.5px; color:var(--ink-2); line-height:1.6;">
+      当日【<strong>${mTxt}</strong>】已于 <strong class="num">${confTime || ''}</strong> 确认锁定。解锁修改将自动记入<strong>追溯记录</strong>，确认要解锁吗？
+    </p>
+    <input type="text" id="unlockReasonInput" class="input" placeholder="选填：修改原因（如补录漏记、改份数）" autocomplete="off" />
+  `;
+  openModal(`解锁${mTxt}修改`, body,
     `<button type="button" class="btn btn-subtle btn-sm" onclick="closeModal()">取消</button>
-     <button type="button" class="btn btn-dark btn-sm" onclick="unlockMealConfirmation('${meal}')">解锁${mTxt}修改</button>`);
+     <button type="button" class="btn btn-dark btn-sm" onclick="confirmUnlockMealWithTrace('${meal}')">确认解锁</button>`,
+    { compact: true });
+}
+
+function confirmUnlockMealWithTrace(meal) {
+  const inp = document.getElementById('unlockReasonInput');
+  const reason = inp ? inp.value.trim() : '';
+  const mTxt = mealName(meal);
+  const prevTime = getConfirmTime(currentDate, meal) || '';
+  if (state.confirmations[currentDate]) delete state.confirmations[currentDate][meal];
+  addAuditLog(currentDate, meal, '解锁修改', `原确认时间 ${prevTime}`, reason);
+  saveDB();
+  closeModal();
+  renderEntry();
+  showToast(`已解锁${mTxt}（已记入追溯记录）`);
+}
+
+function openAuditLogModal(targetDate = null) {
+  const allLogs = Array.isArray(state.auditLogs) ? state.auditLogs : [];
+  const logs = (targetDate ? allLogs.filter(x => x.targetDate === targetDate) : allLogs).slice().reverse();
+  const title = targetDate ? `修改追溯记录 · ${padDotDate(targetDate)}` : '全部修改追溯记录';
+  const body = logs.length
+    ? `<div class="day-ov-sec">
+        ${logs.map(l => `
+          <div class="day-ov-row" style="align-items:flex-start; flex-direction:column; gap:3px;">
+            <div style="display:flex; width:100%; justify-content:space-between; align-items:center; gap:8px;">
+              <strong style="font-size:13px; color:var(--ink-1);">${esc(l.action)} · ${mealName(l.meal)}</strong>
+              <span class="num" style="font-size:11px; color:var(--ink-3);">${padDotDate(l.date)} ${l.time}</span>
+            </div>
+            <div style="font-size:12px; color:var(--ink-2);">
+              账单日 ${padDotDate(l.targetDate)}${l.detail ? ` · ${esc(l.detail)}` : ''}${l.reason ? ` · 备注：<strong>${esc(l.reason)}</strong>` : ''}
+            </div>
+          </div>
+        `).join('')}
+      </div>`
+    : `<div class="empty-tip" style="padding:24px 10px;">暂无解锁或修改追溯记录</div>`;
+
+  openModal(title, body, `<button type="button" class="btn btn-subtle btn-sm" onclick="closeModal()">关闭</button>`, { compact: true });
 }
 
 function requestConfirmMeal(meal) {
@@ -3395,6 +3444,7 @@ function requestConfirmMeal(meal) {
 function executeConfirmMeal(meal) {
   if (!state.confirmations[currentDate]) state.confirmations[currentDate] = {};
   state.confirmations[currentDate][meal] = nowTimeStr();
+  addAuditLog(currentDate, meal, '确认锁定', `${recs.length}人·${totalQty}份`);
   saveDB(); closeModal(); renderEntry();
   showToast(`✓ ${mealName(meal)}已确认上账并锁定`, () => openHandCopyModal(meal));
   const btn = document.querySelector('#toastHost .toast-undo');
@@ -3655,37 +3705,112 @@ function renderRightPanel() {
   const curRecs = dayRecs.filter(r => r.meal === selectedMeal);
   const curQty = curRecs.reduce((s, r) => s + r.qty, 0);
   const mTxt = mealName(selectedMeal);
-  document.getElementById('rightPanelTitle').innerHTML = `<span>${mTxt}名单</span><span class="panel-sub-count num">${curRecs.length}人·${curQty}份</span>`;
-  const mesBadge = document.getElementById('mesListBadge');
-  if (mesBadge) mesBadge.textContent = `${curRecs.length}人·${curQty}份`;
-
-  const listEl = document.getElementById('rightListMount');
-  if (!curRecs.length) {
-    listEl.innerHTML = `<div class="empty-tip">今日暂无${mTxt}记录<br>点击右侧人名即可记 1 份</div>`;
-  } else {
-    listEl.innerHTML = curRecs.map((r, idx) => {
-      const m = getMember(r.memberId) || { name: '已删成员', cardHeld: false };
-      const isMulti = r.qty >= 2;
-      const mealLabel = isMulti ? `${r.price}×${r.qty} ${mTxt}` : `${r.price} ${mTxt}`;
-      return `<div class="clean-row">
-        <div class="clean-row-left">
-          <span class="row-index num">${idx + 1}.</span>
-          <span class="row-name" title="${esc(m.name)}">${esc(m.name)}</span>
-          ${m.cardHeld ? `<span class="subtle-card-pill">有卡</span>` : ''}
-        </div>
-        <div style="display:flex; align-items:center; gap:3px; flex-shrink:0;">
-          <button type="button" class="ledger-meal-btn ${isMulti ? 'multi' : ''} num" onclick="openAdjustQtyModal('${r.id}')">${mealLabel}</button>
-          <button type="button" class="del-btn" onclick="delRec('${r.id}')">×</button>
-        </div>
-      </div>`;
-    }).join('');
-  }
-
-  const footEl = document.getElementById('rightFootMount');
   const confTime = getConfirmTime(currentDate, selectedMeal);
-  footEl.innerHTML = confTime
-    ? `<div class="confirmed-bar"><span class="num">✓ ${mTxt}已确认 (${confTime})</span><button type="button" class="unlock-btn" onclick="unlockMealConfirmation('${selectedMeal}')">解锁修改</button></div>`
-    : `<button type="button" class="btn btn-dark" style="width:100%;" onclick="requestConfirmMeal('${selectedMeal}')">✓ 确认${mTxt}已上账</button>`;
+  const mesBadge = document.getElementById('mesListBadge');
+  const listEl = document.getElementById('rightListMount');
+  const footEl = document.getElementById('rightFootMount');
+
+  if (confTime) {
+    // 当前餐次已确认锁定：左侧自动切换为「今日只读总览」（仅查看，不可变动）
+    const totalPeople = new Set(dayRecs.map(r => r.memberId)).size;
+    const totalQty = dayRecs.reduce((s, r) => s + r.qty, 0);
+    const paidCnt = dayRecs.filter(r => isRecordSettled(r)).length;
+    const unpaidCnt = dayRecs.length - paidCnt;
+    document.getElementById('rightPanelTitle').innerHTML = `<span>今日账单</span><span class="panel-sub-count num">只读 · ${totalPeople}人·${totalQty}份</span>`;
+    if (mesBadge) mesBadge.textContent = `${totalPeople}人·${totalQty}份`;
+
+    const voucherMap = new Map();
+    state.vouchers.forEach(v => { if (!v.revoked) voucherMap.set(v.id, v); });
+    const today = todayStr();
+    const fmtWhen = v => {
+      if (!v) return '';
+      return v.date === today ? (v.time || '') : `${padDotDate(v.date)} ${v.time || ''}`.trim();
+    };
+    const mealDefs = [
+      { code: 'bf', title: '早餐' },
+      { code: 'dbf', title: '堂食早餐' },
+      { code: 'ln', title: '午餐' },
+      { code: 'ddn', title: '堂食晚餐' }
+    ];
+
+    if (!dayRecs.length) {
+      listEl.innerHTML = `<div class="empty-tip">当日暂无任何订餐记录</div>`;
+    } else {
+      let roHtml = `<div style="display:flex; justify-content:space-between; align-items:center; padding:7px 12px; background:var(--bg-subtle); border-bottom:1px solid var(--border); font-size:11.5px; color:var(--ink-2);" class="num">
+        <span>已刷 <strong style="color:var(--green);">${paidCnt}</strong> 笔 · 未刷 <strong>${unpaidCnt}</strong> 笔</span>
+        <span style="color:var(--ink-3);">锁定只读</span>
+      </div>`;
+      mealDefs.forEach(md => {
+        const list = dayRecs.filter(r => r.meal === md.code);
+        if (!list.length) return;
+        const secQty = list.reduce((s, r) => s + r.qty, 0);
+        const secAmt = roundMoney(list.reduce((s, r) => s + recAmt(r), 0));
+        const isLocked = !!getConfirmTime(currentDate, md.code);
+        roHtml += `<div style="padding:6px 12px; background:#fafbfc; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; font-size:12px;" class="num">
+          <strong style="color:var(--ink-1);">${md.title}${isLocked ? ' <span style="color:var(--green); font-weight:700;">✓</span>' : ''}</strong>
+          <span style="color:var(--ink-3);">${list.length}人·${secQty}份 · ¥${secAmt}</span>
+        </div>`;
+        roHtml += list.map((r, idx) => {
+          const m = getMember(r.memberId) || { name: '未知', cardHeld: false };
+          let badge = '';
+          if (isRecordSettled(r)) {
+            const v = r.voucherId ? voucherMap.get(r.voucherId) : null;
+            const when = fmtWhen(v);
+            badge = m.cardHeld
+              ? `<span class="day-ov-badge paid-card">已刷卡${when ? ` ${when}` : ''}</span>`
+              : `<span class="day-ov-badge paid-linked">已刷${when ? ` ${when}` : ''}</span>`;
+          } else {
+            badge = m.cardHeld
+              ? `<span class="day-ov-badge pending-card">有卡待刷</span>`
+              : `<span class="day-ov-badge unpaid">未结</span>`;
+          }
+          return `<div class="clean-row" style="padding:7px 12px;">
+            <div class="clean-row-left">
+              <span class="row-index num">${idx + 1}.</span>
+              <span class="row-name" title="${esc(m.name)}">${esc(m.name)}</span>
+              ${r.qty > 1 ? `<span style="font-size:11px; color:var(--red); font-weight:700;">×${r.qty}</span>` : ''}
+              <span class="num" style="font-size:11.5px; color:var(--ink-3);">¥${recAmt(r)}</span>
+            </div>
+            ${badge}
+          </div>`;
+        }).join('');
+      });
+      listEl.innerHTML = roHtml;
+    }
+
+    const dayLogs = (Array.isArray(state.auditLogs) ? state.auditLogs : []).filter(x => x.targetDate === currentDate);
+    const traceBtn = dayLogs.length
+      ? `<button type="button" class="unlock-btn" style="margin-right:4px;" onclick="openAuditLogModal('${currentDate}')">追溯(${dayLogs.length})</button>`
+      : '';
+    footEl.innerHTML = `<div class="confirmed-bar"><span class="num">✓ ${mTxt}已锁 (${confTime})</span><div style="display:flex; align-items:center;">${traceBtn}<button type="button" class="unlock-btn" onclick="requestUnlockMealWithTrace('${selectedMeal}')">解锁修改</button></div></div>`;
+  } else {
+    // 当前餐次未锁定：正常展示可编辑的当餐登记名单
+    document.getElementById('rightPanelTitle').innerHTML = `<span>${mTxt}名单</span><span class="panel-sub-count num">${curRecs.length}人·${curQty}份</span>`;
+    if (mesBadge) mesBadge.textContent = `${curRecs.length}人·${curQty}份`;
+
+    if (!curRecs.length) {
+      listEl.innerHTML = `<div class="empty-tip">今日暂无${mTxt}记录<br>点击右侧人名即可记 1 份</div>`;
+    } else {
+      listEl.innerHTML = curRecs.map((r, idx) => {
+        const m = getMember(r.memberId) || { name: '已删成员', cardHeld: false };
+        const isMulti = r.qty >= 2;
+        const mealLabel = isMulti ? `${r.price}×${r.qty} ${mTxt}` : `${r.price} ${mTxt}`;
+        return `<div class="clean-row">
+          <div class="clean-row-left">
+            <span class="row-index num">${idx + 1}.</span>
+            <span class="row-name" title="${esc(m.name)}">${esc(m.name)}</span>
+            ${m.cardHeld ? `<span class="subtle-card-pill">有卡</span>` : ''}
+          </div>
+          <div style="display:flex; align-items:center; gap:3px; flex-shrink:0;">
+            <button type="button" class="ledger-meal-btn ${isMulti ? 'multi' : ''} num" onclick="openAdjustQtyModal('${r.id}')">${mealLabel}</button>
+            <button type="button" class="del-btn" onclick="delRec('${r.id}')">×</button>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    footEl.innerHTML = `<button type="button" class="btn btn-dark" style="width:100%;" onclick="requestConfirmMeal('${selectedMeal}')">✓ 确认${mTxt}已上账</button>`;
+  }
 }
 
 /* ==========================================================================
