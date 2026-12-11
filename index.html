@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="apple-touch-icon-precomposed" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=49" />
-  <title>职工订饭本 v54</title>
+  <title>职工订饭本 v55</title>
   <style>
     /* ==========================================================================
        1. 严格遵循 iPhone Duo (iOS PWA) 防下沉与视口适配规范
@@ -2404,7 +2404,7 @@
             <text x="32" y="43" text-anchor="middle" fill="#ffffff" font-size="32" font-weight="700" font-family="PingFang SC, Helvetica Neue, Microsoft YaHei, sans-serif">饭</text>
           </svg>
         </div>
-        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v54</button>
+        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v55</button>
       </div>
 
       <nav class="rail-nav">
@@ -2441,7 +2441,7 @@
   <header class="mobile-top-bar">
     <div style="display:flex; align-items:center; gap:8px;">
       <strong style="font-size:15px;">职工订饭本</strong>
-      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v54</button>
+      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v55</button>
     </div>
     <div style="display:flex; align-items:center; gap:6px;">
       <button type="button" class="rail-status-btn" style="padding:3px 8px;" id="mobBfBtn" onclick="jumpToMeal('bf')"><span class="status-dot"></span><span>早</span></button>
@@ -3489,10 +3489,12 @@ function requestConfirmMeal(meal) {
 }
 
 function executeConfirmMeal(meal) {
+  const recs = state.records.filter(r => r.date === currentDate && r.meal === meal);
+  const totalQty = recs.reduce((s, r) => s + r.qty, 0);
   if (!state.confirmations[currentDate]) state.confirmations[currentDate] = {};
   state.confirmations[currentDate][meal] = nowTimeStr();
   addAuditLog(currentDate, meal, '确认锁定', `${recs.length}人·${totalQty}份`);
-  saveDB(); closeModal(); renderEntry();
+  saveDB(); closeModal(); syncAllViews();
   showToast(`✓ ${mealName(meal)}已确认上账并锁定`, () => openHandCopyModal(meal));
   const btn = document.querySelector('#toastHost .toast-undo');
   if (btn) btn.textContent = '生成手抄图';
@@ -3828,9 +3830,9 @@ function renderRightPanel() {
 
     const dayLogs = (Array.isArray(state.auditLogs) ? state.auditLogs : []).filter(x => x.targetDate === currentDate);
     const traceBtn = dayLogs.length
-      ? `<button type="button" class="unlock-btn" style="margin-right:4px;" onclick="openAuditLogModal('${currentDate}')">追溯(${dayLogs.length})</button>`
+      ? `<button type="button" class="unlock-btn" style="white-space:nowrap; padding:4px 7px;" onclick="openAuditLogModal('${currentDate}')">追溯(${dayLogs.length})</button>`
       : '';
-    footEl.innerHTML = `<div class="confirmed-bar"><span class="num">✓ ${mTxt}已锁 (${confTime})</span><div style="display:flex; align-items:center;">${traceBtn}<button type="button" class="unlock-btn" onclick="requestUnlockMealWithTrace('${selectedMeal}')">解锁修改</button></div></div>`;
+    footEl.innerHTML = `<div class="confirmed-bar" style="gap:6px;"><span class="num" style="white-space:nowrap; font-size:12px;">✓ ${mTxt}已锁 ${confTime}</span><div style="display:flex; align-items:center; flex-shrink:0; gap:4px;">${traceBtn}<button type="button" class="unlock-btn" style="white-space:nowrap; padding:4px 8px;" onclick="requestUnlockMealWithTrace('${selectedMeal}')">解锁</button></div></div>`;
   } else {
     // 当前餐次未锁定：正常展示可编辑的当餐登记名单
     document.getElementById('rightPanelTitle').innerHTML = `<span>${mTxt}名单</span><span class="panel-sub-count num">${curRecs.length}人·${curQty}份</span>`;
@@ -5851,8 +5853,7 @@ function executeRevokeVoucher(voucherId) {
   if (!v || v.revoked) { closeModal(); return; }
   v.revoked = true;
   state.records.forEach(r => { if (r.voucherId === voucherId) { r.status = 'unpaid'; r.voucherId = null; } });
-  saveDB(); closeModal(); renderSettings();
-  if (activeTab === 'tally') renderTally();
+  saveDB(); closeModal(); syncAllViews();
   showToast(`已撤销凭条 ${v.voucherNo}，关联餐费已退回未结`);
 }
 
