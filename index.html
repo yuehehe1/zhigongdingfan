@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="apple-touch-icon-precomposed" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=49" />
-  <title>职工订饭本 v63</title>
+  <title>职工订饭本 v64</title>
   <style>
     /* ==========================================================================
        1. 严格遵循 iPhone Duo (iOS PWA) 防下沉与视口适配规范
@@ -2760,6 +2760,48 @@
       }
     }
 
+
+    /* v64 超市记账专属样式 */
+    .meal-more-btn.active-shop {
+      background: #ecfdf5;
+      border-color: #6ee7b7;
+      color: #047857;
+      font-weight: 700;
+    }
+    .member-card.logged-shop {
+      border-color: #6ee7b7;
+      background: #ecfdf5;
+    }
+    .member-qty-badge.shop {
+      color: #047857 !important;
+    }
+    .meal-tile-val.shop {
+      color: #047857;
+    }
+    .acct-cat-dot.dbf { background: #9d174d; }
+    .acct-cat-dot.ddn { background: #6b21a8; }
+    .acct-cat-dot.shop { background: #059669; }
+    .shop-note-tag {
+      display: inline-block;
+      font-size: 11px;
+      color: #047857;
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      border-radius: 99px;
+      padding: 0 6px;
+      line-height: 1.5;
+      max-width: 96px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .ledger-meal-btn.shop {
+      background: #ecfdf5;
+      border-color: #a7f3d0;
+      color: #047857;
+    }
+
   </style>
 </head>
 <body>
@@ -2774,7 +2816,7 @@
             <text x="32" y="43" text-anchor="middle" fill="#ffffff" font-size="32" font-weight="700" font-family="PingFang SC, Helvetica Neue, Microsoft YaHei, sans-serif">饭</text>
           </svg>
         </div>
-        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v63</button>
+        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v64</button>
       </div>
 
       <nav class="rail-nav">
@@ -2811,7 +2853,7 @@
   <header class="mobile-top-bar">
     <div style="display:flex; align-items:center; gap:8px;">
       <strong style="font-size:15px;">职工订饭本</strong>
-      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v63</button>
+      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v64</button>
     </div>
     <div style="display:flex; align-items:center; gap:6px;">
       <button type="button" class="rail-status-btn" style="padding:3px 8px;" id="mobBfBtn" onclick="jumpToMeal('bf')"><span class="status-dot"></span><span>早</span></button>
@@ -2854,7 +2896,6 @@
             <strong style="font-size:14px; white-space:nowrap;" id="rightPanelTitle" class="num">午餐名单 (0人·0份)</strong>
             <div style="display:flex; gap:5px; align-items:center; flex-wrap:nowrap;">
               <button type="button" class="btn btn-outline btn-xs" id="btnEntryCardSwipe" onclick="openCardSwipeConfirmModal('day')" style="display:none;">有卡待刷</button>
-              <button type="button" class="btn btn-outline btn-xs" onclick="openHandCopyModal()">手抄账本图</button>
             </div>
           </div>
           <div class="scroll-y" id="rightListMount"></div>
@@ -3281,6 +3322,16 @@ function nowTimeStr() {
   const d = new Date();
   return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
 }
+function nowDateTimeStr() {
+  return `${todayStr()} ${nowTimeStr()}`;
+}
+function formatCountSummary(recs) {
+  const mealQty = recs.filter(r => r.meal !== 'shop').reduce((s, r) => s + (Number(r.qty) || 1), 0);
+  const shopCnt = recs.filter(r => r.meal === 'shop').length;
+  if (mealQty > 0 && shopCnt > 0) return `${mealQty}份+${shopCnt}笔`;
+  if (shopCnt > 0) return `${shopCnt}笔`;
+  return `${mealQty}份`;
+}
 function shiftDateStr(dateStr, delta) {
   const [y, m, d] = dateStr.split('-').map(Number);
   const dt = new Date(y, m - 1, d + delta);
@@ -3302,6 +3353,7 @@ function mealName(m) {
   if (m === 'ln') return '午餐';
   if (m === 'dbf') return '堂食早餐';
   if (m === 'ddn') return '堂食晚餐';
+  if (m === 'shop') return '超市';
   return '午餐';
 }
 function mealShort(m) {
@@ -3309,6 +3361,7 @@ function mealShort(m) {
   if (m === 'ln') return '午';
   if (m === 'dbf') return '堂早';
   if (m === 'ddn') return '堂晚';
+  if (m === 'shop') return '超市';
   return '午';
 }
 function mealPrice(m) {
@@ -3316,12 +3369,14 @@ function mealPrice(m) {
   if (m === 'ln') return Number(state.settings.lunchPrice ?? 15);
   if (m === 'dbf') return Number(state.settings.dineBreakfastPrice ?? 10);
   if (m === 'ddn') return Number(state.settings.dineDinnerPrice ?? 6);
+  if (m === 'shop') return 0;
   return Number(state.settings.lunchPrice ?? 15);
 }
 function normalizeMeal(m) {
   if (m === 'bf' || m === 'breakfast') return 'bf';
   if (m === 'dbf') return 'dbf';
   if (m === 'ddn') return 'ddn';
+  if (m === 'shop') return 'shop';
   return 'ln';
 }
 
@@ -3884,9 +3939,7 @@ function executeConfirmMeal(meal) {
   state.confirmations[currentDate][meal] = nowTimeStr();
   addAuditLog(currentDate, meal, '确认锁定', `${recs.length}人·${totalQty}份`);
   saveDB(); closeModal(); syncAllViews();
-  showToast(`✓ ${mealName(meal)}已确认上账并锁定`, () => openHandCopyModal(meal));
-  const btn = document.querySelector('#toastHost .toast-undo');
-  if (btn) btn.textContent = '生成手抄图';
+  showToast(`✓ ${mealName(meal)}已确认上账并锁定`);
 }
 
 function unlockMealConfirmation(meal) {
@@ -3914,9 +3967,10 @@ function renderEntry() {
   const moreBtn = document.getElementById('mealMoreBtn');
   const morePop = document.getElementById('mealMorePop');
   if (moreBtn && morePop) {
-    moreBtn.className = 'meal-more-btn' + (selectedMeal === 'dbf' ? ' active-dbf' : (selectedMeal === 'ddn' ? ' active-ddn' : ''));
+    moreBtn.className = 'meal-more-btn' + (selectedMeal === 'dbf' ? ' active-dbf' : (selectedMeal === 'ddn' ? ' active-ddn' : (selectedMeal === 'shop' ? ' active-shop' : '')));
     if (selectedMeal === 'dbf') moreBtn.textContent = `堂早 ¥${mealPrice('dbf')} ▾`;
     else if (selectedMeal === 'ddn') moreBtn.textContent = `堂晚 ¥${mealPrice('ddn')} ▾`;
+    else if (selectedMeal === 'shop') moreBtn.textContent = '超市 ▾';
     else moreBtn.textContent = '更多 ▾';
 
     morePop.innerHTML = `
@@ -3925,6 +3979,9 @@ function renderEntry() {
       </button>
       <button type="button" class="meal-pop-item ${selectedMeal === 'ddn' ? 'active' : ''}" onclick="selectExtraMeal('ddn')">
         <span>堂食晚餐</span><span class="num">¥${mealPrice('ddn')}</span>
+      </button>
+      <button type="button" class="meal-pop-item ${selectedMeal === 'shop' ? 'active' : ''}" onclick="selectExtraMeal('shop')">
+        <span>超市记账</span><span style="font-size:11px; color:#047857;">填金额</span>
       </button>
     `;
   }
@@ -4046,7 +4103,7 @@ function renderWall() {
 }
 
 function quickAddAndLog() {
-  if (getConfirmTime(currentDate, selectedMeal)) { promptUnlockMealFirst(selectedMeal); return; }
+  if (selectedMeal !== 'shop' && getConfirmTime(currentDate, selectedMeal)) { promptUnlockMealFirst(selectedMeal); return; }
   const name = document.getElementById('wallSearch').value.trim();
   if (!name) return;
   const meta = buildMeta(name);
@@ -4056,7 +4113,82 @@ function quickAddAndLog() {
   tapMember(m.id);
 }
 
+function openShopEntryModal(memberId, editRecId = null) {
+  const m = getMember(memberId);
+  if (!m) return;
+  const editRec = editRecId ? state.records.find(r => r.id === editRecId) : null;
+  if (editRec && editRec.voucherId) { showToast('该笔已在总账核销，如需处理请至设置撤销'); return; }
+  const initAmt = editRec ? String(editRec.price) : '';
+  const initNote = editRec ? (editRec.note || '') : '';
+  const body = `
+    <div style="font-size:12.5px; color:var(--ink-2); margin-bottom:12px;" class="num">
+      日期：<strong>${currentDate}</strong> · 记入「<strong>${esc(m.name)}</strong>」账下${m.cardHeld ? ' <span class="subtle-card-pill">有卡</span>' : ''}
+    </div>
+    <div style="margin-bottom:10px;">
+      <div style="font-size:12.5px; font-weight:600; color:var(--ink-1); margin-bottom:5px;">消费金额（元）<span style="color:var(--red);">*</span></div>
+      <input type="number" id="inShopAmt" class="input num" inputmode="decimal" min="0.1" step="0.1" value="${esc(initAmt)}" placeholder="请输入金额，如 5 或 12.5" onkeydown="if(event.key==='Enter'){event.preventDefault();submitShopEntry('${m.id}','${editRec ? editRec.id : ''}');}" />
+    </div>
+    <div>
+      <div style="font-size:12.5px; font-weight:600; color:var(--ink-1); margin-bottom:5px;">物品备注（选填）</div>
+      <input type="text" id="inShopNote" class="input" maxlength="24" value="${esc(initNote)}" placeholder="如：矿泉水、酸奶、纸巾（可不填）" onkeydown="if(event.key==='Enter'){event.preventDefault();submitShopEntry('${m.id}','${editRec ? editRec.id : ''}');}" />
+    </div>
+  `;
+  openModal(editRec ? `修改超市记账 · ${m.name}` : `超市记账 · ${m.name}`, body,
+    `<button type="button" class="btn btn-subtle btn-sm" onclick="closeModal()">取消</button>
+     <button type="button" class="btn btn-dark btn-sm" onclick="submitShopEntry('${m.id}', '${editRec ? editRec.id : ''}')">✓ ${editRec ? '保存修改' : '确认记账'}</button>`,
+    { compact: true });
+  setTimeout(() => {
+    const inp = document.getElementById('inShopAmt');
+    if (inp) { inp.focus(); inp.select(); }
+  }, 60);
+}
+
+function submitShopEntry(memberId, editRecId = '') {
+  const m = getMember(memberId);
+  if (!m) return;
+  const amtRaw = (document.getElementById('inShopAmt')?.value || '').trim();
+  const amt = roundMoney(parseFloat(amtRaw));
+  if (!amt || amt <= 0) {
+    showToast('请输入正确的金额');
+    document.getElementById('inShopAmt')?.focus();
+    return;
+  }
+  const note = (document.getElementById('inShopNote')?.value || '').trim();
+
+  if (editRecId) {
+    const rec = state.records.find(r => r.id === editRecId);
+    if (!rec) { closeModal(); return; }
+    rec.price = amt;
+    rec.qty = 1;
+    rec.note = note;
+    saveDB(); closeModal(); syncAllViews();
+    showToast(`已修改超市记账：${m.name} ¥${amt}${note ? `（${note}）` : ''}`);
+    return;
+  }
+
+  const rec = {
+    id: uid('r'),
+    date: currentDate,
+    memberId: m.id,
+    meal: 'shop',
+    qty: 1,
+    price: amt,
+    note,
+    status: 'unpaid',
+    voucherId: null,
+    createdAt: Date.now()
+  };
+  state.records.push(rec);
+  resetSearchAndAlphaToAll();
+  saveDB(); closeModal(); syncAllViews();
+  showToast(`已记超市：${m.name} ¥${amt}${note ? `（${note}）` : ''}`, () => {
+    state.records = state.records.filter(x => x.id !== rec.id);
+    saveDB(); syncAllViews();
+  });
+}
+
 function tapMember(memberId) {
+  if (selectedMeal === 'shop') { openShopEntryModal(memberId); return; }
   if (getConfirmTime(currentDate, selectedMeal)) { promptUnlockMealFirst(selectedMeal); return; }
   const m = getMember(memberId);
   if (!m) return;
@@ -4133,8 +4265,11 @@ function renderRightPanel() {
 
   const dbfQty = dayRecs.filter(r => r.meal === 'dbf').reduce((s, r) => s + r.qty, 0);
   const ddnQty = dayRecs.filter(r => r.meal === 'ddn').reduce((s, r) => s + r.qty, 0);
+  const shopDayRecs = dayRecs.filter(r => r.meal === 'shop');
+  const shopDayAmt = roundMoney(shopDayRecs.reduce((s, r) => s + recAmt(r), 0));
   const extraStats = (dbfQty > 0 ? `<button type="button" class="date-stat-pill" onclick="openDayOverviewModal('dbf')">堂早 <strong>${dbfQty}</strong></button>` : '')
-    + (ddnQty > 0 ? `<button type="button" class="date-stat-pill" onclick="openDayOverviewModal('ddn')">堂晚 <strong>${ddnQty}</strong></button>` : '');
+    + (ddnQty > 0 ? `<button type="button" class="date-stat-pill" onclick="openDayOverviewModal('ddn')">堂晚 <strong>${ddnQty}</strong></button>` : '')
+    + (shopDayRecs.length > 0 ? `<button type="button" class="date-stat-pill" onclick="openDayOverviewModal('shop')">超市 <strong style="color:#047857;">¥${shopDayAmt}</strong></button>` : '');
   document.getElementById('dateStatsBar').innerHTML = `
     <button type="button" class="date-stat-pill" onclick="openDayOverviewModal('bf')">早 <strong>${bfQty}</strong> 份${bfConf ? `<span style="color:var(--green); font-weight:700;">✓</span>` : ''}</button>
     <button type="button" class="date-stat-pill" onclick="openDayOverviewModal('ln')">午 <strong>${lnQty}</strong> 份${lnConf ? `<span style="color:var(--green); font-weight:700;">✓</span>` : ''}</button>
@@ -4144,7 +4279,7 @@ function renderRightPanel() {
   const curRecs = dayRecs.filter(r => r.meal === selectedMeal);
   const curQty = curRecs.reduce((s, r) => s + r.qty, 0);
   const mTxt = mealName(selectedMeal);
-  const confTime = getConfirmTime(currentDate, selectedMeal);
+  const confTime = selectedMeal === 'shop' ? null : getConfirmTime(currentDate, selectedMeal);
   const mesBadge = document.getElementById('mesListBadge');
   const listEl = document.getElementById('rightListMount');
   const footEl = document.getElementById('rightFootMount');
@@ -4152,11 +4287,13 @@ function renderRightPanel() {
   if (confTime) {
     // 当前餐次已确认锁定：左侧自动切换为「今日只读总览」（仅查看，不可变动）
     const totalPeople = new Set(dayRecs.map(r => r.memberId)).size;
-    const totalQty = dayRecs.reduce((s, r) => s + r.qty, 0);
+    const mealOnlyQty = dayRecs.filter(r => r.meal !== 'shop').reduce((s, r) => s + r.qty, 0);
+    const shopCnt = shopDayRecs.length;
+    const subCntTxt = shopCnt > 0 ? `${totalPeople}人·${mealOnlyQty}份·超市${shopCnt}笔` : `${totalPeople}人·${mealOnlyQty}份`;
     const paidCnt = dayRecs.filter(r => isRecordSettled(r)).length;
     const unpaidCnt = dayRecs.length - paidCnt;
-    document.getElementById('rightPanelTitle').innerHTML = `<span>今日账单</span><span class="panel-sub-count num">只读 · ${totalPeople}人·${totalQty}份</span>`;
-    if (mesBadge) mesBadge.textContent = `${totalPeople}人·${totalQty}份`;
+    document.getElementById('rightPanelTitle').innerHTML = `<span>今日账单</span><span class="panel-sub-count num">只读 · ${subCntTxt}</span>`;
+    if (mesBadge) mesBadge.textContent = subCntTxt;
 
     const voucherMap = new Map();
     state.vouchers.forEach(v => { if (!v.revoked) voucherMap.set(v.id, v); });
@@ -4169,11 +4306,12 @@ function renderRightPanel() {
       { code: 'bf', title: '早餐' },
       { code: 'dbf', title: '堂食早餐' },
       { code: 'ln', title: '午餐' },
-      { code: 'ddn', title: '堂食晚餐' }
+      { code: 'ddn', title: '堂食晚餐' },
+      { code: 'shop', title: '超市' }
     ];
 
     if (!dayRecs.length) {
-      listEl.innerHTML = `<div class="empty-tip">当日暂无任何订餐记录</div>`;
+      listEl.innerHTML = `<div class="empty-tip">当日暂无任何记账记录</div>`;
     } else {
       let roHtml = `<div style="display:flex; justify-content:space-between; align-items:center; padding:7px 12px; background:var(--bg-subtle); border-bottom:1px solid var(--border); font-size:11.5px; color:var(--ink-2);" class="num">
         <span>已刷 <strong style="color:var(--green);">${paidCnt}</strong> 笔 · 未刷 <strong>${unpaidCnt}</strong> 笔</span>
@@ -4184,10 +4322,11 @@ function renderRightPanel() {
         if (!list.length) return;
         const secQty = list.reduce((s, r) => s + r.qty, 0);
         const secAmt = roundMoney(list.reduce((s, r) => s + recAmt(r), 0));
-        const isLocked = !!getConfirmTime(currentDate, md.code);
+        const isLocked = md.code !== 'shop' && !!getConfirmTime(currentDate, md.code);
+        const secCountTxt = md.code === 'shop' ? `${list.length}笔 · ¥${secAmt}` : `${list.length}人·${secQty}份 · ¥${secAmt}`;
         roHtml += `<div style="padding:6px 12px; background:#fafbfc; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; font-size:12px;" class="num">
-          <strong style="color:var(--ink-1);">${md.title}${isLocked ? ' <span style="color:var(--green); font-weight:700;">✓</span>' : ''}</strong>
-          <span style="color:var(--ink-3);">${list.length}人·${secQty}份 · ¥${secAmt}</span>
+          <strong style="color:${md.code === 'shop' ? '#047857' : 'var(--ink-1)'};">${md.title}${isLocked ? ' <span style="color:var(--green); font-weight:700;">✓</span>' : ''}</strong>
+          <span style="color:var(--ink-3);">${secCountTxt}</span>
         </div>`;
         roHtml += list.map((r, idx) => {
           const m = getMember(r.memberId) || { name: '未知', cardHeld: false };
@@ -4207,6 +4346,7 @@ function renderRightPanel() {
             <div class="clean-row-left">
               <span class="row-index num">${idx + 1}.</span>
               <span class="row-name" title="${esc(m.name)}">${esc(m.name)}</span>
+              ${r.meal === 'shop' && r.note ? `<span class="shop-note-tag" title="${esc(r.note)}">${esc(r.note)}</span>` : ''}
               ${r.qty > 1 ? `<span style="font-size:11px; color:var(--red); font-weight:700;">×${r.qty}</span>` : ''}
               <span class="num" style="font-size:11.5px; color:var(--ink-3);">¥${recAmt(r)}</span>
             </div>
@@ -4222,6 +4362,36 @@ function renderRightPanel() {
       ? `<button type="button" class="unlock-btn" style="white-space:nowrap; padding:4px 7px;" onclick="openAuditLogModal('${currentDate}')">追溯(${dayLogs.length})</button>`
       : '';
     footEl.innerHTML = `<div class="confirmed-bar" style="gap:6px;"><span class="num" style="white-space:nowrap; font-size:12px;">✓ ${mTxt}已锁 ${confTime}</span><div style="display:flex; align-items:center; flex-shrink:0; gap:4px;">${traceBtn}<button type="button" class="unlock-btn" style="white-space:nowrap; padding:4px 8px;" onclick="requestUnlockMealWithTrace('${selectedMeal}')">解锁</button></div></div>`;
+  } else if (selectedMeal === 'shop') {
+    // 超市记账独立视图：随记随入账，不混算早午份数
+    const curAmt = roundMoney(curRecs.reduce((s, r) => s + recAmt(r), 0));
+    document.getElementById('rightPanelTitle').innerHTML = `<span style="color:#047857;">超市记账</span><span class="panel-sub-count num">${curRecs.length}笔·¥${curAmt}</span>`;
+    if (mesBadge) mesBadge.textContent = `${curRecs.length}笔·¥${curAmt}`;
+
+    if (!curRecs.length) {
+      listEl.innerHTML = `<div class="empty-tip">今日暂无超市记账<br>点击右侧人名即可输入金额</div>`;
+    } else {
+      listEl.innerHTML = curRecs.map((r, idx) => {
+        const m = getMember(r.memberId) || { name: '已删成员', cardHeld: false };
+        const settled = isRecordSettled(r);
+        return `<div class="clean-row">
+          <div class="clean-row-left">
+            <span class="row-index num">${idx + 1}.</span>
+            <span class="row-name" title="${esc(m.name)}">${esc(m.name)}</span>
+            ${r.note ? `<span class="shop-note-tag" title="${esc(r.note)}">${esc(r.note)}</span>` : ''}
+            ${m.cardHeld ? `<span class="subtle-card-pill">有卡</span>` : ''}
+          </div>
+          <div style="display:flex; align-items:center; gap:3px; flex-shrink:0;">
+            ${settled
+              ? `<span class="day-ov-badge paid-linked">已刷 ¥${recAmt(r)}</span>`
+              : `<button type="button" class="ledger-meal-btn shop num" onclick="openShopEntryModal('${r.memberId}','${r.id}')">¥${recAmt(r)}</button>
+                 <button type="button" class="del-btn" onclick="delRec('${r.id}')">×</button>`}
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    footEl.innerHTML = `<div style="text-align:center; font-size:12px; color:#047857; background:#ecfdf5; border:1px solid #a7f3d0; border-radius:10px; padding:7px 10px;">超市记账随记随生效 · 自动计入个人总账与刷卡</div>`;
   } else {
     // 当前餐次未锁定：正常展示可编辑的当餐登记名单
     document.getElementById('rightPanelTitle').innerHTML = `<span>${mTxt}名单</span><span class="panel-sub-count num">${curRecs.length}人·${curQty}份</span>`;
@@ -4543,7 +4713,8 @@ function renderCompactMealsHTML(recs) {
     ${recs.map(r => {
       const amtLabel = r.qty > 1 ? `${r.price}×${r.qty}` : `${r.price}`;
       const cls = r.qty > 1 ? 'multi' : r.meal;
-      return `<span class="meal-tile ${r.qty > 1 ? 'multi' : ''} num">
+      const tip = r.meal === 'shop' && r.note ? ` title="超市：${esc(r.note)}"` : '';
+      return `<span class="meal-tile ${r.qty > 1 ? 'multi' : ''} num"${tip}>
         <span class="meal-tile-date">${padDotDate(r.date)}</span>
         <span class="meal-tile-val ${cls}">${mealShort(r.meal)}${amtLabel}</span>
       </span>`;
@@ -4609,7 +4780,8 @@ function openDayOverviewModal(filterMeal = 'all') {
     { code: 'bf', title: '早餐' },
     { code: 'dbf', title: '堂食早餐' },
     { code: 'ln', title: '午餐' },
-    { code: 'ddn', title: '堂食晚餐' }
+    { code: 'ddn', title: '堂食晚餐' },
+    { code: 'shop', title: '超市' }
   ];
   const mealDefs = filterMeal === 'all' ? allMealDefs : allMealDefs.filter(x => x.code === filterMeal);
 
@@ -4651,8 +4823,8 @@ function openDayOverviewModal(filterMeal = 'all') {
       bodyHtml += `
         <div class="day-ov-sec">
           <div class="day-ov-sec-head num">
-            <span>${md.title}</span>
-            <span style="font-weight:600; color:var(--ink-2);">${list.length}人 · ${secQty}份 · ¥${secAmt}</span>
+            <span style="${md.code === 'shop' ? 'color:#047857;' : ''}">${md.title}</span>
+            <span style="font-weight:600; color:var(--ink-2);">${md.code === 'shop' ? `${list.length}笔 · ¥${secAmt}` : `${list.length}人 · ${secQty}份 · ¥${secAmt}`}</span>
           </div>
           ${list.map((r, idx) => {
             const m = getMember(r.memberId);
@@ -4679,6 +4851,7 @@ function openDayOverviewModal(filterMeal = 'all') {
                 <div style="display:flex; align-items:center; gap:7px; min-width:0;">
                   <span style="font-size:11.5px; color:var(--ink-3); min-width:18px;">${idx + 1}.</span>
                   <strong style="font-size:13.5px; color:var(--ink-1);">${esc(name)}</strong>
+                  ${r.meal === 'shop' && r.note ? `<span class="shop-note-tag">${esc(r.note)}</span>` : ''}
                   ${r.qty > 1 ? `<span style="font-size:11px; color:var(--red); font-weight:700;">×${r.qty}</span>` : ''}
                   <span style="font-size:12px; color:var(--ink-3);">¥${recAmt(r)}</span>
                 </div>
@@ -4723,7 +4896,7 @@ function openCardSwipeConfirmModal(scope) {
     const sorted = list.slice().sort((a, b) => a.date.localeCompare(b.date));
     const amt = roundMoney(sorted.reduce((s, r) => s + recAmt(r), 0));
     const qty = sorted.reduce((s, r) => s + r.qty, 0);
-    const desc = sorted.map(r => `${padDotDate(r.date)}${mealShort(r.meal)}${r.qty > 1 ? `×${r.qty}` : ''}(¥${recAmt(r)})`).join(' · ');
+    const desc = sorted.map(r => `${padDotDate(r.date)}${mealShort(r.meal)}${r.meal === 'shop' && r.note ? `·${r.note}` : ''}${r.qty > 1 ? `×${r.qty}` : ''}(¥${recAmt(r)})`).join(' · ');
     return { mid, name: m ? m.name : '未知', amt, qty, desc, recIds: sorted.map(r => r.id) };
   }).sort((a, b) => a.name.localeCompare(b.name, 'zh-CN'));
 
@@ -4779,7 +4952,7 @@ function executeCardSwipeConfirm() {
     const amt = roundMoney(targetRecs.reduce((s, r) => s + recAmt(r), 0));
     const vid = uid('v');
     const vNo = `C${dStr.replace(/-/g, '').slice(2)}${String(state.vouchers.length + 1).padStart(3, '0')}`;
-    const snap = targetRecs.map(r => ({ date: r.date, meal: r.meal, qty: r.qty, amt: recAmt(r) }));
+    const snap = targetRecs.map(r => ({ date: r.date, meal: r.meal, qty: r.qty, amt: recAmt(r), note: r.note || '' }));
 
     targetRecs.forEach(r => { r.status = 'settled'; r.voucherId = vid; });
     state.vouchers.push({
@@ -4866,7 +5039,7 @@ function renderTallyPeople() {
           </div>
           <div class="tlr-right num">
             ${x.uAmt > 0 ? `<span class="tlr-amt">¥${x.uAmt}</span>` : `<span style="font-size:13px; color:var(--green); font-weight:700;">已清</span>`}
-            <span class="tlr-qty">${x.uQty > 0 ? `${x.uQty}份` : ''} ›</span>
+            <span class="tlr-qty">${x.uRecs.length ? formatCountSummary(x.uRecs) : ''} ›</span>
           </div>
         </div>
       `).join('')}
@@ -4878,10 +5051,18 @@ function renderCollapsibleVoucherItemHTML(v, showName = false, isOpen = false) {
   const items = v.itemsSnapshot || [];
   const bfItems = items.filter(it => normalizeMeal(it.meal) === 'bf');
   const lnItems = items.filter(it => normalizeMeal(it.meal) === 'ln');
+  const dbfItems = items.filter(it => normalizeMeal(it.meal) === 'dbf');
+  const ddnItems = items.filter(it => normalizeMeal(it.meal) === 'ddn');
+  const shopItems = items.filter(it => normalizeMeal(it.meal) === 'shop');
   const bfQty = bfItems.reduce((s, it) => s + (Number(it.qty) || 1), 0);
   const bfAmt = roundMoney(bfItems.reduce((s, it) => s + Number(it.amt || 0), 0));
   const lnQty = lnItems.reduce((s, it) => s + (Number(it.qty) || 1), 0);
   const lnAmt = roundMoney(lnItems.reduce((s, it) => s + Number(it.amt || 0), 0));
+  const dbfQty = dbfItems.reduce((s, it) => s + (Number(it.qty) || 1), 0);
+  const dbfAmt = roundMoney(dbfItems.reduce((s, it) => s + Number(it.amt || 0), 0));
+  const ddnQty = ddnItems.reduce((s, it) => s + (Number(it.qty) || 1), 0);
+  const ddnAmt = roundMoney(ddnItems.reduce((s, it) => s + Number(it.amt || 0), 0));
+  const shopAmt = roundMoney(shopItems.reduce((s, it) => s + Number(it.amt || 0), 0));
   const totalQty = items.reduce((s, it) => s + (Number(it.qty) || 1), 0);
 
   const dates = items.map(it => it.date).filter(Boolean).sort();
@@ -4890,14 +5071,17 @@ function renderCollapsibleVoucherItemHTML(v, showName = false, isOpen = false) {
     : '';
 
   const mObj = getMember(v.memberId);
-  const rows = items.map(it => `
+  const rows = items.map(it => {
+    const mc = normalizeMeal(it.meal);
+    return `
     <tr>
       <td class="num">${esc(it.date)}</td>
-      <td>${mealName(normalizeMeal(it.meal))}</td>
-      <td class="num">${it.qty}份</td>
+      <td>${mealName(mc)}${mc === 'shop' && it.note ? `（${esc(it.note)}）` : ''}</td>
+      <td class="num">${mc === 'shop' ? '1笔' : `${it.qty}份`}</td>
       <td class="num" style="font-weight:700;">¥${it.amt}</td>
     </tr>
-  `).join('');
+  `;
+  }).join('');
 
   const leftContent = showName
     ? `${mObj ? renderAvatarHTML(mObj) : ''}
@@ -4929,6 +5113,9 @@ function renderCollapsibleVoucherItemHTML(v, showName = false, isOpen = false) {
         <div class="voucher-breakdown num">
           ${bfQty > 0 ? `<span>早 <strong>${bfQty}</strong>份 ¥${bfAmt}</span>` : ''}
           ${lnQty > 0 ? `<span>午 <strong>${lnQty}</strong>份 ¥${lnAmt}</span>` : ''}
+          ${dbfQty > 0 ? `<span>堂早 <strong>${dbfQty}</strong>份 ¥${dbfAmt}</span>` : ''}
+          ${ddnQty > 0 ? `<span>堂晚 <strong>${ddnQty}</strong>份 ¥${ddnAmt}</span>` : ''}
+          ${shopItems.length > 0 ? `<span style="color:#047857;">超市 <strong>${shopItems.length}</strong>笔 ¥${shopAmt}</span>` : ''}
           <span>单号：${esc(v.voucherNo)}</span>
         </div>
         <table class="receipt-table">
@@ -5075,9 +5262,11 @@ function openSingleVoucherImageModal(voucherId) {
     const midY = y + 20;
     ctx.fillStyle = '#1e293b'; ctx.font = `500 12.5px ${fontSans}`;
     ctx.fillText(String(it.date), pad + 10, midY);
-    ctx.fillText(mealName(normalizeMeal(it.meal)), pad + 146, midY);
+    const mc = normalizeMeal(it.meal);
+    const mLabel = mc === 'shop' && it.note ? `超市(${it.note.slice(0, 6)})` : mealName(mc);
+    ctx.fillText(mLabel, pad + 146, midY);
     ctx.fillStyle = '#526075';
-    ctx.fillText(`${it.qty} 份`, pad + 248, midY);
+    ctx.fillText(mc === 'shop' ? '1 笔' : `${it.qty} 份`, pad + 248, midY);
     ctx.textAlign = 'right'; ctx.fillStyle = '#1e293b'; ctx.font = `600 12.5px ${fontSans}`;
     ctx.fillText(`¥${Number(it.amt || 0).toFixed(2)}`, W - pad - 10, midY); ctx.textAlign = 'left';
     y += rowH;
@@ -5124,7 +5313,7 @@ function renderMemberAccountModal() {
   const m = getMember(detailMemberId);
   if (!m) { closeModal(); return; }
 
-  const mealOrder = { bf: 1, dbf: 2, ln: 3, ddn: 4 };
+  const mealOrder = { bf: 1, dbf: 2, ln: 3, ddn: 4, shop: 5 };
   const unpaid = state.records
     .filter(r => r.memberId === m.id && r.status === 'unpaid')
     .sort((a, b) => a.date.localeCompare(b.date) || (mealOrder[a.meal] || 9) - (mealOrder[b.meal] || 9));
@@ -5142,14 +5331,13 @@ function renderMemberAccountModal() {
     if (!unpaid.length) {
       listHtml = `<div class="empty-tip" style="padding:24px 10px;">当前没有未结餐费</div>`;
     } else if (detailGroupMode === 'date') {
-      const shortMeal = mCode => mCode === 'dbf' ? '堂早' : (mCode === 'ddn' ? '堂晚' : (mCode === 'bf' ? '早' : '午'));
       listHtml = `
         <div class="acct-date-grid num">
           ${unpaid.map(r => `
             <div class="acct-grid-cell ${r.qty > 1 ? 'multi' : ''}">
               <div class="acct-gc-left">
                 <span class="acct-gc-date">${padDotDate(r.date)}</span>
-                <span class="acct-gc-meal">${shortMeal(r.meal)}${r.qty > 1 ? `<span class="acct-gc-x">×${r.qty}</span>` : ''}</span>
+                <span class="acct-gc-meal" style="${r.meal === 'shop' ? 'color:#047857;' : ''}">${mealShort(r.meal)}${r.meal === 'shop' && r.note ? `·${esc(r.note)}` : ''}${r.qty > 1 ? `<span class="acct-gc-x">×${r.qty}</span>` : ''}</span>
               </div>
               <span class="acct-gc-amt">¥${recAmt(r)}</span>
             </div>
@@ -5162,6 +5350,7 @@ function renderMemberAccountModal() {
       const dbfRecs = unpaid.filter(r => r.meal === 'dbf');
       const lnRecs = unpaid.filter(r => r.meal === 'ln');
       const ddnRecs = unpaid.filter(r => r.meal === 'ddn');
+      const shopRecs = unpaid.filter(r => r.meal === 'shop');
       const renderSec = (title, type, recs) => {
         if (!recs.length) return '';
         const qty = recs.reduce((s, r) => s + r.qty, 0);
@@ -5170,12 +5359,12 @@ function renderMemberAccountModal() {
           <div class="acct-compact-sec">
             <div class="acct-compact-sec-head">
               <span class="acct-cat-tag"><span class="acct-cat-dot ${type}"></span><span>${title}</span></span>
-              <span class="num">${qty}份 · <strong style="color:var(--ink-1);">¥${amt}</strong></span>
+              <span class="num">${type === 'shop' ? `${recs.length}笔` : `${qty}份`} · <strong style="color:var(--ink-1);">¥${amt}</strong></span>
             </div>
             <div class="acct-chip-flow">
               ${recs.map(r => `
                 <span class="acct-mini-chip num">
-                  <span style="color:var(--ink-2);">${padDotDate(r.date)}${r.qty > 1 ? `<strong style="color:var(--red);margin-left:2px;">×${r.qty}</strong>` : ''}</span>
+                  <span style="color:var(--ink-2);">${padDotDate(r.date)}${type === 'shop' && r.note ? ` ${esc(r.note)}` : ''}${r.qty > 1 ? `<strong style="color:var(--red);margin-left:2px;">×${r.qty}</strong>` : ''}</span>
                   <strong style="color:var(--ink-1);">¥${recAmt(r)}</strong>
                 </span>
               `).join('')}
@@ -5183,7 +5372,7 @@ function renderMemberAccountModal() {
           </div>
         `;
       };
-      listHtml = `<div class="acct-compact-card">${renderSec('早餐', 'bf', bfRecs)}${renderSec('堂食早餐', 'dbf', dbfRecs)}${renderSec('午餐', 'ln', lnRecs)}${renderSec('堂食晚餐', 'ddn', ddnRecs)}</div>`;
+      listHtml = `<div class="acct-compact-card">${renderSec('早餐', 'bf', bfRecs)}${renderSec('堂食早餐', 'dbf', dbfRecs)}${renderSec('午餐', 'ln', lnRecs)}${renderSec('堂食晚餐', 'ddn', ddnRecs)}${renderSec('超市', 'shop', shopRecs)}</div>`;
     }
 
     contentHtml = `
@@ -5191,7 +5380,7 @@ function renderMemberAccountModal() {
         <div>
           <div class="acct-hero-label">
             <span>应刷金额</span>
-            <span class="acct-qty-pill">${totalQty} 份</span>
+            <span class="acct-qty-pill">${formatCountSummary(unpaid)}</span>
           </div>
           <div class="acct-hero-amt"><span class="yen">¥</span>${mealTotal}</div>
         </div>
@@ -5277,7 +5466,7 @@ function submitFullSettlement(memberId) {
     id: voucherId, voucherNo, date: dStr, time: nowTimeStr(),
     memberId: m.id, memberName: m.name, actualPaid: mealTotal, mealTotal,
     recordIds: unpaid.map(r => r.id),
-    itemsSnapshot: unpaid.map(r => ({ date: r.date, meal: r.meal, qty: r.qty, amt: recAmt(r) })),
+    itemsSnapshot: unpaid.map(r => ({ date: r.date, meal: r.meal, qty: r.qty, amt: recAmt(r), note: r.note || '' })),
     revoked: false
   };
 
@@ -5322,9 +5511,14 @@ function getDebtBillStats(list) {
   const lnAmt = roundMoney(activeRecs.filter(r => r.meal === 'ln').reduce((s, r) => s + recAmt(r), 0));
   const ddnQty = activeRecs.filter(r => r.meal === 'ddn').reduce((s, r) => s + r.qty, 0);
   const ddnAmt = roundMoney(activeRecs.filter(r => r.meal === 'ddn').reduce((s, r) => s + recAmt(r), 0));
+  const shopRecs = activeRecs.filter(r => r.meal === 'shop');
+  const shopCnt = shopRecs.length;
+  const shopAmt = roundMoney(shopRecs.reduce((s, r) => s + recAmt(r), 0));
+  const mealOnlyQty = activeRecs.filter(r => r.meal !== 'shop').reduce((s, r) => s + r.qty, 0);
   const totalQty = list.reduce((s, x) => s + x.qtySum, 0);
   const totalAmt = roundMoney(list.reduce((s, x) => s + x.mealSum, 0));
-  return { bfQty, bfAmt, dbfQty, dbfAmt, lnQty, lnAmt, ddnQty, ddnAmt, totalQty, totalAmt };
+  const totalCountText = shopCnt > 0 ? (mealOnlyQty > 0 ? `${mealOnlyQty}份+${shopCnt}笔` : `${shopCnt}笔`) : `${mealOnlyQty}份`;
+  return { bfQty, bfAmt, dbfQty, dbfAmt, lnQty, lnAmt, ddnQty, ddnAmt, shopCnt, shopAmt, mealOnlyQty, totalQty, totalAmt, totalCountText };
 }
 
 function openDebtBillExportModal() {
@@ -5333,8 +5527,10 @@ function openDebtBillExportModal() {
 
   const st = getDebtBillStats(list);
   const rangeTxt = getDebtDateRangeText();
+  const exportTs = nowDateTimeStr();
   const extraSub = (st.dbfQty > 0 ? `<span style="color:var(--border-strong);">|</span><span>堂食早 <strong>${st.dbfQty} 份</strong>（¥${st.dbfAmt}）</span>` : '')
-    + (st.ddnQty > 0 ? `<span style="color:var(--border-strong);">|</span><span>堂食晚 <strong>${st.ddnQty} 份</strong>（¥${st.ddnAmt}）</span>` : '');
+    + (st.ddnQty > 0 ? `<span style="color:var(--border-strong);">|</span><span>堂食晚 <strong>${st.ddnQty} 份</strong>（¥${st.ddnAmt}）</span>` : '')
+    + (st.shopCnt > 0 ? `<span style="color:var(--border-strong);">|</span><span style="color:#047857;">超市 <strong>${st.shopCnt} 笔</strong>（¥${st.shopAmt}）</span>` : '');
 
   const body = `
     <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:10px; padding:8px 12px; background:var(--bg-subtle); border:1px solid var(--border); border-radius:10px;">
@@ -5351,6 +5547,8 @@ function openDebtBillExportModal() {
           <div class="boss-bill-title">职工订饭 · 现欠款总账单</div>
           <div class="boss-bill-meta num">
             <span>${rangeTxt}</span>
+            <span style="margin:0 6px; opacity:.45;">|</span>
+            <span>导出时间：${exportTs}</span>
           </div>
         </div>
         <div class="boss-bill-hero">
@@ -5387,7 +5585,7 @@ function openDebtBillExportModal() {
                 ${showLastSwipeInBill ? `<div class="num" style="font-size:10.5px; color:var(--ink-3); margin-top:2px; line-height:1.25;">${esc(getDebtLastSwipeText(x.member.id))}</div>` : ''}
               </td>
               <td>${renderCompactMealsHTML(x.uRecs)}</td>
-              <td class="num" style="text-align:center; color:var(--ink-2); font-size:12.5px;">${x.qtySum}份</td>
+              <td class="num" style="text-align:center; color:var(--ink-2); font-size:12px;">${formatCountSummary(x.uRecs)}</td>
               <td class="num" style="text-align:right; font-weight:800; font-size:14.5px; color:var(--debt);">¥${x.mealSum}</td>
             </tr>
           `).join('')}
@@ -5396,7 +5594,7 @@ function openDebtBillExportModal() {
           <tr>
             <td colspan="2" style="text-align:center; color:var(--ink-2);">合计</td>
             <td style="color:var(--ink-2); font-weight:600;">共 ${list.length} 人</td>
-            <td class="num" style="text-align:center;">${st.totalQty}份</td>
+            <td class="num" style="text-align:center;">${st.totalCountText}</td>
             <td class="num" style="text-align:right; font-size:15.5px; color:var(--debt);">¥${st.totalAmt}</td>
           </tr>
         </tfoot>
@@ -5447,10 +5645,11 @@ function drawDebtBillTableRow(ctx, x, idx, y, rh, dims, fontSans) {
     const isMulti = r.qty > 1;
     const amtTxt = isMulti ? `${mealShort(r.meal)}${r.price}×${r.qty}` : `${mealShort(r.meal)}${r.price}`;
 
+    const isShop = r.meal === 'shop';
     drawRoundRect(ctx, cx, cy, cellW, cellH, 5);
-    ctx.fillStyle = isMulti ? '#fdf4f6' : '#f8f9fb';
+    ctx.fillStyle = isShop ? '#ecfdf5' : (isMulti ? '#fdf4f6' : '#f8f9fb');
     ctx.fill();
-    ctx.strokeStyle = isMulti ? '#eccad0' : '#e6ebf1';
+    ctx.strokeStyle = isShop ? '#a7f3d0' : (isMulti ? '#eccad0' : '#e6ebf1');
     ctx.lineWidth = 0.8;
     ctx.stroke();
 
@@ -5459,13 +5658,14 @@ function drawDebtBillTableRow(ctx, x, idx, y, rh, dims, fontSans) {
     ctx.font = `500 8.5px ${fontSans}`;
     ctx.fillText(padDotDate(r.date), cx + cellW / 2, cy + 10.5);
 
-    ctx.fillStyle = isMulti ? '#9e4756' : (r.meal === 'bf' ? '#7a5c3c' : (r.meal === 'dbf' ? '#8c4b5c' : '#2c3e55'));
-    ctx.font = `700 10px ${fontSans}`;
+    ctx.fillStyle = isShop ? '#047857' : (isMulti ? '#9e4756' : (r.meal === 'bf' ? '#7a5c3c' : (r.meal === 'dbf' ? '#8c4b5c' : (r.meal === 'ddn' ? '#6b21a8' : '#2c3e55'))));
+    ctx.font = `700 ${amtTxt.length > 5 ? '9px' : '10px'} ${fontSans}`;
     ctx.fillText(amtTxt, cx + cellW / 2, cy + 22.5);
   });
 
-  ctx.textAlign = 'center'; ctx.fillStyle = '#57534e'; ctx.font = `600 11.5px ${fontSans}`;
-  ctx.fillText(`${x.qtySum}份`, pad + colIdxW + colNameW + colDetW + colQtyW / 2, midY);
+  const qtyTxt = formatCountSummary(x.uRecs);
+  ctx.textAlign = 'center'; ctx.fillStyle = '#57534e'; ctx.font = `600 ${qtyTxt.length > 4 ? '10px' : '11.5px'} ${fontSans}`;
+  ctx.fillText(qtyTxt, pad + colIdxW + colNameW + colDetW + colQtyW / 2, midY);
 
   ctx.textAlign = 'right'; ctx.fillStyle = '#9c4a2b'; ctx.font = `800 13.5px ${fontSans}`;
   ctx.fillText(`¥${x.mealSum}`, W - pad - 8, midY);
@@ -5502,6 +5702,7 @@ function openDebtBillImageModal() {
   if (!list.length) return;
   const st = getDebtBillStats(list);
   const rangeTxt = getDebtDateRangeText();
+  const exportTs = nowDateTimeStr();
 
   const fontSans = '"PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif';
   const dims = getDebtBillLayoutDims(showLastSwipeInBill);
@@ -5514,7 +5715,7 @@ function openDebtBillImageModal() {
   });
 
   const bodyH = rowHeights.reduce((s, h) => s + h, 0);
-  const H = 136 + 28 + bodyH + 40 + 18;
+  const H = 136 + 28 + bodyH + 40 + 36;
 
   // 控制 iOS Canvas 最大像素安全上限，避免超长名单被系统截断
   const dpr = (W * H * 4 > 14000000) ? 1.5 : 2;
@@ -5531,7 +5732,7 @@ function openDebtBillImageModal() {
   ctx.fillStyle = '#1c1917'; ctx.font = `800 20px ${fontSans}`;
   ctx.fillText('职工订饭 · 现欠款总账单', pad, 38);
   ctx.fillStyle = '#8c857d'; ctx.font = `500 11.5px ${fontSans}`;
-  ctx.fillText(rangeTxt, pad, 58);
+  ctx.fillText(`${rangeTxt}  ·  导出时间：${exportTs}`, pad, 58);
 
   ctx.textAlign = 'right';
   ctx.fillStyle = '#8c857d'; ctx.font = `600 10.5px ${fontSans}`;
@@ -5544,9 +5745,12 @@ function openDebtBillImageModal() {
 
   drawRoundRect(ctx, pad, 82, cw, 32, 7);
   ctx.fillStyle = '#faf9f6'; ctx.fill();
-  ctx.fillStyle = '#57534e'; ctx.font = `500 12px ${fontSans}`;
-  let subStr = `欠款人数：${list.length} 人    |    未结早餐：${st.bfQty} 份（¥${st.bfAmt}）    |    未结午餐：${st.lnQty} 份（¥${st.lnAmt}）`;
-  if (st.dbfQty > 0) subStr += `    |    堂早：${st.dbfQty} 份（¥${st.dbfAmt}）`;
+  ctx.fillStyle = '#57534e';
+  let subStr = `欠款人数：${list.length} 人   |   未结早餐：${st.bfQty} 份（¥${st.bfAmt}）   |   未结午餐：${st.lnQty} 份（¥${st.lnAmt}）`;
+  if (st.dbfQty > 0) subStr += `   |   堂早：${st.dbfQty} 份（¥${st.dbfAmt}）`;
+  if (st.ddnQty > 0) subStr += `   |   堂晚：${st.ddnQty} 份（¥${st.ddnAmt}）`;
+  if (st.shopCnt > 0) subStr += `   |   超市：${st.shopCnt} 笔（¥${st.shopAmt}）`;
+  ctx.font = `500 ${subStr.length > 56 ? '10.5px' : '11.5px'} ${fontSans}`;
   ctx.fillText(subStr, pad + 12, 102);
 
   let y = 126;
@@ -5567,9 +5771,14 @@ function openDebtBillImageModal() {
   ctx.fillStyle = '#526075'; ctx.font = `700 12px ${fontSans}`;
   ctx.textAlign = 'center'; ctx.fillText('合计', pad + (colIdxW + colNameW) / 2, y + 20);
   ctx.textAlign = 'left'; ctx.fillText(`共 ${list.length} 人`, pad + colIdxW + colNameW + 6, y + 20);
-  ctx.textAlign = 'center'; ctx.fillText(`${st.totalQty}份`, pad + colIdxW + colNameW + colDetW + colQtyW / 2, y + 20);
+  ctx.textAlign = 'center'; ctx.font = `700 ${st.totalCountText.length > 4 ? '10.5px' : '12px'} ${fontSans}`;
+  ctx.fillText(st.totalCountText, pad + colIdxW + colNameW + colDetW + colQtyW / 2, y + 20);
   ctx.textAlign = 'right'; ctx.fillStyle = '#9c4a2b'; ctx.font = `800 15px ${fontSans}`;
   ctx.fillText(`¥${st.totalAmt}`, W - pad - 8, y + 21);
+
+  // 底部导出时间记录
+  ctx.textAlign = 'center'; ctx.fillStyle = '#94a3b8'; ctx.font = `500 10.5px ${fontSans}`;
+  ctx.fillText(`导出时间：${exportTs}  ·  职工订饭本`, W / 2, y + 50);
   ctx.textAlign = 'left';
 
   const url = canvas.toDataURL('image/png');
@@ -5659,6 +5868,7 @@ async function exportDebtBillPDF() {
   if (!list.length) { showToast('当前没有任何未结欠款记录'); return; }
   const st = getDebtBillStats(list);
   const rangeTxt = getDebtDateRangeText();
+  const exportTs = nowDateTimeStr();
   const fontSans = '"PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif';
 
   // 标准 A4 纵向比例（780 x 1103 逻辑坐标 -> 2x 输出为 1560 x 2206 高清页）
@@ -5707,7 +5917,7 @@ async function exportDebtBillPDF() {
       ctx.fillStyle = '#1c1917'; ctx.font = `800 20px ${fontSans}`;
       ctx.fillText('职工订饭 · 现欠款总账单', pad, 40);
       ctx.fillStyle = '#8c857d'; ctx.font = `500 11.5px ${fontSans}`;
-      ctx.fillText(rangeTxt, pad, 60);
+      ctx.fillText(`${rangeTxt}  ·  导出时间：${exportTs}`, pad, 60);
 
       ctx.textAlign = 'right';
       ctx.fillStyle = '#8c857d'; ctx.font = `600 10.5px ${fontSans}`;
@@ -5720,17 +5930,20 @@ async function exportDebtBillPDF() {
 
       drawRoundRect(ctx, pad, 84, cw, 32, 7);
       ctx.fillStyle = '#faf9f6'; ctx.fill();
-      ctx.fillStyle = '#57534e'; ctx.font = `500 12px ${fontSans}`;
-      let subStr = `欠款人数：${list.length} 人    |    未结早餐：${st.bfQty} 份（¥${st.bfAmt}）    |    未结午餐：${st.lnQty} 份（¥${st.lnAmt}）`;
-      if (st.dbfQty > 0) subStr += `    |    堂早：${st.dbfQty} 份（¥${st.dbfAmt}）`;
+      ctx.fillStyle = '#57534e';
+      let subStr = `欠款人数：${list.length} 人   |   未结早餐：${st.bfQty} 份（¥${st.bfAmt}）   |   未结午餐：${st.lnQty} 份（¥${st.lnAmt}）`;
+      if (st.dbfQty > 0) subStr += `   |   堂早：${st.dbfQty} 份（¥${st.dbfAmt}）`;
+      if (st.ddnQty > 0) subStr += `   |   堂晚：${st.ddnQty} 份（¥${st.ddnAmt}）`;
+      if (st.shopCnt > 0) subStr += `   |   超市：${st.shopCnt} 笔（¥${st.shopAmt}）`;
+      ctx.font = `500 ${subStr.length > 56 ? '10.5px' : '11.5px'} ${fontSans}`;
       ctx.fillText(subStr, pad + 12, 104);
 
       y = 126;
     } else {
       ctx.fillStyle = '#526075'; ctx.font = `700 13px ${fontSans}`;
       ctx.fillText(`职工订饭 · 现欠款总账单（续页）`, pad, 34);
-      ctx.textAlign = 'right'; ctx.fillStyle = '#8c857d'; ctx.font = `500 11px ${fontSans}`;
-      ctx.fillText(rangeTxt, W - pad, 34);
+      ctx.textAlign = 'right'; ctx.fillStyle = '#8c857d'; ctx.font = `500 10.5px ${fontSans}`;
+      ctx.fillText(`${rangeTxt} · 导出 ${exportTs}`, W - pad, 34);
       ctx.textAlign = 'left';
       y = 44;
     }
@@ -5752,7 +5965,7 @@ async function exportDebtBillPDF() {
       ctx.fillStyle = '#526075'; ctx.font = `700 12px ${fontSans}`;
       ctx.textAlign = 'center'; ctx.fillText('合计', pad + (colIdxW + colNameW) / 2, y + 20);
       ctx.textAlign = 'left'; ctx.fillText(`共 ${list.length} 人`, pad + colIdxW + colNameW + 6, y + 20);
-      ctx.textAlign = 'center'; ctx.fillText(`${st.totalQty}份`, pad + colIdxW + colNameW + colDetW + colQtyW / 2, y + 20);
+      ctx.textAlign = 'center'; ctx.font = `700 ${st.totalCountText.length > 4 ? '10.5px' : '12px'} ${fontSans}`; ctx.fillText(st.totalCountText, pad + colIdxW + colNameW + colDetW + colQtyW / 2, y + 20);
       ctx.textAlign = 'right'; ctx.fillStyle = '#9c4a2b'; ctx.font = `800 15px ${fontSans}`;
       ctx.fillText(`¥${st.totalAmt}`, W - pad - 8, y + 21);
       ctx.textAlign = 'left';
@@ -5761,7 +5974,7 @@ async function exportDebtBillPDF() {
     // 页脚页码
     ctx.fillStyle = '#94a3b8'; ctx.font = `500 10.5px ${fontSans}`;
     ctx.textAlign = 'center';
-    ctx.fillText(`第 ${pIdx + 1} / ${pages.length} 页  ·  导出日期 ${todayStr()}`, W / 2, H - 22);
+    ctx.fillText(`第 ${pIdx + 1} / ${pages.length} 页  ·  导出时间 ${exportTs}`, W / 2, H - 22);
     ctx.textAlign = 'left';
 
     return canvas.toDataURL('image/jpeg', 0.92);
@@ -5798,13 +6011,14 @@ function copyDebtBillText() {
   const list = getActiveDebtList();
   if (!list.length) return;
   const total = roundMoney(list.reduce((s, x) => s + x.mealSum, 0));
+  const exportTs = nowDateTimeStr();
   const lines = [
     `【职工订饭本 · 现欠款总账单】`,
-    getDebtDateRangeText(),
+    `${getDebtDateRangeText()} ｜ 导出时间：${exportTs}`,
     `欠款人数：${list.length} 人 ｜ 实欠总额：¥${total}`,
     `--------------------------------`,
     ...list.map((x, i) => {
-      const det = x.uRecs.map(r => `${padDotDate(r.date)}${mealShort(r.meal)}${r.qty > 1 ? `×${r.qty}` : ''}(¥${recAmt(r)})`).join('、');
+      const det = x.uRecs.map(r => `${padDotDate(r.date)}${mealShort(r.meal)}${r.meal === 'shop' && r.note ? `·${r.note}` : ''}${r.qty > 1 ? `×${r.qty}` : ''}(¥${recAmt(r)})`).join('、');
       return `${i + 1}. ${x.member.name}：${det} —— 合计 ¥${x.mealSum}`;
     })
   ];
@@ -5816,8 +6030,8 @@ function exportDebtBillCSV() {
   if (!list.length) { showToast('暂无欠款记录'); return; }
   const head = ['序号', '姓名', '未结日期与金额明细', '份数', '实欠金额(元)'];
   const rows = list.map((x, i) => {
-    const det = x.uRecs.map(r => `${padDotDate(r.date)}${mealShort(r.meal)}${r.qty > 1 ? `×${r.qty}` : ''}(¥${recAmt(r)})`).join('、');
-    return [i + 1, x.member.name, det, x.qtySum, x.mealSum].map(v => `"${String(v).replace(/"/g, '""')}"`).join(',');
+    const det = x.uRecs.map(r => `${padDotDate(r.date)}${mealShort(r.meal)}${r.meal === 'shop' && r.note ? `·${r.note}` : ''}${r.qty > 1 ? `×${r.qty}` : ''}(¥${recAmt(r)})`).join('、');
+    return [i + 1, x.member.name, det, formatCountSummary(x.uRecs), x.mealSum].map(v => `"${String(v).replace(/"/g, '""')}"`).join(',');
   });
   dlFile('\uFEFF' + [head.join(','), ...rows].join('\n'), `职工订饭本_现欠款总账单_${todayStr()}.csv`, 'text/csv;charset=utf-8;');
   showToast('已导出现欠款总账单 Excel (.csv)');
@@ -6443,11 +6657,11 @@ function dlFile(content, name, mime) {
 }
 
 function exportRecordsCSV() {
-  const head = ['日期','姓名','餐次','单价','份数','金额','状态','关联凭条'];
+  const head = ['日期','姓名','餐次/类目','单价','份数','金额','备注','状态','关联凭条'];
   const rows = state.records.slice().sort((a, b) => a.date.localeCompare(b.date)).map(r => {
     const m = getMember(r.memberId);
     const v = r.voucherId ? state.vouchers.find(x => x.id === r.voucherId) : null;
-    return [r.date, m ? m.name : '', mealName(r.meal), r.price, r.qty, recAmt(r), isRecordSettled(r) ? '已结清' : '未结', v ? v.voucherNo : '']
+    return [r.date, m ? m.name : '', mealName(r.meal), r.price, r.qty, recAmt(r), r.note || '', isRecordSettled(r) ? '已结清' : '未结', v ? v.voucherNo : '']
       .map(x => `"${String(x).replace(/"/g,'""')}"`).join(',');
   });
   dlFile('\uFEFF' + [head.join(','), ...rows].join('\n'), `职工订饭本_订餐明细_${todayStr()}.csv`, 'text/csv;charset=utf-8;');
