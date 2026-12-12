@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="apple-touch-icon-precomposed" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=49" />
-  <title>职工订饭本 v72</title>
+  <title>职工订饭本 v74</title>
   <style>
     /* ==========================================================================
        1. 严格遵循 iPhone Duo (iOS PWA) 防下沉与视口适配规范
@@ -3064,6 +3064,73 @@
       color: #dc2626 !important;
     }
 
+
+    /* v73 轻量内置日历选择器（兼容 iOS PWA 任意日期直选） */
+    .cal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .cal-month-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink-1);
+    }
+    .cal-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      text-align: center;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--ink-3);
+      margin-bottom: 6px;
+    }
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+    }
+    .cal-cell {
+      position: relative;
+      height: 36px;
+      border-radius: 9px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--ink-1);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: inherit;
+    }
+    .cal-cell:hover { background: var(--bg-subtle); }
+    .cal-cell.other-month { color: #cbd5e1; }
+    .cal-cell.is-today {
+      border-color: var(--border-strong);
+      font-weight: 700;
+      color: var(--accent);
+    }
+    .cal-cell.is-selected {
+      background: var(--accent) !important;
+      color: #ffffff !important;
+      border-color: var(--accent) !important;
+      font-weight: 700;
+    }
+    .cal-dot {
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--accent);
+      margin-top: 2px;
+    }
+    .cal-cell.is-selected .cal-dot {
+      background: #ffffff;
+    }
+
   </style>
 </head>
 <body>
@@ -3078,7 +3145,7 @@
             <text x="32" y="43" text-anchor="middle" fill="#ffffff" font-size="32" font-weight="700" font-family="PingFang SC, Helvetica Neue, Microsoft YaHei, sans-serif">饭</text>
           </svg>
         </div>
-        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v72</button>
+        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v74</button>
       </div>
 
       <nav class="rail-nav">
@@ -3115,7 +3182,7 @@
   <header class="mobile-top-bar">
     <div style="display:flex; align-items:center; gap:8px;">
       <strong style="font-size:15px;">职工订饭本</strong>
-      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v72</button>
+      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v74</button>
     </div>
     <div style="display:flex; align-items:center; gap:6px;">
       <button type="button" class="rail-status-btn" style="padding:3px 8px;" id="mobBfBtn" onclick="jumpToMeal('bf')"><span class="status-dot"></span><span>早</span></button>
@@ -3130,10 +3197,10 @@
         <div class="date-bar-left">
           <div class="date-controls">
             <button type="button" class="date-nav-btn" onclick="shiftDate(-1)" aria-label="前一天">‹</button>
-            <div class="date-trigger">
+            <button type="button" class="date-trigger" onclick="openDatePickerModal()" title="点击选择任意日期">
               <span id="dateLabel" class="num">今天</span>
-              <input type="date" id="datePicker" onchange="onPickDate(this.value)" />
-            </div>
+              <input type="hidden" id="datePicker" />
+            </button>
             <button type="button" class="date-nav-btn" onclick="shiftDate(1)" aria-label="后一天">›</button>
             <button type="button" class="btn btn-outline btn-xs" onclick="goToday()">今天</button>
           </div>
@@ -3769,6 +3836,21 @@ function loadStateSafe() {
             if (mMap.has(v.memberId)) v.memberName = mMap.get(v.memberId);
           });
         }
+        // v74 一次性自动确认 2026-12-12 之前的历史导入记录（之后新记的仍需手动确认）
+        if (!p.settings.histAutoConfirmedV74) {
+          const cutoff = '2026-12-12';
+          p.records.forEach(r => {
+            if (r.date && r.date < cutoff) {
+              const mc = normalizeMeal(r.meal);
+              if (!p.confirmations[r.date]) p.confirmations[r.date] = {};
+              if (!p.confirmations[r.date][mc]) {
+                p.confirmations[r.date][mc] = '历史已确认';
+              }
+            }
+          });
+          p.settings.histAutoConfirmedV74 = true;
+          migrated = true;
+        }
         p.members.sort((a, b) => (a.group === '#' ? 'ZZ' : a.group).localeCompare(b.group === '#' ? 'ZZ' : b.group) || a.name.localeCompare(b.name, 'zh-CN'));
         state = p;
         if (migrated) saveDB();
@@ -4060,6 +4142,93 @@ function switchTab(tab) {
 /* ==========================================================================
    5. TAB 1: 记一笔
    ========================================================================== */
+let _calViewYear = 2026;
+let _calViewMonth = 11;
+
+function openDatePickerModal(year, month) {
+  if (typeof year === 'number' && typeof month === 'number') {
+    _calViewYear = year;
+    _calViewMonth = month;
+  } else {
+    const [y, m] = currentDate.split('-').map(Number);
+    _calViewYear = y;
+    _calViewMonth = m - 1;
+  }
+  renderDatePickerModal();
+}
+
+function shiftCalMonth(delta) {
+  const dt = new Date(_calViewYear, _calViewMonth + delta, 1);
+  _calViewYear = dt.getFullYear();
+  _calViewMonth = dt.getMonth();
+  renderDatePickerModal();
+}
+
+function pickCalendarDate(dateStr) {
+  currentDate = dateStr;
+  leftPanelOverviewMode = false;
+  closeModal();
+  renderEntry();
+}
+
+function renderDatePickerModal() {
+  const y = _calViewYear;
+  const m = _calViewMonth;
+  const firstDay = new Date(y, m, 1).getDay();
+  const daysInMonth = new Date(y, m + 1, 0).getDate();
+  const prevMonthDays = new Date(y, m, 0).getDate();
+  const today = todayStr();
+
+  const recordedDates = new Set(state.records.map(r => r.date));
+  const fmt = (yy, mm, dd) => `${yy}-${String(mm + 1).padStart(2, '0')}-${String(dd).padStart(2, '0')}`;
+
+  const cells = [];
+  for (let i = firstDay - 1; i >= 0; i--) {
+    const d = prevMonthDays - i;
+    const dt = new Date(y, m - 1, d);
+    const ds = fmt(dt.getFullYear(), dt.getMonth(), dt.getDate());
+    cells.push({ d, ds, other: true });
+  }
+  for (let d = 1; d <= daysInMonth; d++) {
+    cells.push({ d, ds: fmt(y, m, d), other: false });
+  }
+  const rem = (7 - (cells.length % 7)) % 7;
+  for (let d = 1; d <= rem; d++) {
+    const dt = new Date(y, m + 1, d);
+    const ds = fmt(dt.getFullYear(), dt.getMonth(), dt.getDate());
+    cells.push({ d, ds, other: true });
+  }
+
+  const body = `
+    <div class="cal-head">
+      <button type="button" class="btn btn-outline btn-xs" onclick="shiftCalMonth(-1)">‹ 上月</button>
+      <span class="cal-month-title num">${y}年${m + 1}月</span>
+      <button type="button" class="btn btn-outline btn-xs" onclick="shiftCalMonth(1)">下月 ›</button>
+    </div>
+    <div class="cal-weekdays">
+      <span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span>
+    </div>
+    <div class="cal-grid num">
+      ${cells.map(c => {
+        const cls = [
+          'cal-cell',
+          c.other ? 'other-month' : '',
+          c.ds === today ? 'is-today' : '',
+          c.ds === currentDate ? 'is-selected' : ''
+        ].filter(Boolean).join(' ');
+        const dot = recordedDates.has(c.ds) ? '<span class="cal-dot"></span>' : '';
+        return `<button type="button" class="${cls}" onclick="pickCalendarDate('${c.ds}')"><span>${c.d}</span>${dot}</button>`;
+      }).join('')}
+    </div>
+    <div style="margin-top:8px; font-size:11px; color:var(--ink-3); text-align:center;">带小圆点的日期表示当天已有记账记录</div>
+  `;
+
+  openModal('选择日期', body,
+    `<button type="button" class="btn btn-outline btn-sm" onclick="pickCalendarDate('${today}')">回到今天</button>
+     <button type="button" class="btn btn-subtle btn-sm" onclick="closeModal()">关闭</button>`,
+    { compact: true });
+}
+
 function shiftDate(d) { currentDate = shiftDateStr(currentDate, d); leftPanelOverviewMode = false; renderEntry(); }
 function onPickDate(v) { if (v) { currentDate = v; leftPanelOverviewMode = false; renderEntry(); } }
 function goToday() { currentDate = todayStr(); leftPanelOverviewMode = false; renderEntry(); }
@@ -4705,19 +4874,39 @@ function renderRightPanel() {
     if (!curRecs.length) {
       listEl.innerHTML = `<div class="empty-tip">今日暂无${mTxt}记录<br>点击右侧人名即可记 1 份</div>`;
     } else {
+      const voucherMap = new Map();
+      state.vouchers.forEach(v => { if (!v.revoked) voucherMap.set(v.id, v); });
+      const today = todayStr();
+      const fmtWhen = v => {
+        if (!v) return '';
+        return v.date === today ? (v.time || '') : `${padDotDate(v.date)} ${v.time || ''}`.trim();
+      };
       listEl.innerHTML = curRecs.map((r, idx) => {
         const m = getMember(r.memberId) || { name: '已删成员', cardHeld: false };
         const isMulti = r.qty >= 2;
+        const settled = isRecordSettled(r);
         const mealLabel = isMulti ? `${r.price}×${r.qty} ${mTxt}` : `${r.price} ${mTxt}`;
+        let rightCtrl = '';
+        if (settled) {
+          const v = r.voucherId ? voucherMap.get(r.voucherId) : null;
+          const when = fmtWhen(v);
+          const badge = m.cardHeld
+            ? `<span class="day-ov-badge paid-card">已刷卡${when ? ` ${when}` : ''}</span>`
+            : `<span class="day-ov-badge paid-linked">已刷${when ? ` ${when}` : ''}</span>`;
+          rightCtrl = `<span class="num" style="font-size:11.5px; color:var(--ink-3); margin-right:4px;">¥${recAmt(r)}</span>${badge}`;
+        } else {
+          rightCtrl = `<button type="button" class="ledger-meal-btn ${isMulti ? 'multi' : ''} num" onclick="openAdjustQtyModal('${r.id}')">${mealLabel}</button>
+            <button type="button" class="del-btn" onclick="delRec('${r.id}')">×</button>`;
+        }
         return `<div class="clean-row">
           <div class="clean-row-left">
             <span class="row-index num">${idx + 1}.</span>
             <span class="row-name" title="${esc(m.name)}">${esc(m.name)}</span>
+            ${r.qty > 1 && settled ? `<span style="font-size:11px; color:var(--red); font-weight:700;">×${r.qty}</span>` : ''}
             ${m.cardHeld ? `<span class="subtle-card-pill">有卡</span>` : ''}
           </div>
           <div style="display:flex; align-items:center; gap:3px; flex-shrink:0;">
-            <button type="button" class="ledger-meal-btn ${isMulti ? 'multi' : ''} num" onclick="openAdjustQtyModal('${r.id}')">${mealLabel}</button>
-            <button type="button" class="del-btn" onclick="delRec('${r.id}')">×</button>
+            ${rightCtrl}
           </div>
         </div>`;
       }).join('');
@@ -5167,7 +5356,6 @@ function openDayOverviewModal(filterMeal = 'all') {
                 <div style="display:flex; align-items:center; gap:7px; min-width:0;">
                   <span style="font-size:11.5px; color:var(--ink-3); min-width:18px;">${idx + 1}.</span>
                   <strong style="font-size:13.5px; color:var(--ink-1);">${esc(name)}</strong>
-                  ${r.meal === 'shop' && r.note ? `<span class="shop-note-tag">${esc(r.note)}</span>` : ''}
                   ${r.qty > 1 ? `<span style="font-size:11px; color:var(--red); font-weight:700;">×${r.qty}</span>` : ''}
                   <span style="font-size:12px; color:var(--ink-3);">¥${recAmt(r)}</span>
                 </div>
