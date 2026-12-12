@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="apple-touch-icon-precomposed" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=49" />
-  <title>职工订饭本 v69</title>
+  <title>职工订饭本 v70</title>
   <style>
     /* ==========================================================================
        1. 严格遵循 iPhone Duo (iOS PWA) 防下沉与视口适配规范
@@ -3023,37 +3023,59 @@
       color: var(--debt);
     }
 
-    /* 明细小卡片：去掉杂乱彩色文字与硬边框，统一素净高对比度 */
+    /* v70 精致轻透配色：早(暖琥珀) / 午(晴空蓝) / 多份(柔玫瑰红) / 其他(薄荷绿) 清晰区分 */
     .meal-tile {
-      min-width: 54px;
-      padding: 5px 8px;
-      border-radius: 8px;
-      background: #f4f6f8 !important;
-      border: 1px solid transparent !important;
+      min-width: 52px;
+      padding: 4px 8px;
+      border-radius: 7px;
+      background: #ffffff !important;
+      border: 1px solid #e5e7eb !important;
+      box-shadow: 0 1px 1px rgba(15, 23, 42, 0.02);
+    }
+    .meal-tile.meal-bf {
+      background: #fffbeb !important;
+      border-color: #f3dfb8 !important;
+    }
+    .meal-tile.meal-ln {
+      background: #f4f8ff !important;
+      border-color: #d6e4ff !important;
+    }
+    .meal-tile.meal-dbf {
+      background: #fdf2f8 !important;
+      border-color: #fbcfe8 !important;
+    }
+    .meal-tile.meal-ddn {
+      background: #f5f3ff !important;
+      border-color: #ddd6fe !important;
+    }
+    .meal-tile.meal-shop {
+      background: #ecfdf5 !important;
+      border-color: #a7f3d0 !important;
     }
     .meal-tile.multi {
-      background: #fef2f2 !important;
-      border-color: #fecaca !important;
+      background: #fff1f2 !important;
+      border-color: #fecdd3 !important;
     }
     .meal-tile-date {
       font-size: 10px;
-      font-weight: 400;
-      color: #6b7280;
-    }
-    .meal-tile-val,
-    .meal-tile-val.bf,
-    .meal-tile-val.ln,
-    .meal-tile-val.dbf,
-    .meal-tile-val.ddn,
-    .meal-tile-val.shop {
-      font-size: 12.5px;
       font-weight: 500;
-      color: #111827 !important;
-      margin-top: 2px;
+      color: #8c95a4;
+      line-height: 1.15;
     }
+    .meal-tile-val {
+      font-size: 12px;
+      font-weight: 600;
+      margin-top: 2px;
+      line-height: 1.2;
+    }
+    .meal-tile-val.bf { color: #b45309 !important; }
+    .meal-tile-val.ln { color: #1d4ed8 !important; }
+    .meal-tile-val.dbf { color: #be185d !important; }
+    .meal-tile-val.ddn { color: #6d28d9 !important; }
+    .meal-tile-val.shop { color: #047857 !important; }
     .meal-tile-val.multi {
       font-weight: 600;
-      color: #dc2626 !important;
+      color: #e11d48 !important;
     }
 
   </style>
@@ -3070,7 +3092,7 @@
             <text x="32" y="43" text-anchor="middle" fill="#ffffff" font-size="32" font-weight="700" font-family="PingFang SC, Helvetica Neue, Microsoft YaHei, sans-serif">饭</text>
           </svg>
         </div>
-        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v69</button>
+        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v70</button>
       </div>
 
       <nav class="rail-nav">
@@ -3107,7 +3129,7 @@
   <header class="mobile-top-bar">
     <div style="display:flex; align-items:center; gap:8px;">
       <strong style="font-size:15px;">职工订饭本</strong>
-      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v69</button>
+      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v70</button>
     </div>
     <div style="display:flex; align-items:center; gap:6px;">
       <button type="button" class="rail-status-btn" style="padding:3px 8px;" id="mobBfBtn" onclick="jumpToMeal('bf')"><span class="status-dot"></span><span>早</span></button>
@@ -5021,7 +5043,8 @@ function renderCompactMealsHTML(recs) {
       const isShop = r.meal === 'shop';
       const tip = isShop && r.note ? ` title="其他：${esc(r.note)}"` : '';
       const tapAttr = isShop ? ` onclick="showShopNoteTip(event, '${r.id}')"` : '';
-      return `<span class="meal-tile ${r.qty > 1 ? 'multi' : ''} ${isShop ? 'has-note' : ''} num"${tip}${tapAttr}>
+      const tileCls = r.qty > 1 ? 'multi' : `meal-${r.meal}`;
+      return `<span class="meal-tile ${tileCls} ${isShop ? 'has-note' : ''} num"${tip}${tapAttr}>
         <span class="meal-tile-date">${padDotDate(r.date)}</span>
         <span class="meal-tile-val ${cls}">${mealShort(r.meal)}${amtLabel}</span>
       </span>`;
@@ -5983,22 +6006,28 @@ function drawDebtBillTableRow(ctx, x, idx, y, rh, dims, fontSans) {
     const isMulti = r.qty > 1;
     const amtTxt = isMulti ? `${mealShort(r.meal)}${r.price}×${r.qty}` : `${mealShort(r.meal)}${r.price}`;
 
+    const tilePalette = isMulti
+      ? { bg: '#fff1f2', bd: '#fecdd3', fg: '#e11d48' }
+      : (r.meal === 'bf' ? { bg: '#fffbeb', bd: '#f3dfb8', fg: '#b45309' }
+      : (r.meal === 'ln' ? { bg: '#f4f8ff', bd: '#d6e4ff', fg: '#1d4ed8' }
+      : (r.meal === 'dbf' ? { bg: '#fdf2f8', bd: '#fbcfe8', fg: '#be185d' }
+      : (r.meal === 'ddn' ? { bg: '#f5f3ff', bd: '#ddd6fe', fg: '#6d28d9' }
+      : { bg: '#ecfdf5', bd: '#a7f3d0', fg: '#047857' }))));
+
     drawRoundRect(ctx, cx, cy, cellW, cellH, 6);
-    ctx.fillStyle = isMulti ? '#fef2f2' : '#f4f6f8';
+    ctx.fillStyle = tilePalette.bg;
     ctx.fill();
-    if (isMulti) {
-      ctx.strokeStyle = '#fecaca';
-      ctx.lineWidth = 0.8;
-      ctx.stroke();
-    }
+    ctx.strokeStyle = tilePalette.bd;
+    ctx.lineWidth = 0.8;
+    ctx.stroke();
 
     ctx.textAlign = 'center';
-    ctx.fillStyle = '#6b7280';
-    ctx.font = `400 8.5px ${fontSans}`;
+    ctx.fillStyle = '#8c95a4';
+    ctx.font = `500 8.5px ${fontSans}`;
     ctx.fillText(padDotDate(r.date), cx + cellW / 2, cy + 10.5);
 
-    ctx.fillStyle = isMulti ? '#dc2626' : '#111827';
-    ctx.font = `${isMulti ? '600' : '500'} ${amtTxt.length > 5 ? '9px' : '10px'} ${fontSans}`;
+    ctx.fillStyle = tilePalette.fg;
+    ctx.font = `600 ${amtTxt.length > 5 ? '9px' : '10px'} ${fontSans}`;
     ctx.fillText(amtTxt, cx + cellW / 2, cy + 22.5);
   });
 
