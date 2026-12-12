@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="apple-touch-icon-precomposed" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=49" />
-  <title>职工订饭本 v75</title>
+  <title>职工订饭本 v76</title>
   <style>
     /* ==========================================================================
        1. 严格遵循 iPhone Duo (iOS PWA) 防下沉与视口适配规范
@@ -3131,6 +3131,100 @@
       background: #ffffff;
     }
 
+
+    /* v76 全版面底色提亮一个度：去雾霾、去重阴影、去灰蒙衬底，通透清爽 */
+    :root {
+      --bg-app: #fdfdfe;
+      --bg-rail: #ffffff;
+      --bg-card: #ffffff;
+      --bg-subtle: #fafbfc;
+      --bg-hover: #f5f7fa;
+      --border: #f0f2f6;
+      --border-strong: #e2e6ee;
+      --shadow-card: none;
+      --shadow-md: 0 12px 32px rgba(15, 23, 42, 0.08);
+    }
+
+    body {
+      background: #fdfdfe !important;
+    }
+
+    .card,
+    .tally-ledger-list,
+    .v-acc-card,
+    .voucher-summary-bar,
+    .acct-date-grid,
+    .acct-compact-card,
+    .card-swipe-list {
+      background: #ffffff !important;
+      border-color: #eef1f5 !important;
+      box-shadow: none !important;
+    }
+
+    .right-panel-foot,
+    .modal-foot,
+    .fin-sheet,
+    .fin-table thead th,
+    .fin-table tfoot td,
+    .confirm-check-row:nth-child(even),
+    .receipt-table th,
+    .tally-ledger-row:hover,
+    .v-acc-summary:hover,
+    .acct-summary-box,
+    .acct-sec-head,
+    .day-ov-summary,
+    .day-ov-sec-head {
+      background: #ffffff !important;
+    }
+
+    .seg-bar,
+    .meal-switch,
+    .inline-filter-group,
+    .mini-search-wrap,
+    .filter-strip,
+    .alpha-bar,
+    .mobile-entry-switcher {
+      background: #f9fafc !important;
+      border-color: #edf0f5 !important;
+    }
+
+    .mobile-top-bar,
+    .bottom-nav {
+      background: rgba(255, 255, 255, 0.98) !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      border-color: #eef1f5 !important;
+    }
+
+    .modal-backdrop {
+      background: rgba(15, 23, 42, 0.14) !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+    }
+
+    .tos-hero,
+    .acct-hero-v46 {
+      background: #ffffff !important;
+      color: var(--ink-1) !important;
+      border: 1px solid #eef1f5 !important;
+    }
+    .tos-hero .tos-hero-lbl,
+    .tos-hero .tos-hero-sub,
+    .acct-hero-v46 .acct-hero-label {
+      color: var(--ink-2) !important;
+    }
+    .tos-hero .tos-hero-val {
+      color: var(--debt) !important;
+    }
+    .tos-hero-btn {
+      background: #f9fafc !important;
+      color: var(--ink-1) !important;
+      border-color: #e2e6ee !important;
+    }
+    .tos-hero-btn:hover {
+      background: #f2f4f8 !important;
+    }
+
   </style>
 </head>
 <body>
@@ -3145,7 +3239,7 @@
             <text x="32" y="43" text-anchor="middle" fill="#ffffff" font-size="32" font-weight="700" font-family="PingFang SC, Helvetica Neue, Microsoft YaHei, sans-serif">饭</text>
           </svg>
         </div>
-        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v75</button>
+        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v76</button>
       </div>
 
       <nav class="rail-nav">
@@ -3182,7 +3276,7 @@
   <header class="mobile-top-bar">
     <div style="display:flex; align-items:center; gap:8px;">
       <strong style="font-size:15px;">职工订饭本</strong>
-      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v75</button>
+      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v76</button>
     </div>
     <div style="display:flex; align-items:center; gap:6px;">
       <button type="button" class="rail-status-btn" style="padding:3px 8px;" id="mobBfBtn" onclick="jumpToMeal('bf')"><span class="status-dot"></span><span>早</span></button>
@@ -3836,18 +3930,25 @@ function loadStateSafe() {
             if (mMap.has(v.memberId)) v.memberName = mMap.get(v.memberId);
           });
         }
-        // v74 一次性自动确认 2026-12-12 之前的历史导入记录（之后新记的仍需手动确认）
-        if (!p.settings.histAutoConfirmedV74) {
+        // v76 一次性把 2026-12-12 之前所有历史日期的各餐次统一标记为「历史已确认」（之后新记仍需手动确认）
+        if (!p.settings.histAutoConfirmedV76) {
           const cutoff = '2026-12-12';
-          p.records.forEach(r => {
-            if (r.date && r.date < cutoff) {
-              const mc = normalizeMeal(r.meal);
-              if (!p.confirmations[r.date]) p.confirmations[r.date] = {};
-              if (!p.confirmations[r.date][mc]) {
-                p.confirmations[r.date][mc] = '历史已确认';
-              }
+          const allDates = new Set([
+            ...Object.keys(p.confirmations || {}),
+            ...(p.records || []).map(r => r.date).filter(Boolean)
+          ]);
+          const allMealCodes = ['bf', 'ln', 'dbf', 'ddn', 'shop'];
+          allDates.forEach(dt => {
+            if (dt < cutoff) {
+              if (!p.confirmations[dt] || typeof p.confirmations[dt] !== 'object') p.confirmations[dt] = {};
+              allMealCodes.forEach(mc => {
+                if (!p.confirmations[dt][mc]) {
+                  p.confirmations[dt][mc] = '历史已确认';
+                }
+              });
             }
           });
+          p.settings.histAutoConfirmedV76 = true;
           p.settings.histAutoConfirmedV74 = true;
           migrated = true;
         }
