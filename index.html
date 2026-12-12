@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="apple-touch-icon-precomposed" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=49" />
-  <title>职工订饭本 v68</title>
+  <title>职工订饭本 v69</title>
   <style>
     /* ==========================================================================
        1. 严格遵循 iPhone Duo (iOS PWA) 防下沉与视口适配规范
@@ -2960,6 +2960,102 @@
       }
     }
 
+
+    /* v69 精致原生字体排版 + 高对比度清爽纯白配色（告别灰蒙与五颜六色眼糊） */
+    :root {
+      --bg-app: #f7f8fa;
+      --bg-rail: #ffffff;
+      --bg-card: #ffffff;
+      --bg-subtle: #f3f5f8;
+      --bg-hover: #eceff4;
+      --accent: #1f2937;
+      --accent-deep: #111827;
+      --accent-soft: #f1f3f6;
+      --accent-line: rgba(31, 41, 55, 0.16);
+      --ink-1: #111827;
+      --ink-2: #4b5563;
+      --ink-3: #8b95a5;
+      --border: #eceff3;
+      --border-strong: #d8dee6;
+      --debt: #d93829;
+      --debt-bg: #fef2f2;
+      --debt-bd: #fecaca;
+      --red: #dc2626;
+      --red-bg: #fef2f2;
+      --red-bd: #fecaca;
+      --green: #15803d;
+      --green-bg: #f0fdf4;
+      --green-bd: #bbf7d0;
+      --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.03);
+    }
+
+    html, body {
+      font-family: "SF Pro Text", "PingFang SC", -apple-system, BlinkMacSystemFont, "Hiragino Sans GB", "Microsoft YaHei", sans-serif !important;
+      letter-spacing: 0.01em;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+    .num {
+      font-family: "SF Pro Display", "DIN Alternate", "SF Pro Text", -apple-system, sans-serif;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.01em;
+    }
+
+    /* 去掉表格发黄斑马纹，统一纯白底 + 细灰分隔线 */
+    .fin-table tbody tr:nth-child(even) {
+      background: #ffffff !important;
+    }
+    .fin-table tbody tr {
+      border-bottom: 1px solid #eef1f5 !important;
+    }
+    .boss-bill-subbar {
+      background: #f6f7f9 !important;
+      border: 1px solid #eceff3 !important;
+    }
+
+    /* 精致字重层级：减轻中文粗体粘连感 */
+    .tlr-name, .row-name, .member-card-name, .v-acc-name {
+      font-weight: 600 !important;
+      color: var(--ink-1);
+    }
+    .tlr-amt, .boss-bill-hero-val, .acct-hero-amt {
+      font-weight: 700 !important;
+      color: var(--debt);
+    }
+
+    /* 明细小卡片：去掉杂乱彩色文字与硬边框，统一素净高对比度 */
+    .meal-tile {
+      min-width: 54px;
+      padding: 5px 8px;
+      border-radius: 8px;
+      background: #f4f6f8 !important;
+      border: 1px solid transparent !important;
+    }
+    .meal-tile.multi {
+      background: #fef2f2 !important;
+      border-color: #fecaca !important;
+    }
+    .meal-tile-date {
+      font-size: 10px;
+      font-weight: 400;
+      color: #6b7280;
+    }
+    .meal-tile-val,
+    .meal-tile-val.bf,
+    .meal-tile-val.ln,
+    .meal-tile-val.dbf,
+    .meal-tile-val.ddn,
+    .meal-tile-val.shop {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: #111827 !important;
+      margin-top: 2px;
+    }
+    .meal-tile-val.multi {
+      font-weight: 600;
+      color: #dc2626 !important;
+    }
+
   </style>
 </head>
 <body>
@@ -2974,7 +3070,7 @@
             <text x="32" y="43" text-anchor="middle" fill="#ffffff" font-size="32" font-weight="700" font-family="PingFang SC, Helvetica Neue, Microsoft YaHei, sans-serif">饭</text>
           </svg>
         </div>
-        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v68</button>
+        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v69</button>
       </div>
 
       <nav class="rail-nav">
@@ -3011,7 +3107,7 @@
   <header class="mobile-top-bar">
     <div style="display:flex; align-items:center; gap:8px;">
       <strong style="font-size:15px;">职工订饭本</strong>
-      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v68</button>
+      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v69</button>
     </div>
     <div style="display:flex; align-items:center; gap:6px;">
       <button type="button" class="rail-status-btn" style="padding:3px 8px;" id="mobBfBtn" onclick="jumpToMeal('bf')"><span class="status-dot"></span><span>早</span></button>
@@ -5887,21 +5983,22 @@ function drawDebtBillTableRow(ctx, x, idx, y, rh, dims, fontSans) {
     const isMulti = r.qty > 1;
     const amtTxt = isMulti ? `${mealShort(r.meal)}${r.price}×${r.qty}` : `${mealShort(r.meal)}${r.price}`;
 
-    const isShop = r.meal === 'shop';
-    drawRoundRect(ctx, cx, cy, cellW, cellH, 5);
-    ctx.fillStyle = isMulti ? '#fdf4f6' : '#f8f9fb';
+    drawRoundRect(ctx, cx, cy, cellW, cellH, 6);
+    ctx.fillStyle = isMulti ? '#fef2f2' : '#f4f6f8';
     ctx.fill();
-    ctx.strokeStyle = isMulti ? '#eccad0' : '#e6ebf1';
-    ctx.lineWidth = 0.8;
-    ctx.stroke();
+    if (isMulti) {
+      ctx.strokeStyle = '#fecaca';
+      ctx.lineWidth = 0.8;
+      ctx.stroke();
+    }
 
     ctx.textAlign = 'center';
-    ctx.fillStyle = '#94a3b8';
-    ctx.font = `500 8.5px ${fontSans}`;
+    ctx.fillStyle = '#6b7280';
+    ctx.font = `400 8.5px ${fontSans}`;
     ctx.fillText(padDotDate(r.date), cx + cellW / 2, cy + 10.5);
 
-    ctx.fillStyle = isShop ? '#047857' : (isMulti ? '#9e4756' : (r.meal === 'bf' ? '#7a5c3c' : (r.meal === 'dbf' ? '#8c4b5c' : (r.meal === 'ddn' ? '#6b21a8' : '#2c3e55'))));
-    ctx.font = `700 ${amtTxt.length > 5 ? '9px' : '10px'} ${fontSans}`;
+    ctx.fillStyle = isMulti ? '#dc2626' : '#111827';
+    ctx.font = `${isMulti ? '600' : '500'} ${amtTxt.length > 5 ? '9px' : '10px'} ${fontSans}`;
     ctx.fillText(amtTxt, cx + cellW / 2, cy + 22.5);
   });
 
