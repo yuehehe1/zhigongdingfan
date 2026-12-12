@@ -1,4 +1,4 @@
-const CACHE_NAME = 'zhigong-dingfanben-v70';
+const CACHE_NAME = 'zhigong-dingfanben-v71';
 const ASSETS = [
   './',
   './index.html',

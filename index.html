@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="apple-touch-icon-precomposed" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=49" />
-  <title>职工订饭本 v70</title>
+  <title>职工订饭本 v71</title>
   <style>
     /* ==========================================================================
        1. 严格遵循 iPhone Duo (iOS PWA) 防下沉与视口适配规范
@@ -3023,42 +3023,28 @@
       color: var(--debt);
     }
 
-    /* v70 精致轻透配色：早(暖琥珀) / 午(晴空蓝) / 多份(柔玫瑰红) / 其他(薄荷绿) 清晰区分 */
-    .meal-tile {
+    /* v71 克制精致纯白卡：统一白底细灰边，仅用克制字色区分早/午，多份浅红提醒 */
+    .meal-tile,
+    .meal-tile.meal-bf,
+    .meal-tile.meal-ln,
+    .meal-tile.meal-dbf,
+    .meal-tile.meal-ddn,
+    .meal-tile.meal-shop {
       min-width: 52px;
       padding: 4px 8px;
       border-radius: 7px;
       background: #ffffff !important;
-      border: 1px solid #e5e7eb !important;
-      box-shadow: 0 1px 1px rgba(15, 23, 42, 0.02);
-    }
-    .meal-tile.meal-bf {
-      background: #fffbeb !important;
-      border-color: #f3dfb8 !important;
-    }
-    .meal-tile.meal-ln {
-      background: #f4f8ff !important;
-      border-color: #d6e4ff !important;
-    }
-    .meal-tile.meal-dbf {
-      background: #fdf2f8 !important;
-      border-color: #fbcfe8 !important;
-    }
-    .meal-tile.meal-ddn {
-      background: #f5f3ff !important;
-      border-color: #ddd6fe !important;
-    }
-    .meal-tile.meal-shop {
-      background: #ecfdf5 !important;
-      border-color: #a7f3d0 !important;
+      border: 1px solid #e2e8f0 !important;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.035);
     }
     .meal-tile.multi {
-      background: #fff1f2 !important;
-      border-color: #fecdd3 !important;
+      background: #fff5f5 !important;
+      border-color: #fecaca !important;
+      box-shadow: none;
     }
     .meal-tile-date {
       font-size: 10px;
-      font-weight: 500;
+      font-weight: 400;
       color: #8c95a4;
       line-height: 1.15;
     }
@@ -3068,14 +3054,14 @@
       margin-top: 2px;
       line-height: 1.2;
     }
-    .meal-tile-val.bf { color: #b45309 !important; }
-    .meal-tile-val.ln { color: #1d4ed8 !important; }
-    .meal-tile-val.dbf { color: #be185d !important; }
-    .meal-tile-val.ddn { color: #6d28d9 !important; }
-    .meal-tile-val.shop { color: #047857 !important; }
+    .meal-tile-val.bf { color: #9a6725 !important; }
+    .meal-tile-val.ln { color: #1e293b !important; }
+    .meal-tile-val.dbf { color: #9a6725 !important; }
+    .meal-tile-val.ddn { color: #475569 !important; }
+    .meal-tile-val.shop { color: #0f766e !important; }
     .meal-tile-val.multi {
       font-weight: 600;
-      color: #e11d48 !important;
+      color: #dc2626 !important;
     }
 
   </style>
@@ -3092,7 +3078,7 @@
             <text x="32" y="43" text-anchor="middle" fill="#ffffff" font-size="32" font-weight="700" font-family="PingFang SC, Helvetica Neue, Microsoft YaHei, sans-serif">饭</text>
           </svg>
         </div>
-        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v70</button>
+        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v71</button>
       </div>
 
       <nav class="rail-nav">
@@ -3129,7 +3115,7 @@
   <header class="mobile-top-bar">
     <div style="display:flex; align-items:center; gap:8px;">
       <strong style="font-size:15px;">职工订饭本</strong>
-      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v70</button>
+      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v71</button>
     </div>
     <div style="display:flex; align-items:center; gap:6px;">
       <button type="button" class="rail-status-btn" style="padding:3px 8px;" id="mobBfBtn" onclick="jumpToMeal('bf')"><span class="status-dot"></span><span>早</span></button>
@@ -6007,12 +5993,10 @@ function drawDebtBillTableRow(ctx, x, idx, y, rh, dims, fontSans) {
     const amtTxt = isMulti ? `${mealShort(r.meal)}${r.price}×${r.qty}` : `${mealShort(r.meal)}${r.price}`;
 
     const tilePalette = isMulti
-      ? { bg: '#fff1f2', bd: '#fecdd3', fg: '#e11d48' }
-      : (r.meal === 'bf' ? { bg: '#fffbeb', bd: '#f3dfb8', fg: '#b45309' }
-      : (r.meal === 'ln' ? { bg: '#f4f8ff', bd: '#d6e4ff', fg: '#1d4ed8' }
-      : (r.meal === 'dbf' ? { bg: '#fdf2f8', bd: '#fbcfe8', fg: '#be185d' }
-      : (r.meal === 'ddn' ? { bg: '#f5f3ff', bd: '#ddd6fe', fg: '#6d28d9' }
-      : { bg: '#ecfdf5', bd: '#a7f3d0', fg: '#047857' }))));
+      ? { bg: '#fff5f5', bd: '#fecaca', fg: '#dc2626' }
+      : (r.meal === 'bf' || r.meal === 'dbf' ? { bg: '#ffffff', bd: '#e2e8f0', fg: '#9a6725' }
+      : (r.meal === 'shop' ? { bg: '#ffffff', bd: '#e2e8f0', fg: '#0f766e' }
+      : { bg: '#ffffff', bd: '#e2e8f0', fg: '#1e293b' }));
 
     drawRoundRect(ctx, cx, cy, cellW, cellH, 6);
     ctx.fillStyle = tilePalette.bg;
