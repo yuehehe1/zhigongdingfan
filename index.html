@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="apple-touch-icon-precomposed" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=49" />
-  <title>职工订饭本 v74</title>
+  <title>职工订饭本 v75</title>
   <style>
     /* ==========================================================================
        1. 严格遵循 iPhone Duo (iOS PWA) 防下沉与视口适配规范
@@ -3145,7 +3145,7 @@
             <text x="32" y="43" text-anchor="middle" fill="#ffffff" font-size="32" font-weight="700" font-family="PingFang SC, Helvetica Neue, Microsoft YaHei, sans-serif">饭</text>
           </svg>
         </div>
-        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v74</button>
+        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v75</button>
       </div>
 
       <nav class="rail-nav">
@@ -3182,7 +3182,7 @@
   <header class="mobile-top-bar">
     <div style="display:flex; align-items:center; gap:8px;">
       <strong style="font-size:15px;">职工订饭本</strong>
-      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v74</button>
+      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v75</button>
     </div>
     <div style="display:flex; align-items:center; gap:6px;">
       <button type="button" class="rail-status-btn" style="padding:3px 8px;" id="mobBfBtn" onclick="jumpToMeal('bf')"><span class="status-dot"></span><span>早</span></button>
@@ -4761,10 +4761,9 @@ function renderRightPanel() {
 
     const voucherMap = new Map();
     state.vouchers.forEach(v => { if (!v.revoked) voucherMap.set(v.id, v); });
-    const today = todayStr();
-    const fmtWhen = v => {
+    const fmtWhen = (v, recDate) => {
       if (!v) return '';
-      return v.date === today ? (v.time || '') : `${padDotDate(v.date)} ${v.time || ''}`.trim();
+      return v.date === recDate ? (v.time || '') : `${padDotDate(v.date)} ${v.time || ''}`.trim();
     };
     const mealDefs = [
       { code: 'bf', title: '早餐' },
@@ -4797,7 +4796,7 @@ function renderRightPanel() {
           let badge = '';
           if (isRecordSettled(r)) {
             const v = r.voucherId ? voucherMap.get(r.voucherId) : null;
-            const when = fmtWhen(v);
+            const when = fmtWhen(v, r.date);
             badge = m.cardHeld
               ? `<span class="day-ov-badge paid-card">已刷卡${when ? ` ${when}` : ''}</span>`
               : `<span class="day-ov-badge paid-linked">已刷${when ? ` ${when}` : ''}</span>`;
@@ -4876,10 +4875,9 @@ function renderRightPanel() {
     } else {
       const voucherMap = new Map();
       state.vouchers.forEach(v => { if (!v.revoked) voucherMap.set(v.id, v); });
-      const today = todayStr();
-      const fmtWhen = v => {
+      const fmtWhen = (v, recDate) => {
         if (!v) return '';
-        return v.date === today ? (v.time || '') : `${padDotDate(v.date)} ${v.time || ''}`.trim();
+        return v.date === recDate ? (v.time || '') : `${padDotDate(v.date)} ${v.time || ''}`.trim();
       };
       listEl.innerHTML = curRecs.map((r, idx) => {
         const m = getMember(r.memberId) || { name: '已删成员', cardHeld: false };
@@ -4889,7 +4887,7 @@ function renderRightPanel() {
         let rightCtrl = '';
         if (settled) {
           const v = r.voucherId ? voucherMap.get(r.voucherId) : null;
-          const when = fmtWhen(v);
+          const when = fmtWhen(v, r.date);
           const badge = m.cardHeld
             ? `<span class="day-ov-badge paid-card">已刷卡${when ? ` ${when}` : ''}</span>`
             : `<span class="day-ov-badge paid-linked">已刷${when ? ` ${when}` : ''}</span>`;
@@ -5293,11 +5291,10 @@ function openDayOverviewModal(filterMeal = 'all') {
   const voucherMap = new Map();
   state.vouchers.forEach(v => { if (!v.revoked) voucherMap.set(v.id, v); });
 
-  const today = todayStr();
-  const formatSwipeWhen = v => {
+  const formatSwipeWhen = (v, recDate) => {
     if (!v) return '';
-    // 当天刷的只显示时间；过去今天以后自动带上日期+时间，方便回溯查账
-    if (v.date === today) return v.time || '';
+    // 当天订、当天刷只显示时间；跨天补刷始终带上刷卡日期+时间
+    if (v.date === recDate) return v.time || '';
     return `${padDotDate(v.date)} ${v.time || ''}`.trim();
   };
 
@@ -5338,7 +5335,7 @@ function openDayOverviewModal(filterMeal = 'all') {
             let badgeHtml = '';
             if (isRecordSettled(r)) {
               const v = r.voucherId ? voucherMap.get(r.voucherId) : null;
-              const when = formatSwipeWhen(v);
+              const when = formatSwipeWhen(v, r.date);
               if (isCard) {
                 badgeHtml = `<span class="day-ov-badge paid-card">已刷卡${when ? ` (${when})` : ''}</span>`;
               } else {
@@ -6194,8 +6191,8 @@ function drawDebtBillTableRow(ctx, x, idx, y, rh, dims, fontSans) {
     ctx.stroke();
 
     ctx.textAlign = 'center';
-    ctx.fillStyle = '#8c95a4';
-    ctx.font = `400 9.5px ${fontSans}`;
+    ctx.fillStyle = '#64748b';
+    ctx.font = `500 9.5px ${fontSans}`;
     ctx.fillText(padDotDate(r.date), cx + cellW / 2, cy + 12.5);
 
     ctx.fillStyle = tilePalette.fg;
@@ -6226,9 +6223,9 @@ function getDebtBillLayoutDims(showSwipe) {
 
 function drawDebtBillSubbar(ctx, pad, y, cw, list, st, fontSans) {
   drawRoundRect(ctx, pad, y, cw, 34, 8);
-  ctx.fillStyle = '#f6f7f9';
+  ctx.fillStyle = '#fbfcfd';
   ctx.fill();
-  ctx.strokeStyle = '#eceff3';
+  ctx.strokeStyle = '#e5e7eb';
   ctx.lineWidth = 1;
   ctx.stroke();
 
@@ -6263,8 +6260,9 @@ function drawDebtBillSubbar(ctx, pad, y, cw, list, st, fontSans) {
 function drawDebtTableHeader(ctx, y, dims, fontSans) {
   const { W, pad, cw, colIdxW, colNameW, colDetW, colQtyW } = dims;
   drawRoundRect(ctx, pad, y, cw, 28, 6);
-  ctx.fillStyle = '#f1f4f8'; ctx.fill();
-  ctx.fillStyle = '#526075'; ctx.font = `600 11.5px ${fontSans}`;
+  ctx.fillStyle = '#f9fafb'; ctx.fill();
+  ctx.strokeStyle = '#eceff3'; ctx.lineWidth = 1; ctx.stroke();
+  ctx.fillStyle = '#374151'; ctx.font = `600 11.5px ${fontSans}`;
   ctx.textAlign = 'center'; ctx.fillText('#', pad + colIdxW / 2, y + 18);
   ctx.textAlign = 'left'; ctx.fillText('姓名', pad + colIdxW + 6, y + 18);
   ctx.fillText('未结明细', pad + colIdxW + colNameW + 6, y + 18);
@@ -6338,8 +6336,9 @@ function openDebtBillImageModal() {
   ctx.fillStyle = '#1f2937'; ctx.fillRect(pad, y + 2, cw, 1.2);
   y += 6;
   drawRoundRect(ctx, pad, y, cw, 34, 7);
-  ctx.fillStyle = '#f6f7f9'; ctx.fill();
-  ctx.fillStyle = '#4b5563'; ctx.font = `600 12px ${fontSans}`;
+  ctx.fillStyle = '#fbfcfd'; ctx.fill();
+  ctx.strokeStyle = '#e5e7eb'; ctx.lineWidth = 1; ctx.stroke();
+  ctx.fillStyle = '#1f2937'; ctx.font = `600 12px ${fontSans}`;
   ctx.textAlign = 'center'; ctx.fillText('合计', pad + (colIdxW + colNameW) / 2, y + 21);
   ctx.textAlign = 'left'; ctx.fillText(`共 ${list.length} 人`, pad + colIdxW + colNameW + 6, y + 21);
   ctx.textAlign = 'center'; ctx.font = `600 ${st.totalCountText.length > 4 ? '10.5px' : '12px'} ${fontSans}`;
@@ -6362,7 +6361,7 @@ function openDebtBillImageModal() {
       </label>
       <span style="font-size:11.5px; color:var(--ink-3);">已完整包含全部 ${list.length} 人（可向下滚动预览，或直接导出 PDF）</span>
     </div>
-    <div style="background:var(--bg-subtle); padding:10px; border-radius:12px;">
+    <div style="background:#ffffff; border:1px solid #eceff3; padding:8px; border-radius:12px;">
       <img class="preview-save-img" src="${url}" alt="现欠款总账单" style="max-width:100%; border-radius:8px; display:block; margin:0 auto;" />
     </div>`,
     `<button type="button" class="btn btn-outline btn-sm" onclick="openDebtBillExportModal()">返回预览表</button>
