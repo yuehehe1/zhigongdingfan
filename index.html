@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="apple-touch-icon-precomposed" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=49" />
-  <title>职工订饭本 v87</title>
+  <title>职工订饭本 v88</title>
   <style>
     /* ==========================================================================
        1. 严格遵循 iPhone Duo (iOS PWA) 防下沉与视口适配规范
@@ -3501,6 +3501,83 @@
       }
     }
 
+
+    /* v88 全页面统一铺满边缘对齐（记笔 / 总账 / 人员 / 设置） */
+    html, body, #app, .main-area, .tab-pane, .page-inner {
+      width: 100% !important;
+      max-width: none !important;
+      box-sizing: border-box !important;
+    }
+
+    /* 宽屏（内屏全屏 >= 721px）：右侧统一贴边铺满，消除右侧留白与阴影缝 */
+    @media (min-width: 721px) {
+      .entry-layout {
+        padding: 6px 0 12px 10px !important;
+      }
+      .page-scroll {
+        padding: 10px 0 20px 10px !important;
+      }
+      .page-scroll .card,
+      .page-scroll .tally-overview-strip,
+      .page-scroll .tally-filter-strip,
+      .page-scroll .voucher-summary-bar {
+        border-right: none !important;
+        border-top-right-radius: 0 !important;
+        border-bottom-right-radius: 0 !important;
+        box-shadow: none !important;
+      }
+      .date-bar {
+        padding: 8px 8px 4px 10px !important;
+      }
+    }
+
+    /* 分屏与外屏（<= 720px）：全部 4 个页面统一左右贴边铺满、零外围白框、边缘齐平 */
+    @media (max-width: 720px) {
+      .mobile-top-bar {
+        padding-left: 8px !important;
+        padding-right: 8px !important;
+      }
+      .date-bar {
+        padding-left: 8px !important;
+        padding-right: 8px !important;
+      }
+      .mobile-switcher-row {
+        margin-left: 8px !important;
+        margin-right: 8px !important;
+      }
+      .page-scroll {
+        padding: 6px 0 16px !important;
+      }
+      .page-scroll .card,
+      .page-scroll .tally-overview-strip,
+      .page-scroll .tally-filter-strip,
+      .page-scroll .voucher-summary-bar,
+      .page-scroll .tally-ledger-wrap,
+      #restoreFoldBox {
+        border-left: none !important;
+        border-right: none !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+      }
+      /* 人员页行内按钮与间距收紧，确保分屏/外屏下 3 字人名完整显示不省略 */
+      #pane-members .clean-row {
+        padding: 8px 8px !important;
+        gap: 6px !important;
+      }
+      #pane-members .clean-row-left {
+        min-width: 76px !important;
+      }
+      #pane-members .row-name {
+        font-size: 13.5px !important;
+      }
+      #pane-members .btn-xs {
+        padding: 0 7px !important;
+        font-size: 11.5px !important;
+      }
+    }
+
   </style>
 </head>
 <body>
@@ -3515,7 +3592,7 @@
             <text x="32" y="43" text-anchor="middle" fill="#ffffff" font-size="32" font-weight="700" font-family="PingFang SC, Helvetica Neue, Microsoft YaHei, sans-serif">饭</text>
           </svg>
         </div>
-        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v87</button>
+        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v88</button>
       </div>
 
       <nav class="rail-nav">
@@ -3552,7 +3629,7 @@
   <header class="mobile-top-bar">
     <div style="display:flex; align-items:center; gap:8px;">
       <strong style="font-size:15px;">职工订饭本</strong>
-      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v87</button>
+      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v88</button>
     </div>
     <div style="display:flex; align-items:center; gap:6px;">
       <button type="button" class="rail-status-btn" style="padding:3px 8px;" id="mobBfBtn" onclick="jumpToMeal('bf')"><span class="status-dot"></span><span>早</span></button>
