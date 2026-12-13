@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="apple-touch-icon-precomposed" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=49" />
-  <title>职工订饭本 v79</title>
+  <title>职工订饭本 v80</title>
   <style>
     /* ==========================================================================
        1. 严格遵循 iPhone Duo (iOS PWA) 防下沉与视口适配规范
@@ -3286,7 +3286,7 @@
             <text x="32" y="43" text-anchor="middle" fill="#ffffff" font-size="32" font-weight="700" font-family="PingFang SC, Helvetica Neue, Microsoft YaHei, sans-serif">饭</text>
           </svg>
         </div>
-        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v79</button>
+        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v80</button>
       </div>
 
       <nav class="rail-nav">
@@ -3323,7 +3323,7 @@
   <header class="mobile-top-bar">
     <div style="display:flex; align-items:center; gap:8px;">
       <strong style="font-size:15px;">职工订饭本</strong>
-      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v79</button>
+      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v80</button>
     </div>
     <div style="display:flex; align-items:center; gap:6px;">
       <button type="button" class="rail-status-btn" style="padding:3px 8px;" id="mobBfBtn" onclick="jumpToMeal('bf')"><span class="status-dot"></span><span>早</span></button>
@@ -3553,7 +3553,7 @@
             <div id="cloudStatusMeta" class="num" style="font-size:12px; color:var(--ink-3); margin-bottom:10px; line-height:1.5;">
               填写 GitHub Token（勾选 gist 权限）后，即可私密存云端、换机或误删随时恢复。
             </div>
-            <div style="display:grid; gap:8px; margin-bottom:10px;">
+            <div id="cloudConfigFields" style="display:grid; gap:8px; margin-bottom:10px;">
               <div>
                 <div style="font-size:12px; color:var(--ink-2); margin-bottom:4px;">GitHub Token（仅保存在本机，不会上传）</div>
                 <input type="password" id="inCloudToken" class="input" placeholder="粘贴 ghp_... 或 github_pat_..." autocomplete="off" />
@@ -3573,10 +3573,9 @@
                 <span class="ios-slider"></span>
               </span>
             </label>
-            <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap:8px;">
-              <button type="button" class="btn btn-dark btn-sm" id="btnCloudUpload" onclick="cloudUploadNow(false)">立即上传到云端</button>
-              <button type="button" class="btn btn-outline btn-sm" id="btnCloudRestore" onclick="cloudRestorePrompt()">从云端恢复</button>
-              <button type="button" class="btn btn-subtle btn-sm" onclick="saveCloudConfigFromInputs()">仅保存配置</button>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+              <button type="button" class="btn btn-dark btn-sm" style="flex:1; min-width:140px;" id="btnCloudUpload" onclick="cloudUploadNow(false)">立即上传到云端</button>
+              <button type="button" class="btn btn-outline btn-sm" id="btnToggleCloudCfg" onclick="toggleCloudConfigFields()" style="display:none;">修改配置</button>
             </div>
           </div>
 
@@ -3591,23 +3590,36 @@
               <button type="button" class="btn btn-outline btn-sm" onclick="exportRecordsCSV()">全部订餐明细 (.csv)</button>
               <button type="button" class="btn btn-outline btn-sm" onclick="exportVouchersCSV()">全部刷卡流水 (.csv)</button>
               <button type="button" class="btn btn-outline btn-sm" onclick="exportJSON()">下载完整备份 (.json)</button>
-              <label class="btn btn-subtle btn-sm" style="cursor:pointer;">
-                从备份恢复 (.json)
-                <input type="file" accept=".json" style="display:none;" onchange="importJSON(event)" />
-              </label>
             </div>
           </div>
 
-          <div class="card" style="padding: 16px;">
-            <h3 style="margin:0 0 8px; font-size:15px; color:var(--red);">安全管理与数据清理</h3>
+          <div class="card" style="padding: 16px; margin-bottom: 12px;">
+            <h3 style="margin:0 0 8px; font-size:15px;">安全管理</h3>
             <div style="font-size:12px; color:var(--ink-3); margin-bottom:10px;">刷卡记录默认受保护不可在流水页直接撤回，若确有误操作可在此处验证撤销。</div>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
               <button type="button" class="btn btn-outline btn-sm" onclick="openInactiveMonitorModal('never')">名单活跃度监测（未订餐排查）</button>
               <button type="button" class="btn btn-outline btn-sm" onclick="openHiddenRevokeManagerModal()">异常刷卡撤销管理</button>
-              <button type="button" class="btn btn-red-soft btn-sm" onclick="openClearRecordsModal()">清空演示/全部记账（保留名单）</button>
-              <button type="button" class="btn btn-outline btn-sm" onclick="restorePreset145()">补齐预置 144 人名单</button>
             </div>
           </div>
+
+          <details id="restoreFoldBox" class="card" style="padding: 12px 16px;">
+            <summary style="cursor:pointer; font-size:13.5px; font-weight:600; color:var(--ink-2); list-style:none; display:flex; align-items:center; justify-content:space-between;">
+              <span>换机 / 恢复数据（平时折叠防误触）</span>
+              <span style="font-size:11.5px; color:var(--ink-3);">点击展开 ▾</span>
+            </summary>
+            <div style="margin-top:10px; padding-top:10px; border-top:1px solid var(--border);">
+              <div style="font-size:12px; color:var(--ink-3); margin-bottom:10px; line-height:1.5;">
+                仅在换新手机或本地数据丢失时使用；恢复会覆盖当前本机数据，操作前需输入「恢复」二字确认。
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-outline btn-sm" id="btnCloudRestore" onclick="cloudRestorePrompt()">从云端恢复</button>
+                <label class="btn btn-subtle btn-sm" style="cursor:pointer;">
+                  从备份恢复 (.json)
+                  <input type="file" accept=".json" style="display:none;" onchange="importJSON(event)" />
+                </label>
+              </div>
+            </div>
+          </details>
         </div>
       </div>
     </section>
@@ -7552,6 +7564,12 @@ function saveCloudCfg(cfg) {
   try { localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify(cfg)); } catch (e) {}
 }
 
+let _cloudCfgExpanded = false;
+function toggleCloudConfigFields() {
+  _cloudCfgExpanded = !_cloudCfgExpanded;
+  renderCloudSyncCard();
+}
+
 function renderCloudSyncCard() {
   const cfg = loadCloudCfg();
   const tokEl = document.getElementById('inCloudToken');
@@ -7559,11 +7577,21 @@ function renderCloudSyncCard() {
   const swEl = document.getElementById('swCloudAutoSync');
   const badgeEl = document.getElementById('cloudStatusBadge');
   const metaEl = document.getElementById('cloudStatusMeta');
+  const fieldsEl = document.getElementById('cloudConfigFields');
+  const toggleBtn = document.getElementById('btnToggleCloudCfg');
   if (!tokEl || !idEl || !swEl || !badgeEl || !metaEl) return;
 
   if (document.activeElement !== tokEl) tokEl.value = cfg.token;
   if (document.activeElement !== idEl) idEl.value = cfg.gistId;
   swEl.checked = !!cfg.autoSync;
+
+  const isConfigured = !!cfg.token;
+  if (fieldsEl && toggleBtn) {
+    const showFields = !isConfigured || _cloudCfgExpanded;
+    fieldsEl.style.display = showFields ? 'grid' : 'none';
+    toggleBtn.style.display = isConfigured ? 'inline-flex' : 'none';
+    toggleBtn.textContent = _cloudCfgExpanded ? '收起配置' : '修改配置';
+  }
 
   if (_cloudSyncing) {
     badgeEl.textContent = '同步中...';
@@ -7692,7 +7720,10 @@ async function cloudUploadNow(silent = false) {
     cfg.lastSyncInfo = `${state.members.length}人 · ${state.records.length}条 · 约${sizeKB}KB`;
     cfg.lastError = '';
     saveCloudCfg(cfg);
-    if (!silent) showToast(`已上传私密云端（约 ${sizeKB} KB）`);
+    if (!silent) {
+      _cloudCfgExpanded = false;
+      showToast(`已上传私密云端（约 ${sizeKB} KB）`);
+    }
   } catch (err) {
     cfg.lastError = err && err.message ? err.message : '网络异常，请稍后重试';
     saveCloudCfg(cfg);
@@ -7765,7 +7796,13 @@ async function cloudRestorePrompt() {
         </div>
       </div>
     `;
-    openModal('确认从云端恢复数据', body,
+    const confirmBox = body + `
+      <div style="margin-top:12px;">
+        <div style="font-size:12px; color:var(--red); font-weight:600; margin-bottom:5px;">为防止误覆盖当前账目，请输入「恢复」二字确认：</div>
+        <input type="text" id="inRestoreConfirmWord" class="input" placeholder="输入：恢复" autocomplete="off" />
+      </div>
+    `;
+    openModal('确认从云端恢复数据', confirmBox,
       `<button type="button" class="btn btn-subtle btn-sm" onclick="_pendingCloudRestoreData=null; closeModal();">取消</button>
        <button type="button" class="btn btn-dark btn-sm" onclick="executeCloudRestore()">确认覆盖并恢复</button>`,
       { compact: true });
@@ -7780,6 +7817,11 @@ async function cloudRestorePrompt() {
 }
 
 function executeCloudRestore() {
+  const word = (document.getElementById('inRestoreConfirmWord')?.value || '').trim();
+  if (word !== '恢复') {
+    showToast('请先输入「恢复」二字确认');
+    return;
+  }
   const p = _pendingCloudRestoreData;
   _pendingCloudRestoreData = null;
   if (!p || !Array.isArray(p.members) || !Array.isArray(p.records)) { closeModal(); return; }
@@ -7810,17 +7852,35 @@ function importJSON(e) {
   const reader = new FileReader();
   reader.onload = ev => {
     try {
-      const p = JSON.parse(ev.target.result);
+      const raw = JSON.parse(ev.target.result);
+      const p = (raw && raw.data && Array.isArray(raw.data.members)) ? raw.data : raw;
       if (!p || !Array.isArray(p.members) || !Array.isArray(p.records)) throw new Error();
-      p.vouchers = Array.isArray(p.vouchers) ? p.vouchers : [];
-      p.confirmations = (p.confirmations && typeof p.confirmations === 'object') ? p.confirmations : {};
-      p.settings = Object.assign({ breakfastPrice: 5, lunchPrice: 15, dineBreakfastPrice: 10, dineDinnerPrice: 6, showHistoryCount: false }, p.settings || {});
-      p.members.forEach(m => {
-        const meta = buildMeta(m.name);
-        m.group = meta.group; m.surnameInitial = meta.surnameInitial; m.initials = meta.initials; m.py = meta.py;
-      });
-      state = p; saveDB(); renderSettings(); renderEntry();
-      showToast('备份已恢复');
+      const fileVouchers = Array.isArray(p.vouchers) ? p.vouchers.filter(v => !v.revoked).length : 0;
+      const localVouchers = state.vouchers.filter(v => !v.revoked).length;
+      _pendingCloudRestoreData = p;
+      const body = `
+        <div style="font-size:13px; color:var(--ink-2); line-height:1.6; margin-bottom:10px;">
+          确认用本地备份文件覆盖当前手机数据吗？请先核对两边记录数：
+        </div>
+        <div class="num" style="display:grid; gap:8px; font-size:12.5px;">
+          <div style="padding:10px 12px; border-radius:10px; border:1px solid var(--border); background:var(--bg-subtle);">
+            <div style="font-weight:700; color:var(--ink-1); margin-bottom:3px;">选中的备份文件（${esc(f.name)}）</div>
+            <div style="color:var(--ink-2);">${p.members.length} 位成员 · ${p.records.length} 条订餐 · ${fileVouchers} 张凭条</div>
+          </div>
+          <div style="padding:10px 12px; border-radius:10px; border:1px solid var(--border); background:#ffffff;">
+            <div style="font-weight:700; color:var(--ink-1); margin-bottom:3px;">当前本机数据</div>
+            <div style="color:var(--ink-2);">${state.members.length} 位成员 · ${state.records.length} 条订餐 · ${localVouchers} 张凭条</div>
+          </div>
+        </div>
+        <div style="margin-top:12px;">
+          <div style="font-size:12px; color:var(--red); font-weight:600; margin-bottom:5px;">为防止误覆盖当前账目，请输入「恢复」二字确认：</div>
+          <input type="text" id="inRestoreConfirmWord" class="input" placeholder="输入：恢复" autocomplete="off" />
+        </div>
+      `;
+      openModal('确认从本地备份恢复', body,
+        `<button type="button" class="btn btn-subtle btn-sm" onclick="_pendingCloudRestoreData=null; closeModal();">取消</button>
+         <button type="button" class="btn btn-dark btn-sm" onclick="executeCloudRestore()">确认覆盖并恢复</button>`,
+        { compact: true });
     } catch (err) { showToast('备份文件格式错误'); }
   };
   reader.readAsText(f);
