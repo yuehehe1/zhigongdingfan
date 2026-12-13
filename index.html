@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="apple-touch-icon-precomposed" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=49" />
-  <title>职工订饭本 v83</title>
+  <title>职工订饭本 v84</title>
   <style>
     /* ==========================================================================
        1. 严格遵循 iPhone Duo (iOS PWA) 防下沉与视口适配规范
@@ -3411,6 +3411,41 @@
       }
     }
 
+
+    /* v84 分屏专属：把「当日总览」并入「选人点名 / 已点名单」同一行，消除单独占行 */
+    .mobile-switcher-row {
+      display: contents;
+    }
+    .split-overview-btn {
+      display: none !important;
+    }
+    @media (min-width: 381px) and (max-width: 720px) {
+      .date-bar .date-overview-btn {
+        display: none !important;
+      }
+      .mobile-switcher-row {
+        display: flex !important;
+        align-items: center !important;
+        gap: 6px !important;
+        margin: 0 8px 4px !important;
+      }
+      .mobile-switcher-row .mobile-entry-switcher {
+        flex: 1 1 auto !important;
+        min-width: 0 !important;
+        margin: 0 !important;
+      }
+      .split-overview-btn {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        flex-shrink: 0 !important;
+        height: 30px !important;
+        padding: 0 10px !important;
+        font-size: 12px !important;
+        white-space: nowrap !important;
+      }
+    }
+
   </style>
 </head>
 <body>
@@ -3425,7 +3460,7 @@
             <text x="32" y="43" text-anchor="middle" fill="#ffffff" font-size="32" font-weight="700" font-family="PingFang SC, Helvetica Neue, Microsoft YaHei, sans-serif">饭</text>
           </svg>
         </div>
-        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v83</button>
+        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v84</button>
       </div>
 
       <nav class="rail-nav">
@@ -3462,7 +3497,7 @@
   <header class="mobile-top-bar">
     <div style="display:flex; align-items:center; gap:8px;">
       <strong style="font-size:15px;">职工订饭本</strong>
-      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v83</button>
+      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v84</button>
     </div>
     <div style="display:flex; align-items:center; gap:6px;">
       <button type="button" class="rail-status-btn" style="padding:3px 8px;" id="mobBfBtn" onclick="jumpToMeal('bf')"><span class="status-dot"></span><span>早</span></button>
@@ -3490,12 +3525,15 @@
       </div>
 
       <!-- 分屏/外屏专属单屏切换条 -->
-      <div class="mobile-entry-switcher" id="mobileEntrySwitcher">
-        <button type="button" class="mes-btn active" id="mesBtnWall" onclick="setMobileEntryView('wall')">选人点名</button>
-        <button type="button" class="mes-btn" id="mesBtnList" onclick="setMobileEntryView('list')">
-          <span>已点名单</span>
-          <span class="mes-badge num" id="mesListBadge">0份</span>
-        </button>
+      <div class="mobile-switcher-row" id="mobileSwitcherRow">
+        <div class="mobile-entry-switcher" id="mobileEntrySwitcher">
+          <button type="button" class="mes-btn active" id="mesBtnWall" onclick="setMobileEntryView('wall')">选人点名</button>
+          <button type="button" class="mes-btn" id="mesBtnList" onclick="setMobileEntryView('list')">
+            <span>已点名单</span>
+            <span class="mes-badge num" id="mesListBadge">0份</span>
+          </button>
+        </div>
+        <button type="button" class="btn btn-outline btn-xs split-overview-btn" onclick="openDayOverviewModal('all')">当日总览</button>
       </div>
 
       <div class="entry-layout mob-view-wall" id="entryLayout">
