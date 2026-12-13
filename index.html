@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="apple-touch-icon-precomposed" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=49" />
-  <title>职工订饭本 v77</title>
+  <title>职工订饭本 v78</title>
   <style>
     /* ==========================================================================
        1. 严格遵循 iPhone Duo (iOS PWA) 防下沉与视口适配规范
@@ -3225,6 +3225,53 @@
       background: #f2f4f8 !important;
     }
 
+
+    /* v78 外屏与内屏分屏隐藏搜索框（收纳为筛选栏右侧放大镜图标），内屏全屏保持原样不动 */
+    .filter-search-row {
+      display: contents;
+    }
+    .wall-search-toggle-btn {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--ink-2);
+      cursor: pointer;
+      flex-shrink: 0;
+      padding: 0;
+    }
+    .wall-search-toggle-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+    @media (max-width: 720px) {
+      .filter-search-row {
+        display: flex !important;
+        align-items: center !important;
+        gap: 6px !important;
+        width: 100% !important;
+      }
+      .filter-search-row .inline-filter-group {
+        flex: 1 1 auto !important;
+        min-width: 0 !important;
+        width: auto !important;
+      }
+      .wall-search-toggle-btn {
+        display: inline-flex !important;
+      }
+      #entryUnifiedBar:not(.search-open) #wallSearchWrap {
+        display: none !important;
+      }
+      #entryUnifiedBar.search-open #wallSearchWrap {
+        display: flex !important;
+      }
+    }
+
   </style>
 </head>
 <body>
@@ -3239,7 +3286,7 @@
             <text x="32" y="43" text-anchor="middle" fill="#ffffff" font-size="32" font-weight="700" font-family="PingFang SC, Helvetica Neue, Microsoft YaHei, sans-serif">饭</text>
           </svg>
         </div>
-        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v77</button>
+        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v78</button>
       </div>
 
       <nav class="rail-nav">
@@ -3276,7 +3323,7 @@
   <header class="mobile-top-bar">
     <div style="display:flex; align-items:center; gap:8px;">
       <strong style="font-size:15px;">职工订饭本</strong>
-      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v77</button>
+      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v78</button>
     </div>
     <div style="display:flex; align-items:center; gap:6px;">
       <button type="button" class="rail-status-btn" style="padding:3px 8px;" id="mobBfBtn" onclick="jumpToMeal('bf')"><span class="status-dot"></span><span>早</span></button>
@@ -3329,14 +3376,19 @@
         <!-- 右侧：选人点名区 -->
         <div class="card entry-col" id="leftEntryCard">
           <div style="padding: 9px 10px; display:flex; flex-direction:column; flex:1; min-height:0;">
-            <div class="entry-unified-bar">
+            <div class="entry-unified-bar" id="entryUnifiedBar">
               <div class="meal-switch-wrap">
                 <div class="meal-switch" id="mealSwitchBox"></div>
                 <button type="button" class="meal-more-btn" id="mealMoreBtn" onclick="toggleMealMorePop(event)" title="备用堂食餐次">更多 ▾</button>
                 <div class="meal-more-pop" id="mealMorePop"></div>
               </div>
-              <div class="inline-filter-group" id="wallFilterRow"></div>
-              <div class="mini-search-wrap">
+              <div class="filter-search-row">
+                <div class="inline-filter-group" id="wallFilterRow"></div>
+                <button type="button" class="wall-search-toggle-btn" id="btnWallSearchToggle" onclick="toggleWallSearchBox()" title="搜姓名/拼音" aria-label="搜姓名/拼音">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                </button>
+              </div>
+              <div class="mini-search-wrap" id="wallSearchWrap">
                 <input type="text" id="wallSearch" class="mini-search-input" placeholder="搜姓名/拼音" oninput="renderWall()" autocomplete="off" />
                 <button type="button" class="btn btn-dark btn-xs" id="btnQuickAdd" style="display:none; flex-shrink:0;" onclick="quickAddAndLog()">新增</button>
               </div>
@@ -4360,10 +4412,30 @@ function setMobileEntryView(v) {
   if (bL) bL.classList.toggle('active', v === 'list');
 }
 
+function toggleWallSearchBox(forceOpen) {
+  const bar = document.getElementById('entryUnifiedBar');
+  const btn = document.getElementById('btnWallSearchToggle');
+  const inp = document.getElementById('wallSearch');
+  if (!bar) return;
+  const willOpen = typeof forceOpen === 'boolean' ? forceOpen : !bar.classList.contains('search-open');
+  bar.classList.toggle('search-open', willOpen);
+  if (btn) btn.classList.toggle('active', willOpen);
+  if (willOpen) {
+    setTimeout(() => { if (inp) inp.focus(); }, 40);
+  } else if (inp && inp.value) {
+    inp.value = '';
+    renderWall();
+  }
+}
+
 function resetSearchAndAlphaToAll() {
   const inp = document.getElementById('wallSearch');
   if (inp && inp.value) inp.value = '';
   selectedAlpha = 'ALL';
+  const bar = document.getElementById('entryUnifiedBar');
+  const btn = document.getElementById('btnWallSearchToggle');
+  if (bar) bar.classList.remove('search-open');
+  if (btn) btn.classList.remove('active');
 }
 
 function requestSwitchMeal(target) {
@@ -4623,6 +4695,19 @@ function renderWall() {
     return true;
   });
 
+  // v78 字母检索时按「近期订餐活跃度 + 历史订餐频次」优先排在最前面
+  const usageMap = new Map();
+  if (!q && selectedAlpha !== 'ALL') {
+    const cutoff30 = shiftDateStr(todayStr(), -30);
+    state.records.forEach(r => {
+      let u = usageMap.get(r.memberId);
+      if (!u) { u = { recent30: 0, total: 0, lastDate: '' }; usageMap.set(r.memberId, u); }
+      u.total += 1;
+      if (r.date && r.date >= cutoff30) u.recent30 += 1;
+      if (r.date && r.date > u.lastDate) u.lastDate = r.date;
+    });
+  }
+
   list = list.slice().sort((a, b) => {
     if (q) {
       const rDiff = memberSearchRank(a, q) - memberSearchRank(b, q);
@@ -4635,6 +4720,16 @@ function renderWall() {
     }
     const pinDiff = (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0);
     if (pinDiff !== 0) return pinDiff;
+    if (!q && selectedAlpha !== 'ALL') {
+      const ua = usageMap.get(a.id) || { recent30: 0, total: 0, lastDate: '' };
+      const ub = usageMap.get(b.id) || { recent30: 0, total: 0, lastDate: '' };
+      const tierA = ua.recent30 > 0 ? 2 : (ua.total > 0 ? 1 : 0);
+      const tierB = ub.recent30 > 0 ? 2 : (ub.total > 0 ? 1 : 0);
+      if (tierB !== tierA) return tierB - tierA;
+      if (ub.recent30 !== ua.recent30) return ub.recent30 - ua.recent30;
+      if (ub.total !== ua.total) return ub.total - ua.total;
+      if (ub.lastDate !== ua.lastDate) return ub.lastDate.localeCompare(ua.lastDate);
+    }
     return a.name.localeCompare(b.name, 'zh-CN');
   });
 
