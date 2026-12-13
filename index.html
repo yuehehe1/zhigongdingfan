@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="apple-touch-icon-precomposed" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=49" />
-  <title>职工订饭本 v89</title>
+  <title>职工订饭本 v90</title>
   <style>
     /* ==========================================================================
        1. 严格遵循 iPhone Duo (iOS PWA) 防下沉与视口适配规范
@@ -3634,6 +3634,14 @@
       }
     }
 
+
+    /* v90 外屏总账右侧红字金额与份数略微往里收，不缩小页面与边缘横线 */
+    @media (max-width: 380px) {
+      #pane-tally .tally-ledger-row .tlr-right {
+        padding-right: 12px !important;
+      }
+    }
+
   </style>
 </head>
 <body>
@@ -3648,7 +3656,7 @@
             <text x="32" y="43" text-anchor="middle" fill="#ffffff" font-size="32" font-weight="700" font-family="PingFang SC, Helvetica Neue, Microsoft YaHei, sans-serif">饭</text>
           </svg>
         </div>
-        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v89</button>
+        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v90</button>
       </div>
 
       <nav class="rail-nav">
@@ -3685,7 +3693,7 @@
   <header class="mobile-top-bar">
     <div style="display:flex; align-items:center; gap:8px;">
       <strong style="font-size:15px;">职工订饭本</strong>
-      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v89</button>
+      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v90</button>
     </div>
     <div style="display:flex; align-items:center; gap:6px;">
       <button type="button" class="rail-status-btn" style="padding:3px 8px;" id="mobBfBtn" onclick="jumpToMeal('bf')"><span class="status-dot"></span><span>早</span></button>
@@ -6714,12 +6722,12 @@ function openDebtBillExportModal() {
   const exportTs = nowDateTimeStr();
   const subBarItems = [
     `<span class="bbs-item">欠款人数 <strong>${list.length}人</strong></span>`,
-    `<span class="bbs-item">早餐 <strong>${st.bfQty}份</strong>(¥${st.bfAmt})</span>`,
-    `<span class="bbs-item">午餐 <strong>${st.lnQty}份</strong>(¥${st.lnAmt})</span>`
+    `<span class="bbs-item">早餐 <strong>${st.bfQty}份</strong><span style="margin-left:4px;">(¥${st.bfAmt})</span></span>`,
+    `<span class="bbs-item">午餐 <strong>${st.lnQty}份</strong><span style="margin-left:4px;">(¥${st.lnAmt})</span></span>`
   ];
-  if (st.dbfQty > 0) subBarItems.push(`<span class="bbs-item">堂早 <strong>${st.dbfQty}份</strong>(¥${st.dbfAmt})</span>`);
-  if (st.ddnQty > 0) subBarItems.push(`<span class="bbs-item">堂晚 <strong>${st.ddnQty}份</strong>(¥${st.ddnAmt})</span>`);
-  if (st.shopCnt > 0) subBarItems.push(`<span class="bbs-item">其他 <strong>${st.shopCnt}笔</strong>(¥${st.shopAmt})</span>`);
+  if (st.dbfQty > 0) subBarItems.push(`<span class="bbs-item">堂早 <strong>${st.dbfQty}份</strong><span style="margin-left:4px;">(¥${st.dbfAmt})</span></span>`);
+  if (st.ddnQty > 0) subBarItems.push(`<span class="bbs-item">堂晚 <strong>${st.ddnQty}份</strong><span style="margin-left:4px;">(¥${st.ddnAmt})</span></span>`);
+  if (st.shopCnt > 0) subBarItems.push(`<span class="bbs-item">其他 <strong>${st.shopCnt}笔</strong><span style="margin-left:4px;">(¥${st.shopAmt})</span></span>`);
 
   const body = `
     <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:10px; padding:8px 12px; background:var(--bg-subtle); border:1px solid var(--border); border-radius:10px;">
@@ -6737,7 +6745,7 @@ function openDebtBillExportModal() {
           <div class="boss-bill-meta num">
             <span>${rangeTxt}</span>
             <span style="margin:0 6px; opacity:.45;">|</span>
-            <span>导出时间：${exportTs}</span>
+            <span>统计截止：${exportTs}</span>
           </div>
         </div>
         <div class="boss-bill-hero">
@@ -6883,12 +6891,12 @@ function drawDebtBillSubbar(ctx, pad, y, cw, list, st, fontSans) {
 
   const items = [
     `欠款人数 ${list.length}人`,
-    `早餐 ${st.bfQty}份(¥${st.bfAmt})`,
-    `午餐 ${st.lnQty}份(¥${st.lnAmt})`
+    `早餐 ${st.bfQty}份 (¥${st.bfAmt})`,
+    `午餐 ${st.lnQty}份 (¥${st.lnAmt})`
   ];
-  if (st.dbfQty > 0) items.push(`堂早 ${st.dbfQty}份(¥${st.dbfAmt})`);
-  if (st.ddnQty > 0) items.push(`堂晚 ${st.ddnQty}份(¥${st.ddnAmt})`);
-  if (st.shopCnt > 0) items.push(`其他 ${st.shopCnt}笔(¥${st.shopAmt})`);
+  if (st.dbfQty > 0) items.push(`堂早 ${st.dbfQty}份 (¥${st.dbfAmt})`);
+  if (st.ddnQty > 0) items.push(`堂晚 ${st.ddnQty}份 (¥${st.ddnAmt})`);
+  if (st.shopCnt > 0) items.push(`其他 ${st.shopCnt}笔 (¥${st.shopAmt})`);
 
   const n = items.length;
   const slotW = cw / n;
@@ -6961,7 +6969,7 @@ function openDebtBillImageModal() {
   ctx.fillStyle = '#111827'; ctx.font = `700 20px ${fontSans}`;
   ctx.fillText('职工订饭 · 现欠款总账单', pad, 38);
   ctx.fillStyle = '#8b95a5'; ctx.font = `500 11.5px ${fontSans}`;
-  ctx.fillText(`${rangeTxt}  ·  导出时间：${exportTs}`, pad, 58);
+  ctx.fillText(`${rangeTxt}  ·  统计截止：${exportTs}`, pad, 58);
 
   ctx.textAlign = 'right';
   ctx.fillStyle = '#8b95a5'; ctx.font = `500 11px ${fontSans}`;
@@ -7000,7 +7008,7 @@ function openDebtBillImageModal() {
 
   // 底部导出时间记录
   ctx.textAlign = 'center'; ctx.fillStyle = '#8b95a5'; ctx.font = `500 10.5px ${fontSans}`;
-  ctx.fillText(`导出时间：${exportTs}  ·  职工订饭本`, W / 2, y + 52);
+  ctx.fillText(`统计截止：${exportTs}  ·  职工订饭本`, W / 2, y + 52);
   ctx.textAlign = 'left';
 
   const url = canvas.toDataURL('image/png');
@@ -7139,7 +7147,7 @@ async function exportDebtBillPDF() {
       ctx.fillStyle = '#1c1917'; ctx.font = `800 20px ${fontSans}`;
       ctx.fillText('职工订饭 · 现欠款总账单', pad, 40);
       ctx.fillStyle = '#8c857d'; ctx.font = `500 11.5px ${fontSans}`;
-      ctx.fillText(`${rangeTxt}  ·  导出时间：${exportTs}`, pad, 60);
+      ctx.fillText(`${rangeTxt}  ·  统计截止：${exportTs}`, pad, 60);
 
       ctx.textAlign = 'right';
       ctx.fillStyle = '#8c857d'; ctx.font = `600 10.5px ${fontSans}`;
@@ -7188,7 +7196,7 @@ async function exportDebtBillPDF() {
     // 页脚页码
     ctx.fillStyle = '#94a3b8'; ctx.font = `500 10.5px ${fontSans}`;
     ctx.textAlign = 'center';
-    ctx.fillText(`第 ${pIdx + 1} / ${pages.length} 页  ·  导出时间 ${exportTs}`, W / 2, H - 22);
+    ctx.fillText(`第 ${pIdx + 1} / ${pages.length} 页  ·  统计截止 ${exportTs}`, W / 2, H - 22);
     ctx.textAlign = 'left';
 
     return canvas.toDataURL('image/jpeg', 0.92);
@@ -7228,7 +7236,7 @@ function copyDebtBillText() {
   const exportTs = nowDateTimeStr();
   const lines = [
     `【职工订饭本 · 现欠款总账单】`,
-    `${getDebtDateRangeText()} ｜ 导出时间：${exportTs}`,
+    `${getDebtDateRangeText()} ｜ 统计截止：${exportTs}`,
     `欠款人数：${list.length} 人 ｜ 实欠总额：¥${total}`,
     `--------------------------------`,
     ...list.map((x, i) => {
