@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="apple-touch-icon-precomposed" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=49" />
-  <title>职工订饭本 v76</title>
+  <title>职工订饭本 v77</title>
   <style>
     /* ==========================================================================
        1. 严格遵循 iPhone Duo (iOS PWA) 防下沉与视口适配规范
@@ -3239,7 +3239,7 @@
             <text x="32" y="43" text-anchor="middle" fill="#ffffff" font-size="32" font-weight="700" font-family="PingFang SC, Helvetica Neue, Microsoft YaHei, sans-serif">饭</text>
           </svg>
         </div>
-        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v76</button>
+        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v77</button>
       </div>
 
       <nav class="rail-nav">
@@ -3276,7 +3276,7 @@
   <header class="mobile-top-bar">
     <div style="display:flex; align-items:center; gap:8px;">
       <strong style="font-size:15px;">职工订饭本</strong>
-      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v76</button>
+      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v77</button>
     </div>
     <div style="display:flex; align-items:center; gap:6px;">
       <button type="button" class="rail-status-btn" style="padding:3px 8px;" id="mobBfBtn" onclick="jumpToMeal('bf')"><span class="status-dot"></span><span>早</span></button>
@@ -4104,11 +4104,23 @@ window.addEventListener('focus', scheduleMultiStageHeal);
 window.addEventListener('pageshow', scheduleMultiStageHeal);
 window.addEventListener('orientationchange', () => { vpMaxHeightByWidth.clear(); scheduleMultiStageHeal(); });
 let lastResumeHealTs = 0;
+let lastKnownAppDay = todayStr();
+function syncCurrentDateOnDayChange() {
+  const realToday = todayStr();
+  if (lastKnownAppDay && realToday !== lastKnownAppDay) {
+    currentDate = realToday;
+    selectedMeal = new Date().getHours() < 10 ? 'bf' : 'ln';
+    leftPanelOverviewMode = false;
+    if (typeof syncAllViews === 'function') syncAllViews();
+  }
+  lastKnownAppDay = realToday;
+}
 function healOnAppResume() {
   if (isInputFocused()) return;
   const now = Date.now();
   if (now - lastResumeHealTs < 400) return;
   lastResumeHealTs = now;
+  syncCurrentDateOnDayChange();
   setTimeout(() => {
     if (!isInputFocused()) forceReflowApp();
   }, 150);
@@ -5377,105 +5389,143 @@ function syncAllViews() {
   updateCardSwipeButtons();
 }
 
+function confirmMealFromOverview(mealCode) {
+  const recs = state.records.filter(r => r.date === currentDate && r.meal === mealCode);
+  const totalQty = recs.reduce((s, r) => s + r.qty, 0);
+  const totalAmt = roundMoney(recs.reduce((s, r) => s + recAmt(r), 0));
+  if (!state.confirmations[currentDate]) state.confirmations[currentDate] = {};
+  state.confirmations[currentDate][mealCode] = nowTimeStr();
+  addAuditLog(currentDate, mealCode, '总览确认', mealCode === 'shop' ? `${recs.length}笔·¥${totalAmt}` : `${recs.length}人·${totalQty}份`);
+  saveDB();
+  syncAllViews();
+  openDayOverviewModal('all');
+  showToast(`✓ ${mealName(mealCode)}已确认`);
+}
+
 function openDayOverviewModal(filterMeal = 'all') {
   const allDayRecs = state.records.filter(r => r.date === currentDate);
-  const dayRecs = filterMeal === 'all' ? allDayRecs : allDayRecs.filter(r => r.meal === filterMeal);
   const allMealDefs = [
-    { code: 'bf', title: '早餐' },
-    { code: 'dbf', title: '堂食早餐' },
-    { code: 'ln', title: '午餐' },
-    { code: 'ddn', title: '堂食晚餐' },
-    { code: 'shop', title: '其他' }
+    { code: 'bf', title: '早餐', core: true },
+    { code: 'ln', title: '午餐', core: true },
+    { code: 'dbf', title: '堂食早餐', core: false },
+    { code: 'ddn', title: '堂食晚餐', core: false },
+    { code: 'shop', title: '其他', core: false }
   ];
-  const mealDefs = filterMeal === 'all' ? allMealDefs : allMealDefs.filter(x => x.code === filterMeal);
+  const mealDefs = filterMeal === 'all'
+    ? allMealDefs.filter(md => md.core || allDayRecs.some(r => r.meal === md.code) || !!getConfirmTime(currentDate, md.code))
+    : allMealDefs.filter(x => x.code === filterMeal);
 
   const voucherMap = new Map();
   state.vouchers.forEach(v => { if (!v.revoked) voucherMap.set(v.id, v); });
 
   const formatSwipeWhen = (v, recDate) => {
     if (!v) return '';
-    // 当天订、当天刷只显示时间；跨天补刷始终带上刷卡日期+时间
     if (v.date === recDate) return v.time || '';
     return `${padDotDate(v.date)} ${v.time || ''}`.trim();
   };
 
-  const totalPeople = new Set(dayRecs.map(r => r.memberId)).size;
-  const totalQty = dayRecs.reduce((s, r) => s + r.qty, 0);
-  const paidCnt = dayRecs.filter(r => isRecordSettled(r)).length;
-  const unpaidCnt = dayRecs.length - paidCnt;
+  const mealOnlyRecs = allDayRecs.filter(r => r.meal !== 'shop');
+  const totalPeople = new Set(allDayRecs.map(r => r.memberId)).size;
+  const totalQty = mealOnlyRecs.reduce((s, r) => s + r.qty, 0);
+  const shopDayAmt = roundMoney(allDayRecs.filter(r => r.meal === 'shop').reduce((s, r) => s + recAmt(r), 0));
+  const paidCnt = allDayRecs.filter(r => isRecordSettled(r)).length;
+  const unpaidCnt = allDayRecs.length - paidCnt;
   const pendingCardCnt = getPendingCardRecords('day').filter(r => filterMeal === 'all' || r.meal === filterMeal).length;
 
-  let bodyHtml = '';
-  if (!dayRecs.length) {
-    const emptyLabel = filterMeal === 'all' ? '任何订餐' : mealName(filterMeal);
-    bodyHtml = `<div class="empty-tip" style="padding:28px 10px;">${padDotDate(currentDate)} 暂无${emptyLabel}登记记录</div>`;
-  } else {
-    bodyHtml = `
-      <div class="day-ov-summary num">
-        <div>共 <strong>${totalPeople}</strong> 人 · <strong>${totalQty}</strong> 份</div>
-        <div>已刷 <strong style="color:var(--green);">${paidCnt}</strong> 笔 · 未刷 <strong>${unpaidCnt}</strong> 笔</div>
+  const summaryRight = shopDayAmt > 0
+    ? `其他 ¥${shopDayAmt} · 已刷 <strong>${paidCnt}</strong> · 未刷 <strong>${unpaidCnt}</strong>`
+    : `已刷 <strong style="color:var(--green);">${paidCnt}</strong> 笔 · 未刷 <strong>${unpaidCnt}</strong> 笔`;
+
+  let bodyHtml = `
+    <div class="day-ov-summary num">
+      <div>共 <strong>${totalPeople}</strong> 人 · <strong>${totalQty}</strong> 份</div>
+      <div>${summaryRight}</div>
+    </div>
+  `;
+
+  const unconfirmedMeals = [];
+
+  mealDefs.forEach(md => {
+    const list = allDayRecs.filter(r => r.meal === md.code);
+    const secQty = list.reduce((s, r) => s + r.qty, 0);
+    const secAmt = roundMoney(list.reduce((s, r) => s + recAmt(r), 0));
+    const confVal = getConfirmTime(currentDate, md.code);
+    if (!confVal) unconfirmedMeals.push(md);
+
+    const statusTag = confVal
+      ? `<span style="font-size:11px; font-weight:700; color:var(--green); background:var(--green-bg); border:1px solid var(--green-bd); padding:1px 7px; border-radius:99px;">已确认</span>`
+      : `<span style="font-size:11px; font-weight:600; color:var(--ink-2); background:var(--bg-subtle); border:1px solid var(--border-strong); padding:1px 7px; border-radius:99px;">待确认</span>`;
+
+    const secCountTxt = md.code === 'shop'
+      ? (list.length ? `${list.length}笔 · ¥${secAmt}` : '0笔 · ¥0')
+      : (list.length ? `${list.length}人 · ${secQty}份 · ¥${secAmt}` : '0份');
+
+    const rowsHtml = list.length
+      ? list.map((r, idx) => {
+          const m = getMember(r.memberId);
+          const name = m ? m.name : '未知';
+          const isCard = !!(m && m.cardHeld);
+          let badgeHtml = '';
+          if (isRecordSettled(r)) {
+            const v = r.voucherId ? voucherMap.get(r.voucherId) : null;
+            const when = formatSwipeWhen(v, r.date);
+            if (isCard) {
+              badgeHtml = `<span class="day-ov-badge paid-card">已刷卡${when ? ` (${when})` : ''}</span>`;
+            } else {
+              badgeHtml = `<span class="day-ov-badge paid-linked">已刷${when ? ` · ${when}` : ''}</span>`;
+            }
+          } else {
+            badgeHtml = isCard
+              ? `<span class="day-ov-badge pending-card">有卡待刷</span>`
+              : `<span class="day-ov-badge unpaid">未结</span>`;
+          }
+          return `
+            <div class="day-ov-row num">
+              <div style="display:flex; align-items:center; gap:7px; min-width:0;">
+                <span style="font-size:11.5px; color:var(--ink-3); min-width:18px;">${idx + 1}.</span>
+                <strong style="font-size:13.5px; color:var(--ink-1);">${esc(name)}</strong>
+                ${r.qty > 1 ? `<span style="font-size:11px; color:var(--red); font-weight:700;">×${r.qty}</span>` : ''}
+                <span style="font-size:12px; color:var(--ink-3);">¥${recAmt(r)}</span>
+              </div>
+              ${badgeHtml}
+            </div>
+          `;
+        }).join('')
+      : `<div style="padding:10px 12px; font-size:12.5px; color:var(--ink-3);">当日暂无${md.title}记录</div>`;
+
+    bodyHtml += `
+      <div class="day-ov-sec">
+        <div class="day-ov-sec-head num">
+          <div style="display:flex; align-items:center; gap:7px;">
+            <span>${md.title}</span>
+            ${statusTag}
+          </div>
+          <span style="font-weight:600; color:var(--ink-2);">${secCountTxt}</span>
+        </div>
+        ${rowsHtml}
       </div>
     `;
-
-    mealDefs.forEach(md => {
-      const list = dayRecs.filter(r => r.meal === md.code);
-      if (!list.length) return;
-      const secQty = list.reduce((s, r) => s + r.qty, 0);
-      const secAmt = roundMoney(list.reduce((s, r) => s + recAmt(r), 0));
-
-      bodyHtml += `
-        <div class="day-ov-sec">
-          <div class="day-ov-sec-head num">
-            <span>${md.title}</span>
-            <span style="font-weight:600; color:var(--ink-2);">${md.code === 'shop' ? `${list.length}笔 · ¥${secAmt}` : `${list.length}人 · ${secQty}份 · ¥${secAmt}`}</span>
-          </div>
-          ${list.map((r, idx) => {
-            const m = getMember(r.memberId);
-            const name = m ? m.name : '未知';
-            const isCard = !!(m && m.cardHeld);
-            let badgeHtml = '';
-            if (isRecordSettled(r)) {
-              const v = r.voucherId ? voucherMap.get(r.voucherId) : null;
-              const when = formatSwipeWhen(v, r.date);
-              if (isCard) {
-                badgeHtml = `<span class="day-ov-badge paid-card">已刷卡${when ? ` (${when})` : ''}</span>`;
-              } else {
-                badgeHtml = `<span class="day-ov-badge paid-linked">已刷${when ? ` · ${when}` : ''}</span>`;
-              }
-            } else {
-              if (isCard) {
-                badgeHtml = `<span class="day-ov-badge pending-card">有卡待刷</span>`;
-              } else {
-                badgeHtml = `<span class="day-ov-badge unpaid">未结</span>`;
-              }
-            }
-            return `
-              <div class="day-ov-row num">
-                <div style="display:flex; align-items:center; gap:7px; min-width:0;">
-                  <span style="font-size:11.5px; color:var(--ink-3); min-width:18px;">${idx + 1}.</span>
-                  <strong style="font-size:13.5px; color:var(--ink-1);">${esc(name)}</strong>
-                  ${r.qty > 1 ? `<span style="font-size:11px; color:var(--red); font-weight:700;">×${r.qty}</span>` : ''}
-                  <span style="font-size:12px; color:var(--ink-3);">¥${recAmt(r)}</span>
-                </div>
-                ${badgeHtml}
-              </div>
-            `;
-          }).join('')}
-        </div>
-      `;
-    });
-  }
+  });
 
   let footBtns = `<button type="button" class="btn btn-subtle btn-sm" onclick="closeModal()">关闭</button>`;
-  if (filterMeal !== 'all' && filterMeal !== selectedMeal) {
-    footBtns = `<button type="button" class="btn btn-outline btn-sm" onclick="selectedMeal='${filterMeal}'; closeModal(); renderEntry();">切到${mealName(filterMeal)}</button>` + footBtns;
+  if (filterMeal === 'all' && unconfirmedMeals.length > 0) {
+    unconfirmedMeals.forEach(md => {
+      footBtns += `<button type="button" class="btn btn-dark btn-sm" onclick="confirmMealFromOverview('${md.code}')">✓ 确认${md.title}</button>`;
+    });
+  } else if (filterMeal !== 'all') {
+    if (!getConfirmTime(currentDate, filterMeal)) {
+      footBtns += `<button type="button" class="btn btn-dark btn-sm" onclick="confirmMealFromOverview('${filterMeal}')">✓ 确认${mealName(filterMeal)}</button>`;
+    }
+    if (filterMeal !== selectedMeal) {
+      footBtns += `<button type="button" class="btn btn-outline btn-sm" onclick="selectedMeal='${filterMeal}'; closeModal(); renderEntry();">切到${mealName(filterMeal)}</button>`;
+    }
   }
   if (pendingCardCnt > 0) {
-    footBtns += `<button type="button" class="btn btn-dark btn-sm" onclick="closeModal(); openCardSwipeConfirmModal('day');">确认有卡刷卡</button>`;
+    footBtns += `<button type="button" class="btn btn-outline btn-sm" onclick="closeModal(); openCardSwipeConfirmModal('day');">确认有卡刷卡</button>`;
   }
 
   const modalTitle = filterMeal === 'all'
-    ? `当日登记总览 · ${padDotDate(currentDate)}`
+    ? `当日总览 · ${padDotDate(currentDate)}`
     : `${mealName(filterMeal)}明细 · ${padDotDate(currentDate)}`;
 
   openModal(modalTitle, bodyHtml, footBtns, { compact: true });
@@ -7397,6 +7447,8 @@ function initApp() {
   try {
     detectStandalone();
     loadStateSafe();
+    currentDate = todayStr();
+    lastKnownAppDay = currentDate;
     renderEntry();
     if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
       navigator.serviceWorker.register('./sw.js').catch(() => {});
