@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="apple-touch-icon-precomposed" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=49" />
-  <title>职工订饭本 v88</title>
+  <title>职工订饭本 v89</title>
   <style>
     /* ==========================================================================
        1. 严格遵循 iPhone Duo (iOS PWA) 防下沉与视口适配规范
@@ -3578,6 +3578,62 @@
       }
     }
 
+
+    /* v89 全页面右侧内容与横线彻底齐平拉满（0px 右侧内缩） */
+    @media (max-width: 720px) {
+      .mobile-top-bar {
+        padding-left: 8px !important;
+        padding-right: 0 !important;
+      }
+      .date-bar {
+        padding-left: 8px !important;
+        padding-right: 0 !important;
+      }
+      .mobile-switcher-row {
+        margin-left: 8px !important;
+        margin-right: 0 !important;
+      }
+      .mobile-entry-switcher {
+        margin-right: 0 !important;
+      }
+      #leftEntryCard > div {
+        padding: 6px 0 4px 6px !important;
+      }
+      .right-panel-head,
+      .right-panel-foot,
+      .clean-row {
+        padding-right: 0 !important;
+      }
+      /* 总账 / 人员 / 设置页卡片内部右侧同步拉满齐平 */
+      .page-scroll {
+        padding: 6px 0 16px !important;
+      }
+      .page-scroll .card,
+      #restoreFoldBox {
+        padding-right: 0 !important;
+      }
+      #pane-tally .tally-filter-strip,
+      #pane-members .tally-filter-strip,
+      #pane-tally .voucher-summary-bar,
+      #pane-tally .tally-ledger-row,
+      #pane-members .clean-row {
+        padding-right: 0 !important;
+      }
+    }
+
+    @media (min-width: 721px) {
+      .date-bar {
+        padding-right: 0 !important;
+      }
+      #leftEntryCard > div {
+        padding-right: 0 !important;
+      }
+      .page-scroll .card,
+      #restoreFoldBox {
+        padding-right: 0 !important;
+      }
+    }
+
   </style>
 </head>
 <body>
@@ -3592,7 +3648,7 @@
             <text x="32" y="43" text-anchor="middle" fill="#ffffff" font-size="32" font-weight="700" font-family="PingFang SC, Helvetica Neue, Microsoft YaHei, sans-serif">饭</text>
           </svg>
         </div>
-        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v88</button>
+        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v89</button>
       </div>
 
       <nav class="rail-nav">
@@ -3629,7 +3685,7 @@
   <header class="mobile-top-bar">
     <div style="display:flex; align-items:center; gap:8px;">
       <strong style="font-size:15px;">职工订饭本</strong>
-      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v88</button>
+      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v89</button>
     </div>
     <div style="display:flex; align-items:center; gap:6px;">
       <button type="button" class="rail-status-btn" style="padding:3px 8px;" id="mobBfBtn" onclick="jumpToMeal('bf')"><span class="status-dot"></span><span>早</span></button>
