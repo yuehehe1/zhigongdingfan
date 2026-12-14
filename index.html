@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="apple-touch-icon-precomposed" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=49" />
-  <title>职工订饭本 v91</title>
+  <title>职工订饭本 v92</title>
   <style>
     /* ==========================================================================
        1. 严格遵循 iPhone Duo (iOS PWA) 防下沉与视口适配规范
@@ -3790,6 +3790,77 @@
       }
     }
 
+
+    /* v92 总账页取消「字母」按钮：宽屏单排（筛选 | 字母 | 搜索框），分屏/外屏常驻字母条 */
+    .tally-filter-inline-alpha {
+      flex-wrap: nowrap !important;
+      gap: 8px !important;
+    }
+    .tally-filter-inline-alpha .pill-row {
+      flex-shrink: 0;
+    }
+    .tally-alpha-inline-wrap {
+      flex: 1 1 auto;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+    }
+    .tally-alpha-inline-wrap .alpha-strip {
+      margin-bottom: 0 !important;
+      width: 100%;
+      padding: 3px 6px !important;
+      gap: 3px !important;
+    }
+    .tally-search-group {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    @media (min-width: 721px) {
+      #pane-tally .tally-alpha-inline-wrap .alpha-strip {
+        display: flex !important;
+        flex-wrap: nowrap !important;
+        overflow-x: auto !important;
+        justify-content: flex-start !important;
+      }
+      #pane-tally .tally-alpha-inline-wrap .alpha-btn {
+        flex: 0 0 auto !important;
+        min-width: 24px !important;
+        height: 24px !important;
+        padding: 0 5px !important;
+        font-size: 12px !important;
+      }
+      #pane-tally .tally-filter-inline-alpha {
+        padding-right: 0 !important;
+      }
+    }
+
+    @media (max-width: 720px) {
+      #pane-tally .tally-filter-inline-alpha {
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 6px !important;
+      }
+      #pane-tally .tally-filter-strip .pill-row {
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        gap: 6px !important;
+      }
+      #pane-tally .tally-filter-strip .filter-pill {
+        font-size: 12.5px !important;
+        padding: 6px 4px !important;
+      }
+      #pane-tally .tally-alpha-inline-wrap {
+        order: 3;
+        width: 100%;
+      }
+      #pane-tally .tally-search-group {
+        order: 2;
+        width: 100%;
+      }
+    }
+
   </style>
 </head>
 <body>
@@ -3804,7 +3875,7 @@
             <text x="32" y="43" text-anchor="middle" fill="#ffffff" font-size="32" font-weight="700" font-family="PingFang SC, Helvetica Neue, Microsoft YaHei, sans-serif">饭</text>
           </svg>
         </div>
-        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v91</button>
+        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v92</button>
       </div>
 
       <nav class="rail-nav">
@@ -3841,7 +3912,7 @@
   <header class="mobile-top-bar">
     <div style="display:flex; align-items:center; gap:8px;">
       <strong style="font-size:15px;">职工订饭本</strong>
-      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v91</button>
+      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v92</button>
     </div>
     <div style="display:flex; align-items:center; gap:6px;">
       <button type="button" class="rail-status-btn" style="padding:3px 8px;" id="mobBfBtn" onclick="jumpToMeal('bf')"><span class="status-dot"></span><span>早</span></button>
@@ -3959,20 +4030,19 @@
 
           <!-- 子视图 A: 按人欠款总账 -->
           <div id="tallyPeoplePane">
-            <div class="tally-filter-strip">
+            <div class="tally-filter-strip tally-filter-inline-alpha">
               <div class="pill-row">
                 <button type="button" class="filter-pill active" data-tf="unpaid" onclick="setTallyFilter('unpaid')">只看有未结</button>
                 <button type="button" class="filter-pill" data-tf="card" onclick="setTallyFilter('card')">手头有卡</button>
                 <button type="button" class="filter-pill" data-tf="all" onclick="setTallyFilter('all')">全部有记录</button>
-                <button type="button" class="filter-pill tally-alpha-btn" id="btnTallyAlphaToggle" onclick="toggleTallyAlphaStrip()">字母</button>
               </div>
-              <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+              <div class="tally-alpha-inline-wrap">
+                <div class="alpha-strip" id="tallyAlphaStrip"></div>
+              </div>
+              <div class="tally-search-group">
                 <button type="button" class="btn btn-card-pending btn-xs" id="btnTallyCardSwipe" onclick="openCardSwipeConfirmModal('all')" style="display:none;">有卡待刷确认</button>
-                <input type="text" id="tallySearch" class="input" style="max-width:170px; padding:5px 10px;" placeholder="搜姓名/拼音…" oninput="onTallySearchInput()" />
+                <input type="text" id="tallySearch" class="input" style="max-width:160px; padding:5px 10px;" placeholder="搜姓名/拼音…" oninput="onTallySearchInput()" />
               </div>
-            </div>
-            <div class="tally-alpha-wrap" id="tallyAlphaWrap" style="display:none;">
-              <div class="alpha-strip" id="tallyAlphaStrip"></div>
             </div>
             <div id="tallyPeopleList"></div>
           </div>
@@ -4614,7 +4684,6 @@ function toggleLeftPanelOverview(forceVal) {
 let tallySubView = 'people';
 let tallyFilter = 'unpaid';
 let tallyAlpha = 'ALL';
-let tallyAlphaOpen = false;
 let voucherDateMode = 'all';
 let voucherTypeFilter = 'all';
 let voucherDate = todayStr();
@@ -5976,31 +6045,10 @@ function setTallyFilter(f) {
   renderTally();
 }
 
-function updateTallyAlphaToggleBtn() {
-  const btn = document.getElementById('btnTallyAlphaToggle');
-  const wrap = document.getElementById('tallyAlphaWrap');
-  if (wrap) wrap.style.display = tallyAlphaOpen ? 'block' : 'none';
-  if (btn) {
-    btn.textContent = tallyAlpha === 'ALL' ? '字母' : `字母·${tallyAlpha}`;
-    btn.classList.toggle('open', tallyAlphaOpen);
-    btn.classList.toggle('has-alpha', tallyAlpha !== 'ALL');
-  }
-}
-
-function toggleTallyAlphaStrip() {
-  const inp = document.getElementById('tallySearch');
-  if (inp) { inp.value = ''; inp.blur(); }
-  tallyAlphaOpen = !tallyAlphaOpen;
-  if (!tallyAlphaOpen && tallyAlpha !== 'ALL') tallyAlpha = 'ALL';
-  updateTallyAlphaToggleBtn();
-  renderTallyPeople();
-}
-
 function setTallyAlpha(a) {
   const inp = document.getElementById('tallySearch');
   if (inp) { inp.value = ''; inp.blur(); }
   tallyAlpha = a;
-  updateTallyAlphaToggleBtn();
   renderTallyPeople();
 }
 
@@ -6008,7 +6056,6 @@ function onTallySearchInput() {
   const inp = document.getElementById('tallySearch');
   if (inp && inp.value.trim() && tallyAlpha !== 'ALL') {
     tallyAlpha = 'ALL';
-    updateTallyAlphaToggleBtn();
   }
   renderTallyPeople();
 }
@@ -6413,7 +6460,6 @@ function renderTallyPeople() {
       `<button type="button" class="alpha-btn ${tallyAlpha === 'ALL' ? 'active' : ''}" onclick="setTallyAlpha('ALL')">全</button>` +
       azList.map(g => `<button type="button" class="alpha-btn ${tallyAlpha === g ? 'active' : ''}" onclick="setTallyAlpha('${g}')">${g}</button>`).join('');
   }
-  updateTallyAlphaToggleBtn();
 
   const rows = scopeRows.filter(x => {
     if (!matchMember(x.m, q)) return false;
