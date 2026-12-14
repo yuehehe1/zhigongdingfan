@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="apple-touch-icon-precomposed" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=49" />
-  <title>职工订饭本 v92</title>
+  <title>职工订饭本 v93</title>
   <style>
     /* ==========================================================================
        1. 严格遵循 iPhone Duo (iOS PWA) 防下沉与视口适配规范
@@ -3861,6 +3861,80 @@
       }
     }
 
+
+    /* v93 刷卡流水主次层级优化：日期一级、分组二级、人名金额突出、时间份数变轻、宽屏紧凑单行 */
+    #pane-tally .date-group-header {
+      margin: 14px 0 6px !important;
+      padding: 4px 0 4px 4px !important;
+      font-size: 13px !important;
+      font-weight: 800 !important;
+      color: var(--ink-1) !important;
+      border-bottom: 1.5px solid var(--border-strong);
+    }
+    #pane-tally .date-group-header:first-child {
+      margin-top: 6px !important;
+    }
+    #pane-tally .voucher-subcat-head {
+      padding: 4px 0 4px 8px !important;
+      margin-top: 6px !important;
+      font-size: 11.5px !important;
+      font-weight: 700 !important;
+      border-top: none !important;
+    }
+    #pane-tally .v-acc-name {
+      font-size: 14px !important;
+      font-weight: 700 !important;
+      color: var(--ink-1) !important;
+    }
+    #pane-tally .v-acc-sub {
+      font-size: 11.5px !important;
+      color: var(--ink-3) !important;
+      font-weight: 400 !important;
+    }
+    #pane-tally .v-acc-amt {
+      font-size: 15.5px !important;
+      font-weight: 800 !important;
+      color: var(--green) !important;
+    }
+
+    /* 宽屏（>= 721px）：流水摘要与人名合并为清爽单行，减少视线左右大跨度 */
+    @media (min-width: 721px) {
+      #pane-tally .v-acc-summary {
+        padding: 9px 10px !important;
+      }
+      #pane-tally .v-acc-meta {
+        display: flex !important;
+        align-items: center !important;
+        gap: 12px !important;
+      }
+      #pane-tally .v-acc-title-line {
+        min-width: 112px;
+        flex-shrink: 0;
+      }
+      #pane-tally .v-acc-sub {
+        margin-top: 0 !important;
+        font-size: 12px !important;
+        color: var(--ink-3) !important;
+      }
+      #pane-tally .date-group-header {
+        padding-right: 6px !important;
+      }
+      #pane-tally .voucher-subcat-head {
+        padding-right: 10px !important;
+      }
+    }
+
+    /* 分屏与外屏（<= 720px）：保持两行但弱化第二行，严格维持右侧贴边齐平 */
+    @media (max-width: 720px) {
+      #pane-tally .date-group-header {
+        padding: 4px 0 4px 8px !important;
+      }
+      #pane-tally .v-acc-sub {
+        font-size: 11px !important;
+        margin-top: 1px !important;
+      }
+    }
+
   </style>
 </head>
 <body>
@@ -3875,7 +3949,7 @@
             <text x="32" y="43" text-anchor="middle" fill="#ffffff" font-size="32" font-weight="700" font-family="PingFang SC, Helvetica Neue, Microsoft YaHei, sans-serif">饭</text>
           </svg>
         </div>
-        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v92</button>
+        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v93</button>
       </div>
 
       <nav class="rail-nav">
@@ -3912,7 +3986,7 @@
   <header class="mobile-top-bar">
     <div style="display:flex; align-items:center; gap:8px;">
       <strong style="font-size:15px;">职工订饭本</strong>
-      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v92</button>
+      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v93</button>
     </div>
     <div style="display:flex; align-items:center; gap:6px;">
       <button type="button" class="rail-status-btn" style="padding:3px 8px;" id="mobBfBtn" onclick="jumpToMeal('bf')"><span class="status-dot"></span><span>早</span></button>
@@ -6556,7 +6630,7 @@ function renderCollapsibleVoucherItemHTML(v, showName = false, isOpen = false) {
        <div class="v-acc-meta">
          <div class="v-acc-title-line">
            <span class="v-acc-name">${esc(v.memberName)}</span>
-           ${isVoucherCardType(v) ? `<span class="subtle-card-pill">有卡</span>` : `<span class="subtle-nocard-pill">无卡</span>`}
+           ${isVoucherCardType(v) ? `<span class="subtle-card-pill">有卡</span>` : ''}
          </div>
          <div class="v-acc-sub num">${v.time} · 共 ${totalQty} 份${spanStr ? ` (${spanStr})` : ''}</div>
        </div>`
