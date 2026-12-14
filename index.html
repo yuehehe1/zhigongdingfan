@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="apple-touch-icon-precomposed" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=49" />
-  <title>职工订饭本 v95</title>
+  <title>职工订饭本 v96</title>
   <style>
     /* ==========================================================================
        1. 严格遵循 iPhone Duo (iOS PWA) 防下沉与视口适配规范
@@ -3942,6 +3942,37 @@
       border: 1px solid var(--red-bd);
     }
 
+
+    /* v96 抄账防串行临时标记（点一下变灰带小勾，再点恢复，纯视觉不改账目） */
+    .copy-mark-row {
+      cursor: pointer;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      transition: background-color 0.15s ease;
+    }
+    .copy-mark-check {
+      display: none;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--green);
+      flex-shrink: 0;
+    }
+    .copy-mark-row.copy-marked {
+      background: #f8fafc !important;
+    }
+    .copy-mark-row.copy-marked > * {
+      opacity: 0.4;
+      transition: opacity 0.15s ease;
+    }
+    .copy-mark-row.copy-marked .copy-mark-check {
+      display: inline-flex;
+    }
+    .copy-mark-row.copy-marked .row-name,
+    .copy-mark-row.copy-marked strong {
+      text-decoration: line-through;
+      text-decoration-color: rgba(100, 116, 139, 0.55);
+    }
+
   </style>
 </head>
 <body>
@@ -3956,7 +3987,7 @@
             <text x="32" y="43" text-anchor="middle" fill="#ffffff" font-size="32" font-weight="700" font-family="PingFang SC, Helvetica Neue, Microsoft YaHei, sans-serif">饭</text>
           </svg>
         </div>
-        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v95</button>
+        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v96</button>
       </div>
 
       <nav class="rail-nav">
@@ -3993,7 +4024,7 @@
   <header class="mobile-top-bar">
     <div style="display:flex; align-items:center; gap:8px;">
       <strong style="font-size:15px;">职工订饭本</strong>
-      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v95</button>
+      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v96</button>
     </div>
     <div style="display:flex; align-items:center; gap:6px;">
       <button type="button" class="rail-status-btn" style="padding:3px 8px;" id="mobBfBtn" onclick="jumpToMeal('bf')"><span class="status-dot"></span><span>早</span></button>
@@ -4781,6 +4812,16 @@ function setMemberAlpha(a) {
 let detailMemberId = null;
 let detailTab = 'unpaid';
 let handCopyScope = 'all';
+let handCopyMarkedIds = new Set();
+function toggleHandCopyMark(recId) {
+  if (!recId) return;
+  const nowMarked = !handCopyMarkedIds.has(recId);
+  if (nowMarked) handCopyMarkedIds.add(recId);
+  else handCopyMarkedIds.delete(recId);
+  document.querySelectorAll(`[data-copy-rec="${recId}"]`).forEach(row => {
+    row.classList.toggle('copy-marked', nowMarked);
+  });
+}
 
 /* ==========================================================================
    3. 严格按 iPhone Duo 规范的视口自愈与防下沉引擎
@@ -5132,8 +5173,8 @@ function renderDatePickerModal() {
     { compact: true });
 }
 
-function shiftDate(d) { currentDate = shiftDateStr(currentDate, d); leftPanelOverviewMode = false; renderEntry(); }
-function goToday() { currentDate = todayStr(); leftPanelOverviewMode = false; renderEntry(); }
+function shiftDate(d) { currentDate = shiftDateStr(currentDate, d); leftPanelOverviewMode = false; handCopyMarkedIds.clear(); renderEntry(); }
+function goToday() { currentDate = todayStr(); leftPanelOverviewMode = false; handCopyMarkedIds.clear(); renderEntry(); }
 function setWallFilter(f) { wallFilter = f; renderWall(); }
 function setAlpha(a) {
   const inp = document.getElementById('wallSearch');
@@ -5710,9 +5751,9 @@ function renderRightPanel() {
 
     const voucherMap = new Map();
     state.vouchers.forEach(v => { if (!v.revoked) voucherMap.set(v.id, v); });
-    const fmtWhen = (v, recDate) => {
+    const fmtWhen = (v) => {
       if (!v) return '';
-      return v.date === recDate ? (v.time || '') : `${padDotDate(v.date)} ${v.time || ''}`.trim();
+      return `${padDotDate(v.date)} ${v.time || ''}`.trim();
     };
     const mealDefs = [
       { code: 'bf', title: '早餐' },
@@ -5754,8 +5795,10 @@ function renderRightPanel() {
               ? `<span class="day-ov-badge pending-card">有卡待刷</span>`
               : `<span class="day-ov-badge unpaid">未结</span>`;
           }
-          return `<div class="clean-row" style="padding:7px 12px;">
+          const isCopyMarked = handCopyMarkedIds.has(r.id);
+          return `<div class="clean-row copy-mark-row ${isCopyMarked ? 'copy-marked' : ''}" data-copy-rec="${r.id}" onclick="toggleHandCopyMark('${r.id}')" style="padding:7px 12px;">
             <div class="clean-row-left">
+              <span class="copy-mark-check" aria-hidden="true">✓</span>
               <span class="row-index num">${idx + 1}.</span>
               <span class="row-name" title="${esc(m.name)}">${esc(m.name)}</span>
               ${r.qty > 1 ? `<span style="font-size:11px; color:var(--red); font-weight:700;">×${r.qty}</span>` : ''}
@@ -5826,9 +5869,9 @@ function renderRightPanel() {
     } else {
       const voucherMap = new Map();
       state.vouchers.forEach(v => { if (!v.revoked) voucherMap.set(v.id, v); });
-      const fmtWhen = (v, recDate) => {
+      const fmtWhen = (v) => {
         if (!v) return '';
-        return v.date === recDate ? (v.time || '') : `${padDotDate(v.date)} ${v.time || ''}`.trim();
+        return `${padDotDate(v.date)} ${v.time || ''}`.trim();
       };
       listEl.innerHTML = curRecs.map((r, idx) => {
         const m = getMember(r.memberId) || { name: '已删成员', cardHeld: false };
@@ -6284,9 +6327,8 @@ function openDayOverviewModal(filterMeal = 'all') {
   const voucherMap = new Map();
   state.vouchers.forEach(v => { if (!v.revoked) voucherMap.set(v.id, v); });
 
-  const formatSwipeWhen = (v, recDate) => {
+  const formatSwipeWhen = (v) => {
     if (!v) return '';
-    if (v.date === recDate) return v.time || '';
     return `${padDotDate(v.date)} ${v.time || ''}`.trim();
   };
 
@@ -6345,9 +6387,11 @@ function openDayOverviewModal(filterMeal = 'all') {
               ? `<span class="day-ov-badge pending-card">有卡待刷</span>`
               : `<span class="day-ov-badge unpaid">未结</span>`;
           }
+          const isCopyMarked = handCopyMarkedIds.has(r.id);
           return `
-            <div class="day-ov-row num">
+            <div class="day-ov-row num copy-mark-row ${isCopyMarked ? 'copy-marked' : ''}" data-copy-rec="${r.id}" onclick="toggleHandCopyMark('${r.id}')">
               <div style="display:flex; align-items:center; gap:7px; min-width:0;">
+                <span class="copy-mark-check" aria-hidden="true">✓</span>
                 <span style="font-size:11.5px; color:var(--ink-3); min-width:18px;">${idx + 1}.</span>
                 <strong style="font-size:13.5px; color:var(--ink-1);">${esc(name)}</strong>
                 ${r.qty > 1 ? `<span style="font-size:11px; color:var(--red); font-weight:700;">×${r.qty}</span>` : ''}
