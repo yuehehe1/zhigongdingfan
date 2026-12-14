@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="apple-touch-icon-precomposed" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=49" />
-  <title>职工订饭本 v90</title>
+  <title>职工订饭本 v91</title>
   <style>
     /* ==========================================================================
        1. 严格遵循 iPhone Duo (iOS PWA) 防下沉与视口适配规范
@@ -3642,6 +3642,154 @@
       }
     }
 
+
+    /* v91 刷卡流水分类（有卡刷卡 / 无卡结账） + 总账页字母搜索（严格沿用 v89/v90 零留白齐平基准） */
+    .tally-alpha-wrap {
+      margin-bottom: 10px;
+    }
+    .tally-alpha-btn {
+      background: var(--bg-subtle);
+      color: var(--ink-2);
+      border: 1px solid var(--border-strong);
+    }
+    .tally-alpha-btn.open,
+    .tally-alpha-btn.has-alpha {
+      background: var(--accent-soft) !important;
+      color: var(--accent-deep) !important;
+      border-color: var(--accent) !important;
+      font-weight: 700 !important;
+    }
+    .subtle-nocard-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 6px;
+      border-radius: var(--r-pill);
+      background: #f1f5f9;
+      color: #64748b;
+      font-size: 10.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .voucher-unified-bar {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 8px;
+    }
+    .voucher-type-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: nowrap;
+    }
+    .voucher-controls-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .voucher-subcat-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 5px 10px;
+      margin-top: 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+      border-top: 1px solid var(--border);
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      border-radius: 10px 10px 0 0;
+    }
+    .voucher-subcat-head.is-card {
+      background: #f0f7ff;
+      color: var(--sky);
+    }
+    .voucher-subcat-head.is-nocard {
+      background: #f5f7fa;
+      color: var(--ink-2);
+    }
+    .voucher-subcat-head + .voucher-accordion-list {
+      border-top-left-radius: 0;
+      border-top-right-radius: 0;
+      margin-bottom: 6px;
+    }
+
+    /* 宽屏（>= 721px）：刷卡流水栏与列表同步右侧贴边齐平 */
+    @media (min-width: 721px) {
+      #pane-tally .voucher-unified-bar,
+      #pane-tally .voucher-accordion-list,
+      #pane-tally .voucher-subcat-head {
+        border-right: none !important;
+        border-top-right-radius: 0 !important;
+        border-bottom-right-radius: 0 !important;
+        box-shadow: none !important;
+      }
+      #pane-tally .voucher-unified-bar {
+        padding-right: 0 !important;
+      }
+    }
+
+    /* 分屏与外屏（<= 720px）：总账 4 按钮单排不挤字 + 流水分类全铺满齐平 */
+    @media (max-width: 720px) {
+      #pane-tally .tally-filter-strip .pill-row {
+        grid-template-columns: 1.15fr 0.95fr 1.15fr 0.75fr !important;
+        gap: 4px !important;
+      }
+      #pane-tally .tally-filter-strip .filter-pill {
+        font-size: 12px !important;
+        padding: 6px 2px !important;
+        white-space: nowrap !important;
+      }
+      #pane-tally .tally-alpha-wrap {
+        margin-bottom: 6px !important;
+      }
+      #pane-tally .voucher-unified-bar,
+      #pane-tally .voucher-accordion-list,
+      #pane-tally .voucher-subcat-head {
+        border-left: none !important;
+        border-right: none !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+      }
+      #pane-tally .voucher-unified-bar {
+        padding: 8px 0 8px 8px !important;
+      }
+      #pane-tally .voucher-type-row {
+        display: grid !important;
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        gap: 6px !important;
+        width: 100% !important;
+      }
+      #pane-tally .voucher-type-row .filter-pill {
+        width: 100% !important;
+        justify-content: center !important;
+        text-align: center !important;
+        padding: 6px 4px !important;
+      }
+      #pane-tally .date-group-header {
+        padding: 2px 0 4px 8px !important;
+      }
+      #pane-tally .voucher-subcat-head {
+        padding: 5px 0 5px 8px !important;
+      }
+      #pane-tally .v-acc-summary {
+        padding: 8px 0 8px 8px !important;
+      }
+    }
+
+    /* 外屏（<= 380px）：右侧金额文字略微内收，保持底线与边框 100% 铺满 */
+    @media (max-width: 380px) {
+      #pane-tally .v-acc-right,
+      #pane-tally .date-group-header > span:last-child,
+      #pane-tally .voucher-subcat-head > span:last-child {
+        padding-right: 12px !important;
+      }
+    }
+
   </style>
 </head>
 <body>
@@ -3656,7 +3804,7 @@
             <text x="32" y="43" text-anchor="middle" fill="#ffffff" font-size="32" font-weight="700" font-family="PingFang SC, Helvetica Neue, Microsoft YaHei, sans-serif">饭</text>
           </svg>
         </div>
-        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v90</button>
+        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v91</button>
       </div>
 
       <nav class="rail-nav">
@@ -3693,7 +3841,7 @@
   <header class="mobile-top-bar">
     <div style="display:flex; align-items:center; gap:8px;">
       <strong style="font-size:15px;">职工订饭本</strong>
-      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v90</button>
+      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v91</button>
     </div>
     <div style="display:flex; align-items:center; gap:6px;">
       <button type="button" class="rail-status-btn" style="padding:3px 8px;" id="mobBfBtn" onclick="jumpToMeal('bf')"><span class="status-dot"></span><span>早</span></button>
@@ -3816,34 +3964,45 @@
                 <button type="button" class="filter-pill active" data-tf="unpaid" onclick="setTallyFilter('unpaid')">只看有未结</button>
                 <button type="button" class="filter-pill" data-tf="card" onclick="setTallyFilter('card')">手头有卡</button>
                 <button type="button" class="filter-pill" data-tf="all" onclick="setTallyFilter('all')">全部有记录</button>
+                <button type="button" class="filter-pill tally-alpha-btn" id="btnTallyAlphaToggle" onclick="toggleTallyAlphaStrip()">字母</button>
               </div>
               <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
                 <button type="button" class="btn btn-card-pending btn-xs" id="btnTallyCardSwipe" onclick="openCardSwipeConfirmModal('all')" style="display:none;">有卡待刷确认</button>
-                <input type="text" id="tallySearch" class="input" style="max-width:170px; padding:5px 10px;" placeholder="搜姓名/拼音…" oninput="renderTally()" />
+                <input type="text" id="tallySearch" class="input" style="max-width:170px; padding:5px 10px;" placeholder="搜姓名/拼音…" oninput="onTallySearchInput()" />
               </div>
+            </div>
+            <div class="tally-alpha-wrap" id="tallyAlphaWrap" style="display:none;">
+              <div class="alpha-strip" id="tallyAlphaStrip"></div>
             </div>
             <div id="tallyPeopleList"></div>
           </div>
 
-          <!-- 子视图 B: 食堂卡刷卡流水（单排紧凑版） -->
+          <!-- 子视图 B: 食堂卡刷卡流水（分类 + 紧凑版） -->
           <div id="tallyVouchersPane" style="display:none;">
             <div class="voucher-unified-bar">
-              <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-                <button type="button" class="filter-pill active" id="vDateModeAll" onclick="setVoucherDateMode('all')">全部</button>
-                <button type="button" class="filter-pill" id="vDateModeDay" onclick="setVoucherDateMode('day')">按日</button>
-                <input type="date" id="voucherDateInput" class="input num" style="width:auto; padding:3px 8px; display:none; height:28px;" onchange="onVoucherDateChange(this.value)" />
-                <input type="text" id="voucherSearchInput" class="input" style="width:118px; padding:3px 9px; height:28px;" placeholder="搜刷卡人…" oninput="renderVouchersView()" />
-                <span class="voucher-inline-stats num">
-                  <span><strong id="vKpiCount" style="color:var(--ink-1);">0笔</strong></span>
-                  <span>·</span>
-                  <span><strong id="vKpiMeals" style="color:var(--ink-1);">0份</strong></span>
-                  <span>·</span>
-                  <strong id="vKpiAmount" style="color:var(--green);">¥0</strong>
-                </span>
+              <div class="voucher-type-row">
+                <button type="button" class="filter-pill active" data-vt="all" onclick="setVoucherTypeFilter('all')">全部流水</button>
+                <button type="button" class="filter-pill" data-vt="card" onclick="setVoucherTypeFilter('card')">有卡刷卡</button>
+                <button type="button" class="filter-pill" data-vt="nocard" onclick="setVoucherTypeFilter('nocard')">无卡结账</button>
               </div>
-              <div style="display:flex; align-items:center; gap:5px;">
-                <button type="button" class="btn btn-outline btn-xs" id="btnToggleAllVouchers" onclick="toggleAllVouchersExpand()">全部展开</button>
-                <button type="button" class="btn btn-dark btn-xs" onclick="openVoucherHandCopyModal()">流水图</button>
+              <div class="voucher-controls-row">
+                <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; flex:1 1 auto; min-width:0;">
+                  <button type="button" class="filter-pill active" id="vDateModeAll" onclick="setVoucherDateMode('all')">全部</button>
+                  <button type="button" class="filter-pill" id="vDateModeDay" onclick="setVoucherDateMode('day')">按日</button>
+                  <input type="date" id="voucherDateInput" class="input num" style="width:auto; padding:3px 8px; display:none; height:28px;" onchange="onVoucherDateChange(this.value)" />
+                  <input type="text" id="voucherSearchInput" class="input" style="width:118px; padding:3px 9px; height:28px;" placeholder="搜刷卡人…" oninput="renderVouchersView()" />
+                  <span class="voucher-inline-stats num">
+                    <span><strong id="vKpiCount" style="color:var(--ink-1);">0笔</strong></span>
+                    <span>·</span>
+                    <span><strong id="vKpiMeals" style="color:var(--ink-1);">0份</strong></span>
+                    <span>·</span>
+                    <strong id="vKpiAmount" style="color:var(--green);">¥0</strong>
+                  </span>
+                </div>
+                <div style="display:flex; align-items:center; gap:5px; flex-shrink:0;">
+                  <button type="button" class="btn btn-outline btn-xs" id="btnToggleAllVouchers" onclick="toggleAllVouchersExpand()">全部展开</button>
+                  <button type="button" class="btn btn-dark btn-xs" onclick="openVoucherHandCopyModal()">流水图</button>
+                </div>
               </div>
             </div>
             <div id="voucherListMount"></div>
@@ -4454,12 +4613,20 @@ function toggleLeftPanelOverview(forceVal) {
 
 let tallySubView = 'people';
 let tallyFilter = 'unpaid';
+let tallyAlpha = 'ALL';
+let tallyAlphaOpen = false;
 let voucherDateMode = 'all';
+let voucherTypeFilter = 'all';
 let voucherDate = todayStr();
 let expandedVoucherIds = new Set();
 let memberFilter = 'all';
 let memberAlpha = 'ALL';
-function setMemberAlpha(a) { memberAlpha = a; renderMembers(); }
+function setMemberAlpha(a) {
+  const inp = document.getElementById('memberSearch');
+  if (inp) { inp.value = ''; inp.blur(); }
+  memberAlpha = a;
+  renderMembers();
+}
 
 let detailMemberId = null;
 let detailTab = 'unpaid';
@@ -4818,7 +4985,16 @@ function renderDatePickerModal() {
 function shiftDate(d) { currentDate = shiftDateStr(currentDate, d); leftPanelOverviewMode = false; renderEntry(); }
 function goToday() { currentDate = todayStr(); leftPanelOverviewMode = false; renderEntry(); }
 function setWallFilter(f) { wallFilter = f; renderWall(); }
-function setAlpha(a) { selectedAlpha = a; renderWall(); }
+function setAlpha(a) {
+  const inp = document.getElementById('wallSearch');
+  if (inp) { inp.value = ''; inp.blur(); }
+  const bar = document.getElementById('entryUnifiedBar');
+  const btn = document.getElementById('btnWallSearchToggle');
+  if (bar) bar.classList.remove('search-open');
+  if (btn) btn.classList.remove('active');
+  selectedAlpha = a;
+  renderWall();
+}
 function setMobileEntryView(v) {
   mobileEntryView = v;
   const lay = document.getElementById('entryLayout');
@@ -5800,6 +5976,57 @@ function setTallyFilter(f) {
   renderTally();
 }
 
+function updateTallyAlphaToggleBtn() {
+  const btn = document.getElementById('btnTallyAlphaToggle');
+  const wrap = document.getElementById('tallyAlphaWrap');
+  if (wrap) wrap.style.display = tallyAlphaOpen ? 'block' : 'none';
+  if (btn) {
+    btn.textContent = tallyAlpha === 'ALL' ? '字母' : `字母·${tallyAlpha}`;
+    btn.classList.toggle('open', tallyAlphaOpen);
+    btn.classList.toggle('has-alpha', tallyAlpha !== 'ALL');
+  }
+}
+
+function toggleTallyAlphaStrip() {
+  const inp = document.getElementById('tallySearch');
+  if (inp) { inp.value = ''; inp.blur(); }
+  tallyAlphaOpen = !tallyAlphaOpen;
+  if (!tallyAlphaOpen && tallyAlpha !== 'ALL') tallyAlpha = 'ALL';
+  updateTallyAlphaToggleBtn();
+  renderTallyPeople();
+}
+
+function setTallyAlpha(a) {
+  const inp = document.getElementById('tallySearch');
+  if (inp) { inp.value = ''; inp.blur(); }
+  tallyAlpha = a;
+  updateTallyAlphaToggleBtn();
+  renderTallyPeople();
+}
+
+function onTallySearchInput() {
+  const inp = document.getElementById('tallySearch');
+  if (inp && inp.value.trim() && tallyAlpha !== 'ALL') {
+    tallyAlpha = 'ALL';
+    updateTallyAlphaToggleBtn();
+  }
+  renderTallyPeople();
+}
+
+function isVoucherCardType(v) {
+  if (!v) return false;
+  if (typeof v.isCardSwipe === 'boolean') return v.isCardSwipe;
+  if (v.voucherNo && String(v.voucherNo).startsWith('C')) return true;
+  const m = getMember(v.memberId);
+  return !!(m && m.cardHeld);
+}
+
+function setVoucherTypeFilter(type) {
+  voucherTypeFilter = type;
+  document.querySelectorAll('[data-vt]').forEach(b => b.classList.toggle('active', b.dataset.vt === type));
+  renderVouchersView();
+}
+
 function setVoucherDateMode(mode) {
   voucherDateMode = mode;
   document.getElementById('vDateModeDay').classList.toggle('active', mode === 'day');
@@ -6158,7 +6385,7 @@ function renderTally() {
 
 function renderTallyPeople() {
   const q = document.getElementById('tallySearch').value.trim();
-  const rows = state.members.map(m => {
+  const scopeRows = state.members.map(m => {
     const recs = state.records.filter(r => r.memberId === m.id);
     const uRecs = recs.filter(r => r.status === 'unpaid').sort((a, b) => a.date.localeCompare(b.date));
     const uAmt = roundMoney(uRecs.reduce((s, r) => s + recAmt(r), 0));
@@ -6166,14 +6393,48 @@ function renderTallyPeople() {
     const lastV = getMemberLastVoucher(m.id);
     return { m, recs, uRecs, uAmt, uQty, lastV };
   }).filter(x => {
-    if (!matchMember(x.m, q)) return false;
     if (tallyFilter === 'unpaid') return x.uAmt > 0 && !x.m.cardHeld;
     if (tallyFilter === 'card') return x.m.cardHeld;
     return x.recs.length > 0 || !!x.lastV;
+  });
+
+  const activeSet = new Set();
+  scopeRows.forEach(x => {
+    if (x.m.group) activeSet.add(x.m.group);
+    if (x.m.surnameInitial) activeSet.add(x.m.surnameInitial);
+  });
+  const azList = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').filter(ch => activeSet.has(ch));
+  if (activeSet.has('#')) azList.push('#');
+  if (tallyAlpha !== 'ALL' && !activeSet.has(tallyAlpha)) tallyAlpha = 'ALL';
+
+  const stripEl = document.getElementById('tallyAlphaStrip');
+  if (stripEl) {
+    stripEl.innerHTML =
+      `<button type="button" class="alpha-btn ${tallyAlpha === 'ALL' ? 'active' : ''}" onclick="setTallyAlpha('ALL')">全</button>` +
+      azList.map(g => `<button type="button" class="alpha-btn ${tallyAlpha === g ? 'active' : ''}" onclick="setTallyAlpha('${g}')">${g}</button>`).join('');
+  }
+  updateTallyAlphaToggleBtn();
+
+  const rows = scopeRows.filter(x => {
+    if (!matchMember(x.m, q)) return false;
+    if (!q && tallyAlpha !== 'ALL') {
+      if (tallyAlpha === '#') {
+        if (x.m.group !== '#' && !/[0-9]/.test(x.m.name)) return false;
+      } else {
+        const iniStr = x.m.primaryInitials || x.m.initials || x.m.group || '';
+        if (!iniStr.includes(tallyAlpha)) return false;
+      }
+    }
+    return true;
   }).sort((a, b) => {
     if (q) {
       const rDiff = memberSearchRank(a.m, q) - memberSearchRank(b.m, q);
       if (rDiff !== 0) return rDiff;
+    }
+    if (!q && tallyAlpha !== 'ALL' && tallyAlpha !== '#') {
+      const isPrimary = m => (m.group === tallyAlpha || m.surnameInitial === tallyAlpha) ? 0 : 1;
+      const pDiff = isPrimary(a.m) - isPrimary(b.m);
+      if (pDiff !== 0) return pDiff;
     }
     return (b.uAmt - a.uAmt) || (b.uQty - a.uQty);
   });
@@ -6249,7 +6510,7 @@ function renderCollapsibleVoucherItemHTML(v, showName = false, isOpen = false) {
        <div class="v-acc-meta">
          <div class="v-acc-title-line">
            <span class="v-acc-name">${esc(v.memberName)}</span>
-           ${mObj && mObj.cardHeld ? `<span class="subtle-card-pill">有卡</span>` : ''}
+           ${isVoucherCardType(v) ? `<span class="subtle-card-pill">有卡</span>` : `<span class="subtle-nocard-pill">无卡</span>`}
          </div>
          <div class="v-acc-sub num">${v.time} · 共 ${totalQty} 份${spanStr ? ` (${spanStr})` : ''}</div>
        </div>`
@@ -6306,6 +6567,8 @@ function getFilteredVouchers() {
   const list = state.vouchers.filter(v => {
     if (v.revoked) return false;
     if (voucherDateMode === 'day' && v.date !== voucherDate) return false;
+    if (voucherTypeFilter === 'card' && !isVoucherCardType(v)) return false;
+    if (voucherTypeFilter === 'nocard' && isVoucherCardType(v)) return false;
     if (q) {
       const m = getMember(v.memberId) || Object.assign({ name: v.memberName || '' }, buildMeta(v.memberName || ''));
       if (!matchMember(m, q)) return false;
@@ -6659,7 +6922,8 @@ function submitFullSettlement(memberId) {
     memberId: m.id, memberName: m.name, actualPaid: mealTotal, mealTotal,
     recordIds: unpaid.map(r => r.id),
     itemsSnapshot: unpaid.map(r => ({ date: r.date, meal: r.meal, qty: r.qty, amt: recAmt(r), note: r.note || '' })),
-    revoked: false
+    revoked: false,
+    isCardSwipe: !!m.cardHeld
   };
 
   unpaid.forEach(r => { r.status = 'settled'; r.voucherId = voucherId; });
@@ -7270,7 +7534,10 @@ function renderVouchersView() {
   updateToggleAllBtnText();
 
   const mount = document.getElementById('voucherListMount');
-  if (!inScope.length) { mount.innerHTML = `<div class="card empty-tip">当前筛选下暂无食堂卡刷卡记录</div>`; return; }
+  const emptyMsg = voucherTypeFilter === 'card'
+    ? '当前筛选下暂无有卡刷卡记录'
+    : (voucherTypeFilter === 'nocard' ? '当前筛选下暂无无卡结账记录' : '当前筛选下暂无刷卡或结账记录');
+  if (!inScope.length) { mount.innerHTML = `<div class="card empty-tip">${emptyMsg}</div>`; return; }
 
   const byDate = {};
   inScope.slice().reverse().forEach(v => {
@@ -7282,21 +7549,61 @@ function renderVouchersView() {
     const arr = byDate[dt];
     const dSum = roundMoney(arr.reduce((s, v) => s + Number(v.actualPaid || 0), 0));
     const [yy, mm, dd] = dt.split('-');
+    let bodyHtml = '';
+    if (voucherTypeFilter === 'all') {
+      const cardArr = arr.filter(v => isVoucherCardType(v));
+      const noCardArr = arr.filter(v => !isVoucherCardType(v));
+      if (cardArr.length) {
+        const cSum = roundMoney(cardArr.reduce((s, v) => s + Number(v.actualPaid || 0), 0));
+        bodyHtml += `
+          <div class="voucher-subcat-head is-card num">
+            <span>有卡刷卡</span>
+            <span>${cardArr.length} 笔 · ¥${cSum}</span>
+          </div>
+          <div class="voucher-accordion-list">
+            ${cardArr.map(v => renderCollapsibleVoucherItemHTML(v, true, expandedVoucherIds.has(v.id))).join('')}
+          </div>
+        `;
+      }
+      if (noCardArr.length) {
+        const nSum = roundMoney(noCardArr.reduce((s, v) => s + Number(v.actualPaid || 0), 0));
+        bodyHtml += `
+          <div class="voucher-subcat-head is-nocard num">
+            <span>无卡结账</span>
+            <span>${noCardArr.length} 笔 · ¥${nSum}</span>
+          </div>
+          <div class="voucher-accordion-list">
+            ${noCardArr.map(v => renderCollapsibleVoucherItemHTML(v, true, expandedVoucherIds.has(v.id))).join('')}
+          </div>
+        `;
+      }
+    } else {
+      bodyHtml = `
+        <div class="voucher-accordion-list">
+          ${arr.map(v => renderCollapsibleVoucherItemHTML(v, true, expandedVoucherIds.has(v.id))).join('')}
+        </div>
+      `;
+    }
     return `
       <div class="date-group-header num">
         <span>${yy}年${mm}月${dd}日 · ${getWeekdayCN(dt)}</span>
         <span style="color:var(--green);">${arr.length} 笔 · ¥${dSum}</span>
       </div>
-      <div class="voucher-accordion-list">
-        ${arr.map(v => renderCollapsibleVoucherItemHTML(v, true, expandedVoucherIds.has(v.id))).join('')}
-      </div>
+      ${bodyHtml}
     `;
   }).join('');
 }
 
 function openVoucherHandCopyModal() {
   const targetDate = voucherDateMode === 'day' ? voucherDate : todayStr();
-  const list = state.vouchers.filter(v => !v.revoked && (voucherDateMode === 'all' || v.date === targetDate));
+  const list = state.vouchers.filter(v => {
+    if (v.revoked) return false;
+    if (voucherDateMode === 'day' && v.date !== targetDate) return false;
+    if (voucherTypeFilter === 'card' && !isVoucherCardType(v)) return false;
+    if (voucherTypeFilter === 'nocard' && isVoucherCardType(v)) return false;
+    return true;
+  });
+  const vTypeLabel = voucherTypeFilter === 'card' ? '有卡刷卡' : (voucherTypeFilter === 'nocard' ? '无卡结账' : '食堂卡刷卡');
   const sumPaid = roundMoney(list.reduce((s, v) => s + Number(v.actualPaid || 0), 0));
   const sumQty = list.reduce((s, v) => s + (v.itemsSnapshot || []).reduce((a, it) => a + (Number(it.qty) || 1), 0), 0);
 
@@ -7319,7 +7626,8 @@ function openVoucherHandCopyModal() {
     const detailText = items.map(it =>
       `${padDotDate(it.date)}${mealShort(normalizeMeal(it.meal))}${it.qty > 1 ? `×${it.qty}` : ''}`
     ).join(' · ');
-    const fullDet = detailText ? `${rangeTxt}  ${detailText}` : rangeTxt;
+    const catTag = voucherTypeFilter === 'all' ? (isVoucherCardType(v) ? '[有卡] ' : '[无卡] ') : '';
+    const fullDet = catTag + (detailText ? `${rangeTxt}  ${detailText}` : rangeTxt);
     const lines = wrapCanvasText(mCtx, fullDet, colDetW - 14);
     const rh = Math.max(36, lines.length * 17 + 16);
     return { v, lines, rh };
@@ -7341,7 +7649,7 @@ function openVoucherHandCopyModal() {
 
   // 利落无衬线标题 + 流水号
   ctx.fillStyle = '#1e293b'; ctx.font = `700 19px ${fontSans}`;
-  ctx.fillText('职工订饭本 · 食堂卡刷卡核销流水', pad, 56);
+  ctx.fillText(`职工订饭本 · ${vTypeLabel}核销流水`, pad, 56);
 
   const scopeDesc = voucherDateMode === 'all' ? `日期：${todayStr()}（全部有效流水）` : `日期：${targetDate} ${getWeekdayCN(targetDate)}`;
   const batchNo = `${targetDate.replace(/-/g, '').slice(2)}${String(list.length).padStart(2, '0')}`;
@@ -7425,7 +7733,7 @@ function openVoucherHandCopyModal() {
       <img class="preview-save-img" src="${url}" alt="食堂卡刷卡核销流水" style="max-width:100%; border-radius:8px; display:block; margin:0 auto;" />
     </div>`,
     `<button type="button" class="btn btn-subtle btn-sm" onclick="closeModal()">关闭</button>
-     <button type="button" class="btn btn-dark btn-sm" onclick="saveGeneratedImage('食堂卡刷卡流水_${voucherDateMode === 'all' ? '全部' : targetDate}.png')">保存 / 分享流水图</button>`,
+     <button type="button" class="btn btn-dark btn-sm" onclick="saveGeneratedImage('${vTypeLabel}流水_${voucherDateMode === 'all' ? '全部' : targetDate}.png')">保存 / 分享流水图</button>`,
     { wide: true });
 }
 
