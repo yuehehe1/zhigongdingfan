@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="apple-touch-icon-precomposed" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=49" />
-  <title>职工订饭本 v96</title>
+  <title>职工订饭本 v97</title>
   <style>
     /* ==========================================================================
        1. 严格遵循 iPhone Duo (iOS PWA) 防下沉与视口适配规范
@@ -3973,6 +3973,106 @@
       text-decoration-color: rgba(100, 116, 139, 0.55);
     }
 
+
+    /* v97 隔行浅灰底（斑马纹） + 当日总览「抄账大字」切换开关 */
+    .zebra-alt {
+      background: #f5f7fa;
+    }
+    .day-ov-row {
+      border-bottom: 1px solid #e9eef4;
+    }
+    .day-ov-row-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+    .day-ov-idx {
+      font-size: 11.5px;
+      color: var(--ink-3);
+      min-width: 18px;
+      flex-shrink: 0;
+    }
+    .day-ov-name {
+      font-size: 13.5px;
+      color: var(--ink-1);
+    }
+    .day-ov-qty {
+      font-size: 11px;
+      color: var(--red);
+      font-weight: 700;
+    }
+    .day-ov-amt {
+      font-size: 12px;
+      color: var(--ink-3);
+    }
+    .day-ov-summary {
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .day-ov-sum-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+    .day-ov-copy-toggle {
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--ink-1);
+      border-radius: 999px;
+      padding: 4px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: all 0.15s ease;
+    }
+    .day-ov-copy-toggle.active {
+      background: var(--ink-1);
+      color: #ffffff;
+      border-color: var(--ink-1);
+    }
+
+    /* 抄账大字模式：隐藏右侧状态与时间，放大加粗 序号·姓名·金额，减少视线扫动 */
+    .day-ov-copy-mode .day-ov-badge,
+    .day-ov-copy-mode .day-ov-sum-right {
+      display: none !important;
+    }
+    .day-ov-copy-mode .day-ov-row {
+      padding: 11px 14px !important;
+    }
+    .day-ov-copy-mode .day-ov-row-left {
+      gap: 10px;
+    }
+    .day-ov-copy-mode .day-ov-idx {
+      font-size: 14px;
+      min-width: 24px;
+      color: var(--ink-2);
+      font-weight: 600;
+    }
+    .day-ov-copy-mode .day-ov-name {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+    }
+    .day-ov-copy-mode .day-ov-qty {
+      font-size: 14.5px;
+      font-weight: 800;
+    }
+    .day-ov-copy-mode .day-ov-amt {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ink-1);
+      margin-left: 4px;
+    }
+    .day-ov-copy-mode .copy-mark-check {
+      font-size: 14px;
+    }
+
   </style>
 </head>
 <body>
@@ -3987,7 +4087,7 @@
             <text x="32" y="43" text-anchor="middle" fill="#ffffff" font-size="32" font-weight="700" font-family="PingFang SC, Helvetica Neue, Microsoft YaHei, sans-serif">饭</text>
           </svg>
         </div>
-        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v96</button>
+        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v97</button>
       </div>
 
       <nav class="rail-nav">
@@ -4024,7 +4124,7 @@
   <header class="mobile-top-bar">
     <div style="display:flex; align-items:center; gap:8px;">
       <strong style="font-size:15px;">职工订饭本</strong>
-      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v96</button>
+      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v97</button>
     </div>
     <div style="display:flex; align-items:center; gap:6px;">
       <button type="button" class="rail-status-btn" style="padding:3px 8px;" id="mobBfBtn" onclick="jumpToMeal('bf')"><span class="status-dot"></span><span>早</span></button>
@@ -4813,6 +4913,17 @@ let detailMemberId = null;
 let detailTab = 'unpaid';
 let handCopyScope = 'all';
 let handCopyMarkedIds = new Set();
+let dayOverviewCopyMode = false;
+function toggleDayOverviewCopyMode() {
+  dayOverviewCopyMode = !dayOverviewCopyMode;
+  const wrap = document.getElementById('dayOvWrap');
+  if (wrap) wrap.classList.toggle('day-ov-copy-mode', dayOverviewCopyMode);
+  const btn = document.getElementById('btnDayOvCopyMode');
+  if (btn) {
+    btn.classList.toggle('active', dayOverviewCopyMode);
+    btn.textContent = dayOverviewCopyMode ? '抄账大字 ✓' : '抄账大字';
+  }
+}
 function toggleHandCopyMark(recId) {
   if (!recId) return;
   const nowMarked = !handCopyMarkedIds.has(recId);
@@ -5796,7 +5907,8 @@ function renderRightPanel() {
               : `<span class="day-ov-badge unpaid">未结</span>`;
           }
           const isCopyMarked = handCopyMarkedIds.has(r.id);
-          return `<div class="clean-row copy-mark-row ${isCopyMarked ? 'copy-marked' : ''}" data-copy-rec="${r.id}" onclick="toggleHandCopyMark('${r.id}')" style="padding:7px 12px;">
+          const isZebra = idx % 2 === 1;
+          return `<div class="clean-row copy-mark-row ${isZebra ? 'zebra-alt' : ''} ${isCopyMarked ? 'copy-marked' : ''}" data-copy-rec="${r.id}" onclick="toggleHandCopyMark('${r.id}')" style="padding:7px 12px;">
             <div class="clean-row-left">
               <span class="copy-mark-check" aria-hidden="true">✓</span>
               <span class="row-index num">${idx + 1}.</span>
@@ -6345,9 +6457,13 @@ function openDayOverviewModal(filterMeal = 'all') {
     : `已刷 <strong style="color:var(--green);">${paidCnt}</strong> 笔 · 未刷 <strong>${unpaidCnt}</strong> 笔`;
 
   let bodyHtml = `
+    <div id="dayOvWrap" class="${dayOverviewCopyMode ? 'day-ov-copy-mode' : ''}">
     <div class="day-ov-summary num">
-      <div>共 <strong>${totalPeople}</strong> 人 · <strong>${totalQty}</strong> 份</div>
-      <div>${summaryRight}</div>
+      <div class="day-ov-sum-left">
+        <div>共 <strong>${totalPeople}</strong> 人 · <strong>${totalQty}</strong> 份</div>
+        <div class="day-ov-sum-right">${summaryRight}</div>
+      </div>
+      <button type="button" id="btnDayOvCopyMode" class="day-ov-copy-toggle ${dayOverviewCopyMode ? 'active' : ''}" onclick="toggleDayOverviewCopyMode()">${dayOverviewCopyMode ? '抄账大字 ✓' : '抄账大字'}</button>
     </div>
   `;
 
@@ -6388,14 +6504,15 @@ function openDayOverviewModal(filterMeal = 'all') {
               : `<span class="day-ov-badge unpaid">未结</span>`;
           }
           const isCopyMarked = handCopyMarkedIds.has(r.id);
+          const isZebra = idx % 2 === 1;
           return `
-            <div class="day-ov-row num copy-mark-row ${isCopyMarked ? 'copy-marked' : ''}" data-copy-rec="${r.id}" onclick="toggleHandCopyMark('${r.id}')">
-              <div style="display:flex; align-items:center; gap:7px; min-width:0;">
+            <div class="day-ov-row num copy-mark-row ${isZebra ? 'zebra-alt' : ''} ${isCopyMarked ? 'copy-marked' : ''}" data-copy-rec="${r.id}" onclick="toggleHandCopyMark('${r.id}')">
+              <div class="day-ov-row-left">
                 <span class="copy-mark-check" aria-hidden="true">✓</span>
-                <span style="font-size:11.5px; color:var(--ink-3); min-width:18px;">${idx + 1}.</span>
-                <strong style="font-size:13.5px; color:var(--ink-1);">${esc(name)}</strong>
-                ${r.qty > 1 ? `<span style="font-size:11px; color:var(--red); font-weight:700;">×${r.qty}</span>` : ''}
-                <span style="font-size:12px; color:var(--ink-3);">¥${recAmt(r)}</span>
+                <span class="day-ov-idx">${idx + 1}.</span>
+                <strong class="day-ov-name">${esc(name)}</strong>
+                ${r.qty > 1 ? `<span class="day-ov-qty">×${r.qty}</span>` : ''}
+                <span class="day-ov-amt">¥${recAmt(r)}</span>
               </div>
               ${badgeHtml}
             </div>
@@ -6416,6 +6533,7 @@ function openDayOverviewModal(filterMeal = 'all') {
       </div>
     `;
   });
+  bodyHtml += `</div>`;
 
   let footBtns = `<button type="button" class="btn btn-subtle btn-sm" onclick="closeModal()">关闭</button>`;
   if (filterMeal === 'all' && unconfirmedMeals.length > 0) {
