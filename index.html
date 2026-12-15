@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="apple-touch-icon-precomposed" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=49" />
-  <title>职工订饭本 v104</title>
+  <title>职工订饭本 v106</title>
   <style>
     /* ==========================================================================
        1. 严格遵循 iPhone Duo (iOS PWA) 防下沉与视口适配规范
@@ -4119,6 +4119,32 @@
       }
     }
 
+
+    /* v106 内屏人名墙锁定 5 列铺满、分屏保持 4 列 + 内屏日期栏下移留呼吸感并紧贴下方卡片 */
+    @media (min-width: 721px) {
+      #pane-entry .date-bar {
+        padding-top: 14px !important;
+        padding-bottom: 2px !important;
+      }
+      #pane-entry .entry-layout {
+        padding-top: 2px !important;
+      }
+      #pane-entry .name-grid {
+        grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+        gap: 5px !important;
+      }
+    }
+
+    @media (min-width: 420px) and (max-width: 720px) {
+      #pane-entry .name-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+        gap: 4px !important;
+      }
+      #pane-entry .member-card {
+        padding: 5px 5px !important;
+      }
+    }
+
   </style>
 </head>
 <body>
@@ -4133,7 +4159,7 @@
             <text x="32" y="43" text-anchor="middle" fill="#ffffff" font-size="32" font-weight="700" font-family="PingFang SC, Helvetica Neue, Microsoft YaHei, sans-serif">饭</text>
           </svg>
         </div>
-        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v104</button>
+        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v106</button>
       </div>
 
       <nav class="rail-nav">
@@ -4170,7 +4196,7 @@
   <header class="mobile-top-bar">
     <div style="display:flex; align-items:center; gap:8px;">
       <strong style="font-size:15px;">职工订饭本</strong>
-      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v104</button>
+      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v106</button>
     </div>
     <div style="display:flex; align-items:center; gap:6px;">
       <button type="button" class="rail-status-btn" style="padding:3px 8px;" id="mobBfBtn" onclick="jumpToMeal('bf')"><span class="status-dot"></span><span>早</span></button>
