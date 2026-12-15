@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="apple-touch-icon-precomposed" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=49" />
-  <title>职工订饭本 v106</title>
+  <title>职工订饭本 v107</title>
   <style>
     /* ==========================================================================
        1. 严格遵循 iPhone Duo (iOS PWA) 防下沉与视口适配规范
@@ -4145,6 +4145,273 @@
       }
     }
 
+
+    /* v107 本子划账：清爽防误触界面 + 待划本子徽章 */
+    .voucher-type-row {
+      flex-wrap: wrap !important;
+    }
+    .paper-tab-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 6px;
+      margin-left: 4px;
+      border-radius: 999px;
+      background: #fef3c7;
+      color: #b45309;
+      font-size: 11px;
+      font-weight: 700;
+      vertical-align: middle;
+    }
+    .paper-pill-cnt {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 17px;
+      height: 17px;
+      padding: 0 5px;
+      margin-left: 4px;
+      border-radius: 999px;
+      background: #f59e0b;
+      color: #ffffff;
+      font-size: 10.5px;
+      font-weight: 700;
+    }
+    .filter-pill.active .paper-pill-cnt {
+      background: #ffffff;
+      color: var(--ink-1);
+    }
+    .paper-pending-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: #fffbeb;
+      color: #b45309;
+      border: 1px solid #fde68a;
+      font-size: 10.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .paper-done-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: #f0fdf4;
+      color: #15803d;
+      border: 1px solid #bbf7d0;
+      font-size: 10.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .btn-paper-go {
+      border: 1px solid #fcd34d;
+      background: #fffbeb;
+      color: #92400e;
+      border-radius: 8px;
+      padding: 3px 9px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      margin-right: 4px;
+    }
+    .btn-paper-go:active {
+      background: #fef3c7;
+    }
+
+    /* 本子划账弹窗主体：纯白护眼、字号舒展、右侧独立按钮防滑动误触 */
+    .pc-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .pc-head-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px 15px;
+    }
+    .pc-head-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .pc-person {
+      font-size: 16.5px;
+      font-weight: 800;
+      color: var(--ink-1);
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+    .pc-total-amt {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--green);
+    }
+    .pc-sub {
+      font-size: 12px;
+      color: var(--ink-3);
+      margin-top: 2px;
+    }
+    .pc-progress-txt {
+      font-size: 13px;
+      color: var(--ink-2);
+      padding-top: 2px;
+    }
+    .pc-all-done-tag {
+      color: var(--green);
+      font-weight: 700;
+    }
+    .pc-bar-track {
+      height: 6px;
+      background: #eef1f5;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 10px;
+    }
+    .pc-bar-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width 0.2s ease, background 0.2s ease;
+    }
+    .pc-bar-fill.complete {
+      background: var(--green);
+    }
+    .pc-hint {
+      font-size: 11.5px;
+      color: var(--ink-3);
+      margin-top: 8px;
+    }
+    .pc-list-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+    .pc-month-divider {
+      padding: 7px 15px;
+      background: #f8fafc;
+      border-bottom: 1px solid #eef1f5;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-2);
+      letter-spacing: 0.3px;
+    }
+    .pc-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 13px 15px;
+      background: #ffffff;
+      border-bottom: 1px solid #eef1f5;
+      transition: background 0.15s ease;
+    }
+    .pc-row:last-child {
+      border-bottom: none;
+    }
+    .pc-row-main {
+      min-width: 0;
+      flex: 1 1 auto;
+      transition: opacity 0.15s ease;
+    }
+    .pc-row-top {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      flex-wrap: wrap;
+    }
+    .pc-idx {
+      font-size: 12.5px;
+      color: var(--ink-3);
+      min-width: 20px;
+      font-weight: 600;
+    }
+    .pc-date {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--ink-1);
+      letter-spacing: 0.2px;
+    }
+    .pc-meal {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: #f3f5f8;
+      color: var(--ink-2);
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+    .pc-qty-tag {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--red);
+    }
+    .pc-amt {
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--ink-1);
+      margin-left: 2px;
+    }
+    .pc-note {
+      font-size: 12px;
+      color: var(--ink-3);
+      margin-top: 4px;
+      padding-left: 29px;
+    }
+    .pc-row.is-crossed .pc-row-main {
+      opacity: 0.38;
+    }
+    .pc-row.is-crossed .pc-date,
+    .pc-row.is-crossed .pc-amt {
+      text-decoration: line-through;
+    }
+    .pc-action-btn {
+      flex-shrink: 0;
+      min-width: 68px;
+      height: 34px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--ink-1);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.15s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .pc-action-btn:active {
+      transform: scale(0.96);
+    }
+    .pc-action-btn.done {
+      background: #f0fdf4;
+      color: #15803d;
+      border-color: #bbf7d0;
+    }
+    .pc-foot-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      gap: 8px;
+    }
+    .pc-bulk-armed {
+      background: #fffbeb !important;
+      color: #b45309 !important;
+      border-color: #f59e0b !important;
+      font-weight: 700 !important;
+    }
+
   </style>
 </head>
 <body>
@@ -4159,7 +4426,7 @@
             <text x="32" y="43" text-anchor="middle" fill="#ffffff" font-size="32" font-weight="700" font-family="PingFang SC, Helvetica Neue, Microsoft YaHei, sans-serif">饭</text>
           </svg>
         </div>
-        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v106</button>
+        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v107</button>
       </div>
 
       <nav class="rail-nav">
@@ -4196,7 +4463,7 @@
   <header class="mobile-top-bar">
     <div style="display:flex; align-items:center; gap:8px;">
       <strong style="font-size:15px;">职工订饭本</strong>
-      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v106</button>
+      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v107</button>
     </div>
     <div style="display:flex; align-items:center; gap:6px;">
       <button type="button" class="rail-status-btn" style="padding:3px 8px;" id="mobBfBtn" onclick="jumpToMeal('bf')"><span class="status-dot"></span><span>早</span></button>
@@ -4338,6 +4605,7 @@
                 <button type="button" class="filter-pill active" data-vt="all" onclick="setVoucherTypeFilter('all')">全部流水</button>
                 <button type="button" class="filter-pill" data-vt="card" onclick="setVoucherTypeFilter('card')">有卡刷卡</button>
                 <button type="button" class="filter-pill" data-vt="nocard" onclick="setVoucherTypeFilter('nocard')">无卡结账</button>
+                <button type="button" class="filter-pill" id="vtPendingBtn" data-vt="pending_paper" onclick="setVoucherTypeFilter('pending_paper')">待划本子</button>
               </div>
               <div class="voucher-controls-row">
                 <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; flex:1 1 auto; min-width:0;">
@@ -6703,13 +6971,14 @@ function executeCardSwipeConfirm() {
     const mid = chk.value;
     const recIdSet = new Set((chk.dataset.recIds || '').split(',').filter(Boolean));
     const m = getMember(mid);
-    const targetRecs = state.records.filter(r => recIdSet.has(r.id) && r.status === 'unpaid');
+    const targetRecs = state.records.filter(r => recIdSet.has(r.id) && r.status === 'unpaid').sort((a, b) => a.date.localeCompare(b.date));
     if (!targetRecs.length) return;
 
     const amt = roundMoney(targetRecs.reduce((s, r) => s + recAmt(r), 0));
     const vid = uid('v');
     const vNo = `C${dStr.replace(/-/g, '').slice(2)}${String(state.vouchers.length + 1).padStart(3, '0')}`;
     const snap = targetRecs.map(r => ({ date: r.date, meal: r.meal, qty: r.qty, amt: recAmt(r), note: r.note || '' }));
+    const hasPastDates = targetRecs.some(r => r.date < dStr);
 
     targetRecs.forEach(r => { r.status = 'settled'; r.voucherId = vid; });
     state.vouchers.push({
@@ -6724,7 +6993,9 @@ function executeCardSwipeConfirm() {
       recordIds: targetRecs.map(r => r.id),
       itemsSnapshot: snap,
       revoked: false,
-      isCardSwipe: true
+      isCardSwipe: true,
+      paperCleared: !hasPastDates,
+      paperCrossedIdx: []
     });
     donePeople++;
     doneAmt = roundMoney(doneAmt + amt);
@@ -6747,6 +7018,7 @@ function renderTally() {
   document.getElementById('kpiCardHolders').textContent = `${cardHolders} 人`;
   document.getElementById('kpiVoucherPaid').textContent = `¥${totalVoucherPaid}`;
   updateCardSwipeButtons();
+  updatePaperPendingBadges();
 
   if (tallySubView === 'people') renderTallyPeople();
   else { document.getElementById('voucherDateInput').value = voucherDate; renderVouchersView(); }
@@ -6873,12 +7145,20 @@ function renderCollapsibleVoucherItemHTML(v, showName = false, isOpen = false) {
   `;
   }).join('');
 
+  const paperPending = isVoucherPaperPending(v);
+  const paperCrossedCnt = getVoucherPaperCrossSet(v).size;
+  const paperRemCnt = Math.max(0, items.length - paperCrossedCnt);
+  const paperStatusPill = paperPending
+    ? `<span class="paper-pending-pill num">待划 ${paperRemCnt}/${items.length}</span>`
+    : (v.paperCleared === true && items.length > 0 ? `<span class="paper-done-pill">本子已划</span>` : '');
+
   const leftContent = showName
     ? `${mObj ? renderAvatarHTML(mObj) : ''}
        <div class="v-acc-meta">
          <div class="v-acc-title-line">
            <span class="v-acc-name">${esc(v.memberName)}</span>
            ${isVoucherCardType(v) ? `<span class="subtle-card-pill">有卡</span>` : ''}
+           ${paperStatusPill}
          </div>
          <div class="v-acc-sub num">${v.time} · 共 ${totalQty} 份${spanStr ? ` (${spanStr})` : ''}</div>
        </div>`
@@ -6886,6 +7166,7 @@ function renderCollapsibleVoucherItemHTML(v, showName = false, isOpen = false) {
          <div class="v-acc-title-line">
            <span class="v-acc-name num">${v.date} ${v.time}</span>
            <span class="num" style="font-size:11.5px; color:var(--ink-3);">${esc(v.voucherNo)}</span>
+           ${paperStatusPill}
          </div>
          <div class="v-acc-sub num">核销 ${totalQty} 份${spanStr ? ` · 订餐 ${spanStr}` : ''}</div>
        </div>`;
@@ -6895,6 +7176,7 @@ function renderCollapsibleVoucherItemHTML(v, showName = false, isOpen = false) {
       <div class="v-acc-summary" onclick="toggleVoucherItem('${v.id}', this)">
         <div class="v-acc-left">${leftContent}</div>
         <div class="v-acc-right num">
+          ${paperPending ? `<button type="button" class="btn-paper-go" onclick="event.stopPropagation(); openPaperCrossModal('${v.id}')">划本子</button>` : ''}
           <span class="v-acc-amt">¥${v.actualPaid}</span>
           <span class="v-acc-chevron">▼</span>
         </div>
@@ -6913,8 +7195,11 @@ function renderCollapsibleVoucherItemHTML(v, showName = false, isOpen = false) {
           <tbody>${rows || '<tr><td colspan="4" style="text-align:center; color:var(--ink-3);">无明细</td></tr>'}</tbody>
         </table>
         <div class="receipt-foot">
-          <span class="num">食堂卡核销合计 <strong>¥${v.mealTotal}</strong></span>
-          <button type="button" class="btn btn-outline btn-xs" onclick="event.stopPropagation(); openSingleVoucherImageModal('${v.id}')">导出凭证图</button>
+          <span class="num">核销合计 <strong>¥${v.mealTotal}</strong></span>
+          <div style="display:flex; align-items:center; gap:6px;">
+            <button type="button" class="btn ${paperPending ? 'btn-dark' : 'btn-outline'} btn-xs" onclick="event.stopPropagation(); openPaperCrossModal('${v.id}')">${paperPending ? '去划本子' : '核对划账'}</button>
+            <button type="button" class="btn btn-outline btn-xs" onclick="event.stopPropagation(); openSingleVoucherImageModal('${v.id}')">导出凭证图</button>
+          </div>
         </div>
       </div>
     </div>
@@ -6937,6 +7222,7 @@ function getFilteredVouchers() {
     if (voucherDateMode === 'day' && v.date !== voucherDate) return false;
     if (voucherTypeFilter === 'card' && !isVoucherCardType(v)) return false;
     if (voucherTypeFilter === 'nocard' && isVoucherCardType(v)) return false;
+    if (voucherTypeFilter === 'pending_paper' && !isVoucherPaperPending(v)) return false;
     if (q) {
       const m = getMember(v.memberId) || Object.assign({ name: v.memberName || '' }, buildMeta(v.memberName || ''));
       if (!matchMember(m, q)) return false;
@@ -6994,6 +7280,297 @@ function drawLuxBarcode(ctx, x, y, w, h, seedStr) {
     cx += barW + gap;
   }
   ctx.restore();
+}
+
+
+// ====== v107 本子划账（持久化保存 + 防误触 + 舒适排版） ======
+const PAPER_MEAL_ORDER = { bf: 0, dbf: 1, ln: 2, ddn: 3, shop: 4 };
+let paperBulkConfirmArmed = false;
+let paperBulkConfirmTimer = null;
+
+function isVoucherPaperPending(v) {
+  return !!(v && !v.revoked && v.paperCleared === false);
+}
+
+function getVoucherPaperCrossSet(v) {
+  const arr = (v && Array.isArray(v.paperCrossedIdx)) ? v.paperCrossedIdx : [];
+  return new Set(arr.map(n => Number(n)).filter(n => Number.isInteger(n) && n >= 0));
+}
+
+function getSortedVoucherItemsWithIdx(v) {
+  const items = (v && Array.isArray(v.itemsSnapshot)) ? v.itemsSnapshot : [];
+  return items.map((item, origIdx) => ({ item, origIdx })).sort((a, b) => {
+    const dc = String(a.item.date || '').localeCompare(String(b.item.date || ''));
+    if (dc !== 0) return dc;
+    const ma = PAPER_MEAL_ORDER[normalizeMeal(a.item.meal)] ?? 9;
+    const mb = PAPER_MEAL_ORDER[normalizeMeal(b.item.meal)] ?? 9;
+    return ma - mb;
+  });
+}
+
+function getPendingPaperVouchersCount() {
+  return state.vouchers.filter(v => isVoucherPaperPending(v)).length;
+}
+
+function updatePaperPendingBadges() {
+  const cnt = getPendingPaperVouchersCount();
+  const subBtn = document.getElementById('subBtnVouchers');
+  if (subBtn) {
+    subBtn.innerHTML = cnt > 0
+      ? `食堂卡刷卡流水 <span class="paper-tab-badge num">待划${cnt}</span>`
+      : `食堂卡刷卡流水`;
+  }
+  const pillBtn = document.getElementById('vtPendingBtn');
+  if (pillBtn) {
+    pillBtn.innerHTML = cnt > 0
+      ? `待划本子 <span class="paper-pill-cnt num">${cnt}</span>`
+      : `待划本子`;
+  }
+}
+
+function fmtPaperDateCN(iso) {
+  if (!iso || !iso.includes('-')) return iso || '';
+  const parts = iso.split('-');
+  return `${Number(parts[1])}月${Number(parts[2])}日`;
+}
+
+function openPaperCrossModal(voucherId) {
+  const v = state.vouchers.find(x => x.id === voucherId && !x.revoked);
+  if (!v) { showToast('未找到该笔结账记录'); return; }
+
+  paperBulkConfirmArmed = false;
+  if (paperBulkConfirmTimer) { clearTimeout(paperBulkConfirmTimer); paperBulkConfirmTimer = null; }
+
+  const sorted = getSortedVoucherItemsWithIdx(v);
+  const total = sorted.length;
+  const crossSet = getVoucherPaperCrossSet(v);
+  const doneCnt = sorted.filter(x => crossSet.has(x.origIdx)).length;
+  const remCnt = Math.max(0, total - doneCnt);
+  const pct = total > 0 ? Math.round((doneCnt / total) * 100) : 100;
+  const allDone = total > 0 && remCnt === 0;
+
+  // Check if items span multiple months
+  const months = new Set(sorted.map(x => String(x.item.date || '').slice(0, 7)).filter(Boolean));
+  const showMonthHeaders = months.size > 1;
+  let lastYm = '';
+
+  const rowsHtml = sorted.map((entry, dispIdx) => {
+    const it = entry.item;
+    const origIdx = entry.origIdx;
+    const mc = normalizeMeal(it.meal);
+    const isCrossed = crossSet.has(origIdx);
+    const ym = String(it.date || '').slice(0, 7);
+    let monthHeaderHtml = '';
+    if (showMonthHeaders && ym && ym !== lastYm) {
+      lastYm = ym;
+      const [yy, mm] = ym.split('-');
+      monthHeaderHtml = `<div class="pc-month-divider num">${yy}年${Number(mm)}月</div>`;
+    }
+    const qtyTag = mc !== 'shop' && Number(it.qty) > 1
+      ? `<span class="pc-qty-tag">×${it.qty}</span>`
+      : '';
+    const noteHtml = mc === 'shop' && it.note
+      ? `<div class="pc-note">备注：${esc(it.note)}</div>`
+      : '';
+
+    return `
+      ${monthHeaderHtml}
+      <div class="pc-row ${isCrossed ? 'is-crossed' : ''}" id="pcRow_${origIdx}">
+        <div class="pc-row-main">
+          <div class="pc-row-top">
+            <span class="pc-idx num">${String(dispIdx + 1).padStart(2, '0')}</span>
+            <span class="pc-date num">${fmtPaperDateCN(it.date)}</span>
+            <span class="pc-meal">${mealName(mc)}</span>
+            ${qtyTag}
+            <span class="pc-amt num">¥${it.amt}</span>
+          </div>
+          ${noteHtml}
+        </div>
+        <button type="button" class="pc-action-btn ${isCrossed ? 'done' : ''}" id="pcBtn_${origIdx}" onclick="togglePaperCrossItem('${v.id}', ${origIdx})">
+          ${isCrossed ? '✓ 已划' : '划掉'}
+        </button>
+      </div>
+    `;
+  }).join('');
+
+  const bodyHtml = `
+    <div class="pc-wrap">
+      <div class="pc-head-card">
+        <div class="pc-head-top">
+          <div>
+            <div class="pc-person">${esc(v.memberName)} <span class="pc-total-amt num">¥${v.actualPaid}</span></div>
+            <div class="pc-sub num">${v.date} ${v.time} 结清 · 共 ${total} 笔明细</div>
+          </div>
+          <div class="pc-progress-txt num" id="pcProgressTxt">
+            ${allDone ? `<span class="pc-all-done-tag">✓ 已全部划完</span>` : `已划 <strong>${doneCnt}</strong>/${total} · 剩 <strong style="color:var(--debt);">${remCnt}</strong>`}
+          </div>
+        </div>
+        <div class="pc-bar-track">
+          <div class="pc-bar-fill ${allDone ? 'complete' : ''}" id="pcBarFill" style="width:${pct}%;"></div>
+        </div>
+        <div class="pc-hint">按日期从早到晚排列 · 每点一次自动永久保存，退后台不丢失</div>
+      </div>
+
+      <div class="pc-list-card">
+        ${rowsHtml || '<div class="empty-tip">暂无明细</div>'}
+      </div>
+    </div>
+  `;
+
+  const leftBtnHtml = allDone
+    ? `<button type="button" class="btn btn-outline btn-sm" id="pcBulkBtn" onclick="resetPaperCrossAll('${v.id}')">重新核对</button>`
+    : `<button type="button" class="btn btn-outline btn-sm" id="pcBulkBtn" onclick="armOrConfirmPaperCrossAll('${v.id}')">全部标为已划</button>`;
+
+  const rightBtnHtml = allDone
+    ? `<button type="button" class="btn btn-green btn-sm" id="pcCloseBtn" onclick="closeModal()">✓ 本子已划完，关闭</button>`
+    : `<button type="button" class="btn btn-dark btn-sm" id="pcCloseBtn" onclick="closeModal()">稍后继续（已保存）</button>`;
+
+  openModal(
+    `本子划账 · ${v.memberName}`,
+    bodyHtml,
+    `<div class="pc-foot-bar">${leftBtnHtml}${rightBtnHtml}</div>`,
+    {
+      headRightHtml: `<button type="button" class="btn btn-subtle btn-xs" onclick="closeModal()">暂离</button>`
+    }
+  );
+}
+
+function syncPaperCrossModalStatus(v) {
+  const sorted = getSortedVoucherItemsWithIdx(v);
+  const total = sorted.length;
+  const crossSet = getVoucherPaperCrossSet(v);
+  const doneCnt = sorted.filter(x => crossSet.has(x.origIdx)).length;
+  const remCnt = Math.max(0, total - doneCnt);
+  const pct = total > 0 ? Math.round((doneCnt / total) * 100) : 100;
+  const allDone = total > 0 && remCnt === 0;
+
+  const txtEl = document.getElementById('pcProgressTxt');
+  if (txtEl) {
+    txtEl.innerHTML = allDone
+      ? `<span class="pc-all-done-tag">✓ 已全部划完</span>`
+      : `已划 <strong>${doneCnt}</strong>/${total} · 剩 <strong style="color:var(--debt);">${remCnt}</strong>`;
+  }
+  const barEl = document.getElementById('pcBarFill');
+  if (barEl) {
+    barEl.style.width = `${pct}%`;
+    barEl.classList.toggle('complete', allDone);
+  }
+  const bulkBtn = document.getElementById('pcBulkBtn');
+  if (bulkBtn) {
+    paperBulkConfirmArmed = false;
+    if (paperBulkConfirmTimer) { clearTimeout(paperBulkConfirmTimer); paperBulkConfirmTimer = null; }
+    bulkBtn.classList.remove('pc-bulk-armed');
+    if (allDone) {
+      bulkBtn.textContent = '重新核对';
+      bulkBtn.setAttribute('onclick', `resetPaperCrossAll('${v.id}')`);
+    } else {
+      bulkBtn.textContent = '全部标为已划';
+      bulkBtn.setAttribute('onclick', `armOrConfirmPaperCrossAll('${v.id}')`);
+    }
+  }
+  const closeBtn = document.getElementById('pcCloseBtn');
+  if (closeBtn) {
+    if (allDone) {
+      closeBtn.className = 'btn btn-green btn-sm';
+      closeBtn.textContent = '✓ 本子已划完，关闭';
+    } else {
+      closeBtn.className = 'btn btn-dark btn-sm';
+      closeBtn.textContent = '稍后继续（已保存）';
+    }
+  }
+}
+
+function togglePaperCrossItem(voucherId, origIdx) {
+  const v = state.vouchers.find(x => x.id === voucherId && !x.revoked);
+  if (!v) return;
+  const total = (v.itemsSnapshot || []).length;
+  const crossSet = getVoucherPaperCrossSet(v);
+  let nowCrossed = false;
+  if (crossSet.has(origIdx)) {
+    crossSet.delete(origIdx);
+    nowCrossed = false;
+  } else {
+    crossSet.add(origIdx);
+    nowCrossed = true;
+  }
+  v.paperCrossedIdx = Array.from(crossSet).sort((a, b) => a - b);
+  v.paperCleared = total > 0 && v.paperCrossedIdx.length >= total;
+
+  saveDB();
+
+  // In-place DOM update to preserve exact scroll position
+  const rowEl = document.getElementById(`pcRow_${origIdx}`);
+  if (rowEl) rowEl.classList.toggle('is-crossed', nowCrossed);
+  const btnEl = document.getElementById(`pcBtn_${origIdx}`);
+  if (btnEl) {
+    btnEl.classList.toggle('done', nowCrossed);
+    btnEl.textContent = nowCrossed ? '✓ 已划' : '划掉';
+  }
+  syncPaperCrossModalStatus(v);
+  updatePaperPendingBadges();
+  if (tallySubView === 'vouchers') renderVouchersView();
+  if (v.paperCleared) showToast(`${v.memberName} 的纸质本子已全部划清 ✓`);
+}
+
+function armOrConfirmPaperCrossAll(voucherId) {
+  const btn = document.getElementById('pcBulkBtn');
+  if (!paperBulkConfirmArmed) {
+    paperBulkConfirmArmed = true;
+    if (btn) {
+      btn.textContent = '再点一次确认全划';
+      btn.classList.add('pc-bulk-armed');
+    }
+    if (paperBulkConfirmTimer) clearTimeout(paperBulkConfirmTimer);
+    paperBulkConfirmTimer = setTimeout(() => {
+      paperBulkConfirmArmed = false;
+      const b = document.getElementById('pcBulkBtn');
+      if (b && b.classList.contains('pc-bulk-armed')) {
+        b.classList.remove('pc-bulk-armed');
+        b.textContent = '全部标为已划';
+      }
+    }, 4000);
+    return;
+  }
+  paperBulkConfirmArmed = false;
+  if (paperBulkConfirmTimer) { clearTimeout(paperBulkConfirmTimer); paperBulkConfirmTimer = null; }
+
+  const v = state.vouchers.find(x => x.id === voucherId && !x.revoked);
+  if (!v) return;
+  const total = (v.itemsSnapshot || []).length;
+  v.paperCrossedIdx = Array.from({ length: total }, (_, i) => i);
+  v.paperCleared = true;
+  saveDB();
+
+  for (let i = 0; i < total; i++) {
+    const rowEl = document.getElementById(`pcRow_${i}`);
+    if (rowEl) rowEl.classList.add('is-crossed');
+    const btnEl = document.getElementById(`pcBtn_${i}`);
+    if (btnEl) { btnEl.classList.add('done'); btnEl.textContent = '✓ 已划'; }
+  }
+  syncPaperCrossModalStatus(v);
+  updatePaperPendingBadges();
+  if (tallySubView === 'vouchers') renderVouchersView();
+  showToast(`${v.memberName} 已全部标为本子已划 ✓`);
+}
+
+function resetPaperCrossAll(voucherId) {
+  const v = state.vouchers.find(x => x.id === voucherId && !x.revoked);
+  if (!v) return;
+  const total = (v.itemsSnapshot || []).length;
+  v.paperCrossedIdx = [];
+  v.paperCleared = false;
+  saveDB();
+
+  for (let i = 0; i < total; i++) {
+    const rowEl = document.getElementById(`pcRow_${i}`);
+    if (rowEl) rowEl.classList.remove('is-crossed');
+    const btnEl = document.getElementById(`pcBtn_${i}`);
+    if (btnEl) { btnEl.classList.remove('done'); btnEl.textContent = '划掉'; }
+  }
+  syncPaperCrossModalStatus(v);
+  updatePaperPendingBadges();
+  if (tallySubView === 'vouchers') renderVouchersView();
+  showToast('已重置划账标记，可重新逐笔核对');
 }
 
 function openSingleVoucherImageModal(voucherId) {
@@ -7293,15 +7870,16 @@ function submitFullSettlement(memberId) {
     recordIds: unpaid.map(r => r.id),
     itemsSnapshot: unpaid.map(r => ({ date: r.date, meal: r.meal, qty: r.qty, amt: recAmt(r), note: r.note || '' })),
     revoked: false,
-    isCardSwipe: !!m.cardHeld
+    isCardSwipe: !!m.cardHeld,
+    paperCleared: false,
+    paperCrossedIdx: []
   };
 
   unpaid.forEach(r => { r.status = 'settled'; r.voucherId = voucherId; });
   state.vouchers.push(voucher);
   saveDB(); syncAllViews();
-  detailTab = 'vouchers';
-  renderMemberAccountModal();
-  showToast(`已确认刷卡 ¥${mealTotal}，生成凭条 ${voucherNo}`);
+  openPaperCrossModal(voucherId);
+  showToast(`已结清 ¥${mealTotal}，请对照日期划本子（进度自动保存）`);
 }
 
 function getDebtDateRangeText() {
@@ -7903,10 +8481,13 @@ function renderVouchersView() {
   document.getElementById('vKpiAmount').textContent = `¥${sum}`;
   updateToggleAllBtnText();
 
+  updatePaperPendingBadges();
   const mount = document.getElementById('voucherListMount');
-  const emptyMsg = voucherTypeFilter === 'card'
-    ? '当前筛选下暂无有卡刷卡记录'
-    : (voucherTypeFilter === 'nocard' ? '当前筛选下暂无无卡结账记录' : '当前筛选下暂无刷卡或结账记录');
+  const emptyMsg = voucherTypeFilter === 'pending_paper'
+    ? '所有结账记录的纸质本子都已划清 ✓'
+    : (voucherTypeFilter === 'card'
+      ? '当前筛选下暂无有卡刷卡记录'
+      : (voucherTypeFilter === 'nocard' ? '当前筛选下暂无无卡结账记录' : '当前筛选下暂无刷卡或结账记录'));
   if (!inScope.length) { mount.innerHTML = `<div class="card empty-tip">${emptyMsg}</div>`; return; }
 
   const byDate = {};
