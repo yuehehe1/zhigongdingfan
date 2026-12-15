@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="apple-touch-icon-precomposed" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=49" />
-  <title>职工订饭本 v133</title>
+  <title>职工订饭本 v134</title>
   <style>
     /* ==========================================================================
        1. 严格遵循 iPhone Duo (iOS PWA) 防下沉与视口适配规范
@@ -5093,7 +5093,7 @@
             <text x="32" y="43" text-anchor="middle" fill="#ffffff" font-size="32" font-weight="700" font-family="PingFang SC, Helvetica Neue, Microsoft YaHei, sans-serif">饭</text>
           </svg>
         </div>
-        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v133</button>
+        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v134</button>
       </div>
 
       <nav class="rail-nav">
@@ -5130,7 +5130,7 @@
   <header class="mobile-top-bar">
     <div style="display:flex; align-items:center; gap:8px;">
       <strong style="font-size:15px;">职工订饭本</strong>
-      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v133</button>
+      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v134</button>
     </div>
     <div style="display:flex; align-items:center; gap:6px;">
       <button type="button" class="rail-status-btn" style="padding:3px 8px;" id="mobBfBtn" onclick="jumpToMeal('bf')"><span class="status-dot"></span><span>早</span></button>
@@ -9585,22 +9585,25 @@ function openDebtBillExportModal() {
 
 function drawDebtBillTableRow(ctx, x, idx, y, rh, dims, fontSans) {
   const { W, pad, cw, colIdxW, colNameW, colDetW, colQtyW, cellW, cellH, cellGapX, cellGapY, stepW, stepH, cellsPerRow, showSwipe } = dims;
-  if (idx > 0) { ctx.fillStyle = '#eef1f5'; ctx.fillRect(pad, y, cw, 1); }
+  if (idx > 0) { ctx.fillStyle = '#eef2f6'; ctx.fillRect(pad, y, cw, 0.75); }
 
-  const midY = y + rh / 2 + 5;
-  ctx.textAlign = 'center'; ctx.fillStyle = '#64748b'; ctx.font = `600 12px ${fontSans}`;
+  const midY = y + rh / 2 + 4.5;
+  // 四级辅助：序号（轻灰细字）
+  ctx.textAlign = 'center'; ctx.fillStyle = '#94a3b8'; ctx.font = `400 11px ${fontSans}`;
   ctx.fillText(String(idx + 1).padStart(2, '0'), pad + colIdxW / 2, midY);
 
-  ctx.textAlign = 'left'; ctx.fillStyle = '#0f172a'; ctx.font = `700 15px ${fontSans}`;
+  // 二级主体：姓名（清秀克制 13px，不与右侧金额抢主次）
+  ctx.textAlign = 'left'; ctx.fillStyle = '#1e293b'; ctx.font = `600 13px ${fontSans}`;
   const shortName = x.member.name.length > 6 ? x.member.name.slice(0, 6) + '…' : x.member.name;
   if (showSwipe) {
     ctx.fillText(shortName, pad + colIdxW + 6, y + rh / 2 - 2);
-    ctx.fillStyle = '#64748b'; ctx.font = `500 10.5px ${fontSans}`;
-    ctx.fillText(getDebtLastSwipeText(x.member.id), pad + colIdxW + 6, y + rh / 2 + 14);
+    ctx.fillStyle = '#94a3b8'; ctx.font = `400 9.5px ${fontSans}`;
+    ctx.fillText(getDebtLastSwipeText(x.member.id), pad + colIdxW + 6, y + rh / 2 + 12.5);
   } else {
     ctx.fillText(shortName, pad + colIdxW + 6, midY);
   }
 
+  // 三级明细：轻边框细格子，只有多份标红
   const detX = pad + colIdxW + colNameW + 6;
   const totalRows = Math.ceil(x.uRecs.length / cellsPerRow);
   const blockH = totalRows * cellH + Math.max(0, totalRows - 1) * cellGapY;
@@ -9615,45 +9618,47 @@ function drawDebtBillTableRow(ctx, x, idx, y, rh, dims, fontSans) {
     const amtTxt = isMulti ? `${mealShort(r.meal)}${r.price}×${r.qty}` : `${mealShort(r.meal)}${r.price}`;
 
     const tilePalette = isMulti
-      ? { bg: '#fff5f5', bd: '#fecaca', fg: '#dc2626' }
-      : (r.meal === 'bf' || r.meal === 'dbf' ? { bg: '#ffffff', bd: '#e2e8f0', fg: '#9a6725' }
-      : (r.meal === 'shop' ? { bg: '#ffffff', bd: '#e2e8f0', fg: '#0f766e' }
-      : { bg: '#ffffff', bd: '#e2e8f0', fg: '#1e293b' }));
+      ? { bg: '#fff5f5', bd: '#fecaca', fg: '#dc2626', wt: 600 }
+      : (r.meal === 'bf' || r.meal === 'dbf' ? { bg: '#ffffff', bd: '#e5e7eb', fg: '#9a6725', wt: 500 }
+      : (r.meal === 'shop' ? { bg: '#ffffff', bd: '#e5e7eb', fg: '#0f766e', wt: 500 }
+      : { bg: '#ffffff', bd: '#e5e7eb', fg: '#334155', wt: 500 }));
 
-    drawRoundRect(ctx, cx, cy, cellW, cellH, 7);
+    drawRoundRect(ctx, cx, cy, cellW, cellH, 6);
     ctx.fillStyle = tilePalette.bg;
     ctx.fill();
     ctx.strokeStyle = tilePalette.bd;
-    ctx.lineWidth = 1;
+    ctx.lineWidth = 0.75;
     ctx.stroke();
 
     ctx.textAlign = 'center';
-    ctx.fillStyle = '#475569';
-    ctx.font = `600 10.5px ${fontSans}`;
-    ctx.fillText(padDotDate(r.date), cx + cellW / 2, cy + 13.5);
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = `400 9.5px ${fontSans}`;
+    ctx.fillText(padDotDate(r.date), cx + cellW / 2, cy + 12.5);
 
     ctx.fillStyle = tilePalette.fg;
-    ctx.font = `700 ${amtTxt.length > 5 ? '11px' : '12.5px'} ${fontSans}`;
-    ctx.fillText(amtTxt, cx + cellW / 2, cy + 28.5);
+    ctx.font = `${tilePalette.wt} ${amtTxt.length > 5 ? '10px' : '11px'} ${fontSans}`;
+    ctx.fillText(amtTxt, cx + cellW / 2, cy + 26.5);
   });
 
+  // 四级辅助：份数（柔和灰常规字重）
   const qtyTxt = formatCountSummary(x.uRecs);
-  ctx.textAlign = 'center'; ctx.fillStyle = '#334155'; ctx.font = `600 ${qtyTxt.length > 4 ? '11px' : '12.5px'} ${fontSans}`;
+  ctx.textAlign = 'center'; ctx.fillStyle = '#64748b'; ctx.font = `400 ${qtyTxt.length > 4 ? '10.5px' : '11.5px'} ${fontSans}`;
   ctx.fillText(qtyTxt, pad + colIdxW + colNameW + colDetW + colQtyW / 2, midY);
 
-  ctx.textAlign = 'right'; ctx.fillStyle = '#dc2626'; ctx.font = `800 16px ${fontSans}`;
-  ctx.fillText(`¥${x.mealSum}`, W - pad - 6, midY);
+  // 一级核心重点：应结金额（18px 醒目加粗红字，明显大于姓名）
+  ctx.textAlign = 'right'; ctx.fillStyle = '#dc2626'; ctx.font = `700 18px ${fontSans}`;
+  ctx.fillText(`¥${x.mealSum}`, W - pad - 6, midY + 1);
   ctx.textAlign = 'left';
 }
 
 function getDebtBillLayoutDims(showSwipe) {
-  const W = 680, pad = 22;
+  const W = 760, pad = 26;
   const cw = W - pad * 2;
-  const colIdxW = 30;
-  const colNameW = showSwipe ? 136 : 100;
-  const colQtyW = 52, colAmtW = 78;
+  const colIdxW = 32;
+  const colNameW = showSwipe ? 132 : 96;
+  const colQtyW = 54, colAmtW = 86;
   const colDetW = cw - colIdxW - colNameW - colQtyW - colAmtW;
-  const cellW = 58, cellH = 36, cellGapX = 6, cellGapY = 6, stepW = cellW + cellGapX, stepH = cellH + cellGapY;
+  const cellW = 54, cellH = 34, cellGapX = 6, cellGapY = 6, stepW = cellW + cellGapX, stepH = cellH + cellGapY;
   const cellsPerRow = Math.max(1, Math.floor((colDetW - 6 + cellGapX) / stepW));
   return { W, pad, cw, colIdxW, colNameW, colDetW, colQtyW, colAmtW, cellW, cellH, cellGapX, cellGapY, stepW, stepH, cellsPerRow, showSwipe };
 }
@@ -9677,9 +9682,9 @@ function drawDebtBillSubbar(ctx, pad, y, cw, list, st, fontSans) {
 
   const n = items.length;
   const slotW = cw / n;
-  const fSize = n >= 6 ? 10 : (n >= 5 ? 10.8 : 11.5);
-  ctx.font = `600 ${fSize}px ${fontSans}`;
-  ctx.fillStyle = '#4b5563';
+  const fSize = n >= 6 ? 10.5 : (n >= 5 ? 11 : 11.5);
+  ctx.font = `500 ${fSize}px ${fontSans}`;
+  ctx.fillStyle = '#64748b';
   ctx.textAlign = 'center';
 
   items.forEach((txt, i) => {
@@ -9699,7 +9704,7 @@ function drawDebtTableHeader(ctx, y, dims, fontSans) {
   drawRoundRect(ctx, pad, y, cw, 28, 6);
   ctx.fillStyle = '#f9fafb'; ctx.fill();
   ctx.strokeStyle = '#eceff3'; ctx.lineWidth = 1; ctx.stroke();
-  ctx.fillStyle = '#374151'; ctx.font = `600 11.5px ${fontSans}`;
+  ctx.fillStyle = '#64748b'; ctx.font = `500 11px ${fontSans}`;
   ctx.textAlign = 'center'; ctx.fillText('#', pad + colIdxW / 2, y + 18);
   ctx.textAlign = 'left'; ctx.fillText('姓名', pad + colIdxW + 6, y + 18);
   ctx.fillText('未结明细', pad + colIdxW + colNameW + 6, y + 18);
@@ -9748,7 +9753,7 @@ function openDebtBillImageModal() {
   ctx.textAlign = 'right';
   ctx.fillStyle = '#8b95a5'; ctx.font = `500 11px ${fontSans}`;
   ctx.fillText('实欠总额', W - pad, 26);
-  ctx.fillStyle = '#d93829'; ctx.font = `700 28px ${fontSans}`;
+  ctx.fillStyle = '#dc2626'; ctx.font = `700 30px ${fontSans}`;
   ctx.fillText(`¥${st.totalAmt}`, W - pad, 58);
   ctx.textAlign = 'left';
 
@@ -9777,8 +9782,8 @@ function openDebtBillImageModal() {
   ctx.textAlign = 'left'; ctx.fillText(`共 ${list.length} 人`, pad + colIdxW + colNameW + 6, y + 21);
   ctx.textAlign = 'center'; ctx.font = `600 ${st.totalCountText.length > 4 ? '10.5px' : '12px'} ${fontSans}`;
   ctx.fillText(st.totalCountText, pad + colIdxW + colNameW + colDetW + colQtyW / 2, y + 21);
-  ctx.textAlign = 'right'; ctx.fillStyle = '#d93829'; ctx.font = `700 15.5px ${fontSans}`;
-  ctx.fillText(`¥${st.totalAmt}`, W - pad - 8, y + 22);
+  ctx.textAlign = 'right'; ctx.fillStyle = '#dc2626'; ctx.font = `700 18.5px ${fontSans}`;
+  ctx.fillText(`¥${st.totalAmt}`, W - pad - 6, y + 23);
 
   // 底部导出时间记录
   ctx.textAlign = 'center'; ctx.fillStyle = '#8b95a5'; ctx.font = `500 10.5px ${fontSans}`;
@@ -9872,6 +9877,36 @@ function buildPdfFromJpegPages(jpegDataUrls, pageWpt, pageHpt, dpr = 2) {
   return new Blob([out], { type: 'application/pdf' });
 }
 
+async function encodeCanvasStripLossless(canvas) {
+  if (typeof CompressionStream !== 'undefined') {
+    try {
+      const ctx = canvas.getContext('2d');
+      const pxW = canvas.width, pxH = canvas.height;
+      const rgba = ctx.getImageData(0, 0, pxW, pxH).data;
+      const rgb = new Uint8Array(pxW * pxH * 3);
+      for (let i = 0, j = 0; i < rgba.length; i += 4) {
+        rgb[j++] = rgba[i];
+        rgb[j++] = rgba[i + 1];
+        rgb[j++] = rgba[i + 2];
+      }
+      const cs = new CompressionStream('deflate');
+      const writer = cs.writable.getWriter();
+      writer.write(rgb);
+      writer.close();
+      const buf = await new Response(cs.readable).arrayBuffer();
+      const zBytes = new Uint8Array(buf);
+      if (zBytes.length > 2 && zBytes[0] === 0x78) {
+        return { filter: 'FlateDecode', bytes: zBytes };
+      }
+    } catch (e) {}
+  }
+  const b64 = canvas.toDataURL('image/jpeg', 0.99).split(',')[1];
+  const binStr = atob(b64);
+  const jpgBytes = new Uint8Array(binStr.length);
+  for (let k = 0; k < binStr.length; k++) jpgBytes[k] = binStr.charCodeAt(k);
+  return { filter: 'DCTDecode', bytes: jpgBytes };
+}
+
 function buildSinglePageStripPdf(strips, pageWpt, totalHpt) {
   const enc = new TextEncoder();
   const chunks = [];
@@ -9913,13 +9948,11 @@ function buildSinglePageStripPdf(strips, pageWpt, totalHpt) {
   for (let i = 0; i < n; i++) {
     const s = strips[i];
     const objId = 5 + i;
-    const b64 = s.dataUrl.split(',')[1];
-    const binStr = atob(b64);
-    const imgBytes = new Uint8Array(binStr.length);
-    for (let k = 0; k < binStr.length; k++) imgBytes[k] = binStr.charCodeAt(k);
+    const imgBytes = s.bytes;
+    const filterName = s.filter || 'DCTDecode';
 
     offsets[objId] = offset;
-    pushStr(`${objId} 0 obj\n<< /Type /XObject /Subtype /Image /Width ${s.pxW} /Height ${s.pxH} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${imgBytes.length} >>\nstream\n`);
+    pushStr(`${objId} 0 obj\n<< /Type /XObject /Subtype /Image /Width ${s.pxW} /Height ${s.pxH} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /${filterName} /Length ${imgBytes.length} >>\nstream\n`);
     pushBytes(imgBytes);
     pushStr('\nendstream\nendobj\n');
   }
@@ -9971,7 +10004,7 @@ async function exportDebtBillPDF() {
     ctx.textAlign = 'right';
     ctx.fillStyle = '#8c857d'; ctx.font = `600 10.5px ${fontSans}`;
     ctx.fillText('实欠总额', W - pad, 28);
-    ctx.fillStyle = '#d93829'; ctx.font = `700 28px ${fontSans}`;
+    ctx.fillStyle = '#dc2626'; ctx.font = `700 30px ${fontSans}`;
     ctx.fillText(`¥${st.totalAmt}`, W - pad, 60);
     ctx.textAlign = 'left';
 
@@ -9998,8 +10031,8 @@ async function exportDebtBillPDF() {
     ctx.textAlign = 'center'; ctx.fillText('合计', pad + (colIdxW + colNameW) / 2, y + 20);
     ctx.textAlign = 'left'; ctx.fillText(`共 ${list.length} 人`, pad + colIdxW + colNameW + 6, y + 20);
     ctx.textAlign = 'center'; ctx.font = `700 ${st.totalCountText.length > 4 ? '10.5px' : '12px'} ${fontSans}`; ctx.fillText(st.totalCountText, pad + colIdxW + colNameW + colDetW + colQtyW / 2, y + 20);
-    ctx.textAlign = 'right'; ctx.fillStyle = '#d93829'; ctx.font = `700 15.5px ${fontSans}`;
-    ctx.fillText(`¥${st.totalAmt}`, W - pad - 8, y + 21);
+    ctx.textAlign = 'right'; ctx.fillStyle = '#dc2626'; ctx.font = `700 18.5px ${fontSans}`;
+    ctx.fillText(`¥${st.totalAmt}`, W - pad - 6, y + 22);
     ctx.textAlign = 'left';
 
     // 页脚信息
@@ -10009,8 +10042,8 @@ async function exportDebtBillPDF() {
     ctx.textAlign = 'left';
   };
 
-  // 按最大 760pt 高度切片渲染：每条画布仅 ~827万像素，任何人数都能稳锁真 4× 超清且不爆 iOS 内存
-  const maxStripH = 760;
+  // 按最大 520pt 高度切片渲染：每条画布仅 ~632万像素，稳锁真 4× 无损 RGB（零 JPEG 红字毛边）
+  const maxStripH = 520;
   const strips = [];
   for (let sy = 0; sy < totalH; sy += maxStripH) {
     const sh = Math.min(maxStripH, totalH - sy);
@@ -10024,11 +10057,12 @@ async function exportDebtBillPDF() {
     ctx.scale(dpr, dpr);
     ctx.translate(0, -sy);
     drawFullDebtBill(ctx);
-    const dataUrl = canvas.toDataURL('image/jpeg', 0.99);
+    const encoded = await encodeCanvasStripLossless(canvas);
     canvas.width = 0;
     canvas.height = 0;
     strips.push({
-      dataUrl,
+      filter: encoded.filter,
+      bytes: encoded.bytes,
       yPt: sy,
       hPt: sh,
       pxW,
@@ -10378,10 +10412,10 @@ function renderVoucherHandCopyModal() {
         ctx.font = `500 11.5px ${fontSans}`;
         ctx.fillText(String(idx + 1).padStart(2, '0'), pad + colIdxW / 2, midY);
 
-        // 一级：人名（清晰加粗）
+        // 二级：人名（克制半粗 13px，不与金额抢主次）
         ctx.textAlign = 'left';
-        ctx.fillStyle = '#0f172a';
-        ctx.font = `700 14.5px ${fontSans}`;
+        ctx.fillStyle = '#1e293b';
+        ctx.font = `600 13px ${fontSans}`;
         const sn = v.memberName.length > 5 ? v.memberName.slice(0, 5) + '…' : v.memberName;
         ctx.fillText(sn, pad + colIdxW + 6, midY);
 
@@ -10409,10 +10443,10 @@ function renderVoucherHandCopyModal() {
           });
         }
 
-        // 一级：金额（清晰加粗，右对齐）
+        // 一级：金额（16.5px 加粗，明显突出于人名）
         ctx.textAlign = 'right';
         ctx.fillStyle = '#0f172a';
-        ctx.font = `700 15px ${fontSans}`;
+        ctx.font = `700 16.5px ${fontSans}`;
         ctx.fillText(fmtYuan(v.actualPaid), W - pad - 4, midY);
         ctx.textAlign = 'left';
         y += rh;
