@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="apple-touch-icon-precomposed" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=49" />
-  <title>职工订饭本 v134</title>
+  <title>职工订饭本 v135</title>
   <style>
     /* ==========================================================================
        1. 严格遵循 iPhone Duo (iOS PWA) 防下沉与视口适配规范
@@ -5093,7 +5093,7 @@
             <text x="32" y="43" text-anchor="middle" fill="#ffffff" font-size="32" font-weight="700" font-family="PingFang SC, Helvetica Neue, Microsoft YaHei, sans-serif">饭</text>
           </svg>
         </div>
-        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v134</button>
+        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v135</button>
       </div>
 
       <nav class="rail-nav">
@@ -5130,7 +5130,7 @@
   <header class="mobile-top-bar">
     <div style="display:flex; align-items:center; gap:8px;">
       <strong style="font-size:15px;">职工订饭本</strong>
-      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v134</button>
+      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v135</button>
     </div>
     <div style="display:flex; align-items:center; gap:6px;">
       <button type="button" class="rail-status-btn" style="padding:3px 8px;" id="mobBfBtn" onclick="jumpToMeal('bf')"><span class="status-dot"></span><span>早</span></button>
@@ -9550,7 +9550,7 @@ function openDebtBillExportModal() {
             <tr>
               <td class="num" style="text-align:center; color:var(--ink-3); font-size:12px;">${String(idx + 1).padStart(2, '0')}</td>
               <td>
-                <div style="font-weight:700; font-size:13.5px; color:var(--ink-1);">${esc(x.member.name)}</div>
+                <div style="font-weight:700; font-size:14.5px; color:var(--ink-1);">${esc(x.member.name)}</div>
                 ${showLastSwipeInBill ? `<div class="num" style="font-size:10.5px; color:var(--ink-3); margin-top:2px; line-height:1.25;">${esc(getDebtLastSwipeText(x.member.id))}</div>` : ''}
               </td>
               <td>${renderCompactMealsHTML(x.uRecs)}</td>
@@ -9592,15 +9592,15 @@ function drawDebtBillTableRow(ctx, x, idx, y, rh, dims, fontSans) {
   ctx.textAlign = 'center'; ctx.fillStyle = '#94a3b8'; ctx.font = `400 11px ${fontSans}`;
   ctx.fillText(String(idx + 1).padStart(2, '0'), pad + colIdxW / 2, midY);
 
-  // 二级主体：姓名（清秀克制 13px，不与右侧金额抢主次）
-  ctx.textAlign = 'left'; ctx.fillStyle = '#1e293b'; ctx.font = `600 13px ${fontSans}`;
+  // 二级主体：姓名（清晰适中 14.5px，既好认又明显小于右侧 18px 金额）
+  ctx.textAlign = 'left'; ctx.fillStyle = '#0f172a'; ctx.font = `600 14.5px ${fontSans}`;
   const shortName = x.member.name.length > 6 ? x.member.name.slice(0, 6) + '…' : x.member.name;
   if (showSwipe) {
-    ctx.fillText(shortName, pad + colIdxW + 6, y + rh / 2 - 2);
-    ctx.fillStyle = '#94a3b8'; ctx.font = `400 9.5px ${fontSans}`;
-    ctx.fillText(getDebtLastSwipeText(x.member.id), pad + colIdxW + 6, y + rh / 2 + 12.5);
+    ctx.fillText(shortName, pad + colIdxW + 6, y + rh / 2 - 1.5);
+    ctx.fillStyle = '#64748b'; ctx.font = `400 10px ${fontSans}`;
+    ctx.fillText(getDebtLastSwipeText(x.member.id), pad + colIdxW + 6, y + rh / 2 + 13.5);
   } else {
-    ctx.fillText(shortName, pad + colIdxW + 6, midY);
+    ctx.fillText(shortName, pad + colIdxW + 6, midY + 0.5);
   }
 
   // 三级明细：轻边框细格子，只有多份标红
@@ -9631,8 +9631,8 @@ function drawDebtBillTableRow(ctx, x, idx, y, rh, dims, fontSans) {
     ctx.stroke();
 
     ctx.textAlign = 'center';
-    ctx.fillStyle = '#94a3b8';
-    ctx.font = `400 9.5px ${fontSans}`;
+    ctx.fillStyle = '#64748b';
+    ctx.font = `500 9.5px ${fontSans}`;
     ctx.fillText(padDotDate(r.date), cx + cellW / 2, cy + 12.5);
 
     ctx.fillStyle = tilePalette.fg;
@@ -9655,7 +9655,7 @@ function getDebtBillLayoutDims(showSwipe) {
   const W = 760, pad = 26;
   const cw = W - pad * 2;
   const colIdxW = 32;
-  const colNameW = showSwipe ? 132 : 96;
+  const colNameW = showSwipe ? 136 : 100;
   const colQtyW = 54, colAmtW = 86;
   const colDetW = cw - colIdxW - colNameW - colQtyW - colAmtW;
   const cellW = 54, cellH = 34, cellGapX = 6, cellGapY = 6, stepW = cellW + cellGapX, stepH = cellH + cellGapY;
@@ -10412,10 +10412,10 @@ function renderVoucherHandCopyModal() {
         ctx.font = `500 11.5px ${fontSans}`;
         ctx.fillText(String(idx + 1).padStart(2, '0'), pad + colIdxW / 2, midY);
 
-        // 二级：人名（克制半粗 13px，不与金额抢主次）
+        // 二级：人名（清晰半粗 14px，明显小于右侧 16.5px 金额）
         ctx.textAlign = 'left';
-        ctx.fillStyle = '#1e293b';
-        ctx.font = `600 13px ${fontSans}`;
+        ctx.fillStyle = '#0f172a';
+        ctx.font = `600 14px ${fontSans}`;
         const sn = v.memberName.length > 5 ? v.memberName.slice(0, 5) + '…' : v.memberName;
         ctx.fillText(sn, pad + colIdxW + 6, midY);
 
