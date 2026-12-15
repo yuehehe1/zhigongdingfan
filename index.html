@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="apple-touch-icon-precomposed" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=49" />
-  <title>职工订饭本 v125</title>
+  <title>职工订饭本 v126</title>
   <style>
     /* ==========================================================================
        1. 严格遵循 iPhone Duo (iOS PWA) 防下沉与视口适配规范
@@ -4010,7 +4010,8 @@
       color: #1e293b;
       flex: 0 1 auto;
     }
-    .day-ov-copy-mode .dbf-inline-tag {
+    .day-ov-copy-mode .dbf-inline-tag,
+    .day-ov-copy-mode .ddn-inline-tag {
       display: inline-flex !important;
     }
     .day-ov-copy-mode .day-ov-qty {
@@ -4428,20 +4429,21 @@
     }
 
 
-    /* v108 堂食合并入早餐名单时的行内标签 */
-    .dbf-inline-tag {
+    /* v126 堂食 / 堂晚纯文字行内标注（无胶囊边框） */
+    .dbf-inline-tag,
+    .ddn-inline-tag {
       display: inline-flex;
       align-items: center;
-      padding: 1px 6px;
-      border-radius: 5px;
-      background: #fdf2f8;
-      color: #9d174d;
-      border: 1px solid #fbcfe8;
-      font-size: 11px;
-      font-weight: 700;
+      padding: 0;
+      background: transparent;
+      border: none;
+      font-size: 12px;
+      font-weight: 600;
       white-space: nowrap;
       flex-shrink: 0;
     }
+    .dbf-inline-tag { color: #9d174d; }
+    .ddn-inline-tag { color: #6b21a8; }
 
 
     /* v111 左侧栏状态标题视觉区分 + 统计下移副栏 */
@@ -4912,6 +4914,11 @@
       color: var(--ink-3);
       flex-shrink: 0;
     }
+    .ro-amt-txt.is-multi,
+    .day-ov-amt.is-multi {
+      color: #dc2626 !important;
+      font-weight: 700 !important;
+    }
     .ro-meal-card {
       background: #ffffff;
       border: 1px solid #e2e8f0;
@@ -5006,7 +5013,8 @@
       color: #1e293b !important;
       flex: 0 1 auto;
     }
-    #entryLayout.ro-copy-mode .dbf-inline-tag {
+    #entryLayout.ro-copy-mode .dbf-inline-tag,
+    #entryLayout.ro-copy-mode .ddn-inline-tag {
       display: inline-flex !important;
     }
     #entryLayout.ro-copy-mode .ro-qty-txt {
@@ -5085,7 +5093,7 @@
             <text x="32" y="43" text-anchor="middle" fill="#ffffff" font-size="32" font-weight="700" font-family="PingFang SC, Helvetica Neue, Microsoft YaHei, sans-serif">饭</text>
           </svg>
         </div>
-        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v125</button>
+        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v126</button>
       </div>
 
       <nav class="rail-nav">
@@ -5122,7 +5130,7 @@
   <header class="mobile-top-bar">
     <div style="display:flex; align-items:center; gap:8px;">
       <strong style="font-size:15px;">职工订饭本</strong>
-      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v125</button>
+      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v126</button>
     </div>
     <div style="display:flex; align-items:center; gap:6px;">
       <button type="button" class="rail-status-btn" style="padding:3px 8px;" id="mobBfBtn" onclick="jumpToMeal('bf')"><span class="status-dot"></span><span>早</span></button>
@@ -7039,10 +7047,9 @@ function renderRightPanel() {
           <span class="copy-mark-check" aria-hidden="true">✓</span>
           <span class="row-index num">${idx + 1}.</span>
           <span class="row-name" title="${esc(m.name)}">${esc(m.name)}</span>
-          ${r.meal === 'dbf' ? `<span class="dbf-inline-tag">堂食</span>` : ''}
+          ${r.meal === 'dbf' ? `<span class="dbf-inline-tag">堂食</span>` : (r.meal === 'ddn' ? `<span class="ddn-inline-tag">堂晚</span>` : '')}
           ${shopNoteTag}
-          ${r.qty > 1 ? `<span class="ro-qty-txt num">×${r.qty}</span>` : ''}
-          <span class="ro-amt-txt num">¥${recAmt(r)}</span>
+          <span class="ro-amt-txt ${r.qty > 1 ? 'is-multi' : ''} num">${r.qty > 1 ? `¥${r.price}×${r.qty}` : `¥${recAmt(r)}`}</span>
         </div>
         ${badge}
       </div>`;
@@ -7293,8 +7300,8 @@ function renderRightPanel() {
           <div class="clean-row-left">
             <span class="row-index num">${idx + 1}.</span>
             <span class="row-name" title="${esc(m.name)}">${esc(m.name)}</span>
-            ${r.meal === 'dbf' ? `<span class="dbf-inline-tag">堂食</span>` : ''}
-            ${r.qty > 1 && settled ? `<span style="font-size:11px; color:var(--red); font-weight:700;">×${r.qty}</span>` : ''}
+            ${r.meal === 'dbf' ? `<span class="dbf-inline-tag">堂食</span>` : (r.meal === 'ddn' ? `<span class="ddn-inline-tag">堂晚</span>` : '')}
+            ${r.qty > 1 && settled ? `<span style="font-size:11px; color:var(--red); font-weight:700;">¥${r.price}×${r.qty}</span>` : ''}
             ${m.cardHeld ? `<span class="subtle-card-pill">有卡</span>` : ''}
           </div>
           <div style="display:flex; align-items:center; gap:3px; flex-shrink:0;">
@@ -7906,9 +7913,8 @@ function openDayOverviewModal(filterMeal = 'all') {
                 <span class="copy-mark-check" aria-hidden="true">✓</span>
                 <span class="day-ov-idx">${idx + 1}.</span>
                 <strong class="day-ov-name">${esc(name)}</strong>
-                ${r.meal === 'dbf' ? `<span class="dbf-inline-tag">堂食</span>` : ''}
-                ${r.qty > 1 ? `<span class="day-ov-qty">×${r.qty}</span>` : ''}
-                <span class="day-ov-amt">¥${recAmt(r)}</span>
+                ${r.meal === 'dbf' ? `<span class="dbf-inline-tag">堂食</span>` : (r.meal === 'ddn' ? `<span class="ddn-inline-tag">堂晚</span>` : '')}
+                <span class="day-ov-amt ${r.qty > 1 ? 'is-multi' : ''}">${r.qty > 1 ? `¥${r.price}×${r.qty}` : `¥${recAmt(r)}`}</span>
               </div>
               ${badgeHtml}
             </div>
