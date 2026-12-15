@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="apple-touch-icon-precomposed" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=49" />
-  <title>职工订饭本 v130</title>
+  <title>职工订饭本 v131</title>
   <style>
     /* ==========================================================================
        1. 严格遵循 iPhone Duo (iOS PWA) 防下沉与视口适配规范
@@ -5093,7 +5093,7 @@
             <text x="32" y="43" text-anchor="middle" fill="#ffffff" font-size="32" font-weight="700" font-family="PingFang SC, Helvetica Neue, Microsoft YaHei, sans-serif">饭</text>
           </svg>
         </div>
-        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v130</button>
+        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v131</button>
       </div>
 
       <nav class="rail-nav">
@@ -5130,7 +5130,7 @@
   <header class="mobile-top-bar">
     <div style="display:flex; align-items:center; gap:8px;">
       <strong style="font-size:15px;">职工订饭本</strong>
-      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v130</button>
+      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v131</button>
     </div>
     <div style="display:flex; align-items:center; gap:6px;">
       <button type="button" class="rail-status-btn" style="padding:3px 8px;" id="mobBfBtn" onclick="jumpToMeal('bf')"><span class="status-dot"></span><span>早</span></button>
@@ -9866,6 +9866,71 @@ function buildPdfFromJpegPages(jpegDataUrls, pageWpt, pageHpt, dpr = 2) {
   return new Blob([out], { type: 'application/pdf' });
 }
 
+function buildSinglePageStripPdf(strips, pageWpt, totalHpt) {
+  const enc = new TextEncoder();
+  const chunks = [];
+  let offset = 0;
+  const pushStr = s => { const b = enc.encode(s); chunks.push(b); offset += b.length; };
+  const pushBytes = b => { chunks.push(b); offset += b.length; };
+
+  // PDF 1.4 单页最大安全高度 14400pt，超长时等比缩放坐标系，确保始终严格一页
+  const pdfScale = totalHpt > 14000 ? (14000 / totalHpt) : 1;
+  const outW = Number((pageWpt * pdfScale).toFixed(2));
+  const outH = Number((totalHpt * pdfScale).toFixed(2));
+
+  const n = strips.length;
+  // Obj 1: Catalog, Obj 2: Pages, Obj 3: Page, Obj 4: Content, Obj 5..5+n-1: Image XObjects
+  const totalObjs = 5 + n;
+  const offsets = new Array(totalObjs).fill(0);
+
+  pushStr('%PDF-1.4\n%\xFF\xFF\xFF\xFF\n');
+
+  offsets[1] = offset;
+  pushStr('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+
+  offsets[2] = offset;
+  pushStr('2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n');
+
+  const xobjRefs = strips.map((_, i) => `/Im${i} ${5 + i} 0 R`).join(' ');
+  offsets[3] = offset;
+  pushStr(`3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${outW} ${outH}] /Resources << /XObject << ${xobjRefs} >> >> /Contents 4 0 R >>\nendobj\n`);
+
+  const contentParts = strips.map((s, i) => {
+    const hScaled = Number((s.hPt * pdfScale).toFixed(2));
+    const pdfY = Number(((totalHpt - (s.yPt + s.hPt)) * pdfScale).toFixed(2));
+    return `q\n${outW} 0 0 ${hScaled} 0 ${pdfY} cm\n/Im${i} Do\nQ\n`;
+  });
+  const streamStr = contentParts.join('');
+  offsets[4] = offset;
+  pushStr(`4 0 obj\n<< /Length ${streamStr.length} >>\nstream\n${streamStr}endstream\nendobj\n`);
+
+  for (let i = 0; i < n; i++) {
+    const s = strips[i];
+    const objId = 5 + i;
+    const b64 = s.dataUrl.split(',')[1];
+    const binStr = atob(b64);
+    const imgBytes = new Uint8Array(binStr.length);
+    for (let k = 0; k < binStr.length; k++) imgBytes[k] = binStr.charCodeAt(k);
+
+    offsets[objId] = offset;
+    pushStr(`${objId} 0 obj\n<< /Type /XObject /Subtype /Image /Width ${s.pxW} /Height ${s.pxH} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${imgBytes.length} >>\nstream\n`);
+    pushBytes(imgBytes);
+    pushStr('\nendstream\nendobj\n');
+  }
+
+  const xrefPos = offset;
+  pushStr(`xref\n0 ${totalObjs}\n0000000000 65535 f \n`);
+  for (let i = 1; i < totalObjs; i++) {
+    pushStr(`${String(offsets[i]).padStart(10, '0')} 00000 n \n`);
+  }
+  pushStr(`trailer\n<< /Size ${totalObjs} /Root 1 0 R >>\nstartxref\n${xrefPos}\n%%EOF`);
+
+  const out = new Uint8Array(offset);
+  let p = 0;
+  for (const c of chunks) { out.set(c, p); p += c.length; }
+  return new Blob([out], { type: 'application/pdf' });
+}
+
 async function exportDebtBillPDF() {
   const list = getActiveDebtList();
   if (!list.length) { showToast('当前没有任何未结欠款记录'); return; }
@@ -9874,11 +9939,9 @@ async function exportDebtBillPDF() {
   const exportTs = nowDateTimeStr();
   const fontSans = '"SF Pro Text", "PingFang SC", -apple-system, BlinkMacSystemFont, "Microsoft YaHei", sans-serif';
 
-  // 标准 A4 纵向比例（820 x 1160 逻辑坐标 -> 2x 输出高清页）
+  // v131 整张现欠款总账单严格合成单页长 PDF（不自动分页），并按高清条带无缝拼接，保证任意人数皆为 3.5x-4x 超清
   const dims = getDebtBillLayoutDims(showLastSwipeInBill);
   const { W, pad, cw, colIdxW, colNameW, colDetW, colQtyW, cellH, cellGapY, cellsPerRow } = dims;
-  const H = 1160;
-  const footerReserve = 34;
 
   const minRowH = showLastSwipeInBill ? 50 : 46;
   const rowHeights = list.map(x => {
@@ -9886,97 +9949,85 @@ async function exportDebtBillPDF() {
     return Math.max(minRowH, rows * cellH + Math.max(0, rows - 1) * cellGapY + 14);
   });
 
-  // 按页切分，绝不把同一行截断到两页
-  const pages = [];
-  let curPage = [];
-  let curY = 156; // 第 1 页头部 + 表头高度
-  const maxBodyY = H - footerReserve - 42; // 预留底栏和合计空间
+  const bodyH = rowHeights.reduce((s, h) => s + h, 0);
+  const totalH = 126 + 30 + bodyH + 46 + 34;
 
-  list.forEach((x, idx) => {
-    const rh = rowHeights[idx];
-    if (curPage.length > 0 && curY + rh > maxBodyY) {
-      pages.push(curPage);
-      curPage = [];
-      curY = 74; // 续页顶部精简标题 + 表头高度
-    }
-    curPage.push({ x, idx, rh });
-    curY += rh;
-  });
-  if (curPage.length) pages.push(curPage);
-
-  const pdfDpr = getMaxSafeExportDpr(W, H, 4);
-  const jpegPages = pages.map((rows, pIdx) => {
-    const canvas = document.createElement('canvas');
-    canvas.width = Math.round(W * pdfDpr);
-    canvas.height = Math.round(H * pdfDpr);
-    const ctx = canvas.getContext('2d');
-    ctx.scale(pdfDpr, pdfDpr);
-
-    ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H);
-    drawRoundRect(ctx, 12, 12, W - 24, H - 24, 8);
+  const drawFullDebtBill = (ctx) => {
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, totalH);
+    drawRoundRect(ctx, 12, 12, W - 24, totalH - 24, 10);
     ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1; ctx.stroke();
 
-    let y = 0;
-    if (pIdx === 0) {
-      ctx.fillStyle = '#1c1917'; ctx.font = `800 20px ${fontSans}`;
-      ctx.fillText('职工订饭 · 现欠款总账单', pad, 40);
-      ctx.fillStyle = '#8c857d'; ctx.font = `500 11.5px ${fontSans}`;
-      ctx.fillText(`${rangeTxt}  ·  统计截止：${exportTs}`, pad, 60);
+    ctx.fillStyle = '#1c1917'; ctx.font = `800 20px ${fontSans}`;
+    ctx.fillText('职工订饭 · 现欠款总账单', pad, 40);
+    ctx.fillStyle = '#8c857d'; ctx.font = `500 11.5px ${fontSans}`;
+    ctx.fillText(`${rangeTxt}  ·  统计截止：${exportTs}`, pad, 60);
 
-      ctx.textAlign = 'right';
-      ctx.fillStyle = '#8c857d'; ctx.font = `600 10.5px ${fontSans}`;
-      ctx.fillText('实欠总额', W - pad, 28);
-      ctx.fillStyle = '#d93829'; ctx.font = `700 28px ${fontSans}`;
-      ctx.fillText(`¥${st.totalAmt}`, W - pad, 60);
-      ctx.textAlign = 'left';
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#8c857d'; ctx.font = `600 10.5px ${fontSans}`;
+    ctx.fillText('实欠总额', W - pad, 28);
+    ctx.fillStyle = '#d93829'; ctx.font = `700 28px ${fontSans}`;
+    ctx.fillText(`¥${st.totalAmt}`, W - pad, 60);
+    ctx.textAlign = 'left';
 
-      ctx.fillStyle = '#3b506b'; ctx.fillRect(pad, 72, cw, 1.2);
+    ctx.fillStyle = '#3b506b'; ctx.fillRect(pad, 72, cw, 1.2);
 
-      drawDebtBillSubbar(ctx, pad, 84, cw, list, st, fontSans);
+    drawDebtBillSubbar(ctx, pad, 84, cw, list, st, fontSans);
 
-      y = 126;
-    } else {
-      ctx.fillStyle = '#526075'; ctx.font = `700 13px ${fontSans}`;
-      ctx.fillText(`职工订饭 · 现欠款总账单（续页）`, pad, 34);
-      ctx.textAlign = 'right'; ctx.fillStyle = '#8c857d'; ctx.font = `500 10.5px ${fontSans}`;
-      ctx.fillText(`${rangeTxt} · 导出 ${exportTs}`, W - pad, 34);
-      ctx.textAlign = 'left';
-      y = 44;
-    }
-
+    let y = 126;
     drawDebtTableHeader(ctx, y, dims, fontSans);
     y += 30;
 
-    rows.forEach((item, localIdx) => {
-      drawDebtBillTableRow(ctx, item.x, item.idx, y, item.rh, dims, fontSans);
-      y += item.rh;
+    list.forEach((x, idx) => {
+      const rh = rowHeights[idx];
+      drawDebtBillTableRow(ctx, x, idx, y, rh, dims, fontSans);
+      y += rh;
     });
 
-    // 最后一页画合计底栏
-    if (pIdx === pages.length - 1) {
-      ctx.fillStyle = '#3b506b'; ctx.fillRect(pad, y + 2, cw, 1.2);
-      y += 6;
-      drawRoundRect(ctx, pad, y, cw, 32, 6);
-      ctx.fillStyle = '#f8f9fb'; ctx.fill();
-      ctx.fillStyle = '#526075'; ctx.font = `700 12px ${fontSans}`;
-      ctx.textAlign = 'center'; ctx.fillText('合计', pad + (colIdxW + colNameW) / 2, y + 20);
-      ctx.textAlign = 'left'; ctx.fillText(`共 ${list.length} 人`, pad + colIdxW + colNameW + 6, y + 20);
-      ctx.textAlign = 'center'; ctx.font = `700 ${st.totalCountText.length > 4 ? '10.5px' : '12px'} ${fontSans}`; ctx.fillText(st.totalCountText, pad + colIdxW + colNameW + colDetW + colQtyW / 2, y + 20);
-      ctx.textAlign = 'right'; ctx.fillStyle = '#d93829'; ctx.font = `700 15.5px ${fontSans}`;
-      ctx.fillText(`¥${st.totalAmt}`, W - pad - 8, y + 21);
-      ctx.textAlign = 'left';
-    }
-
-    // 页脚页码
-    ctx.fillStyle = '#94a3b8'; ctx.font = `500 10.5px ${fontSans}`;
-    ctx.textAlign = 'center';
-    ctx.fillText(`第 ${pIdx + 1} / ${pages.length} 页  ·  统计截止 ${exportTs}`, W / 2, H - 22);
+    // 合计底栏
+    ctx.fillStyle = '#3b506b'; ctx.fillRect(pad, y + 2, cw, 1.2);
+    y += 6;
+    drawRoundRect(ctx, pad, y, cw, 32, 6);
+    ctx.fillStyle = '#f8f9fb'; ctx.fill();
+    ctx.fillStyle = '#526075'; ctx.font = `700 12px ${fontSans}`;
+    ctx.textAlign = 'center'; ctx.fillText('合计', pad + (colIdxW + colNameW) / 2, y + 20);
+    ctx.textAlign = 'left'; ctx.fillText(`共 ${list.length} 人`, pad + colIdxW + colNameW + 6, y + 20);
+    ctx.textAlign = 'center'; ctx.font = `700 ${st.totalCountText.length > 4 ? '10.5px' : '12px'} ${fontSans}`; ctx.fillText(st.totalCountText, pad + colIdxW + colNameW + colDetW + colQtyW / 2, y + 20);
+    ctx.textAlign = 'right'; ctx.fillStyle = '#d93829'; ctx.font = `700 15.5px ${fontSans}`;
+    ctx.fillText(`¥${st.totalAmt}`, W - pad - 8, y + 21);
     ctx.textAlign = 'left';
 
-    return canvas.toDataURL('image/jpeg', 0.98);
-  });
+    // 页脚信息
+    ctx.fillStyle = '#94a3b8'; ctx.font = `500 10.5px ${fontSans}`;
+    ctx.textAlign = 'center';
+    ctx.fillText(`职工订饭本 · 单页完整总账单 · 统计截止 ${exportTs}`, W / 2, totalH - 20);
+    ctx.textAlign = 'left';
+  };
 
-  const pdfBlob = buildPdfFromJpegPages(jpegPages, W, H, pdfDpr);
+  // 按最大 1200pt 高度切片渲染，每条均以 3.5x-4x 超清输出并无缝拼入同一页 PDF
+  const maxStripH = 1200;
+  const strips = [];
+  for (let sy = 0; sy < totalH; sy += maxStripH) {
+    const sh = Math.min(maxStripH, totalH - sy);
+    const dpr = getMaxSafeExportDpr(W, sh, 4);
+    const pxW = Math.round(W * dpr);
+    const pxH = Math.round(sh * dpr);
+    const canvas = document.createElement('canvas');
+    canvas.width = pxW;
+    canvas.height = pxH;
+    const ctx = canvas.getContext('2d');
+    ctx.scale(dpr, dpr);
+    ctx.translate(0, -sy);
+    drawFullDebtBill(ctx);
+    strips.push({
+      dataUrl: canvas.toDataURL('image/jpeg', 0.98),
+      yPt: sy,
+      hPt: sh,
+      pxW,
+      pxH
+    });
+  }
+
+  const pdfBlob = buildSinglePageStripPdf(strips, W, totalH);
   const filename = `职工订饭本_现欠款总账单_${todayStr()}.pdf`;
   const pdfFile = new File([pdfBlob], filename, { type: 'application/pdf' });
 
@@ -9989,20 +10040,19 @@ async function exportDebtBillPDF() {
         if (shareErr && shareErr.name === 'AbortError') return;
       }
     }
-    const blobUrl = URL.createObjectURL(pdfBlob);
+    const url = URL.createObjectURL(pdfBlob);
     const a = document.createElement('a');
-    a.href = blobUrl;
+    a.href = url;
     a.download = filename;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
-    setTimeout(() => URL.revokeObjectURL(blobUrl), 5000);
-    showToast(`已生成 ${pages.length} 页高清 PDF`);
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    showToast('已生成单页高清 PDF 总账单');
   } catch (err) {
-    showToast('PDF 导出失败，请重试');
+    showToast('PDF 导出失败，请改用高清长图');
   }
 }
-
 function copyDebtBillText() {
   const list = getActiveDebtList();
   if (!list.length) return;
