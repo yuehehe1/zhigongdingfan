@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="apple-touch-icon-precomposed" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=49" />
-  <title>职工订饭本 v118</title>
+  <title>职工订饭本 v119</title>
   <style>
     /* ==========================================================================
        1. 严格遵循 iPhone Duo (iOS PWA) 防下沉与视口适配规范
@@ -4780,6 +4780,133 @@
       }
     }
 
+
+    /* v119 全天已锁极简只读页面：收起右侧闲置点名墙，展开左右双列干净对账单 */
+    .ro-head-summary {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-2);
+      margin-left: 6px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid #bbf7d0;
+    }
+    .ro-head-summary strong {
+      color: #065f46;
+      font-weight: 800;
+    }
+    .ro-head-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+    .ro-head-actions:empty {
+      display: none;
+    }
+    .ro-unlock-btn {
+      background: #ffffff !important;
+      border-color: #a7f3d0 !important;
+      color: #065f46 !important;
+    }
+    .ro-unlock-btn:hover {
+      background: #f0fdf4 !important;
+    }
+    #entryLayout.all-day-readonly #leftEntryCard {
+      display: none !important;
+    }
+    #entryLayout.all-day-readonly #rightFootMount {
+      display: none !important;
+    }
+    .ro-ledger-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      padding: 10px 12px 14px;
+      align-items: start;
+    }
+    .ro-ledger-col {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+    }
+    .ro-meal-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .ro-meal-card-head {
+      padding: 8px 12px;
+      background: #f8fafc;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .ro-card-lock {
+      font-size: 11px;
+      font-weight: 700;
+      color: #15803d;
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      padding: 1px 6px;
+      border-radius: 999px;
+    }
+    .ro-card-lock.is-open {
+      color: var(--ink-3);
+      background: #ffffff;
+      border-color: var(--border);
+    }
+    .ro-meal-card-body .clean-row {
+      padding: 7px 12px !important;
+    }
+    .ro-card-empty {
+      padding: 18px 12px;
+      text-align: center;
+      font-size: 12.5px;
+      color: var(--ink-3);
+    }
+    @media (min-width: 721px) {
+      #entryLayout.all-day-readonly {
+        grid-template-columns: 1fr !important;
+        padding: 4px 12px 12px 10px !important;
+      }
+      #entryLayout.all-day-readonly #rightEntryCard {
+        border-right: 1px solid var(--border) !important;
+        border-radius: 14px !important;
+      }
+      #entryLayout.all-day-readonly #rightEntryCard .right-panel-head {
+        padding-right: 96px !important;
+      }
+    }
+    @media (max-width: 720px) {
+      #pane-entry.is-all-day-locked #mobileSwitcherRow {
+        display: none !important;
+      }
+      #entryLayout.all-day-readonly #rightEntryCard {
+        display: flex !important;
+        flex: 1 !important;
+        min-height: 0 !important;
+      }
+      #entryLayout.all-day-readonly #rightEntryCard .right-panel-head {
+        flex-wrap: wrap !important;
+        gap: 6px !important;
+      }
+      .ro-ledger-grid {
+        grid-template-columns: 1fr;
+        padding: 8px 10px 14px;
+        gap: 8px;
+      }
+      .ro-head-summary {
+        margin-left: 2px;
+        font-size: 11.5px;
+      }
+    }
+
   </style>
 </head>
 <body>
@@ -4794,7 +4921,7 @@
             <text x="32" y="43" text-anchor="middle" fill="#ffffff" font-size="32" font-weight="700" font-family="PingFang SC, Helvetica Neue, Microsoft YaHei, sans-serif">饭</text>
           </svg>
         </div>
-        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v118</button>
+        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v119</button>
       </div>
 
       <nav class="rail-nav">
@@ -4831,7 +4958,7 @@
   <header class="mobile-top-bar">
     <div style="display:flex; align-items:center; gap:8px;">
       <strong style="font-size:15px;">职工订饭本</strong>
-      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v118</button>
+      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v119</button>
     </div>
     <div style="display:flex; align-items:center; gap:6px;">
       <button type="button" class="rail-status-btn" style="padding:3px 8px;" id="mobBfBtn" onclick="jumpToMeal('bf')"><span class="status-dot"></span><span>早</span></button>
@@ -4875,7 +5002,8 @@
         <div class="card entry-col" id="rightEntryCard">
           <div class="right-panel-head">
             <strong style="font-size:14px; white-space:nowrap; min-width:0; display:inline-flex; align-items:baseline; gap:5px;" id="rightPanelTitle" class="num">午餐名单 (0人·0份)</strong>
-            <div class="right-panel-actions">
+            <div class="right-panel-actions" id="rightPanelActions">
+              <span id="roHeadActions" class="ro-head-actions"></span>
               <button type="button" class="btn btn-outline btn-xs" id="btnEntryCardSwipe" onclick="openCardSwipeConfirmModal('day')" style="display:none;">有卡待刷</button>
               <button type="button" class="btn btn-outline btn-xs" id="btnLeftTodayToggle" onclick="toggleLeftPanelOverview()" style="display:none;">今日账单</button>
             </div>
@@ -6117,6 +6245,21 @@ function promptUnlockMealFirst(meal) {
   requestUnlockMealWithTrace(meal);
 }
 
+function openExtraMealPickerModal() {
+  const body = `
+    <div style="font-size:13px; color:var(--ink-2); margin-bottom:12px; line-height:1.5;">
+      早、午餐均已锁定。如需补记当日其他项目，请选择：
+    </div>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+      <button type="button" class="btn btn-outline" style="height:44px; font-weight:700;" onclick="closeModal(); selectExtraMeal('ddn');">堂食晚餐 (¥${mealPrice('ddn')})</button>
+      <button type="button" class="btn btn-outline" style="height:44px; font-weight:700;" onclick="closeModal(); selectExtraMeal('shop');">其他记账 (自定义)</button>
+    </div>
+  `;
+  openModal('补记其他 / 堂食晚餐', body,
+    `<button type="button" class="btn btn-subtle btn-sm" onclick="closeModal()">取消</button>`,
+    { compact: true });
+}
+
 function requestUnlockMealWithTrace(meal) {
   const key = confirmMealKey(meal);
   const mTxt = mealName(key);
@@ -6143,6 +6286,8 @@ function confirmUnlockMealWithTrace(meal) {
     delete state.confirmations[currentDate][key];
     if (key === 'bf') delete state.confirmations[currentDate]['dbf'];
   }
+  selectedMeal = key;
+  saveLastMealChoice(key);
   leftPanelOverviewMode = false;
   addAuditLog(currentDate, key, '解锁修改', `原确认时间 ${prevTime}`, reason);
   saveDB();
@@ -6615,15 +6760,25 @@ function renderRightPanel() {
   const listEl = document.getElementById('rightListMount');
   const footEl = document.getElementById('rightFootMount');
   const toggleBtn = document.getElementById('btnLeftTodayToggle');
+  const roActionsEl = document.getElementById('roHeadActions');
   const headEl = document.querySelector('#rightEntryCard .right-panel-head');
+  const entryLayEl = document.getElementById('entryLayout');
+  const entryPaneEl = document.getElementById('pane-entry');
   const bothCoreLocked = !!bfConf && !!lnConf;
+  const isAllDayReadonly = bothCoreLocked && !!confTime;
+
+  if (entryLayEl) entryLayEl.classList.toggle('all-day-readonly', isAllDayReadonly);
+  if (entryPaneEl) entryPaneEl.classList.toggle('is-all-day-locked', isAllDayReadonly);
+  if (roActionsEl) roActionsEl.innerHTML = '';
 
   if (headEl) {
     headEl.classList.remove('state-bf', 'state-ln', 'state-extra', 'state-readonly', 'state-all-locked');
   }
 
   if (toggleBtn) {
-    if (confTime) {
+    if (isAllDayReadonly) {
+      toggleBtn.style.display = 'none';
+    } else if (confTime) {
       if (!bothCoreLocked && (selectedMeal === 'bf' || selectedMeal === 'dbf') && !lnConf) {
         toggleBtn.style.display = 'inline-flex';
         toggleBtn.textContent = '去记午餐 →';
@@ -6637,28 +6792,22 @@ function renderRightPanel() {
       }
     } else {
       toggleBtn.style.display = 'inline-flex';
-      toggleBtn.textContent = leftPanelOverviewMode ? '返回记账' : '今日账单';
-      toggleBtn.setAttribute('onclick', 'toggleLeftPanelOverview()');
+      if (bothCoreLocked && (selectedMeal === 'ddn' || selectedMeal === 'shop') && !leftPanelOverviewMode) {
+        toggleBtn.textContent = '返回全天账单';
+        toggleBtn.setAttribute('onclick', "jumpToMeal('bf')");
+      } else {
+        toggleBtn.textContent = leftPanelOverviewMode ? '返回记账' : '今日账单';
+        toggleBtn.setAttribute('onclick', 'toggleLeftPanelOverview()');
+      }
     }
   }
 
   if (showOverview) {
-    // 左侧展示「今日账单」总览（餐次锁定自动显示，或通过「今日账单」一键切换）
     const totalPeople = new Set(dayRecs.map(r => r.memberId)).size;
     const mealOnlyQty = dayRecs.filter(r => r.meal !== 'shop').reduce((s, r) => s + r.qty, 0);
     const shopCnt = shopDayRecs.length;
     const dayTotalAmt = roundMoney(dayRecs.reduce((s, r) => s + recAmt(r), 0));
     const subCntTxt = shopCnt > 0 ? `${totalPeople}人·${mealOnlyQty}份·其他${shopCnt}笔` : `${totalPeople}人·${mealOnlyQty}份`;
-    if (headEl) {
-      headEl.classList.add(confTime ? (bothCoreLocked ? 'state-all-locked' : 'state-readonly') : 'state-readonly');
-    }
-    const statusTitleHtml = confTime
-      ? (bothCoreLocked
-          ? `<span class="panel-state-dot is-locked"></span><span>全天已锁 · 只读状态</span>`
-          : `<span class="panel-state-dot is-locked"></span><span>${mealName(confirmMealKey(selectedMeal))}已锁 · 只读</span>`)
-      : `<span class="panel-state-dot is-preview"></span><span>今日账单 · 只读预览</span>`;
-    document.getElementById('rightPanelTitle').innerHTML = statusTitleHtml;
-    if (mesBadge) mesBadge.textContent = subCntTxt;
 
     const voucherMap = new Map();
     state.vouchers.forEach(v => { if (!v.revoked) voucherMap.set(v.id, v); });
@@ -6666,83 +6815,172 @@ function renderRightPanel() {
       if (!v) return '';
       return `${padDotDate(v.date)} ${v.time || ''}`.trim();
     };
-    const mealDefs = [
-      { code: 'bf', codes: ['bf', 'dbf'], title: '早餐' },
-      { code: 'ln', codes: ['ln'], title: '午餐' },
-      { code: 'ddn', codes: ['ddn'], title: '堂食晚餐' },
-      { code: 'shop', codes: ['shop'], title: '其他' }
-    ];
 
-    if (!dayRecs.length) {
-      listEl.innerHTML = `<div class="empty-tip">当日暂无任何记账记录</div>`;
-    } else {
-      let roHtml = `<div class="panel-summary-subbar num">
-        <span>今日账单 · <strong>${subCntTxt}</strong></span>
-        <span class="panel-summary-amt">合计 ¥${dayTotalAmt}</span>
+    const renderRoRow = (r, idx) => {
+      const m = getMember(r.memberId) || { name: '未知', cardHeld: false };
+      let badge = '';
+      if (isRecordSettled(r)) {
+        const v = r.voucherId ? voucherMap.get(r.voucherId) : null;
+        const when = fmtWhen(v);
+        const settledAsCard = v ? isVoucherCardType(v) : !!m.cardHeld;
+        badge = settledAsCard
+          ? `<span class="day-ov-badge paid-card">已刷卡${when ? ` ${when}` : ''}</span>`
+          : `<span class="day-ov-badge paid-linked">已清${when ? ` ${when}` : ''}</span>`;
+      } else {
+        badge = m.cardHeld
+          ? `<span class="day-ov-badge pending-card">有卡待刷</span>`
+          : `<span class="day-ov-badge unpaid">未结</span>`;
+      }
+      const isCopyMarked = handCopyMarkedIds.has(r.id);
+      const shopNoteTag = (r.meal === 'shop' && r.note)
+        ? `<span style="font-size:11px; color:var(--ink-3); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">(${esc(r.note)})</span>`
+        : '';
+      return `<div class="clean-row copy-mark-row ${isCopyMarked ? 'copy-marked' : ''}" data-copy-rec="${r.id}" onclick="toggleHandCopyMark('${r.id}')">
+        <div class="clean-row-left">
+          <span class="copy-mark-check" aria-hidden="true">✓</span>
+          <span class="row-index num">${idx + 1}.</span>
+          <span class="row-name" title="${esc(m.name)}">${esc(m.name)}</span>
+          ${r.meal === 'dbf' ? `<span class="dbf-inline-tag">堂食早一</span>` : ''}
+          ${shopNoteTag}
+          ${r.qty > 1 ? `<span style="font-size:11px; color:var(--red); font-weight:700;">×${r.qty}</span>` : ''}
+          <span class="num" style="font-size:11.5px; color:var(--ink-3);">¥${recAmt(r)}</span>
+        </div>
+        ${badge}
       </div>`;
-      mealDefs.forEach(md => {
-        const list = dayRecs.filter(r => md.codes.includes(r.meal));
-        if (!list.length) return;
+    };
+
+    if (isAllDayReadonly) {
+      // v119 全天已锁极简只读视图：单排合集顶栏 + 左右双列对照账单（收起右侧点名墙与重复底栏）
+      if (headEl) headEl.classList.add('state-all-locked');
+      document.getElementById('rightPanelTitle').innerHTML = `
+        <span class="panel-state-dot is-locked"></span>
+        <span>全天已锁</span>
+        <span class="ro-head-summary num">${subCntTxt} · 合计 <strong>¥${dayTotalAmt}</strong></span>
+      `;
+      if (mesBadge) mesBadge.textContent = subCntTxt;
+
+      const dayLogs = (Array.isArray(state.auditLogs) ? state.auditLogs : []).filter(x => x.targetDate === currentDate);
+      if (roActionsEl) {
+        let actHtml = '';
+        if (dayLogs.length) {
+          actHtml += `<button type="button" class="btn btn-outline btn-xs" onclick="openAuditLogModal('${currentDate}')">追溯(${dayLogs.length})</button>`;
+        }
+        actHtml += `<button type="button" class="btn btn-outline btn-xs ro-unlock-btn" onclick="requestUnlockMealWithTrace('bf')">解锁早餐</button>`;
+        actHtml += `<button type="button" class="btn btn-outline btn-xs ro-unlock-btn" onclick="requestUnlockMealWithTrace('ln')">解锁午餐</button>`;
+        if (ddnConf) {
+          actHtml += `<button type="button" class="btn btn-outline btn-xs ro-unlock-btn" onclick="requestUnlockMealWithTrace('ddn')">解锁堂晚</button>`;
+        }
+        if (shopConf) {
+          actHtml += `<button type="button" class="btn btn-outline btn-xs ro-unlock-btn" onclick="requestUnlockMealWithTrace('shop')">解锁其他</button>`;
+        }
+        actHtml += `<button type="button" class="btn btn-outline btn-xs" onclick="openExtraMealPickerModal()">+ 补记</button>`;
+        roActionsEl.innerHTML = actHtml;
+      }
+
+      const buildMealCard = (code, codes, title, lockTimeStr, emptyTxt) => {
+        const list = dayRecs.filter(r => codes.includes(r.meal));
         const secQty = list.reduce((s, r) => s + r.qty, 0);
         const secAmt = roundMoney(list.reduce((s, r) => s + recAmt(r), 0));
-        const isLocked = !!getConfirmTime(currentDate, md.code);
-        const secCountTxt = md.code === 'shop' ? `${list.length}笔 · ¥${secAmt}` : `${list.length}人·${secQty}份 · ¥${secAmt}`;
-        roHtml += `<div style="padding:6px 12px; background:#fafbfc; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; font-size:12px;" class="num">
-          <strong style="color:var(--ink-1);">${md.title}${isLocked ? ' <span style="color:var(--green); font-weight:700;">✓</span>' : ''}</strong>
-          <span style="color:var(--ink-3);">${secCountTxt}</span>
-        </div>`;
-        roHtml += list.map((r, idx) => {
-          const m = getMember(r.memberId) || { name: '未知', cardHeld: false };
-          let badge = '';
-          if (isRecordSettled(r)) {
-            const v = r.voucherId ? voucherMap.get(r.voucherId) : null;
-            const when = fmtWhen(v);
-            const settledAsCard = v ? isVoucherCardType(v) : !!m.cardHeld;
-            badge = settledAsCard
-              ? `<span class="day-ov-badge paid-card">已刷卡${when ? ` ${when}` : ''}</span>`
-              : `<span class="day-ov-badge paid-linked">已清${when ? ` ${when}` : ''}</span>`;
-          } else {
-            badge = m.cardHeld
-              ? `<span class="day-ov-badge pending-card">有卡待刷</span>`
-              : `<span class="day-ov-badge unpaid">未结</span>`;
-          }
-          const isCopyMarked = handCopyMarkedIds.has(r.id);
-          return `<div class="clean-row copy-mark-row ${isCopyMarked ? 'copy-marked' : ''}" data-copy-rec="${r.id}" onclick="toggleHandCopyMark('${r.id}')" style="padding:7px 12px;">
-            <div class="clean-row-left">
-              <span class="copy-mark-check" aria-hidden="true">✓</span>
-              <span class="row-index num">${idx + 1}.</span>
-              <span class="row-name" title="${esc(m.name)}">${esc(m.name)}</span>
-              ${r.meal === 'dbf' ? `<span class="dbf-inline-tag">堂食早一</span>` : ''}
-              ${r.qty > 1 ? `<span style="font-size:11px; color:var(--red); font-weight:700;">×${r.qty}</span>` : ''}
-              <span class="num" style="font-size:11.5px; color:var(--ink-3);">¥${recAmt(r)}</span>
+        const secCountTxt = code === 'shop' ? `${list.length}笔 · ¥${secAmt}` : `${list.length}人·${secQty}份 · ¥${secAmt}`;
+        const lockBadge = lockTimeStr
+          ? `<span class="ro-card-lock num">✓ ${lockTimeStr}</span>`
+          : `<span class="ro-card-lock is-open">未锁</span>`;
+        const bodyRows = list.length
+          ? list.map((r, idx) => renderRoRow(r, idx)).join('')
+          : `<div class="ro-card-empty">${emptyTxt}</div>`;
+        return `
+          <div class="ro-meal-card">
+            <div class="ro-meal-card-head num">
+              <div style="display:flex; align-items:center; gap:6px;">
+                <strong style="font-size:13.5px; color:var(--ink-1);">${title}</strong>
+                ${lockBadge}
+              </div>
+              <span style="font-size:12px; color:var(--ink-2); font-weight:600;">${secCountTxt}</span>
             </div>
-            ${badge}
-          </div>`;
-        }).join('');
-      });
-      listEl.innerHTML = roHtml;
-    }
+            <div class="ro-meal-card-body">${bodyRows}</div>
+          </div>
+        `;
+      };
 
-    if (confTime) {
-      const dayLogs = (Array.isArray(state.auditLogs) ? state.auditLogs : []).filter(x => x.targetDate === currentDate);
-      const traceBtn = dayLogs.length
-        ? `<button type="button" class="unlock-btn" style="white-space:nowrap; padding:4px 7px;" onclick="openAuditLogModal('${currentDate}')">追溯(${dayLogs.length})</button>`
+      const bfCardHtml = buildMealCard('bf', ['bf', 'dbf'], '早餐', bfConf, '当日早餐无订餐');
+      const lnCardHtml = buildMealCard('ln', ['ln'], '午餐', lnConf, '当日午餐无订餐');
+      const ddnList = dayRecs.filter(r => r.meal === 'ddn');
+      const ddnCardHtml = (ddnList.length || ddnConf)
+        ? buildMealCard('ddn', ['ddn'], '堂食晚餐', ddnConf, '当日堂食晚餐无订餐')
         : '';
-      const lockKey = confirmMealKey(selectedMeal);
-      const lockTxt = mealName(lockKey);
-      footEl.innerHTML = `<div class="confirmed-bar" style="gap:6px;"><span class="num" style="white-space:nowrap; font-size:12px;">✓ ${lockTxt}已锁 ${confTime}</span><div style="display:flex; align-items:center; flex-shrink:0; gap:4px;">${traceBtn}<button type="button" class="unlock-btn" style="white-space:nowrap; padding:4px 8px;" onclick="requestUnlockMealWithTrace('${lockKey}')">解锁</button></div></div>`;
-    } else if (selectedMeal === 'shop') {
-      footEl.innerHTML = `<div style="display:flex; gap:6px;">
-        <button type="button" class="btn btn-outline" style="flex:1;" onclick="toggleLeftPanelOverview(false)">返回其他记账</button>
-        <button type="button" class="btn btn-dark" style="flex:1;" onclick="requestConfirmMeal('shop')">✓ 确认其他上账</button>
-      </div>`;
+      const shopCardHtml = (shopDayRecs.length || shopConf)
+        ? buildMealCard('shop', ['shop'], '其他记账', shopConf, '当日无其他记账')
+        : '';
+
+      listEl.innerHTML = `
+        <div class="ro-ledger-grid">
+          <div class="ro-ledger-col">${bfCardHtml}</div>
+          <div class="ro-ledger-col">${lnCardHtml}${ddnCardHtml}${shopCardHtml}</div>
+        </div>
+      `;
+      footEl.innerHTML = '';
     } else {
-      const confKey = confirmMealKey(selectedMeal);
-      const confTxt = mealName(confKey);
-      footEl.innerHTML = `<div style="display:flex; gap:6px;">
-        <button type="button" class="btn btn-outline" style="flex:1;" onclick="toggleLeftPanelOverview(false)">返回记${mTxt}</button>
-        <button type="button" class="btn btn-dark" style="flex:1;" onclick="requestConfirmMeal('${confKey}')">✓ 确认${confTxt}上账</button>
-      </div>`;
+      // 单餐锁定或未锁定预览：保持左侧紧凑只读清单 + 右侧点名墙
+      if (headEl) {
+        headEl.classList.add('state-readonly');
+      }
+      const statusTitleHtml = confTime
+        ? `<span class="panel-state-dot is-locked"></span><span>${mealName(confirmMealKey(selectedMeal))}已锁 · 只读</span>`
+        : `<span class="panel-state-dot is-preview"></span><span>今日账单 · 只读预览</span>`;
+      document.getElementById('rightPanelTitle').innerHTML = statusTitleHtml;
+      if (mesBadge) mesBadge.textContent = subCntTxt;
+
+      const mealDefs = [
+        { code: 'bf', codes: ['bf', 'dbf'], title: '早餐' },
+        { code: 'ln', codes: ['ln'], title: '午餐' },
+        { code: 'ddn', codes: ['ddn'], title: '堂食晚餐' },
+        { code: 'shop', codes: ['shop'], title: '其他' }
+      ];
+
+      if (!dayRecs.length) {
+        listEl.innerHTML = `<div class="empty-tip">当日暂无任何记账记录</div>`;
+      } else {
+        let roHtml = `<div class="panel-summary-subbar num">
+          <span>今日账单 · <strong>${subCntTxt}</strong></span>
+          <span class="panel-summary-amt">合计 ¥${dayTotalAmt}</span>
+        </div>`;
+        mealDefs.forEach(md => {
+          const list = dayRecs.filter(r => md.codes.includes(r.meal));
+          if (!list.length) return;
+          const secQty = list.reduce((s, r) => s + r.qty, 0);
+          const secAmt = roundMoney(list.reduce((s, r) => s + recAmt(r), 0));
+          const isLocked = !!getConfirmTime(currentDate, md.code);
+          const secCountTxt = md.code === 'shop' ? `${list.length}笔 · ¥${secAmt}` : `${list.length}人·${secQty}份 · ¥${secAmt}`;
+          roHtml += `<div style="padding:6px 12px; background:#fafbfc; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; font-size:12px;" class="num">
+            <strong style="color:var(--ink-1);">${md.title}${isLocked ? ' <span style="color:var(--green); font-weight:700;">✓</span>' : ''}</strong>
+            <span style="color:var(--ink-3);">${secCountTxt}</span>
+          </div>`;
+          roHtml += list.map((r, idx) => renderRoRow(r, idx)).join('');
+        });
+        listEl.innerHTML = roHtml;
+      }
+
+      if (confTime) {
+        const dayLogs = (Array.isArray(state.auditLogs) ? state.auditLogs : []).filter(x => x.targetDate === currentDate);
+        const traceBtn = dayLogs.length
+          ? `<button type="button" class="unlock-btn" style="white-space:nowrap; padding:4px 7px;" onclick="openAuditLogModal('${currentDate}')">追溯(${dayLogs.length})</button>`
+          : '';
+        const lockKey = confirmMealKey(selectedMeal);
+        const lockTxt = mealName(lockKey);
+        footEl.innerHTML = `<div class="confirmed-bar" style="gap:6px;"><span class="num" style="white-space:nowrap; font-size:12px;">✓ ${lockTxt}已锁 ${confTime}</span><div style="display:flex; align-items:center; flex-shrink:0; gap:4px;">${traceBtn}<button type="button" class="unlock-btn" style="white-space:nowrap; padding:4px 8px;" onclick="requestUnlockMealWithTrace('${lockKey}')">解锁</button></div></div>`;
+      } else if (selectedMeal === 'shop') {
+        footEl.innerHTML = `<div style="display:flex; gap:6px;">
+          <button type="button" class="btn btn-outline" style="flex:1;" onclick="toggleLeftPanelOverview(false)">返回其他记账</button>
+          <button type="button" class="btn btn-dark" style="flex:1;" onclick="requestConfirmMeal('shop')">✓ 确认其他上账</button>
+        </div>`;
+      } else {
+        const confKey = confirmMealKey(selectedMeal);
+        const confTxt = mealName(confKey);
+        footEl.innerHTML = `<div style="display:flex; gap:6px;">
+          <button type="button" class="btn btn-outline" style="flex:1;" onclick="toggleLeftPanelOverview(false)">返回记${mTxt}</button>
+          <button type="button" class="btn btn-dark" style="flex:1;" onclick="requestConfirmMeal('${confKey}')">✓ 确认${confTxt}上账</button>
+        </div>`;
+      }
     }
   } else if (selectedMeal === 'shop') {
     // 超市记账独立视图：随记随入账，不混算早午份数
