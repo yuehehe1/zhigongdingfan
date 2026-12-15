@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="apple-touch-icon-precomposed" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=49" />
-  <title>职工订饭本 v102</title>
+  <title>职工订饭本 v103</title>
   <style>
     /* ==========================================================================
        1. 严格遵循 iPhone Duo (iOS PWA) 防下沉与视口适配规范
@@ -4024,7 +4024,7 @@
     }
 
 
-    /* v102 iOS 27.3 iPhone Duo 全4页（记笔/总账/人员/设置）内外屏全屏撑满 + 右上角悬浮时间/电量完整避让 */
+    /* v103 精细修复：所有卡片边框与分割线 100% 贯通撑满，仅内部文字/按钮精准避让右上角时间电量区 */
     @media (min-width: 721px) {
       #pane-entry .date-bar {
         padding-right: 94px !important;
@@ -4032,15 +4032,21 @@
       #pane-entry #entryUnifiedBar {
         padding-right: 94px !important;
       }
+      /* 内屏总账：保持 4 列满宽无多余空白格，仅最后一列内部右侧留白避开电量圈 */
       #pane-tally .tally-overview-strip {
-        padding-right: 94px !important;
+        padding-right: 0 !important;
+        grid-template-columns: 1.4fr 0.9fr 0.9fr 1.35fr !important;
+      }
+      #pane-tally .tally-overview-strip .tos-metric:last-child {
+        padding-right: 96px !important;
+        border-right: none !important;
       }
       #pane-members .tally-filter-strip,
       #pane-members .member-alpha-wrap {
         padding-right: 94px !important;
       }
-      #pane-settings .card:first-child,
-      #pane-settings .card:nth-child(2) {
+      /* 内屏设置：仅首张「界面显示设置」卡片右侧避让，下方「餐费单价设置」等卡片保持 100% 满宽对齐 */
+      #pane-settings .card:first-child {
         padding-right: 96px !important;
       }
     }
@@ -4055,19 +4061,25 @@
       #pane-entry .right-panel-head {
         padding-right: 92px !important;
       }
+      /* 外屏总账：外框与横分割线 100% 贯通到底，仅内部 .tos-hero 和第 3 列精准右避让 */
       #pane-tally .tally-overview-strip {
-        padding-right: 92px !important;
+        padding-right: 0 !important;
+        grid-template-columns: 0.92fr 0.92fr 1.45fr !important;
       }
-      #pane-tally .tally-overview-strip .tos-hero,
+      #pane-tally .tally-overview-strip .tos-hero {
+        padding-right: 94px !important;
+        border-right: none !important;
+      }
       #pane-tally .tally-overview-strip .tos-metric:last-child {
+        padding-right: 92px !important;
         border-right: none !important;
       }
       #pane-members .tally-filter-strip,
       #pane-members .member-alpha-wrap {
         padding-right: 92px !important;
       }
-      #pane-settings .card:first-child,
-      #pane-settings .card:nth-child(2) {
+      /* 外屏设置：仅首张「界面显示设置」卡片右侧避让，下方「餐费单价设置」保持 100% 满宽对齐 */
+      #pane-settings .card:first-child {
         padding-right: 94px !important;
       }
     }
@@ -4086,7 +4098,7 @@
             <text x="32" y="43" text-anchor="middle" fill="#ffffff" font-size="32" font-weight="700" font-family="PingFang SC, Helvetica Neue, Microsoft YaHei, sans-serif">饭</text>
           </svg>
         </div>
-        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v102</button>
+        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v103</button>
       </div>
 
       <nav class="rail-nav">
@@ -4123,7 +4135,7 @@
   <header class="mobile-top-bar">
     <div style="display:flex; align-items:center; gap:8px;">
       <strong style="font-size:15px;">职工订饭本</strong>
-      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v102</button>
+      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v103</button>
     </div>
     <div style="display:flex; align-items:center; gap:6px;">
       <button type="button" class="rail-status-btn" style="padding:3px 8px;" id="mobBfBtn" onclick="jumpToMeal('bf')"><span class="status-dot"></span><span>早</span></button>
