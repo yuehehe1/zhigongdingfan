@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="apple-touch-icon-precomposed" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=49" />
-  <title>职工订饭本 v132</title>
+  <title>职工订饭本 v133</title>
   <style>
     /* ==========================================================================
        1. 严格遵循 iPhone Duo (iOS PWA) 防下沉与视口适配规范
@@ -5093,7 +5093,7 @@
             <text x="32" y="43" text-anchor="middle" fill="#ffffff" font-size="32" font-weight="700" font-family="PingFang SC, Helvetica Neue, Microsoft YaHei, sans-serif">饭</text>
           </svg>
         </div>
-        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v132</button>
+        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v133</button>
       </div>
 
       <nav class="rail-nav">
@@ -5130,7 +5130,7 @@
   <header class="mobile-top-bar">
     <div style="display:flex; align-items:center; gap:8px;">
       <strong style="font-size:15px;">职工订饭本</strong>
-      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v132</button>
+      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v133</button>
     </div>
     <div style="display:flex; align-items:center; gap:6px;">
       <button type="button" class="rail-status-btn" style="padding:3px 8px;" id="mobBfBtn" onclick="jumpToMeal('bf')"><span class="status-dot"></span><span>早</span></button>
@@ -7322,10 +7322,11 @@ function renderRightPanel() {
    ========================================================================== */
 function setHandCopyScope(s) { handCopyScope = s; renderHandCopyModal(); }
 
-function getMaxSafeExportDpr(w, h, targetMax = 5) {
-  const MAX_PIXELS = 36000000;
-  const MAX_SIDE = 12000;
-  for (const d of [targetMax, 4.5, 4, 3.5, 3, 2.5, 2]) {
+function getMaxSafeExportDpr(w, h, targetMax = 4) {
+  // 严格控制在 iOS Safari 单画布安全像素上限（~1677万像素）以内，避免长图白屏或静默降质
+  const MAX_PIXELS = 16000000;
+  const MAX_SIDE = 8192;
+  for (const d of [targetMax, 3.5, 3, 2.5, 2, 1.5]) {
     if (d > targetMax) continue;
     const pw = Math.round(w * d);
     const ph = Math.round(h * d);
@@ -7333,7 +7334,7 @@ function getMaxSafeExportDpr(w, h, targetMax = 5) {
       return d;
     }
   }
-  return 2;
+  return 1.5;
 }
 
 function drawRoundRect(ctx, x, y, w, h, r) {
@@ -7396,7 +7397,7 @@ function buildHandCopyDataUrl(scope) {
   }
   const H = 68 + bodyH + 26;
 
-  const dpr = getMaxSafeExportDpr(W, H, 5);
+  const dpr = getMaxSafeExportDpr(W, H, 4);
   const canvas = document.createElement('canvas');
   canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
   const ctx = canvas.getContext('2d');
@@ -7558,7 +7559,7 @@ async function saveGeneratedImage(filename) {
     a.click();
     document.body.removeChild(a);
     setTimeout(() => URL.revokeObjectURL(blobUrl), 3000);
-    showToast('已导出 5x 超清原图（发微信请勾选「原图」）');
+    showToast('已导出超清原图（发微信请先存相册再勾「原图」发送）');
   } catch (err) {
     showToast('请直接长按上方图片，选择「存储到照片」');
   }
@@ -9124,7 +9125,7 @@ function openSingleVoucherImageModal(voucherId) {
   const noteGap = noteLines.length ? (noteBoxH + 10) : 0;
   const H = 192 + noteGap + (items.length ? items.length * rowH : 36) + 92;
 
-  const dpr = getMaxSafeExportDpr(W, H, 5);
+  const dpr = getMaxSafeExportDpr(W, H, 4);
   const canvas = document.createElement('canvas');
   canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
   const ctx = canvas.getContext('2d');
@@ -9676,7 +9677,7 @@ function drawDebtBillSubbar(ctx, pad, y, cw, list, st, fontSans) {
 
   const n = items.length;
   const slotW = cw / n;
-  const fSize = n >= 6 ? 11.5 : 12;
+  const fSize = n >= 6 ? 10 : (n >= 5 ? 10.8 : 11.5);
   ctx.font = `600 ${fSize}px ${fontSans}`;
   ctx.fillStyle = '#4b5563';
   ctx.textAlign = 'center';
@@ -9728,7 +9729,7 @@ function openDebtBillImageModal() {
   const H = 138 + 28 + bodyH + 40 + 38;
 
   // 最高 4x 超清输出，自动按 iOS Canvas 安全像素上限平滑降档
-  const dpr = getMaxSafeExportDpr(W, H, 5);
+  const dpr = getMaxSafeExportDpr(W, H, 4);
   const canvas = document.createElement('canvas');
   canvas.width = Math.round(W * dpr);
   canvas.height = Math.round(H * dpr);
@@ -9784,21 +9785,26 @@ function openDebtBillImageModal() {
   ctx.fillText(`统计截止：${exportTs}  ·  职工订饭本`, W / 2, y + 52);
   ctx.textAlign = 'left';
 
+  const actualW = canvas.width, actualH = canvas.height;
   const url = canvas.toDataURL('image/png');
+  canvas.width = 0; canvas.height = 0;
   _lastExportImgUrl = url;
+  const hdTip = dpr < 3
+    ? `实测 ${actualW}×${actualH}px (${dpr}×，人数较多建议改点「导出单页高清 PDF」稳锁 4×)`
+    : `实测 ${actualW}×${actualH}px (${dpr}×超清 · 含全部 ${list.length} 人)`;
   openModal('现欠款总账单高清长图',
     `<div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
       <label style="display:inline-flex; align-items:center; gap:6px; font-size:12.5px; font-weight:600; color:var(--ink-1); cursor:pointer;">
         <input type="checkbox" ${showLastSwipeInBill ? 'checked' : ''} onchange="toggleShowLastSwipeInBill(this.checked, 'image')" style="width:15px; height:15px; accent-color:var(--accent); cursor:pointer;" />
         <span>姓名下显示上次刷卡记录</span>
       </label>
-      <span style="font-size:11.5px; color:var(--ink-3);">已完整包含全部 ${list.length} 人（可向下滚动预览，或直接导出 PDF）</span>
+      <span class="num" style="font-size:11.5px; color:var(--ink-3);">${hdTip}</span>
     </div>
     <div style="background:#ffffff; border:1px solid #eceff3; padding:8px; border-radius:12px;">
       <img class="preview-save-img" src="${url}" alt="现欠款总账单" style="max-width:100%; border-radius:8px; display:block; margin:0 auto;" />
     </div>`,
     `<button type="button" class="btn btn-outline btn-sm" onclick="openDebtBillExportModal()">返回预览表</button>
-     <button type="button" class="btn btn-outline btn-sm" onclick="exportDebtBillPDF()">导出多页 PDF</button>
+     <button type="button" class="btn btn-outline btn-sm" onclick="exportDebtBillPDF()">导出单页高清 PDF</button>
      <button type="button" class="btn btn-dark btn-sm" onclick="saveGeneratedImage('职工订饭本_现欠款总账单_${todayStr()}.png')">保存 / 分享高清图</button>`,
     { wide: true });
 }
@@ -10003,12 +10009,12 @@ async function exportDebtBillPDF() {
     ctx.textAlign = 'left';
   };
 
-  // 按最大 1200pt 高度切片渲染，每条均以 3.5x-4x 超清输出并无缝拼入同一页 PDF
-  const maxStripH = 1200;
+  // 按最大 760pt 高度切片渲染：每条画布仅 ~827万像素，任何人数都能稳锁真 4× 超清且不爆 iOS 内存
+  const maxStripH = 760;
   const strips = [];
   for (let sy = 0; sy < totalH; sy += maxStripH) {
     const sh = Math.min(maxStripH, totalH - sy);
-    const dpr = getMaxSafeExportDpr(W, sh, 5);
+    const dpr = getMaxSafeExportDpr(W, sh, 4);
     const pxW = Math.round(W * dpr);
     const pxH = Math.round(sh * dpr);
     const canvas = document.createElement('canvas');
@@ -10018,8 +10024,11 @@ async function exportDebtBillPDF() {
     ctx.scale(dpr, dpr);
     ctx.translate(0, -sy);
     drawFullDebtBill(ctx);
+    const dataUrl = canvas.toDataURL('image/jpeg', 0.99);
+    canvas.width = 0;
+    canvas.height = 0;
     strips.push({
-      dataUrl: canvas.toDataURL('image/jpeg', 0.98),
+      dataUrl,
       yPt: sy,
       hPt: sh,
       pxW,
@@ -10276,7 +10285,7 @@ function renderVoucherHandCopyModal() {
   const H = outerPad * 2 + headerH + colHeadH + sectionsTotalH + footerH;
 
   // 最高 4x 超清渲染（按安全像素上限自动平滑降档，防超长图白屏）
-  const dpr = getMaxSafeExportDpr(W, H, 5);
+  const dpr = getMaxSafeExportDpr(W, H, 4);
   const canvas = document.createElement('canvas');
   canvas.width = Math.round(W * dpr);
   canvas.height = Math.round(H * dpr);
@@ -10425,19 +10434,21 @@ function renderVoucherHandCopyModal() {
   ctx.fillText(`合计 ${shownList.length} 笔 · ${fmtYuan(sumPaid)}`, W - pad, y);
   ctx.textAlign = 'left';
 
+  const actualW = canvas.width, actualH = canvas.height;
   const url = canvas.toDataURL('image/png');
+  canvas.width = 0; canvas.height = 0;
   _lastExportImgUrl = url;
 
   const hasBothCats = allCard.length > 0 && allNoCard.length > 0;
-  const toggleBarHtml = hasBothCats
-    ? `<div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px; flex-wrap:wrap;">
-        <div style="display:flex; align-items:center; gap:6px;">
-          <button type="button" class="filter-pill ${voucherExportShowCard ? 'active' : ''}" onclick="toggleVoucherExportCat('card')">${voucherExportShowCard ? '✓ ' : ''}有卡 (${allCard.length})</button>
-          <button type="button" class="filter-pill ${voucherExportShowNoCard ? 'active' : ''}" onclick="toggleVoucherExportCat('nocard')">${voucherExportShowNoCard ? '✓ ' : ''}无卡 (${allNoCard.length})</button>
-        </div>
-        <span style="font-size:11.5px; color:var(--ink-3);">点分类可隐藏或展开 · 5x 视网膜超清</span>
-      </div>`
-    : '';
+  const toggleBarHtml = `<div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px; flex-wrap:wrap;">
+      ${hasBothCats
+        ? `<div style="display:flex; align-items:center; gap:6px;">
+             <button type="button" class="filter-pill ${voucherExportShowCard ? 'active' : ''}" onclick="toggleVoucherExportCat('card')">${voucherExportShowCard ? '✓ ' : ''}有卡 (${allCard.length})</button>
+             <button type="button" class="filter-pill ${voucherExportShowNoCard ? 'active' : ''}" onclick="toggleVoucherExportCat('nocard')">${voucherExportShowNoCard ? '✓ ' : ''}无卡 (${allNoCard.length})</button>
+           </div>`
+        : '<span></span>'}
+      <span class="num" style="font-size:11.5px; color:var(--ink-3);">实测 ${actualW}×${actualH}px (${dpr}×)</span>
+    </div>`;
 
   openModal('流水图预览',
     `${toggleBarHtml}
