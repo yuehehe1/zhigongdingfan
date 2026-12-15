@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="apple-touch-icon-precomposed" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=49" />
-  <title>职工订饭本 v120</title>
+  <title>职工订饭本 v121</title>
   <style>
     /* ==========================================================================
        1. 严格遵循 iPhone Duo (iOS PWA) 防下沉与视口适配规范
@@ -3987,40 +3987,37 @@
       border-color: var(--ink-1);
     }
 
-    /* 抄账大字模式：隐藏右侧状态与时间，放大加粗 序号·姓名·金额，减少视线扫动 */
+    /* 抄账大字纯净模式：只留人员姓名和价格，隐藏序号、标签、份数与右侧状态 */
     .day-ov-copy-mode .day-ov-badge,
-    .day-ov-copy-mode .day-ov-sum-right {
+    .day-ov-copy-mode .day-ov-sum-right,
+    .day-ov-copy-mode .day-ov-idx,
+    .day-ov-copy-mode .dbf-inline-tag,
+    .day-ov-copy-mode .day-ov-qty {
       display: none !important;
     }
     .day-ov-copy-mode .day-ov-row {
-      padding: 11px 14px !important;
+      padding: 11px 16px !important;
     }
     .day-ov-copy-mode .day-ov-row-left {
+      width: 100%;
+      justify-content: space-between;
       gap: 10px;
     }
-    .day-ov-copy-mode .day-ov-idx {
-      font-size: 14px;
-      min-width: 24px;
-      color: var(--ink-2);
-      font-weight: 600;
-    }
     .day-ov-copy-mode .day-ov-name {
-      font-size: 17px;
+      font-size: 18px;
       font-weight: 800;
-      letter-spacing: 0.3px;
-    }
-    .day-ov-copy-mode .day-ov-qty {
-      font-size: 14.5px;
-      font-weight: 800;
+      letter-spacing: 0.4px;
+      flex: 1 1 auto;
     }
     .day-ov-copy-mode .day-ov-amt {
-      font-size: 16px;
-      font-weight: 700;
+      font-size: 17px;
+      font-weight: 800;
       color: var(--ink-1);
-      margin-left: 4px;
+      margin-left: auto;
+      flex-shrink: 0;
     }
     .day-ov-copy-mode .copy-mark-check {
-      font-size: 14px;
+      font-size: 15px;
     }
 
 
@@ -4934,38 +4931,38 @@
       color: #15803d;
       font-weight: 600;
     }
-    /* 抄账大字模式（v120）：放大序号、姓名、份数、金额，弱化冗余时间，方便抄本防眼花 */
+    /* 抄账大字纯净模式（v121）：只留人员姓名和价格，隐藏序号、标签、份数、右侧状态与时间 */
     #entryLayout.ro-copy-mode .ro-meal-card-body .clean-row {
-      padding: 10px 14px !important;
+      padding: 11px 16px !important;
     }
     #entryLayout.ro-copy-mode .clean-row-left {
-      gap: 9px !important;
+      width: 100% !important;
+      justify-content: space-between !important;
+      gap: 10px !important;
     }
-    #entryLayout.ro-copy-mode .row-index {
-      font-size: 14px !important;
-      min-width: 22px !important;
-      color: var(--ink-2) !important;
+    #entryLayout.ro-copy-mode .row-index,
+    #entryLayout.ro-copy-mode .dbf-inline-tag,
+    #entryLayout.ro-copy-mode .clean-row-left span[style*="color:var(--red)"],
+    #entryLayout.ro-copy-mode .day-ov-badge,
+    #entryLayout.ro-copy-mode .ro-card-lock,
+    #entryLayout.ro-copy-mode .ro-meal-card-head > span {
+      display: none !important;
     }
     #entryLayout.ro-copy-mode .row-name {
-      font-size: 17px !important;
+      font-size: 18px !important;
       font-weight: 800 !important;
-      letter-spacing: 0.3px;
-    }
-    #entryLayout.ro-copy-mode .clean-row-left span[style*="color:var(--red)"] {
-      font-size: 14.5px !important;
+      letter-spacing: 0.4px;
+      flex: 1 1 auto;
     }
     #entryLayout.ro-copy-mode .clean-row-left span[style*="color:var(--ink-3)"] {
-      font-size: 16px !important;
-      font-weight: 700 !important;
+      font-size: 17px !important;
+      font-weight: 800 !important;
       color: var(--ink-1) !important;
-      margin-left: 3px;
-    }
-    #entryLayout.ro-copy-mode .day-ov-badge {
-      font-size: 12px !important;
-      padding: 2px 8px !important;
+      margin-left: auto !important;
+      flex-shrink: 0;
     }
     #entryLayout.ro-copy-mode .copy-mark-check {
-      font-size: 14.5px !important;
+      font-size: 15px !important;
     }
     @media (min-width: 721px) {
       #entryLayout.all-day-readonly {
@@ -5018,7 +5015,7 @@
             <text x="32" y="43" text-anchor="middle" fill="#ffffff" font-size="32" font-weight="700" font-family="PingFang SC, Helvetica Neue, Microsoft YaHei, sans-serif">饭</text>
           </svg>
         </div>
-        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v120</button>
+        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v121</button>
       </div>
 
       <nav class="rail-nav">
@@ -5055,7 +5052,7 @@
   <header class="mobile-top-bar">
     <div style="display:flex; align-items:center; gap:8px;">
       <strong style="font-size:15px;">职工订饭本</strong>
-      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v120</button>
+      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v121</button>
     </div>
     <div style="display:flex; align-items:center; gap:6px;">
       <button type="button" class="rail-status-btn" style="padding:3px 8px;" id="mobBfBtn" onclick="jumpToMeal('bf')"><span class="status-dot"></span><span>早</span></button>
