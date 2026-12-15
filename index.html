@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="apple-touch-icon-precomposed" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=49" />
-  <title>职工订饭本 v103</title>
+  <title>职工订饭本 v104</title>
   <style>
     /* ==========================================================================
        1. 严格遵循 iPhone Duo (iOS PWA) 防下沉与视口适配规范
@@ -4084,6 +4084,41 @@
       }
     }
 
+
+    /* v104 恢复全页面内部右侧呼吸间距（覆盖旧版 v89 的 0px 贴边内缩），卡片边框仍 100% 撑满，文字/金额/按钮不再贴边或超出 */
+    @media (min-width: 721px) {
+      #leftEntryCard > div {
+        padding-right: 10px !important;
+      }
+      .page-scroll .card,
+      #restoreFoldBox {
+        padding-right: 16px !important;
+      }
+      #pane-settings .card:first-child {
+        padding-right: 96px !important;
+      }
+    }
+
+    @media (max-width: 720px) {
+      #leftEntryCard > div {
+        padding-right: 8px !important;
+      }
+      .right-panel-foot,
+      .clean-row,
+      #pane-members .clean-row,
+      #pane-tally .tally-ledger-row,
+      .page-scroll .card,
+      #restoreFoldBox {
+        padding-right: 14px !important;
+      }
+      #pane-tally .tally-filter-strip {
+        padding-right: 12px !important;
+      }
+      #pane-settings .card:first-child {
+        padding-right: 94px !important;
+      }
+    }
+
   </style>
 </head>
 <body>
@@ -4098,7 +4133,7 @@
             <text x="32" y="43" text-anchor="middle" fill="#ffffff" font-size="32" font-weight="700" font-family="PingFang SC, Helvetica Neue, Microsoft YaHei, sans-serif">饭</text>
           </svg>
         </div>
-        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v103</button>
+        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v104</button>
       </div>
 
       <nav class="rail-nav">
@@ -4135,7 +4170,7 @@
   <header class="mobile-top-bar">
     <div style="display:flex; align-items:center; gap:8px;">
       <strong style="font-size:15px;">职工订饭本</strong>
-      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v103</button>
+      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v104</button>
     </div>
     <div style="display:flex; align-items:center; gap:6px;">
       <button type="button" class="rail-status-btn" style="padding:3px 8px;" id="mobBfBtn" onclick="jumpToMeal('bf')"><span class="status-dot"></span><span>早</span></button>
