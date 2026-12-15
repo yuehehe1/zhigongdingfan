@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="apple-touch-icon-precomposed" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=49" />
-  <title>职工订饭本 v122</title>
+  <title>职工订饭本 v123</title>
   <style>
     /* ==========================================================================
        1. 严格遵循 iPhone Duo (iOS PWA) 防下沉与视口适配规范
@@ -3987,61 +3987,62 @@
       border-color: var(--ink-1);
     }
 
-    /* 抄账大字精致模式：保留人名 + 堂食/多份醒目角标 + 右侧等宽金额胶囊，隐藏序号与右侧状态 */
+    /* 抄账大字柔和护眼模式：纯白底纸 + 清晰大字人名/乘2 + 纯净对齐金额 */
     .day-ov-copy-mode .day-ov-badge,
     .day-ov-copy-mode .day-ov-sum-right,
     .day-ov-copy-mode .day-ov-idx {
       display: none !important;
     }
     .day-ov-copy-mode .day-ov-row {
-      padding: 12px 16px !important;
-    }
-    .day-ov-copy-mode .day-ov-row:nth-child(even):not(.copy-marked) {
-      background: #fafbfd !important;
+      padding: 11px 16px !important;
+      background: #ffffff !important;
+      border-bottom: 1px solid #eef2f6 !important;
     }
     .day-ov-copy-mode .day-ov-row-left {
       width: 100%;
-      align-items: center;
+      align-items: baseline;
       gap: 8px;
     }
     .day-ov-copy-mode .day-ov-name {
-      font-size: 18.5px;
-      font-weight: 800;
-      letter-spacing: 0.5px;
-      color: #0f172a;
+      font-size: 17.5px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      color: #1e293b;
       flex: 0 1 auto;
     }
     .day-ov-copy-mode .dbf-inline-tag {
       display: inline-flex !important;
+      align-items: center;
       font-size: 12px;
-      padding: 2px 7px;
-      border-radius: 6px;
+      font-weight: 600;
+      padding: 0;
+      background: transparent;
+      border: none;
+      color: #9d174d;
     }
     .day-ov-copy-mode .day-ov-qty {
       display: inline-flex !important;
-      font-size: 13px;
-      font-weight: 800;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: #fee2e2;
-      color: #b91c1c;
-      border: 1px solid #fca5a5;
+      font-size: 15px;
+      font-weight: 700;
+      padding: 0;
+      background: transparent;
+      border: none;
+      color: #dc2626;
     }
     .day-ov-copy-mode .day-ov-amt {
       margin-left: auto;
-      font-size: 17.5px;
-      font-weight: 800;
-      color: #0f172a;
-      background: #f1f5f9;
-      border: 1px solid #e2e8f0;
-      padding: 2px 10px;
-      border-radius: 8px;
-      min-width: 56px;
+      font-size: 17px;
+      font-weight: 700;
+      color: #334155;
+      background: transparent;
+      border: none;
+      padding: 0;
+      min-width: 0;
       text-align: right;
       flex-shrink: 0;
     }
     .day-ov-copy-mode .copy-mark-check {
-      font-size: 15px;
+      font-size: 14.5px;
     }
 
 
@@ -4906,17 +4907,10 @@
       align-items: center;
       gap: 6px;
     }
-    .ro-qty-pill {
-      display: inline-flex;
-      align-items: center;
-      padding: 1px 6px;
-      border-radius: 999px;
-      background: #fef2f2;
+    .ro-qty-txt {
+      font-size: 12px;
+      font-weight: 700;
       color: #dc2626;
-      border: 1px solid #fecaca;
-      font-size: 11px;
-      font-weight: 800;
-      line-height: 1.25;
       flex-shrink: 0;
     }
     .ro-amt-txt {
@@ -4976,34 +4970,34 @@
       color: #15803d;
       font-weight: 600;
     }
-    /* 抄账大字精致版面（v122）：保留人名 + 堂食/多份醒目角标 + 右侧等宽金额胶囊，隐藏冗余序号与时间状态 */
+    /* 抄账大字柔和护眼版面（v123）：去掉多余胶囊与条纹闪烁，纯白底纸 + 清晰大字人名/乘2 + 纯净对齐金额 */
     #entryLayout.ro-copy-mode .ro-ledger-grid {
-      gap: 14px !important;
-      padding: 12px 14px 18px !important;
+      gap: 12px !important;
+      padding: 10px 12px 16px !important;
     }
     #entryLayout.ro-copy-mode .ro-meal-card {
-      border-color: #cbd5e1 !important;
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04) !important;
+      background: #ffffff !important;
+      border: 1px solid #e2e8f0 !important;
+      box-shadow: none !important;
     }
     #entryLayout.ro-copy-mode .ro-meal-card-head {
-      padding: 10px 18px !important;
-      background: #f1f5f9 !important;
-      border-bottom-color: #dbe3ee !important;
+      padding: 9px 16px !important;
+      background: #f8fafc !important;
+      border-bottom: 1px solid #e2e8f0 !important;
     }
     #entryLayout.ro-copy-mode .ro-meal-card-head strong {
-      font-size: 15px !important;
-      letter-spacing: 0.5px;
+      font-size: 14px !important;
+      font-weight: 700 !important;
+      color: #475569 !important;
     }
     #entryLayout.ro-copy-mode .ro-meal-card-body .clean-row {
-      padding: 12px 18px !important;
-      border-bottom-color: #e9eef5 !important;
-    }
-    #entryLayout.ro-copy-mode .ro-meal-card-body .clean-row:nth-child(even):not(.copy-marked) {
-      background: #fafbfd !important;
+      padding: 11px 16px !important;
+      background: #ffffff !important;
+      border-bottom: 1px solid #eef2f6 !important;
     }
     #entryLayout.ro-copy-mode .clean-row-left {
       width: 100% !important;
-      align-items: center !important;
+      align-items: baseline !important;
       gap: 8px !important;
     }
     #entryLayout.ro-copy-mode .row-index,
@@ -5013,41 +5007,41 @@
       display: none !important;
     }
     #entryLayout.ro-copy-mode .row-name {
-      font-size: 18.5px !important;
-      font-weight: 800 !important;
-      letter-spacing: 0.5px;
-      color: #0f172a !important;
+      font-size: 17.5px !important;
+      font-weight: 700 !important;
+      letter-spacing: 0.3px;
+      color: #1e293b !important;
       flex: 0 1 auto;
     }
     #entryLayout.ro-copy-mode .dbf-inline-tag {
       display: inline-flex !important;
+      align-items: center;
       font-size: 12px !important;
-      padding: 2px 7px !important;
-      border-radius: 6px !important;
+      font-weight: 600 !important;
+      padding: 0 !important;
+      background: transparent !important;
+      border: none !important;
+      color: #9d174d !important;
     }
-    #entryLayout.ro-copy-mode .ro-qty-pill {
-      font-size: 13px !important;
-      font-weight: 800 !important;
-      padding: 2px 8px !important;
-      background: #fee2e2 !important;
-      color: #b91c1c !important;
-      border: 1px solid #fca5a5 !important;
+    #entryLayout.ro-copy-mode .ro-qty-txt {
+      font-size: 15px !important;
+      font-weight: 700 !important;
+      color: #dc2626 !important;
     }
     #entryLayout.ro-copy-mode .ro-amt-txt {
       margin-left: auto !important;
-      font-size: 17.5px !important;
-      font-weight: 800 !important;
-      color: #0f172a !important;
-      background: #f1f5f9;
-      border: 1px solid #e2e8f0;
-      padding: 2px 10px;
-      border-radius: 8px;
-      min-width: 56px;
+      font-size: 17px !important;
+      font-weight: 700 !important;
+      color: #334155 !important;
+      background: transparent !important;
+      border: none !important;
+      padding: 0 !important;
+      min-width: 0 !important;
       text-align: right;
       font-variant-numeric: tabular-nums;
     }
     #entryLayout.ro-copy-mode .copy-mark-check {
-      font-size: 15px !important;
+      font-size: 14.5px !important;
     }
     @media (min-width: 721px) {
       #entryLayout.all-day-readonly {
@@ -5100,7 +5094,7 @@
             <text x="32" y="43" text-anchor="middle" fill="#ffffff" font-size="32" font-weight="700" font-family="PingFang SC, Helvetica Neue, Microsoft YaHei, sans-serif">饭</text>
           </svg>
         </div>
-        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v122</button>
+        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v123</button>
       </div>
 
       <nav class="rail-nav">
@@ -5137,7 +5131,7 @@
   <header class="mobile-top-bar">
     <div style="display:flex; align-items:center; gap:8px;">
       <strong style="font-size:15px;">职工订饭本</strong>
-      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v122</button>
+      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v123</button>
     </div>
     <div style="display:flex; align-items:center; gap:6px;">
       <button type="button" class="rail-status-btn" style="padding:3px 8px;" id="mobBfBtn" onclick="jumpToMeal('bf')"><span class="status-dot"></span><span>早</span></button>
@@ -7056,7 +7050,7 @@ function renderRightPanel() {
           <span class="row-name" title="${esc(m.name)}">${esc(m.name)}</span>
           ${r.meal === 'dbf' ? `<span class="dbf-inline-tag">堂食</span>` : ''}
           ${shopNoteTag}
-          ${r.qty > 1 ? `<span class="ro-qty-pill num">×${r.qty}份</span>` : ''}
+          ${r.qty > 1 ? `<span class="ro-qty-txt num">乘${r.qty}</span>` : ''}
           <span class="ro-amt-txt num">¥${recAmt(r)}</span>
         </div>
         ${badge}
@@ -7922,7 +7916,7 @@ function openDayOverviewModal(filterMeal = 'all') {
                 <span class="day-ov-idx">${idx + 1}.</span>
                 <strong class="day-ov-name">${esc(name)}</strong>
                 ${r.meal === 'dbf' ? `<span class="dbf-inline-tag">堂食</span>` : ''}
-                ${r.qty > 1 ? `<span class="day-ov-qty">×${r.qty}份</span>` : ''}
+                ${r.qty > 1 ? `<span class="day-ov-qty">乘${r.qty}</span>` : ''}
                 <span class="day-ov-amt">¥${recAmt(r)}</span>
               </div>
               ${badgeHtml}
