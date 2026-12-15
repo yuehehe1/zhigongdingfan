@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="apple-touch-icon-precomposed" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=49" />
-  <title>职工订饭本 v108</title>
+  <title>职工订饭本 v109</title>
   <style>
     /* ==========================================================================
        1. 严格遵循 iPhone Duo (iOS PWA) 防下沉与视口适配规范
@@ -4442,7 +4442,7 @@
             <text x="32" y="43" text-anchor="middle" fill="#ffffff" font-size="32" font-weight="700" font-family="PingFang SC, Helvetica Neue, Microsoft YaHei, sans-serif">饭</text>
           </svg>
         </div>
-        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v108</button>
+        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v109</button>
       </div>
 
       <nav class="rail-nav">
@@ -4479,7 +4479,7 @@
   <header class="mobile-top-bar">
     <div style="display:flex; align-items:center; gap:8px;">
       <strong style="font-size:15px;">职工订饭本</strong>
-      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v108</button>
+      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v109</button>
     </div>
     <div style="display:flex; align-items:center; gap:6px;">
       <button type="button" class="rail-status-btn" style="padding:3px 8px;" id="mobBfBtn" onclick="jumpToMeal('bf')"><span class="status-dot"></span><span>早</span></button>
@@ -6186,7 +6186,10 @@ function renderRightPanel() {
     ${extraStats}
   `;
 
-  const curRecs = dayRecs.filter(r => r.meal === selectedMeal);
+  const isBfGroup = selectedMeal === 'bf' || selectedMeal === 'dbf';
+  const curRecs = isBfGroup
+    ? dayRecs.filter(r => r.meal === 'bf' || r.meal === 'dbf')
+    : dayRecs.filter(r => r.meal === selectedMeal);
   const curQty = curRecs.reduce((s, r) => s + r.qty, 0);
   const mTxt = mealName(selectedMeal);
   const confTime = getConfirmTime(currentDate, selectedMeal);
@@ -6332,8 +6335,10 @@ function renderRightPanel() {
 
     footEl.innerHTML = `<button type="button" class="btn btn-dark" style="width:100%;" onclick="requestConfirmMeal('shop')">✓ 确认其他已上账</button>`;
   } else {
-    // 当前餐次未锁定：正常展示可编辑的当餐登记名单
-    document.getElementById('rightPanelTitle').innerHTML = `<span>${mTxt}名单</span><span class="panel-sub-count num">${curRecs.length}人·${curQty}份</span>`;
+    // 当前餐次未锁定：正常展示可编辑的当餐登记名单（早餐与堂食早一合并显示）
+    const panelTitleTxt = isBfGroup ? '早餐名单' : `${mTxt}名单`;
+    const curPeopleCnt = new Set(curRecs.map(r => r.memberId)).size;
+    document.getElementById('rightPanelTitle').innerHTML = `<span>${panelTitleTxt}</span><span class="panel-sub-count num">${curPeopleCnt}人·${curQty}份</span>`;
     if (mesBadge) mesBadge.textContent = `${curRecs.length}人·${curQty}份`;
 
     if (!curRecs.length) {
@@ -6349,7 +6354,10 @@ function renderRightPanel() {
         const m = getMember(r.memberId) || { name: '已删成员', cardHeld: false };
         const isMulti = r.qty >= 2;
         const settled = isRecordSettled(r);
-        const mealLabel = isMulti ? `${r.price}×${r.qty} ${mTxt}` : `${r.price} ${mTxt}`;
+        const rowMealName = mealName(r.meal);
+        const mealLabel = r.meal === 'dbf'
+          ? (isMulti ? `¥${r.price}×${r.qty}` : `¥${r.price}`)
+          : (isMulti ? `${r.price}×${r.qty} ${rowMealName}` : `${r.price} ${rowMealName}`);
         let rightCtrl = '';
         if (settled) {
           const v = r.voucherId ? voucherMap.get(r.voucherId) : null;
@@ -6367,6 +6375,7 @@ function renderRightPanel() {
           <div class="clean-row-left">
             <span class="row-index num">${idx + 1}.</span>
             <span class="row-name" title="${esc(m.name)}">${esc(m.name)}</span>
+            ${r.meal === 'dbf' ? `<span class="dbf-inline-tag">堂食早一</span>` : ''}
             ${r.qty > 1 && settled ? `<span style="font-size:11px; color:var(--red); font-weight:700;">×${r.qty}</span>` : ''}
             ${m.cardHeld ? `<span class="subtle-card-pill">有卡</span>` : ''}
           </div>
