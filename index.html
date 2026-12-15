@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="apple-touch-icon-precomposed" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=49" />
-  <title>职工订饭本 v111</title>
+  <title>职工订饭本 v112</title>
   <style>
     /* ==========================================================================
        1. 严格遵循 iPhone Duo (iOS PWA) 防下沉与视口适配规范
@@ -4496,6 +4496,45 @@
       color: var(--ink-1);
     }
 
+
+    /* v112 刷卡流水备注标签与编辑栏 */
+    .v-note-pill {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 1px 6px;
+      border-radius: 5px;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      color: #92400e;
+      font-size: 11px;
+      font-weight: 600;
+      max-width: 190px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      vertical-align: middle;
+    }
+    .voucher-note-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 10px;
+      margin-bottom: 8px;
+      border-radius: 8px;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      color: #92400e;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .v-note-edit-hint {
+      font-size: 11px;
+      color: #b45309;
+      text-decoration: underline;
+      flex-shrink: 0;
+    }
+
   </style>
 </head>
 <body>
@@ -4510,7 +4549,7 @@
             <text x="32" y="43" text-anchor="middle" fill="#ffffff" font-size="32" font-weight="700" font-family="PingFang SC, Helvetica Neue, Microsoft YaHei, sans-serif">饭</text>
           </svg>
         </div>
-        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v111</button>
+        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v112</button>
       </div>
 
       <nav class="rail-nav">
@@ -4547,7 +4586,7 @@
   <header class="mobile-top-bar">
     <div style="display:flex; align-items:center; gap:8px;">
       <strong style="font-size:15px;">职工订饭本</strong>
-      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v111</button>
+      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v112</button>
     </div>
     <div style="display:flex; align-items:center; gap:6px;">
       <button type="button" class="rail-status-btn" style="padding:3px 8px;" id="mobBfBtn" onclick="jumpToMeal('bf')"><span class="status-dot"></span><span>早</span></button>
@@ -4696,7 +4735,7 @@
                   <button type="button" class="filter-pill active" id="vDateModeAll" onclick="setVoucherDateMode('all')">全部</button>
                   <button type="button" class="filter-pill" id="vDateModeDay" onclick="setVoucherDateMode('day')">按日</button>
                   <input type="date" id="voucherDateInput" class="input num" style="width:auto; padding:3px 8px; display:none; height:28px;" onchange="onVoucherDateChange(this.value)" />
-                  <input type="text" id="voucherSearchInput" class="input" style="width:118px; padding:3px 9px; height:28px;" placeholder="搜刷卡人…" oninput="renderVouchersView()" />
+                  <input type="text" id="voucherSearchInput" class="input" style="width:118px; padding:3px 9px; height:28px;" placeholder="搜刷卡人/备注…" oninput="renderVouchersView()" />
                   <span class="voucher-inline-stats num">
                     <span><strong id="vKpiCount" style="color:var(--ink-1);">0笔</strong></span>
                     <span>·</span>
@@ -7346,6 +7385,8 @@ function renderCollapsibleVoucherItemHTML(v, showName = false, isOpen = false) {
   const paperStatusPill = paperPending
     ? `<span class="paper-pending-pill num">待划 ${paperRemCnt}/${items.length}</span>`
     : (v.paperCleared === true && items.length > 0 ? `<span class="paper-done-pill">本子已划</span>` : '');
+  const vNote = (v.note || '').trim();
+  const notePillHtml = vNote ? `<span class="v-note-pill" title="${esc(vNote)}">备注：${esc(vNote)}</span>` : '';
 
   const leftContent = showName
     ? `${mObj ? renderAvatarHTML(mObj) : ''}
@@ -7355,7 +7396,7 @@ function renderCollapsibleVoucherItemHTML(v, showName = false, isOpen = false) {
            ${isVoucherCardType(v) ? `<span class="subtle-card-pill">有卡</span>` : ''}
            ${paperStatusPill}
          </div>
-         <div class="v-acc-sub num">${v.time} · 共 ${totalQty} 份${spanStr ? ` (${spanStr})` : ''}</div>
+         <div class="v-acc-sub num">${v.time} · 共 ${totalQty} 份${spanStr ? ` (${spanStr})` : ''}${notePillHtml}</div>
        </div>`
     : `<div class="v-acc-meta">
          <div class="v-acc-title-line">
@@ -7363,7 +7404,7 @@ function renderCollapsibleVoucherItemHTML(v, showName = false, isOpen = false) {
            <span class="num" style="font-size:11.5px; color:var(--ink-3);">${esc(v.voucherNo)}</span>
            ${paperStatusPill}
          </div>
-         <div class="v-acc-sub num">核销 ${totalQty} 份${spanStr ? ` · 订餐 ${spanStr}` : ''}</div>
+         <div class="v-acc-sub num">核销 ${totalQty} 份${spanStr ? ` · 订餐 ${spanStr}` : ''}${notePillHtml}</div>
        </div>`;
 
   return `
@@ -7385,13 +7426,15 @@ function renderCollapsibleVoucherItemHTML(v, showName = false, isOpen = false) {
           ${shopItems.length > 0 ? `<span>其他 <strong>${shopItems.length}</strong>笔 ¥${shopAmt}</span>` : ''}
           <span>单号：${esc(v.voucherNo)}</span>
         </div>
+        ${vNote ? `<div class="voucher-note-bar" onclick="event.stopPropagation(); openEditVoucherNoteModal('${v.id}')"><span>备注：<strong>${esc(vNote)}</strong></span><span class="v-note-edit-hint">修改</span></div>` : ''}
         <table class="receipt-table">
           <thead><tr><th>订餐日期</th><th>餐次</th><th>份数</th><th>金额</th></tr></thead>
           <tbody>${rows || '<tr><td colspan="4" style="text-align:center; color:var(--ink-3);">无明细</td></tr>'}</tbody>
         </table>
         <div class="receipt-foot">
           <span class="num">核销合计 <strong>¥${v.mealTotal}</strong></span>
-          <div style="display:flex; align-items:center; gap:6px;">
+          <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap; justify-content:flex-end;">
+            <button type="button" class="btn btn-outline btn-xs" onclick="event.stopPropagation(); openEditVoucherNoteModal('${v.id}')">${vNote ? '改备注' : '加备注'}</button>
             <button type="button" class="btn ${paperPending ? 'btn-dark' : 'btn-outline'} btn-xs" onclick="event.stopPropagation(); openPaperCrossModal('${v.id}')">${paperPending ? '去划本子' : '核对划账'}</button>
             <button type="button" class="btn btn-outline btn-xs" onclick="event.stopPropagation(); openSingleVoucherImageModal('${v.id}')">导出凭证图</button>
           </div>
@@ -7410,6 +7453,73 @@ function toggleVoucherItem(vid, el) {
   updateToggleAllBtnText();
 }
 
+function applyVoucherNotePreset(txt) {
+  const inp = document.getElementById('voucherNoteInput');
+  if (!inp) return;
+  if (!txt) {
+    inp.value = '';
+  } else if (!inp.value.trim()) {
+    inp.value = txt;
+  } else if (!inp.value.includes(txt)) {
+    inp.value = inp.value.trim() + '，' + txt;
+  }
+  inp.focus();
+}
+
+function openEditVoucherNoteModal(voucherId) {
+  const v = state.vouchers.find(x => x.id === voucherId && !x.revoked);
+  if (!v) return;
+  const fromMemberModal = !!detailMemberId
+    && document.getElementById('modalMask')?.classList.contains('open')
+    && (document.getElementById('modalTitle')?.textContent || '').includes('对账台');
+  const curNote = (v.note || '').trim();
+  const cancelAct = fromMemberModal
+    ? `openMemberAccountModal('${esc(detailMemberId)}', '${esc(detailTab)}')`
+    : `closeModal()`;
+
+  const body = `
+    <div style="background:var(--bg-subtle); border-radius:11px; padding:10px 12px; margin-bottom:10px; font-size:12.5px; color:var(--ink-2); display:flex; justify-content:space-between; align-items:center;" class="num">
+      <span><strong style="color:var(--ink-1); font-size:13.5px;">${esc(v.memberName)}</strong> · ${v.date} ${v.time}</span>
+      <strong style="color:var(--green); font-size:14px;">¥${v.actualPaid}</strong>
+    </div>
+    <div style="font-size:12.5px; font-weight:600; color:var(--ink-1); margin-bottom:6px;">流水备注（方便日后核对合刷、代刷情况）</div>
+    <input type="text" id="voucherNoteInput" class="input" value="${esc(curNote)}" placeholder="例如：与张凯琳合刷一张卡 共¥165" autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault();saveVoucherNote('${v.id}', ${fromMemberModal});}" />
+    <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:9px;">
+      <button type="button" class="filter-pill-xs" onclick="applyVoucherNotePreset('合刷一张卡')">+ 合刷一张卡</button>
+      <button type="button" class="filter-pill-xs" onclick="applyVoucherNotePreset('代刷卡')">+ 代刷卡</button>
+      <button type="button" class="filter-pill-xs" onclick="applyVoucherNotePreset('已核对一致')">+ 已核对一致</button>
+      ${curNote ? `<button type="button" class="filter-pill-xs" style="color:var(--red);" onclick="applyVoucherNotePreset('')">清空</button>` : ''}
+    </div>
+  `;
+
+  openModal('刷卡流水备注', body,
+    `<button type="button" class="btn btn-subtle btn-sm" onclick="${cancelAct}">取消</button>
+     <button type="button" class="btn btn-dark btn-sm" onclick="saveVoucherNote('${v.id}', ${fromMemberModal})">保存备注</button>`,
+    { compact: true });
+  setTimeout(() => {
+    const inp = document.getElementById('voucherNoteInput');
+    if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
+  }, 60);
+}
+
+function saveVoucherNote(voucherId, returnToMember = false) {
+  const v = state.vouchers.find(x => x.id === voucherId && !x.revoked);
+  if (!v) { closeModal(); return; }
+  const inp = document.getElementById('voucherNoteInput');
+  const val = inp ? inp.value.trim() : '';
+  v.note = val;
+  expandedVoucherIds.add(v.id);
+  saveDB();
+  syncAllViews();
+  if (returnToMember && detailMemberId) {
+    openMemberAccountModal(detailMemberId, detailTab);
+  } else {
+    closeModal();
+  }
+  showToast(val ? '已保存流水备注 ✓' : '已清空流水备注');
+}
+
+
 function getFilteredVouchers() {
   const q = (document.getElementById('voucherSearchInput')?.value || '').trim();
   const list = state.vouchers.filter(v => {
@@ -7420,7 +7530,8 @@ function getFilteredVouchers() {
     if (voucherTypeFilter === 'pending_paper' && !isVoucherPaperPending(v)) return false;
     if (q) {
       const m = getMember(v.memberId) || Object.assign({ name: v.memberName || '' }, buildMeta(v.memberName || ''));
-      if (!matchMember(m, q)) return false;
+      const noteHit = (v.note || '').toLowerCase().includes(q.toLowerCase());
+      if (!matchMember(m, q) && !noteHit) return false;
     }
     return true;
   });
@@ -7777,7 +7888,13 @@ function openSingleVoucherImageModal(voucherId) {
   const fontSans = '"PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif';
   const W = 500, outerPad = 16, pad = 34, cw = W - pad * 2;
   const rowH = 32;
-  const H = 192 + (items.length ? items.length * rowH : 36) + 92;
+  const vNote = (v.note || '').trim();
+  const noteMeasureCtx = document.createElement('canvas').getContext('2d');
+  noteMeasureCtx.font = `500 11.5px ${fontSans}`;
+  const noteLines = vNote ? wrapCanvasText(noteMeasureCtx, `备注：${vNote}`, cw - 24) : [];
+  const noteBoxH = noteLines.length ? (noteLines.length * 16 + 14) : 0;
+  const noteGap = noteLines.length ? (noteBoxH + 10) : 0;
+  const H = 192 + noteGap + (items.length ? items.length * rowH : 36) + 92;
 
   const canvas = document.createElement('canvas');
   canvas.width = W * 2; canvas.height = H * 2;
@@ -7813,6 +7930,16 @@ function openSingleVoucherImageModal(voucherId) {
   ctx.textAlign = 'left';
 
   let y = 162;
+  if (noteLines.length) {
+    drawRoundRect(ctx, pad, y - 4, cw, noteBoxH, 7);
+    ctx.fillStyle = '#fffbeb'; ctx.fill();
+    ctx.strokeStyle = '#fde68a'; ctx.lineWidth = 1; ctx.stroke();
+    ctx.fillStyle = '#92400e'; ctx.font = `500 11.5px ${fontSans}`;
+    noteLines.forEach((ln, li) => {
+      ctx.fillText(ln, pad + 12, y + 12 + li * 16);
+    });
+    y += noteGap;
+  }
   ctx.fillStyle = '#f1f4f8'; ctx.fillRect(pad, y, cw, 28);
   ctx.fillStyle = '#526075'; ctx.font = `600 11.5px ${fontSans}`;
   ctx.fillText('订餐日期', pad + 10, y + 18);
@@ -8767,7 +8894,9 @@ function openVoucherHandCopyModal() {
       `${padDotDate(it.date)}${mealShort(normalizeMeal(it.meal))}${it.qty > 1 ? `×${it.qty}` : ''}`
     ).join(' · ');
     const catTag = voucherTypeFilter === 'all' ? (isVoucherCardType(v) ? '[有卡] ' : '[无卡] ') : '';
-    const fullDet = catTag + (detailText ? `${rangeTxt}  ${detailText}` : rangeTxt);
+    const vNote = (v.note || '').trim();
+    const noteSuffix = vNote ? `  [备注：${vNote}]` : '';
+    const fullDet = catTag + (detailText ? `${rangeTxt}  ${detailText}` : rangeTxt) + noteSuffix;
     const lines = wrapCanvasText(mCtx, fullDet, colDetW - 14);
     const rh = Math.max(36, lines.length * 17 + 16);
     return { v, lines, rh };
@@ -9341,10 +9470,10 @@ function exportRecordsCSV() {
 }
 
 function exportVouchersCSV() {
-  const head = ['凭证号','日期','时间','姓名','实刷金额','状态','核销明细'];
+  const head = ['凭证号','日期','时间','姓名','实刷金额','状态','备注','核销明细'];
   const rows = state.vouchers.map(v => {
     const det = (v.itemsSnapshot || []).map(it => `${it.date}${mealShort(normalizeMeal(it.meal))}×${it.qty}(¥${it.amt})`).join('; ');
-    return [v.voucherNo, v.date, v.time, v.memberName, v.actualPaid, v.revoked ? '已撤销' : '有效', det]
+    return [v.voucherNo, v.date, v.time, v.memberName, v.actualPaid, v.revoked ? '已撤销' : '有效', v.note || '', det]
       .map(x => `"${String(x).replace(/"/g,'""')}"`).join(',');
   });
   dlFile('\uFEFF' + [head.join(','), ...rows].join('\n'), `职工订饭本_刷卡流水_${todayStr()}.csv`, 'text/csv;charset=utf-8;');
