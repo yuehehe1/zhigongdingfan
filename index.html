@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="apple-touch-icon-precomposed" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=49" />
-  <title>职工订饭本 v117</title>
+  <title>职工订饭本 v118</title>
   <style>
     /* ==========================================================================
        1. 严格遵循 iPhone Duo (iOS PWA) 防下沉与视口适配规范
@@ -4582,44 +4582,113 @@
     }
 
 
-    /* v117 按人欠款总账：主次分明查账总控台 + 全库检索横幅 */
+    /* v118 按人欠款总账：单排紧凑布局 + 字母旁小放大镜搜索按钮 */
     .tally-command-card {
       background: #ffffff;
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 10px 12px;
+      padding: 8px 10px;
       margin-bottom: 10px;
       display: flex;
       flex-direction: column;
-      gap: 9px;
+      gap: 8px;
     }
-    .tally-primary-row {
+    .tally-main-row {
       display: flex;
       align-items: center;
       gap: 8px;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
+    }
+    .tally-scope-pills {
+      display: inline-flex;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+    .tally-alpha-search-group {
+      flex: 1 1 auto;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .tally-alpha-search-group .tally-alpha-inline-wrap {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+    .tally-search-toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--ink-2);
+      cursor: pointer;
+      flex-shrink: 0;
+      padding: 0;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    .tally-search-toggle-btn:hover {
+      background: #f8fafc;
+      color: var(--ink-1);
+    }
+    .tally-search-toggle-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+    .tally-right-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .tally-right-actions .btn {
+      height: 30px;
+      border-radius: 9px;
+    }
+    .tally-reset-btn {
+      padding: 0 10px !important;
+      font-size: 12px !important;
+      background: #eff6ff !important;
+      color: #1d4ed8 !important;
+      border-color: #93c5fd !important;
+      font-weight: 700 !important;
+      flex-shrink: 0;
+    }
+    .tally-search-drawer {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      padding-top: 7px;
+      border-top: 1px solid #f1f5f9;
+    }
+    .tally-command-card.search-open .tally-search-drawer {
+      display: flex;
     }
     .tally-search-box-wrap {
       position: relative;
-      flex: 1 1 240px;
-      min-width: 180px;
+      flex: 1 1 auto;
+      min-width: 0;
       display: flex;
       align-items: center;
     }
     .tally-search-icon {
       position: absolute;
-      left: 11px;
-      font-size: 13px;
+      left: 10px;
+      font-size: 12.5px;
       opacity: 0.55;
       pointer-events: none;
     }
     #tallySearch.tally-search-main {
       width: 100% !important;
       max-width: none !important;
-      height: 36px;
-      padding: 6px 34px 6px 32px !important;
-      font-size: 13.5px;
-      border-radius: 10px;
+      height: 34px;
+      padding: 5px 32px 5px 30px !important;
+      font-size: 13px;
+      border-radius: 9px;
       background: #f8fafc;
       border: 1.5px solid #dbe3ee;
     }
@@ -4630,13 +4699,13 @@
     .tally-search-clear {
       position: absolute;
       right: 7px;
-      width: 22px;
-      height: 22px;
+      width: 20px;
+      height: 20px;
       border: none;
       border-radius: 999px;
       background: #cbd5e1;
       color: #ffffff;
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 700;
       line-height: 1;
       display: inline-flex;
@@ -4648,41 +4717,10 @@
     .tally-search-clear:active {
       background: #94a3b8;
     }
-    .tally-reset-btn {
-      height: 36px;
-      padding: 0 12px !important;
-      border-radius: 10px !important;
-      font-size: 12.5px !important;
-      flex-shrink: 0;
-      color: var(--ink-3) !important;
-    }
-    .tally-reset-btn.is-dirty {
-      background: #eff6ff !important;
-      color: #1d4ed8 !important;
-      border-color: #93c5fd !important;
-      font-weight: 700 !important;
-    }
-    .tally-card-actions {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-shrink: 0;
-    }
-    .tally-card-actions .btn {
-      height: 36px;
-      border-radius: 10px;
-    }
-    .tally-secondary-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding-top: 8px;
-      border-top: 1px solid #f1f5f9;
-    }
-    .tally-scope-pills {
-      display: inline-flex;
-      gap: 6px;
+    .tally-search-close-btn {
+      height: 34px;
+      padding: 0 11px !important;
+      border-radius: 9px !important;
       flex-shrink: 0;
     }
     .tally-search-banner {
@@ -4690,7 +4728,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      padding: 8px 12px;
+      padding: 7px 12px;
       margin-bottom: 8px;
       border-radius: 10px;
       background: #eff6ff;
@@ -4705,27 +4743,12 @@
     }
     @media (max-width: 720px) {
       .tally-command-card {
-        padding: 9px 10px;
-        gap: 8px;
-      }
-      .tally-search-box-wrap {
-        flex: 1 1 160px;
-        min-width: 0;
-      }
-      .tally-card-actions {
-        width: 100%;
-      }
-      .tally-card-actions:empty {
-        display: none;
-      }
-      .tally-card-actions .btn {
-        flex: 1 1 auto;
-        height: 32px;
-      }
-      .tally-secondary-row {
-        flex-direction: column;
-        align-items: stretch;
+        padding: 8px 9px;
         gap: 7px;
+      }
+      .tally-main-row {
+        flex-wrap: wrap;
+        gap: 6px;
       }
       .tally-scope-pills {
         display: grid;
@@ -4738,6 +4761,22 @@
         text-align: center;
         padding: 6px 4px;
         font-size: 12px;
+      }
+      .tally-alpha-search-group {
+        width: 100%;
+        order: 2;
+      }
+      .tally-search-toggle-btn {
+        width: 28px;
+        height: 28px;
+      }
+      .tally-right-actions {
+        width: 100%;
+        order: 3;
+      }
+      .tally-right-actions .btn {
+        flex: 1 1 auto;
+        height: 30px;
       }
     }
 
@@ -4755,7 +4794,7 @@
             <text x="32" y="43" text-anchor="middle" fill="#ffffff" font-size="32" font-weight="700" font-family="PingFang SC, Helvetica Neue, Microsoft YaHei, sans-serif">饭</text>
           </svg>
         </div>
-        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v117</button>
+        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v118</button>
       </div>
 
       <nav class="rail-nav">
@@ -4792,7 +4831,7 @@
   <header class="mobile-top-bar">
     <div style="display:flex; align-items:center; gap:8px;">
       <strong style="font-size:15px;">职工订饭本</strong>
-      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v117</button>
+      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v118</button>
     </div>
     <div style="display:flex; align-items:center; gap:6px;">
       <button type="button" class="rail-status-btn" style="padding:3px 8px;" id="mobBfBtn" onclick="jumpToMeal('bf')"><span class="status-dot"></span><span>早</span></button>
@@ -4908,32 +4947,36 @@
             </div>
           </div>
 
-          <!-- 子视图 A: 按人欠款总账（v117 主次分明查账总控台） -->
+          <!-- 子视图 A: 按人欠款总账（v118 单排紧凑 + 字母旁放大镜搜索） -->
           <div id="tallyPeoplePane">
-            <div class="tally-command-card">
-              <!-- 一级主操作：查人结账 + 一键归位 + 油卡批处理 -->
-              <div class="tally-primary-row">
-                <div class="tally-search-box-wrap">
-                  <span class="tally-search-icon" aria-hidden="true">🔍</span>
-                  <input type="text" id="tallySearch" class="input tally-search-main" placeholder="输姓名或首字母查账（全库可搜）…" oninput="onTallySearchInput()" autocomplete="off" />
-                  <button type="button" id="btnClearTallySearch" class="tally-search-clear" onclick="clearTallySearchOnly()" style="display:none;" title="清空搜索">×</button>
-                </div>
-                <button type="button" id="btnResetTallyAll" class="btn btn-outline btn-xs tally-reset-btn" onclick="resetTallyViewFilters()" title="清空搜索并恢复默认待结列表">归位</button>
-                <div class="tally-card-actions">
-                  <button type="button" class="btn btn-card-pending btn-xs" id="btnTallyCardSwipe" onclick="openCardSwipeConfirmModal('all')" style="display:none;">有卡待刷确认</button>
-                  <button type="button" class="btn btn-card-paper btn-xs" id="btnTallyCardPaper" onclick="openPendingCardPaperModal()" style="display:none;">有卡待划单</button>
-                </div>
-              </div>
-              <!-- 二级分类与姓氏定位 -->
-              <div class="tally-secondary-row">
+            <div class="tally-command-card" id="tallyCommandCard">
+              <div class="tally-main-row">
                 <div class="pill-row tally-scope-pills">
                   <button type="button" class="filter-pill active" id="tfPillUnpaid" data-tf="unpaid" onclick="setTallyFilter('unpaid')">欠款待结</button>
                   <button type="button" class="filter-pill" id="tfPillCard" data-tf="card" onclick="setTallyFilter('card')">手头有卡</button>
                   <button type="button" class="filter-pill" id="tfPillAll" data-tf="all" onclick="setTallyFilter('all')">全部人员</button>
                 </div>
-                <div class="tally-alpha-inline-wrap">
-                  <div class="alpha-strip" id="tallyAlphaStrip"></div>
+                <div class="tally-alpha-search-group">
+                  <div class="tally-alpha-inline-wrap">
+                    <div class="alpha-strip" id="tallyAlphaStrip"></div>
+                  </div>
+                  <button type="button" class="tally-search-toggle-btn" id="btnTallySearchToggle" onclick="toggleTallySearchBox()" title="搜姓名/拼音" aria-label="搜姓名/拼音">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                  </button>
                 </div>
+                <div class="tally-right-actions" id="tallyRightActions">
+                  <button type="button" class="btn btn-card-pending btn-xs" id="btnTallyCardSwipe" onclick="openCardSwipeConfirmModal('all')" style="display:none;">有卡待刷确认</button>
+                  <button type="button" class="btn btn-card-paper btn-xs" id="btnTallyCardPaper" onclick="openPendingCardPaperModal()" style="display:none;">有卡待划单</button>
+                  <button type="button" id="btnResetTallyAll" class="btn btn-outline btn-xs tally-reset-btn" onclick="resetTallyViewFilters()" style="display:none;" title="清空搜索并恢复默认待结列表">归位</button>
+                </div>
+              </div>
+              <div class="tally-search-drawer" id="tallySearchDrawer">
+                <div class="tally-search-box-wrap">
+                  <span class="tally-search-icon" aria-hidden="true">🔍</span>
+                  <input type="text" id="tallySearch" class="input tally-search-main" placeholder="输姓名或首字母查账（全库可搜）…" oninput="onTallySearchInput()" autocomplete="off" />
+                  <button type="button" id="btnClearTallySearch" class="tally-search-clear" onclick="clearTallySearchOnly()" style="display:none;" title="清空搜索">×</button>
+                </div>
+                <button type="button" class="btn btn-subtle btn-xs tally-search-close-btn" onclick="toggleTallySearchBox(false)">收起</button>
               </div>
             </div>
             <div id="tallySearchBanner"></div>
@@ -7073,9 +7116,36 @@ function setTallySubView(v) {
   renderTally();
 }
 
+function toggleTallySearchBox(forceOpen) {
+  const card = document.getElementById('tallyCommandCard');
+  const inp = document.getElementById('tallySearch');
+  if (!card) return;
+  const willOpen = typeof forceOpen === 'boolean' ? forceOpen : !card.classList.contains('search-open');
+  card.classList.toggle('search-open', willOpen);
+  if (willOpen) {
+    syncTallyControlStates();
+    setTimeout(() => { if (inp) inp.focus(); }, 40);
+  } else {
+    if (inp) {
+      inp.value = '';
+      inp.blur();
+    }
+    renderTallyPeople();
+  }
+}
+
 function syncTallyControlStates() {
+  const card = document.getElementById('tallyCommandCard');
   const inp = document.getElementById('tallySearch');
   const hasQ = !!(inp && inp.value.trim());
+  if (hasQ && card && !card.classList.contains('search-open')) {
+    card.classList.add('search-open');
+  }
+  const searchOpen = !!(card && card.classList.contains('search-open'));
+
+  const toggleBtn = document.getElementById('btnTallySearchToggle');
+  if (toggleBtn) toggleBtn.classList.toggle('active', searchOpen || hasQ);
+
   const clrBtn = document.getElementById('btnClearTallySearch');
   if (clrBtn) clrBtn.style.display = hasQ ? 'inline-flex' : 'none';
 
@@ -7083,26 +7153,33 @@ function syncTallyControlStates() {
     b.classList.toggle('active', !hasQ && b.dataset.tf === tallyFilter);
   });
 
-  const isDirty = hasQ || tallyFilter !== 'unpaid' || tallyAlpha !== 'ALL';
+  const isDirty = hasQ || searchOpen || tallyFilter !== 'unpaid' || tallyAlpha !== 'ALL';
   const resetBtn = document.getElementById('btnResetTallyAll');
   if (resetBtn) {
-    resetBtn.classList.toggle('is-dirty', isDirty);
-    resetBtn.textContent = isDirty ? '归位' : '已归位';
+    resetBtn.style.display = isDirty ? 'inline-flex' : 'none';
+  }
+
+  const rightBox = document.getElementById('tallyRightActions');
+  if (rightBox) {
+    const anyVisible = Array.from(rightBox.children).some(el => el.style.display !== 'none');
+    rightBox.style.display = anyVisible ? 'flex' : 'none';
   }
 }
 
 function setTallyFilter(f) {
+  const card = document.getElementById('tallyCommandCard');
   const inp = document.getElementById('tallySearch');
-  if (inp && inp.value.trim()) {
-    inp.value = '';
-  }
+  if (card) card.classList.remove('search-open');
+  if (inp) { inp.value = ''; inp.blur(); }
   tallyFilter = f;
   tallyAlpha = 'ALL';
   renderTally();
 }
 
 function setTallyAlpha(a) {
+  const card = document.getElementById('tallyCommandCard');
   const inp = document.getElementById('tallySearch');
+  if (card) card.classList.remove('search-open');
   if (inp) { inp.value = ''; inp.blur(); }
   // 再点一次同一字母直接取消筛选回到「全」
   tallyAlpha = (tallyAlpha === a && a !== 'ALL') ? 'ALL' : a;
@@ -7127,7 +7204,9 @@ function clearTallySearchOnly() {
 }
 
 function resetTallyViewFilters(silent = false) {
+  const card = document.getElementById('tallyCommandCard');
   const inp = document.getElementById('tallySearch');
+  if (card) card.classList.remove('search-open');
   if (inp) {
     inp.value = '';
     inp.blur();
@@ -7249,6 +7328,7 @@ function updateCardSwipeButtons() {
       btnPaper.style.display = 'none';
     }
   }
+  if (typeof syncTallyControlStates === 'function') syncTallyControlStates();
 }
 
 
@@ -7519,6 +7599,8 @@ function executeCardSwipeConfirm() {
     doneAmt = roundMoney(doneAmt + amt);
   });
 
+  const tCard2 = document.getElementById('tallyCommandCard');
+  if (tCard2) tCard2.classList.remove('search-open');
   const tInp2 = document.getElementById('tallySearch');
   if (tInp2) { tInp2.value = ''; tInp2.blur(); }
   tallyAlpha = 'ALL';
@@ -8869,6 +8951,8 @@ function submitFullSettlement(memberId) {
   unpaid.forEach(r => { r.status = 'settled'; r.voucherId = voucherId; });
   state.vouchers.push(voucher);
   // 结完账自动清空搜索框并把字母归位，方便直接查下一个人
+  const tCard = document.getElementById('tallyCommandCard');
+  if (tCard) tCard.classList.remove('search-open');
   const tInp = document.getElementById('tallySearch');
   if (tInp) { tInp.value = ''; tInp.blur(); }
   tallyAlpha = 'ALL';
