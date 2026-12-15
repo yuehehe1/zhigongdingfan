@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="apple-touch-icon-precomposed" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=49" />
-  <title>职工订饭本 v110</title>
+  <title>职工订饭本 v111</title>
   <style>
     /* ==========================================================================
        1. 严格遵循 iPhone Duo (iOS PWA) 防下沉与视口适配规范
@@ -4428,6 +4428,74 @@
       flex-shrink: 0;
     }
 
+
+    /* v111 左侧栏状态标题视觉区分 + 统计下移副栏 */
+    #rightEntryCard .right-panel-head {
+      transition: background 0.18s ease, border-color 0.18s ease;
+    }
+    #rightEntryCard .right-panel-head.state-bf {
+      background: #fffbeb !important;
+      border-bottom-color: #fde68a !important;
+    }
+    #rightEntryCard .right-panel-head.state-bf #rightPanelTitle {
+      color: #92400e;
+    }
+    #rightEntryCard .right-panel-head.state-ln {
+      background: #f0f6fc !important;
+      border-bottom-color: #cbdcf0 !important;
+    }
+    #rightEntryCard .right-panel-head.state-ln #rightPanelTitle {
+      color: #1e3a5f;
+    }
+    #rightEntryCard .right-panel-head.state-extra {
+      background: #f5f3ff !important;
+      border-bottom-color: #ddd6fe !important;
+    }
+    #rightEntryCard .right-panel-head.state-extra #rightPanelTitle {
+      color: #5b21b6;
+    }
+    #rightEntryCard .right-panel-head.state-readonly {
+      background: #f4f6f8 !important;
+      border-bottom-color: #dce2e8 !important;
+    }
+    #rightEntryCard .right-panel-head.state-readonly #rightPanelTitle {
+      color: #334155;
+    }
+    #rightEntryCard .right-panel-head.state-all-locked {
+      background: #ecfdf5 !important;
+      border-bottom-color: #a7f3d0 !important;
+    }
+    #rightEntryCard .right-panel-head.state-all-locked #rightPanelTitle {
+      color: #065f46;
+    }
+    .panel-state-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      margin-right: 2px;
+    }
+    .panel-state-dot.is-bf { background: #d97706; }
+    .panel-state-dot.is-ln { background: #2563eb; }
+    .panel-state-dot.is-extra { background: #7c3aed; }
+    .panel-state-dot.is-preview { background: #64748b; }
+    .panel-state-dot.is-locked { background: #10b981; }
+    .panel-summary-subbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 12px;
+      background: #fafbfc;
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--ink-2);
+    }
+    .panel-summary-amt {
+      font-weight: 700;
+      color: var(--ink-1);
+    }
+
   </style>
 </head>
 <body>
@@ -4442,7 +4510,7 @@
             <text x="32" y="43" text-anchor="middle" fill="#ffffff" font-size="32" font-weight="700" font-family="PingFang SC, Helvetica Neue, Microsoft YaHei, sans-serif">饭</text>
           </svg>
         </div>
-        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v110</button>
+        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v111</button>
       </div>
 
       <nav class="rail-nav">
@@ -4479,7 +4547,7 @@
   <header class="mobile-top-bar">
     <div style="display:flex; align-items:center; gap:8px;">
       <strong style="font-size:15px;">职工订饭本</strong>
-      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v110</button>
+      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v111</button>
     </div>
     <div style="display:flex; align-items:center; gap:6px;">
       <button type="button" class="rail-status-btn" style="padding:3px 8px;" id="mobBfBtn" onclick="jumpToMeal('bf')"><span class="status-dot"></span><span>早</span></button>
@@ -5240,6 +5308,27 @@ function saveDB() {
 let activeTab = 'entry';
 let currentDate = todayStr();
 let selectedMeal = new Date().getHours() < 10 ? 'bf' : 'ln';
+
+const MEAL_PREF_KEY = 'zhigong_last_meal_pref_v1';
+function saveLastMealChoice(meal, dateStr = currentDate) {
+  try { localStorage.setItem(MEAL_PREF_KEY, JSON.stringify({ date: dateStr, meal })); } catch (e) {}
+}
+function restoreSmartMealForDate(dateStr) {
+  try {
+    const raw = localStorage.getItem(MEAL_PREF_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && parsed.date === dateStr && ['bf', 'ln', 'dbf', 'ddn', 'shop'].includes(parsed.meal)) {
+        return parsed.meal;
+      }
+    }
+  } catch (e) {}
+  const bfDone = !!getConfirmTime(dateStr, 'bf');
+  const hasUnconfirmedBf = !bfDone && state.records.some(r => r.date === dateStr && (r.meal === 'bf' || r.meal === 'dbf'));
+  if (hasUnconfirmedBf) return 'bf';
+  return new Date().getHours() < 10 ? 'bf' : 'ln';
+}
+
 let wallFilter = 'all';
 let mobileEntryView = 'wall';
 let selectedAlpha = 'ALL';
@@ -5544,7 +5633,7 @@ function updateHeaderStatusPills() {
   setBtnState(['railLnBtn', 'mobLnBtn'], 'ln');
 }
 
-function jumpToMeal(meal) { selectedMeal = meal; leftPanelOverviewMode = false; switchTab('entry'); }
+function jumpToMeal(meal) { selectedMeal = meal; saveLastMealChoice(meal); leftPanelOverviewMode = false; switchTab('entry'); }
 
 function switchTab(tab) {
   if (document.activeElement && typeof document.activeElement.blur === 'function') document.activeElement.blur();
@@ -5704,6 +5793,7 @@ function resetSearchAndAlphaToAll() {
 function requestSwitchMeal(target) {
   if (target === selectedMeal && !leftPanelOverviewMode) return;
   selectedMeal = target;
+  saveLastMealChoice(target);
   leftPanelOverviewMode = false;
   renderEntry();
 }
@@ -5907,6 +5997,7 @@ function selectExtraMeal(meal) {
   const pop = document.getElementById('mealMorePop');
   if (pop) pop.classList.remove('open');
   selectedMeal = meal;
+  saveLastMealChoice(meal);
   leftPanelOverviewMode = false;
   renderEntry();
 }
@@ -6223,13 +6314,30 @@ function renderRightPanel() {
   const listEl = document.getElementById('rightListMount');
   const footEl = document.getElementById('rightFootMount');
   const toggleBtn = document.getElementById('btnLeftTodayToggle');
+  const headEl = document.querySelector('#rightEntryCard .right-panel-head');
+  const bothCoreLocked = !!bfConf && !!lnConf;
+
+  if (headEl) {
+    headEl.classList.remove('state-bf', 'state-ln', 'state-extra', 'state-readonly', 'state-all-locked');
+  }
 
   if (toggleBtn) {
     if (confTime) {
-      toggleBtn.style.display = 'none';
+      if (!bothCoreLocked && (selectedMeal === 'bf' || selectedMeal === 'dbf') && !lnConf) {
+        toggleBtn.style.display = 'inline-flex';
+        toggleBtn.textContent = '去记午餐 →';
+        toggleBtn.setAttribute('onclick', "jumpToMeal('ln')");
+      } else if (!bothCoreLocked && selectedMeal === 'ln' && !bfConf) {
+        toggleBtn.style.display = 'inline-flex';
+        toggleBtn.textContent = '去记早餐 →';
+        toggleBtn.setAttribute('onclick', "jumpToMeal('bf')");
+      } else {
+        toggleBtn.style.display = 'none';
+      }
     } else {
       toggleBtn.style.display = 'inline-flex';
       toggleBtn.textContent = leftPanelOverviewMode ? '返回记账' : '今日账单';
+      toggleBtn.setAttribute('onclick', 'toggleLeftPanelOverview()');
     }
   }
 
@@ -6238,10 +6346,17 @@ function renderRightPanel() {
     const totalPeople = new Set(dayRecs.map(r => r.memberId)).size;
     const mealOnlyQty = dayRecs.filter(r => r.meal !== 'shop').reduce((s, r) => s + r.qty, 0);
     const shopCnt = shopDayRecs.length;
+    const dayTotalAmt = roundMoney(dayRecs.reduce((s, r) => s + recAmt(r), 0));
     const subCntTxt = shopCnt > 0 ? `${totalPeople}人·${mealOnlyQty}份·其他${shopCnt}笔` : `${totalPeople}人·${mealOnlyQty}份`;
-    const paidCnt = dayRecs.filter(r => isRecordSettled(r)).length;
-    const unpaidCnt = dayRecs.length - paidCnt;
-    document.getElementById('rightPanelTitle').innerHTML = `<span>今日账单</span><span class="panel-sub-count num">${confTime ? '只读 · ' : ''}${subCntTxt}</span>`;
+    if (headEl) {
+      headEl.classList.add(confTime ? (bothCoreLocked ? 'state-all-locked' : 'state-readonly') : 'state-readonly');
+    }
+    const statusTitleHtml = confTime
+      ? (bothCoreLocked
+          ? `<span class="panel-state-dot is-locked"></span><span>全天已锁 · 只读状态</span>`
+          : `<span class="panel-state-dot is-locked"></span><span>${mealName(confirmMealKey(selectedMeal))}已锁 · 只读</span>`)
+      : `<span class="panel-state-dot is-preview"></span><span>今日账单 · 只读预览</span>`;
+    document.getElementById('rightPanelTitle').innerHTML = statusTitleHtml;
     if (mesBadge) mesBadge.textContent = subCntTxt;
 
     const voucherMap = new Map();
@@ -6260,9 +6375,9 @@ function renderRightPanel() {
     if (!dayRecs.length) {
       listEl.innerHTML = `<div class="empty-tip">当日暂无任何记账记录</div>`;
     } else {
-      let roHtml = `<div style="display:flex; justify-content:space-between; align-items:center; padding:7px 12px; background:var(--bg-subtle); border-bottom:1px solid var(--border); font-size:11.5px; color:var(--ink-2);" class="num">
-        <span>已结 <strong style="color:var(--green);">${paidCnt}</strong> 笔 · 未结 <strong>${unpaidCnt}</strong> 笔</span>
-        <span style="color:var(--ink-3);">${confTime ? '锁定只读' : '今日总览'}</span>
+      let roHtml = `<div class="panel-summary-subbar num">
+        <span>今日账单 · <strong>${subCntTxt}</strong></span>
+        <span class="panel-summary-amt">合计 ¥${dayTotalAmt}</span>
       </div>`;
       mealDefs.forEach(md => {
         const list = dayRecs.filter(r => md.codes.includes(r.meal));
@@ -6331,15 +6446,20 @@ function renderRightPanel() {
   } else if (selectedMeal === 'shop') {
     // 超市记账独立视图：随记随入账，不混算早午份数
     const curAmt = roundMoney(curRecs.reduce((s, r) => s + recAmt(r), 0));
-    document.getElementById('rightPanelTitle').innerHTML = `<span>其他记账</span><span class="panel-sub-count num">${curRecs.length}笔·¥${curAmt}</span>`;
+    if (headEl) headEl.classList.add('state-extra');
+    document.getElementById('rightPanelTitle').innerHTML = `<span class="panel-state-dot is-extra"></span><span>正在登记 · 其他</span>`;
     if (mesBadge) mesBadge.textContent = `${curRecs.length}笔·¥${curAmt}`;
+    const shopSubbarHtml = `<div class="panel-summary-subbar num">
+      <span>其他记账 · <strong>${curRecs.length}笔</strong></span>
+      <span class="panel-summary-amt">${curRecs.length ? `合计 ¥${curAmt}` : '等待登记'}</span>
+    </div>`;
 
     if (!curRecs.length) {
-      listEl.innerHTML = `<div class="empty-tip">今日暂无其他记账<br>点击右侧人名即可输入金额</div>`;
+      listEl.innerHTML = shopSubbarHtml + `<div class="empty-tip">今日暂无其他记账<br>点击右侧人名即可输入金额</div>`;
     } else {
       const shopVoucherMap = new Map();
       state.vouchers.forEach(v => { if (!v.revoked) shopVoucherMap.set(v.id, v); });
-      listEl.innerHTML = curRecs.map((r, idx) => {
+      listEl.innerHTML = shopSubbarHtml + curRecs.map((r, idx) => {
         const m = getMember(r.memberId) || { name: '已删成员', cardHeld: false };
         const settled = isRecordSettled(r);
         const sv = settled && r.voucherId ? shopVoucherMap.get(r.voucherId) : null;
@@ -6367,11 +6487,22 @@ function renderRightPanel() {
     // 当前餐次未锁定：正常展示可编辑的当餐登记名单（早餐与堂食早一合并显示）
     const panelTitleTxt = isBfGroup ? '早餐名单' : `${mTxt}名单`;
     const curPeopleCnt = new Set(curRecs.map(r => r.memberId)).size;
-    document.getElementById('rightPanelTitle').innerHTML = `<span>${panelTitleTxt}</span><span class="panel-sub-count num">${curPeopleCnt}人·${curQty}份</span>`;
-    if (mesBadge) mesBadge.textContent = `${curRecs.length}人·${curQty}份`;
+    const curAmt = roundMoney(curRecs.reduce((s, r) => s + recAmt(r), 0));
+    if (headEl) {
+      headEl.classList.add(isBfGroup ? 'state-bf' : (selectedMeal === 'ln' ? 'state-ln' : 'state-extra'));
+    }
+    const editTitleTxt = selectedMeal === 'dbf' ? '正在登记 · 堂食早一' : `正在登记 · ${mTxt}`;
+    const dotCls = isBfGroup ? 'is-bf' : (selectedMeal === 'ln' ? 'is-ln' : 'is-extra');
+    document.getElementById('rightPanelTitle').innerHTML = `<span class="panel-state-dot ${dotCls}"></span><span>${editTitleTxt}</span>`;
+    if (mesBadge) mesBadge.textContent = `${curPeopleCnt}人·${curQty}份`;
+
+    const editSubbarHtml = `<div class="panel-summary-subbar num">
+      <span>${panelTitleTxt} · <strong>${curPeopleCnt}人 · ${curQty}份</strong></span>
+      <span class="panel-summary-amt">${curRecs.length ? `合计 ¥${curAmt}` : '等待登记'}</span>
+    </div>`;
 
     if (!curRecs.length) {
-      listEl.innerHTML = `<div class="empty-tip">今日暂无${mTxt}记录<br>点击右侧人名即可记 1 份</div>`;
+      listEl.innerHTML = editSubbarHtml + `<div class="empty-tip">今日暂无${mTxt}记录<br>点击右侧人名即可记 1 份</div>`;
     } else {
       const voucherMap = new Map();
       state.vouchers.forEach(v => { if (!v.revoked) voucherMap.set(v.id, v); });
@@ -6379,7 +6510,7 @@ function renderRightPanel() {
         if (!v) return '';
         return `${padDotDate(v.date)} ${v.time || ''}`.trim();
       };
-      listEl.innerHTML = curRecs.map((r, idx) => {
+      listEl.innerHTML = editSubbarHtml + curRecs.map((r, idx) => {
         const m = getMember(r.memberId) || { name: '已删成员', cardHeld: false };
         const isMulti = r.qty >= 2;
         const settled = isRecordSettled(r);
@@ -6782,9 +6913,7 @@ function updateCardSwipeButtons() {
   const btnEntry = document.getElementById('btnEntryCardSwipe');
   if (btnEntry) {
     if (dayPeople > 0) {
-      btnEntry.style.display = 'inline-flex';
-      btnEntry.className = 'btn btn-card-pending btn-xs';
-      btnEntry.textContent = `有卡待刷 (${dayPeople})`;
+      btnEntry.style.display = 'none';
     } else {
       btnEntry.style.display = 'none';
     }
@@ -6956,7 +7085,7 @@ function openDayOverviewModal(filterMeal = 'all') {
       footBtns += `<button type="button" class="btn btn-dark btn-sm" onclick="confirmMealFromOverview('${filterMeal}')">✓ 确认${mealName(filterMeal)}</button>`;
     }
     if (filterMeal !== selectedMeal) {
-      footBtns += `<button type="button" class="btn btn-outline btn-sm" onclick="selectedMeal='${filterMeal}'; closeModal(); renderEntry();">切到${mealName(filterMeal)}</button>`;
+      footBtns += `<button type="button" class="btn btn-outline btn-sm" onclick="selectedMeal='${filterMeal}'; saveLastMealChoice('${filterMeal}'); closeModal(); renderEntry();">切到${mealName(filterMeal)}</button>`;
     }
   }
   if (pendingCardCnt > 0) {
@@ -9581,6 +9710,7 @@ function initApp() {
     loadStateSafe();
     currentDate = todayStr();
     lastKnownAppDay = currentDate;
+    selectedMeal = restoreSmartMealForDate(currentDate);
     if (window.innerWidth <= 380) {
       const hasTodayData = state.records.some(r => r.date === currentDate);
       if (hasTodayData) {
