@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="apple-touch-icon-precomposed" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=49" />
-  <title>职工订饭本 v112</title>
+  <title>职工订饭本 v114</title>
   <style>
     /* ==========================================================================
        1. 严格遵循 iPhone Duo (iOS PWA) 防下沉与视口适配规范
@@ -4549,7 +4549,7 @@
             <text x="32" y="43" text-anchor="middle" fill="#ffffff" font-size="32" font-weight="700" font-family="PingFang SC, Helvetica Neue, Microsoft YaHei, sans-serif">饭</text>
           </svg>
         </div>
-        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v112</button>
+        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v114</button>
       </div>
 
       <nav class="rail-nav">
@@ -4586,7 +4586,7 @@
   <header class="mobile-top-bar">
     <div style="display:flex; align-items:center; gap:8px;">
       <strong style="font-size:15px;">职工订饭本</strong>
-      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v112</button>
+      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v114</button>
     </div>
     <div style="display:flex; align-items:center; gap:6px;">
       <button type="button" class="rail-status-btn" style="padding:3px 8px;" id="mobBfBtn" onclick="jumpToMeal('bf')"><span class="status-dot"></span><span>早</span></button>
@@ -7212,7 +7212,6 @@ function executeCardSwipeConfirm() {
     const vid = uid('v');
     const vNo = `C${dStr.replace(/-/g, '').slice(2)}${String(state.vouchers.length + 1).padStart(3, '0')}`;
     const snap = targetRecs.map(r => ({ date: r.date, meal: r.meal, qty: r.qty, amt: recAmt(r), note: r.note || '' }));
-    const hasPastDates = targetRecs.some(r => r.date < dStr);
 
     targetRecs.forEach(r => { r.status = 'settled'; r.voucherId = vid; });
     state.vouchers.push({
@@ -7228,7 +7227,7 @@ function executeCardSwipeConfirm() {
       itemsSnapshot: snap,
       revoked: false,
       isCardSwipe: true,
-      paperCleared: !hasPastDates,
+      paperCleared: true,
       paperCrossedIdx: []
     });
     donePeople++;
@@ -7379,12 +7378,15 @@ function renderCollapsibleVoucherItemHTML(v, showName = false, isOpen = false) {
   `;
   }).join('');
 
-  const paperPending = isVoucherPaperPending(v);
+  const isCardV = isVoucherCardType(v);
+  const paperPending = !isCardV && isVoucherPaperPending(v);
   const paperCrossedCnt = getVoucherPaperCrossSet(v).size;
   const paperRemCnt = Math.max(0, items.length - paperCrossedCnt);
-  const paperStatusPill = paperPending
-    ? `<span class="paper-pending-pill num">待划 ${paperRemCnt}/${items.length}</span>`
-    : (v.paperCleared === true && items.length > 0 ? `<span class="paper-done-pill">本子已划</span>` : '');
+  const paperStatusPill = isCardV
+    ? ''
+    : (paperPending
+      ? `<span class="paper-pending-pill num">待划 ${paperRemCnt}/${items.length}</span>`
+      : (v.paperCleared === true && items.length > 0 ? `<span class="paper-done-pill">本子已划</span>` : ''));
   const vNote = (v.note || '').trim();
   const notePillHtml = vNote ? `<span class="v-note-pill" title="${esc(vNote)}">备注：${esc(vNote)}</span>` : '';
 
@@ -7595,7 +7597,7 @@ let paperBulkConfirmArmed = false;
 let paperBulkConfirmTimer = null;
 
 function isVoucherPaperPending(v) {
-  return !!(v && !v.revoked && v.paperCleared === false);
+  return !!(v && !v.revoked && !isVoucherCardType(v) && v.paperCleared === false);
 }
 
 function getVoucherPaperCrossSet(v) {
@@ -8186,22 +8188,28 @@ function submitFullSettlement(memberId) {
   const voucherNo = `#${dStr.replace(/-/g, '')}-${String(seq).padStart(2, '0')}`;
   const voucherId = uid('v');
 
+  const isCard = !!m.cardHeld;
   const voucher = {
     id: voucherId, voucherNo, date: dStr, time: nowTimeStr(),
     memberId: m.id, memberName: m.name, actualPaid: mealTotal, mealTotal,
     recordIds: unpaid.map(r => r.id),
     itemsSnapshot: unpaid.map(r => ({ date: r.date, meal: r.meal, qty: r.qty, amt: recAmt(r), note: r.note || '' })),
     revoked: false,
-    isCardSwipe: !!m.cardHeld,
-    paperCleared: false,
+    isCardSwipe: isCard,
+    paperCleared: isCard,
     paperCrossedIdx: []
   };
 
   unpaid.forEach(r => { r.status = 'settled'; r.voucherId = voucherId; });
   state.vouchers.push(voucher);
   saveDB(); syncAllViews();
-  openPaperCrossModal(voucherId);
-  showToast(`已结清 ¥${mealTotal}，请对照日期划本子（进度自动保存）`);
+  if (isCard) {
+    closeModal();
+    showToast(`已确认 ${m.name} 刷卡 ¥${mealTotal}（已记入流水）`);
+  } else {
+    openPaperCrossModal(voucherId);
+    showToast(`已结清 ¥${mealTotal}，请对照日期划本子（进度自动保存）`);
+  }
 }
 
 function getDebtDateRangeText() {
