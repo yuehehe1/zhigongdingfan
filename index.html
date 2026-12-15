@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="apple-touch-icon-precomposed" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=49" />
-  <title>职工订饭本 v107</title>
+  <title>职工订饭本 v108</title>
   <style>
     /* ==========================================================================
        1. 严格遵循 iPhone Duo (iOS PWA) 防下沉与视口适配规范
@@ -4412,6 +4412,22 @@
       font-weight: 700 !important;
     }
 
+
+    /* v108 堂食早餐合并入早餐名单时的行内标签 */
+    .dbf-inline-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 6px;
+      border-radius: 5px;
+      background: #fdf2f8;
+      color: #9d174d;
+      border: 1px solid #fbcfe8;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
   </style>
 </head>
 <body>
@@ -4426,7 +4442,7 @@
             <text x="32" y="43" text-anchor="middle" fill="#ffffff" font-size="32" font-weight="700" font-family="PingFang SC, Helvetica Neue, Microsoft YaHei, sans-serif">饭</text>
           </svg>
         </div>
-        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v107</button>
+        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v108</button>
       </div>
 
       <nav class="rail-nav">
@@ -4463,7 +4479,7 @@
   <header class="mobile-top-bar">
     <div style="display:flex; align-items:center; gap:8px;">
       <strong style="font-size:15px;">职工订饭本</strong>
-      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v107</button>
+      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v108</button>
     </div>
     <div style="display:flex; align-items:center; gap:6px;">
       <button type="button" class="rail-status-btn" style="padding:3px 8px;" id="mobBfBtn" onclick="jumpToMeal('bf')"><span class="status-dot"></span><span>早</span></button>
@@ -6161,11 +6177,11 @@ function renderRightPanel() {
   const shopDayRecs = dayRecs.filter(r => r.meal === 'shop');
   const shopDayAmt = roundMoney(shopDayRecs.reduce((s, r) => s + recAmt(r), 0));
   const shopConf = getConfirmTime(currentDate, 'shop');
-  const extraStats = (dbfQty > 0 ? `<button type="button" class="date-stat-pill" onclick="openDayOverviewModal('dbf')">堂早 <strong>${dbfQty}</strong>${dbfConf ? `<span style="color:var(--green); font-weight:700;">✓</span>` : ''}</button>` : '')
-    + (ddnQty > 0 ? `<button type="button" class="date-stat-pill" onclick="openDayOverviewModal('ddn')">堂晚 <strong>${ddnQty}</strong>${ddnConf ? `<span style="color:var(--green); font-weight:700;">✓</span>` : ''}</button>` : '')
+  const bfTotalQty = bfQty + dbfQty;
+  const extraStats = (ddnQty > 0 ? `<button type="button" class="date-stat-pill" onclick="openDayOverviewModal('ddn')">堂晚 <strong>${ddnQty}</strong>${ddnConf ? `<span style="color:var(--green); font-weight:700;">✓</span>` : ''}</button>` : '')
     + (shopDayRecs.length > 0 ? `<button type="button" class="date-stat-pill" onclick="openDayOverviewModal('shop')">其他 <strong>¥${shopDayAmt}</strong>${shopConf ? `<span style="color:var(--green); font-weight:700;">✓</span>` : ''}</button>` : '');
   document.getElementById('dateStatsBar').innerHTML = `
-    <button type="button" class="date-stat-pill" onclick="openDayOverviewModal('bf')">早 <strong>${bfQty}</strong> 份${bfConf ? `<span style="color:var(--green); font-weight:700;">✓</span>` : ''}</button>
+    <button type="button" class="date-stat-pill" onclick="openDayOverviewModal('bf')">早 <strong>${bfTotalQty}</strong> 份${bfConf ? `<span style="color:var(--green); font-weight:700;">✓</span>` : ''}</button>
     <button type="button" class="date-stat-pill" onclick="openDayOverviewModal('ln')">午 <strong>${lnQty}</strong> 份${lnConf ? `<span style="color:var(--green); font-weight:700;">✓</span>` : ''}</button>
     ${extraStats}
   `;
@@ -6207,11 +6223,10 @@ function renderRightPanel() {
       return `${padDotDate(v.date)} ${v.time || ''}`.trim();
     };
     const mealDefs = [
-      { code: 'bf', title: '早餐' },
-      { code: 'dbf', title: '堂食早餐' },
-      { code: 'ln', title: '午餐' },
-      { code: 'ddn', title: '堂食晚餐' },
-      { code: 'shop', title: '其他' }
+      { code: 'bf', codes: ['bf', 'dbf'], title: '早餐' },
+      { code: 'ln', codes: ['ln'], title: '午餐' },
+      { code: 'ddn', codes: ['ddn'], title: '堂食晚餐' },
+      { code: 'shop', codes: ['shop'], title: '其他' }
     ];
 
     if (!dayRecs.length) {
@@ -6222,7 +6237,7 @@ function renderRightPanel() {
         <span style="color:var(--ink-3);">${confTime ? '锁定只读' : '今日总览'}</span>
       </div>`;
       mealDefs.forEach(md => {
-        const list = dayRecs.filter(r => r.meal === md.code);
+        const list = dayRecs.filter(r => md.codes.includes(r.meal));
         if (!list.length) return;
         const secQty = list.reduce((s, r) => s + r.qty, 0);
         const secAmt = roundMoney(list.reduce((s, r) => s + recAmt(r), 0));
@@ -6253,6 +6268,7 @@ function renderRightPanel() {
               <span class="copy-mark-check" aria-hidden="true">✓</span>
               <span class="row-index num">${idx + 1}.</span>
               <span class="row-name" title="${esc(m.name)}">${esc(m.name)}</span>
+              ${r.meal === 'dbf' ? `<span class="dbf-inline-tag">堂食早一</span>` : ''}
               ${r.qty > 1 ? `<span style="font-size:11px; color:var(--red); font-weight:700;">×${r.qty}</span>` : ''}
               <span class="num" style="font-size:11.5px; color:var(--ink-3);">¥${recAmt(r)}</span>
             </div>
@@ -6401,12 +6417,8 @@ function buildHandCopyDataUrl(scope) {
   const dayRecs = state.records.filter(r => r.date === currentDate);
   const sections = [];
   if (scope === 'all' || scope === 'bf') {
-    const r = dayRecs.filter(x => x.meal === 'bf');
+    const r = dayRecs.filter(x => x.meal === 'bf' || x.meal === 'dbf');
     if (r.length) sections.push({ title: '早餐', recs: r, accent: '#9a6b35' });
-  }
-  if (scope === 'all') {
-    const r = dayRecs.filter(x => x.meal === 'dbf');
-    if (r.length) sections.push({ title: '堂食早餐', recs: r, accent: '#9d174d' });
   }
   if (scope === 'all' || scope === 'ln') {
     const r = dayRecs.filter(x => x.meal === 'ln');
@@ -6512,6 +6524,16 @@ function buildHandCopyDataUrl(scope) {
         ctx.font = `600 14.5px ${fontSans}`;
         ctx.fillText(m.name, pad + 26, midY);
         let leftEnd = pad + 26 + ctx.measureText(m.name).width;
+
+        // 堂食早一小标
+        if (r.meal === 'dbf') {
+          const tx = leftEnd + 6;
+          drawRoundRect(ctx, tx, midY - 11, 46, 14, 3.5);
+          ctx.fillStyle = '#fdf2f8'; ctx.fill();
+          ctx.fillStyle = '#9d174d'; ctx.font = `700 9.5px ${fontSans}`;
+          ctx.textAlign = 'center'; ctx.fillText('堂食早一', tx + 23, midY - 0.5); ctx.textAlign = 'left';
+          leftEnd = tx + 46;
+        }
 
         // 有卡小标
         if (m.cardHeld) {
@@ -6771,15 +6793,15 @@ function confirmMealFromOverview(mealCode) {
 function openDayOverviewModal(filterMeal = 'all') {
   const allDayRecs = state.records.filter(r => r.date === currentDate);
   const allMealDefs = [
-    { code: 'bf', title: '早餐', core: true },
-    { code: 'ln', title: '午餐', core: true },
-    { code: 'dbf', title: '堂食早餐', core: false },
-    { code: 'ddn', title: '堂食晚餐', core: false },
-    { code: 'shop', title: '其他', core: false }
+    { code: 'bf', codes: ['bf', 'dbf'], title: '早餐', core: true },
+    { code: 'ln', codes: ['ln'], title: '午餐', core: true },
+    { code: 'ddn', codes: ['ddn'], title: '堂食晚餐', core: false },
+    { code: 'shop', codes: ['shop'], title: '其他', core: false }
   ];
-  const mealDefs = filterMeal === 'all'
-    ? allMealDefs.filter(md => md.core || allDayRecs.some(r => r.meal === md.code) || !!getConfirmTime(currentDate, md.code))
-    : allMealDefs.filter(x => x.code === filterMeal);
+  const normalizedFilter = filterMeal === 'dbf' ? 'bf' : filterMeal;
+  const mealDefs = normalizedFilter === 'all'
+    ? allMealDefs.filter(md => md.core || allDayRecs.some(r => md.codes.includes(r.meal)) || !!getConfirmTime(currentDate, md.code))
+    : allMealDefs.filter(x => x.code === normalizedFilter);
 
   const voucherMap = new Map();
   state.vouchers.forEach(v => { if (!v.revoked) voucherMap.set(v.id, v); });
@@ -6815,7 +6837,7 @@ function openDayOverviewModal(filterMeal = 'all') {
   const unconfirmedMeals = [];
 
   mealDefs.forEach(md => {
-    const list = allDayRecs.filter(r => r.meal === md.code);
+    const list = allDayRecs.filter(r => md.codes.includes(r.meal));
     const secQty = list.reduce((s, r) => s + r.qty, 0);
     const secAmt = roundMoney(list.reduce((s, r) => s + recAmt(r), 0));
     const confVal = getConfirmTime(currentDate, md.code);
@@ -6856,6 +6878,7 @@ function openDayOverviewModal(filterMeal = 'all') {
                 <span class="copy-mark-check" aria-hidden="true">✓</span>
                 <span class="day-ov-idx">${idx + 1}.</span>
                 <strong class="day-ov-name">${esc(name)}</strong>
+                ${r.meal === 'dbf' ? `<span class="dbf-inline-tag">堂食早一</span>` : ''}
                 ${r.qty > 1 ? `<span class="day-ov-qty">×${r.qty}</span>` : ''}
                 <span class="day-ov-amt">¥${recAmt(r)}</span>
               </div>
