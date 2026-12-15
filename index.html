@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="apple-touch-icon-precomposed" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=49" />
-  <title>职工订饭本 v114</title>
+  <title>职工订饭本 v116</title>
   <style>
     /* ==========================================================================
        1. 严格遵循 iPhone Duo (iOS PWA) 防下沉与视口适配规范
@@ -4535,6 +4535,52 @@
       flex-shrink: 0;
     }
 
+
+    /* v115 有卡待刷后面的整单待划本子按钮 */
+    .btn-card-paper {
+      background: #fffbeb !important;
+      color: #92400e !important;
+      border: 1px solid #fcd34d !important;
+      font-weight: 700;
+    }
+    .btn-card-paper:active {
+      background: #fef3c7 !important;
+    }
+    @media (max-width: 720px) {
+      #pane-tally .tally-search-group {
+        flex-wrap: wrap !important;
+      }
+    }
+
+
+    /* v116 流水明确步骤状态标签（已代刷 / 已刷卡 / 已清账） */
+    .step-done-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: #f0fdf4;
+      color: #15803d;
+      border: 1px solid #bbf7d0;
+      font-size: 10.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .step-settled-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
+      font-size: 10.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
   </style>
 </head>
 <body>
@@ -4549,7 +4595,7 @@
             <text x="32" y="43" text-anchor="middle" fill="#ffffff" font-size="32" font-weight="700" font-family="PingFang SC, Helvetica Neue, Microsoft YaHei, sans-serif">饭</text>
           </svg>
         </div>
-        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v114</button>
+        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v116</button>
       </div>
 
       <nav class="rail-nav">
@@ -4586,7 +4632,7 @@
   <header class="mobile-top-bar">
     <div style="display:flex; align-items:center; gap:8px;">
       <strong style="font-size:15px;">职工订饭本</strong>
-      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v114</button>
+      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v116</button>
     </div>
     <div style="display:flex; align-items:center; gap:6px;">
       <button type="button" class="rail-status-btn" style="padding:3px 8px;" id="mobBfBtn" onclick="jumpToMeal('bf')"><span class="status-dot"></span><span>早</span></button>
@@ -4715,6 +4761,7 @@
               </div>
               <div class="tally-search-group">
                 <button type="button" class="btn btn-card-pending btn-xs" id="btnTallyCardSwipe" onclick="openCardSwipeConfirmModal('all')" style="display:none;">有卡待刷确认</button>
+                <button type="button" class="btn btn-card-paper btn-xs" id="btnTallyCardPaper" onclick="openPendingCardPaperModal()" style="display:none;">有卡待划单</button>
                 <input type="text" id="tallySearch" class="input" style="max-width:160px; padding:5px 10px;" placeholder="搜姓名/拼音…" oninput="onTallySearchInput()" />
               </div>
             </div>
@@ -6969,6 +7016,22 @@ function updateCardSwipeButtons() {
       btnTally.style.display = 'none';
     }
   }
+  const btnPaper = document.getElementById('btnTallyCardPaper');
+  if (btnPaper) {
+    if (allRecs.length > 0) {
+      const checkedSet = getCardPaperCheckedSet(allRecs);
+      btnPaper.style.display = 'inline-flex';
+      if (checkedSet.size >= allRecs.length) {
+        btnPaper.textContent = '有卡待划单 ✓';
+      } else if (checkedSet.size > 0) {
+        btnPaper.textContent = `有卡待划单 (${checkedSet.size}/${allRecs.length})`;
+      } else {
+        btnPaper.textContent = '有卡待划单';
+      }
+    } else {
+      btnPaper.style.display = 'none';
+    }
+  }
 }
 
 
@@ -7185,8 +7248,12 @@ function openCardSwipeConfirmModal(scope) {
     </div>
   `;
 
+  const paperJumpBtn = scope === 'all'
+    ? `<button type="button" class="btn btn-outline btn-sm" onclick="closeModal(); openPendingCardPaperModal();">先看整单划本子</button>`
+    : '';
   openModal('有卡人员刷卡确认', body,
     `<button type="button" class="btn btn-subtle btn-sm" onclick="closeModal()">取消</button>
+     ${paperJumpBtn}
      <button type="button" class="btn btn-dark btn-sm" onclick="executeCardSwipeConfirm()">✓ 确认已刷卡</button>`,
     { compact: true });
 }
@@ -7227,6 +7294,7 @@ function executeCardSwipeConfirm() {
       itemsSnapshot: snap,
       revoked: false,
       isCardSwipe: true,
+      swipeType: 'proxy',
       paperCleared: true,
       paperCrossedIdx: []
     });
@@ -7239,6 +7307,324 @@ function executeCardSwipeConfirm() {
   syncAllViews();
   showToast(`已确认 ${donePeople} 人刷卡完成（合计 ¥${doneAmt}，已记入流水）`);
 }
+
+const CARD_PAPER_CHK_KEY = 'zhigong_card_paper_checked_v1';
+let cardPaperViewMode = 'date'; // 'date' (按日期整单) | 'person' (按人汇总)
+let cardPaperBulkArmed = false;
+let cardPaperBulkTimer = null;
+
+function getCardPaperCheckedSet(validRecs = null) {
+  let arr = [];
+  try {
+    const raw = localStorage.getItem(CARD_PAPER_CHK_KEY);
+    if (raw) arr = JSON.parse(raw);
+  } catch (e) {}
+  const set = new Set(Array.isArray(arr) ? arr.map(String) : []);
+  if (Array.isArray(validRecs)) {
+    const validIds = new Set(validRecs.map(r => String(r.id)));
+    let pruned = false;
+    for (const id of Array.from(set)) {
+      if (!validIds.has(id)) { set.delete(id); pruned = true; }
+    }
+    if (pruned) saveCardPaperCheckedSet(set);
+  }
+  return set;
+}
+
+function saveCardPaperCheckedSet(set) {
+  try {
+    localStorage.setItem(CARD_PAPER_CHK_KEY, JSON.stringify(Array.from(set)));
+  } catch (e) {}
+}
+
+function setCardPaperViewMode(mode) {
+  cardPaperViewMode = (mode === 'person') ? 'person' : 'date';
+  openPendingCardPaperModal();
+}
+
+function syncCardPaperModalStatus(recs, checkedSet) {
+  const total = recs.length;
+  const doneCnt = recs.filter(r => checkedSet.has(String(r.id))).length;
+  const remCnt = Math.max(0, total - doneCnt);
+  const pct = total > 0 ? Math.round((doneCnt / total) * 100) : 100;
+  const allDone = total > 0 && remCnt === 0;
+
+  const progEl = document.getElementById('cpProgressTxt');
+  if (progEl) {
+    progEl.innerHTML = allDone
+      ? `<span class="pc-all-done-tag">✓ 整单已全部划完</span>`
+      : `已划 <strong>${doneCnt}</strong>/${total} 笔 · 剩 <strong style="color:var(--debt);">${remCnt}</strong>`;
+  }
+  const barEl = document.getElementById('cpBarFill');
+  if (barEl) {
+    barEl.style.width = `${pct}%`;
+    barEl.classList.toggle('complete', allDone);
+  }
+  const bulkBtn = document.getElementById('cpBulkBtn');
+  if (bulkBtn) {
+    cardPaperBulkArmed = false;
+    if (cardPaperBulkTimer) { clearTimeout(cardPaperBulkTimer); cardPaperBulkTimer = null; }
+    bulkBtn.classList.remove('pc-bulk-armed');
+    if (allDone) {
+      bulkBtn.textContent = '重置重划';
+      bulkBtn.setAttribute('onclick', 'resetCardPaperAll()');
+    } else {
+      bulkBtn.textContent = '全部标为已划';
+      bulkBtn.setAttribute('onclick', 'armOrConfirmCardPaperAll()');
+    }
+  }
+  updateCardSwipeButtons();
+}
+
+function openPendingCardPaperModal() {
+  const recs = getPendingCardRecords('all').slice().sort((a, b) => {
+    const dc = String(a.date || '').localeCompare(String(b.date || ''));
+    if (dc !== 0) return dc;
+    const ma = PAPER_MEAL_ORDER[normalizeMeal(a.meal)] ?? 9;
+    const mb = PAPER_MEAL_ORDER[normalizeMeal(b.meal)] ?? 9;
+    if (ma !== mb) return ma - mb;
+    const na = getMember(a.memberId)?.name || '';
+    const nb = getMember(b.memberId)?.name || '';
+    return na.localeCompare(nb, 'zh-CN');
+  });
+
+  if (!recs.length) {
+    showToast('当前暂无待刷卡的有卡人员');
+    return;
+  }
+
+  cardPaperBulkArmed = false;
+  if (cardPaperBulkTimer) { clearTimeout(cardPaperBulkTimer); cardPaperBulkTimer = null; }
+
+  const checkedSet = getCardPaperCheckedSet(recs);
+  const total = recs.length;
+  const doneCnt = recs.filter(r => checkedSet.has(String(r.id))).length;
+  const remCnt = Math.max(0, total - doneCnt);
+  const pct = total > 0 ? Math.round((doneCnt / total) * 100) : 100;
+  const allDone = total > 0 && remCnt === 0;
+  const peopleCnt = new Set(recs.map(r => r.memberId)).size;
+  const totalQty = recs.reduce((s, r) => s + (Number(r.qty) || 1), 0);
+  const totalAmt = roundMoney(recs.reduce((s, r) => s + recAmt(r), 0));
+
+  let listContentHtml = '';
+
+  if (cardPaperViewMode === 'date') {
+    const byDate = new Map();
+    recs.forEach(r => {
+      const d = r.date || '未知日期';
+      if (!byDate.has(d)) byDate.set(d, []);
+      byDate.get(d).push(r);
+    });
+
+    listContentHtml = Array.from(byDate.entries()).map(([dStr, dRecs]) => {
+      const dAmt = roundMoney(dRecs.reduce((s, r) => s + recAmt(r), 0));
+      const dQty = dRecs.reduce((s, r) => s + (Number(r.qty) || 1), 0);
+      const wk = getWeekdayCN(dStr);
+      const rowsHtml = dRecs.map((r, idx) => {
+        const m = getMember(r.memberId);
+        const mName = m ? m.name : '未知';
+        const mc = normalizeMeal(r.meal);
+        const isCrossed = checkedSet.has(String(r.id));
+        const qtyTag = mc !== 'shop' && Number(r.qty) > 1 ? `<span class="pc-qty-tag">×${r.qty}</span>` : '';
+        const noteHtml = mc === 'shop' && r.note ? `<div class="pc-note">备注：${esc(r.note)}</div>` : '';
+        return `
+          <div class="pc-row ${isCrossed ? 'is-crossed' : ''}" id="cpRecRow_${esc(r.id)}">
+            <div class="pc-row-main">
+              <div class="pc-row-top">
+                <span class="pc-idx num">${String(idx + 1).padStart(2, '0')}</span>
+                <span class="pc-date">${esc(mName)}</span>
+                <span class="pc-meal">${mealName(mc)}</span>
+                ${qtyTag}
+                <span class="pc-amt num">¥${recAmt(r)}</span>
+              </div>
+              ${noteHtml}
+            </div>
+            <button type="button" class="pc-action-btn ${isCrossed ? 'done' : ''}" id="cpRecBtn_${esc(r.id)}" onclick="toggleCardPaperRec('${esc(r.id)}')">
+              ${isCrossed ? '✓ 已划' : '划掉'}
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <div class="pc-list-card">
+          <div class="pc-month-divider num" style="display:flex; justify-content:space-between; align-items:center;">
+            <span>${fmtPaperDateCN(dStr)} ${wk}</span>
+            <span>${dRecs.length}笔 · ${dQty}份 · ¥${dAmt}</span>
+          </div>
+          ${rowsHtml}
+        </div>
+      `;
+    }).join('');
+  } else {
+    const byMember = new Map();
+    recs.forEach(r => {
+      if (!byMember.has(r.memberId)) byMember.set(r.memberId, []);
+      byMember.get(r.memberId).push(r);
+    });
+    const memberGroups = Array.from(byMember.entries()).map(([mid, mRecs]) => {
+      const m = getMember(mid);
+      const name = m ? m.name : '未知';
+      const amt = roundMoney(mRecs.reduce((s, r) => s + recAmt(r), 0));
+      const qty = mRecs.reduce((s, r) => s + (Number(r.qty) || 1), 0);
+      const desc = mRecs.map(r => `${padDotDate(r.date)}${mealShort(r.meal)}${r.qty > 1 ? `×${r.qty}` : ''}(¥${recAmt(r)})`).join(' · ');
+      const allCrossed = mRecs.every(r => checkedSet.has(String(r.id)));
+      return { mid, name, amt, qty, desc, mRecs, allCrossed };
+    }).sort((a, b) => a.name.localeCompare(b.name, 'zh-CN'));
+
+    listContentHtml = `
+      <div class="pc-list-card">
+        ${memberGroups.map((g, idx) => `
+          <div class="pc-row ${g.allCrossed ? 'is-crossed' : ''}" id="cpMemRow_${esc(g.mid)}">
+            <div class="pc-row-main">
+              <div class="pc-row-top">
+                <span class="pc-idx num">${String(idx + 1).padStart(2, '0')}</span>
+                <span class="pc-date">${esc(g.name)}</span>
+                <span class="pc-meal num">${g.qty}份</span>
+                <span class="pc-amt num">¥${g.amt}</span>
+              </div>
+              <div class="pc-note num">${esc(g.desc)}</div>
+            </div>
+            <button type="button" class="pc-action-btn ${g.allCrossed ? 'done' : ''}" id="cpMemBtn_${esc(g.mid)}" onclick="toggleCardPaperMember('${esc(g.mid)}')">
+              ${g.allCrossed ? '✓ 已划' : '划掉'}
+            </button>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  }
+
+  const bodyHtml = `
+    <div class="pc-wrap">
+      <div class="pc-head-card">
+        <div class="pc-head-top">
+          <div>
+            <div class="pc-person">有卡待刷整单 <span class="pc-total-amt num">¥${totalAmt}</span></div>
+            <div class="pc-sub num">共 ${peopleCnt} 人 · ${total} 笔 · ${totalQty} 份（未进流水前整单汇总）</div>
+          </div>
+          <div class="pc-progress-txt num" id="cpProgressTxt">
+            ${allDone ? `<span class="pc-all-done-tag">✓ 整单已全部划完</span>` : `已划 <strong>${doneCnt}</strong>/${total} 笔 · 剩 <strong style="color:var(--debt);">${remCnt}</strong>`}
+          </div>
+        </div>
+        <div class="pc-bar-track">
+          <div class="pc-bar-fill ${allDone ? 'complete' : ''}" id="cpBarFill" style="width:${pct}%;"></div>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:9px; flex-wrap:wrap;">
+          <span style="font-size:11.5px; color:var(--ink-3);">对照纸质本子抄账/划账 · 点一下自动保存</span>
+          <div class="acct-mode-switch">
+            <button type="button" class="acct-mode-btn ${cardPaperViewMode === 'date' ? 'active' : ''}" onclick="setCardPaperViewMode('date')">按日期整单</button>
+            <button type="button" class="acct-mode-btn ${cardPaperViewMode === 'person' ? 'active' : ''}" onclick="setCardPaperViewMode('person')">按人汇总</button>
+          </div>
+        </div>
+      </div>
+      ${listContentHtml}
+    </div>
+  `;
+
+  const bulkBtnHtml = allDone
+    ? `<button type="button" class="btn btn-outline btn-sm" id="cpBulkBtn" onclick="resetCardPaperAll()">重置重划</button>`
+    : `<button type="button" class="btn btn-outline btn-sm" id="cpBulkBtn" onclick="armOrConfirmCardPaperAll()">全部标为已划</button>`;
+
+  const footHtml = `
+    <button type="button" class="btn btn-subtle btn-sm" onclick="closeModal()">关闭</button>
+    ${bulkBtnHtml}
+    <button type="button" class="btn btn-dark btn-sm" onclick="closeModal(); openCardSwipeConfirmModal('all');">去确认刷卡 →</button>
+  `;
+
+  openModal('有卡待划整单 · 核对本子', bodyHtml, footHtml, { compact: true });
+}
+
+function toggleCardPaperRec(recId) {
+  const recs = getPendingCardRecords('all');
+  const checkedSet = getCardPaperCheckedSet(recs);
+  const key = String(recId);
+  const nowCrossed = !checkedSet.has(key);
+  if (nowCrossed) checkedSet.add(key);
+  else checkedSet.delete(key);
+  saveCardPaperCheckedSet(checkedSet);
+
+  const rowEl = document.getElementById(`cpRecRow_${key}`);
+  if (rowEl) rowEl.classList.toggle('is-crossed', nowCrossed);
+  const btnEl = document.getElementById(`cpRecBtn_${key}`);
+  if (btnEl) {
+    btnEl.classList.toggle('done', nowCrossed);
+    btnEl.textContent = nowCrossed ? '✓ 已划' : '划掉';
+  }
+  syncCardPaperModalStatus(recs, checkedSet);
+}
+
+function toggleCardPaperMember(memberId) {
+  const recs = getPendingCardRecords('all');
+  const mRecs = recs.filter(r => r.memberId === memberId);
+  if (!mRecs.length) return;
+  const checkedSet = getCardPaperCheckedSet(recs);
+  const allWereCrossed = mRecs.every(r => checkedSet.has(String(r.id)));
+  const nowCrossed = !allWereCrossed;
+  mRecs.forEach(r => {
+    if (nowCrossed) checkedSet.add(String(r.id));
+    else checkedSet.delete(String(r.id));
+  });
+  saveCardPaperCheckedSet(checkedSet);
+
+  const rowEl = document.getElementById(`cpMemRow_${memberId}`);
+  if (rowEl) rowEl.classList.toggle('is-crossed', nowCrossed);
+  const btnEl = document.getElementById(`cpMemBtn_${memberId}`);
+  if (btnEl) {
+    btnEl.classList.toggle('done', nowCrossed);
+    btnEl.textContent = nowCrossed ? '✓ 已划' : '划掉';
+  }
+  syncCardPaperModalStatus(recs, checkedSet);
+}
+
+function armOrConfirmCardPaperAll() {
+  const btn = document.getElementById('cpBulkBtn');
+  if (!cardPaperBulkArmed) {
+    cardPaperBulkArmed = true;
+    if (btn) {
+      btn.textContent = '再点一次确认全划';
+      btn.classList.add('pc-bulk-armed');
+    }
+    if (cardPaperBulkTimer) clearTimeout(cardPaperBulkTimer);
+    cardPaperBulkTimer = setTimeout(() => {
+      cardPaperBulkArmed = false;
+      const b = document.getElementById('cpBulkBtn');
+      if (b && b.classList.contains('pc-bulk-armed')) {
+        b.classList.remove('pc-bulk-armed');
+        b.textContent = '全部标为已划';
+      }
+    }, 4000);
+    return;
+  }
+  cardPaperBulkArmed = false;
+  if (cardPaperBulkTimer) { clearTimeout(cardPaperBulkTimer); cardPaperBulkTimer = null; }
+
+  const recs = getPendingCardRecords('all');
+  const checkedSet = new Set(recs.map(r => String(r.id)));
+  saveCardPaperCheckedSet(checkedSet);
+
+  document.querySelectorAll('#modalBody .pc-row').forEach(el => el.classList.add('is-crossed'));
+  document.querySelectorAll('#modalBody .pc-action-btn').forEach(btnEl => {
+    btnEl.classList.add('done');
+    btnEl.textContent = '✓ 已划';
+  });
+  syncCardPaperModalStatus(recs, checkedSet);
+  showToast('有卡整单已全部标为已划 ✓');
+}
+
+function resetCardPaperAll() {
+  const recs = getPendingCardRecords('all');
+  const checkedSet = new Set();
+  saveCardPaperCheckedSet(checkedSet);
+
+  document.querySelectorAll('#modalBody .pc-row').forEach(el => el.classList.remove('is-crossed'));
+  document.querySelectorAll('#modalBody .pc-action-btn').forEach(btnEl => {
+    btnEl.classList.remove('done');
+    btnEl.textContent = '划掉';
+  });
+  syncCardPaperModalStatus(recs, checkedSet);
+  showToast('已重置划账标记');
+}
+
 
 function renderTally() {
   const debtList = getActiveDebtList();
@@ -7382,11 +7768,20 @@ function renderCollapsibleVoucherItemHTML(v, showName = false, isOpen = false) {
   const paperPending = !isCardV && isVoucherPaperPending(v);
   const paperCrossedCnt = getVoucherPaperCrossSet(v).size;
   const paperRemCnt = Math.max(0, items.length - paperCrossedCnt);
-  const paperStatusPill = isCardV
-    ? ''
-    : (paperPending
+  const isProxySwipe = isCardV && (v.swipeType === 'proxy' || (v.voucherNo && String(v.voucherNo).startsWith('C')));
+  const cardActionLabel = isProxySwipe ? '已代刷' : '已刷卡';
+
+  let stepPillsHtml = '';
+  if (isCardV) {
+    stepPillsHtml = `<span class="step-done-pill">${cardActionLabel}</span>`;
+  } else {
+    const step1 = `<span class="step-settled-pill">已清账</span>`;
+    const step2 = paperPending
       ? `<span class="paper-pending-pill num">待划 ${paperRemCnt}/${items.length}</span>`
-      : (v.paperCleared === true && items.length > 0 ? `<span class="paper-done-pill">本子已划</span>` : ''));
+      : (v.paperCleared === true && items.length > 0 ? `<span class="paper-done-pill">本子已划</span>` : '');
+    stepPillsHtml = `${step1}${step2}`;
+  }
+
   const vNote = (v.note || '').trim();
   const notePillHtml = vNote ? `<span class="v-note-pill" title="${esc(vNote)}">备注：${esc(vNote)}</span>` : '';
 
@@ -7395,8 +7790,8 @@ function renderCollapsibleVoucherItemHTML(v, showName = false, isOpen = false) {
        <div class="v-acc-meta">
          <div class="v-acc-title-line">
            <span class="v-acc-name">${esc(v.memberName)}</span>
-           ${isVoucherCardType(v) ? `<span class="subtle-card-pill">有卡</span>` : ''}
-           ${paperStatusPill}
+           ${isCardV ? `<span class="subtle-card-pill">有卡</span>` : ''}
+           ${stepPillsHtml}
          </div>
          <div class="v-acc-sub num">${v.time} · 共 ${totalQty} 份${spanStr ? ` (${spanStr})` : ''}${notePillHtml}</div>
        </div>`
@@ -7404,7 +7799,7 @@ function renderCollapsibleVoucherItemHTML(v, showName = false, isOpen = false) {
          <div class="v-acc-title-line">
            <span class="v-acc-name num">${v.date} ${v.time}</span>
            <span class="num" style="font-size:11.5px; color:var(--ink-3);">${esc(v.voucherNo)}</span>
-           ${paperStatusPill}
+           ${stepPillsHtml}
          </div>
          <div class="v-acc-sub num">核销 ${totalQty} 份${spanStr ? ` · 订餐 ${spanStr}` : ''}${notePillHtml}</div>
        </div>`;
@@ -7427,6 +7822,7 @@ function renderCollapsibleVoucherItemHTML(v, showName = false, isOpen = false) {
           ${ddnQty > 0 ? `<span>堂晚 <strong>${ddnQty}</strong>份 ¥${ddnAmt}</span>` : ''}
           ${shopItems.length > 0 ? `<span>其他 <strong>${shopItems.length}</strong>笔 ¥${shopAmt}</span>` : ''}
           <span>单号：${esc(v.voucherNo)}</span>
+          <span>进度：<strong>${isCardV ? `有卡 · ${cardActionLabel}` : (paperPending ? `已清账 → 待划本子 (${paperCrossedCnt}/${items.length})` : '已清账 → 本子已划')}</strong></span>
         </div>
         ${vNote ? `<div class="voucher-note-bar" onclick="event.stopPropagation(); openEditVoucherNoteModal('${v.id}')"><span>备注：<strong>${esc(vNote)}</strong></span><span class="v-note-edit-hint">修改</span></div>` : ''}
         <table class="receipt-table">
@@ -8196,6 +8592,7 @@ function submitFullSettlement(memberId) {
     itemsSnapshot: unpaid.map(r => ({ date: r.date, meal: r.meal, qty: r.qty, amt: recAmt(r), note: r.note || '' })),
     revoked: false,
     isCardSwipe: isCard,
+    swipeType: isCard ? 'direct' : 'nocard',
     paperCleared: isCard,
     paperCrossedIdx: []
   };
