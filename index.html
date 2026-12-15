@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="apple-touch-icon-precomposed" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=49" />
-  <title>职工订饭本 v124</title>
+  <title>职工订饭本 v125</title>
   <style>
     /* ==========================================================================
        1. 严格遵循 iPhone Duo (iOS PWA) 防下沉与视口适配规范
@@ -4012,13 +4012,6 @@
     }
     .day-ov-copy-mode .dbf-inline-tag {
       display: inline-flex !important;
-      align-items: center;
-      font-size: 12px;
-      font-weight: 600;
-      padding: 0;
-      background: transparent;
-      border: none;
-      color: #9d174d;
     }
     .day-ov-copy-mode .day-ov-qty {
       display: inline-flex !important;
@@ -5015,13 +5008,6 @@
     }
     #entryLayout.ro-copy-mode .dbf-inline-tag {
       display: inline-flex !important;
-      align-items: center;
-      font-size: 12px !important;
-      font-weight: 600 !important;
-      padding: 0 !important;
-      background: transparent !important;
-      border: none !important;
-      color: #9d174d !important;
     }
     #entryLayout.ro-copy-mode .ro-qty-txt {
       font-size: 15px !important;
@@ -5099,7 +5085,7 @@
             <text x="32" y="43" text-anchor="middle" fill="#ffffff" font-size="32" font-weight="700" font-family="PingFang SC, Helvetica Neue, Microsoft YaHei, sans-serif">饭</text>
           </svg>
         </div>
-        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v124</button>
+        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v125</button>
       </div>
 
       <nav class="rail-nav">
@@ -5136,7 +5122,7 @@
   <header class="mobile-top-bar">
     <div style="display:flex; align-items:center; gap:8px;">
       <strong style="font-size:15px;">职工订饭本</strong>
-      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v124</button>
+      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v125</button>
     </div>
     <div style="display:flex; align-items:center; gap:6px;">
       <button type="button" class="rail-status-btn" style="padding:3px 8px;" id="mobBfBtn" onclick="jumpToMeal('bf')"><span class="status-dot"></span><span>早</span></button>
@@ -5932,9 +5918,8 @@ function restoreSmartMealForDate(dateStr) {
     }
   } catch (e) {}
   const bfDone = !!getConfirmTime(dateStr, 'bf');
-  const hasUnconfirmedBf = !bfDone && state.records.some(r => r.date === dateStr && (r.meal === 'bf' || r.meal === 'dbf'));
-  if (hasUnconfirmedBf) return 'bf';
-  return new Date().getHours() < 10 ? 'bf' : 'ln';
+  if (!bfDone) return 'bf';
+  return 'ln';
 }
 
 let wallFilter = 'all';
@@ -6125,7 +6110,7 @@ function syncCurrentDateOnDayChange() {
   const realToday = todayStr();
   if (lastKnownAppDay && realToday !== lastKnownAppDay) {
     currentDate = realToday;
-    selectedMeal = new Date().getHours() < 10 ? 'bf' : 'ln';
+    selectedMeal = restoreSmartMealForDate(realToday);
     leftPanelOverviewMode = false;
     if (typeof syncAllViews === 'function') syncAllViews();
   }
@@ -6304,6 +6289,7 @@ function shiftCalMonth(delta) {
 
 function pickCalendarDate(dateStr) {
   currentDate = dateStr;
+  selectedMeal = restoreSmartMealForDate(currentDate);
   leftPanelOverviewMode = false;
   roUnpaidOnly = false;
   handCopyMarkedIds.clear();
@@ -6369,8 +6355,8 @@ function renderDatePickerModal() {
     { compact: true });
 }
 
-function shiftDate(d) { currentDate = shiftDateStr(currentDate, d); leftPanelOverviewMode = false; roUnpaidOnly = false; handCopyMarkedIds.clear(); renderEntry(); }
-function goToday() { currentDate = todayStr(); leftPanelOverviewMode = false; roUnpaidOnly = false; handCopyMarkedIds.clear(); renderEntry(); }
+function shiftDate(d) { currentDate = shiftDateStr(currentDate, d); selectedMeal = restoreSmartMealForDate(currentDate); leftPanelOverviewMode = false; roUnpaidOnly = false; handCopyMarkedIds.clear(); renderEntry(); }
+function goToday() { currentDate = todayStr(); selectedMeal = restoreSmartMealForDate(currentDate); leftPanelOverviewMode = false; roUnpaidOnly = false; handCopyMarkedIds.clear(); renderEntry(); }
 function setWallFilter(f) { wallFilter = f; renderWall(); }
 function setAlpha(a) {
   const inp = document.getElementById('wallSearch');
