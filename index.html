@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="apple-touch-icon-precomposed" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=49" />
-  <title>职工订饭本 v138</title>
+  <title>职工订饭本 v139</title>
   <style>
     /* ==========================================================================
        1. 严格遵循 iPhone Duo (iOS PWA) 防下沉与视口适配规范
@@ -5080,7 +5080,7 @@
     }
 
   
-    /* v138 紧凑高密度交互式刷卡流水单 + 弹窗内浮层详情 */
+    /* v139 顶栏页签（全部/有卡/无卡）+ 按月折叠 + 实时搜索 交互式刷卡流水单 */
     .vf-sheet {
       position: relative;
       background: #ffffff;
@@ -5118,6 +5118,77 @@
       color: #0f172a;
       line-height: 1;
       flex-shrink: 0;
+    }
+    .vf-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 0 4px;
+      flex-wrap: wrap;
+    }
+    .vf-tabs {
+      display: inline-flex;
+      align-items: center;
+      background: #f1f5f9;
+      padding: 3px;
+      border-radius: 8px;
+      gap: 2px;
+    }
+    .vf-tab {
+      border: none;
+      background: transparent;
+      color: #64748b;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      white-space: nowrap;
+    }
+    .vf-tab.active {
+      background: #ffffff;
+      color: #0f172a;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+    }
+    .vf-search-wrap {
+      position: relative;
+      flex: 0 1 180px;
+      min-width: 120px;
+    }
+    .vf-search {
+      width: 100%;
+      height: 30px;
+      padding: 0 24px 0 10px;
+      font-size: 12px;
+      color: #0f172a;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 7px;
+      outline: none;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .vf-search:focus {
+      background: #ffffff;
+      border-color: #94a3b8;
+    }
+    .vf-search-clear {
+      position: absolute;
+      right: 4px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 20px;
+      height: 20px;
+      border: none;
+      background: transparent;
+      color: #94a3b8;
+      font-size: 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
     }
     .vf-group {
       margin-top: 8px;
@@ -5181,7 +5252,7 @@
     }
     .vf-row {
       display: grid;
-      grid-template-columns: 22px 68px 82px 1fr auto;
+      grid-template-columns: 22px 76px 82px 1fr auto;
       align-items: center;
       gap: 8px;
       padding: 6px 12px;
@@ -5200,6 +5271,12 @@
       color: #cbd5e1;
       text-align: center;
     }
+    .vf-name-cell {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      min-width: 0;
+    }
     .vf-name {
       font-size: 13px;
       font-weight: 600;
@@ -5208,6 +5285,14 @@
       overflow: hidden;
       text-overflow: ellipsis;
     }
+    .vf-card-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .vf-card-dot.is-card { background: #0284c7; }
+    .vf-card-dot.is-nocard { background: #cbd5e1; }
     .vf-time {
       font-size: 11px;
       color: #94a3b8;
@@ -5244,7 +5329,7 @@
     }
     @media (max-width: 600px) {
       .vf-row {
-        grid-template-columns: 20px 60px 68px 1fr auto;
+        grid-template-columns: 20px 64px 66px 1fr auto;
         gap: 6px;
         padding: 6px 8px;
       }
@@ -5252,6 +5337,7 @@
       .vf-time { font-size: 10px; }
       .vf-det { font-size: 11px; }
       .vf-amt { font-size: 13px; }
+      .vf-search-wrap { flex: 1 1 100%; }
     }
     /* 独立二层详情浮层：关闭后直接回到流水单，绝不退出整个弹窗 */
     .vf-detail-mask {
@@ -5339,7 +5425,7 @@
             <text x="32" y="43" text-anchor="middle" fill="#ffffff" font-size="32" font-weight="700" font-family="PingFang SC, Helvetica Neue, Microsoft YaHei, sans-serif">饭</text>
           </svg>
         </div>
-        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v138</button>
+        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v139</button>
       </div>
 
       <nav class="rail-nav">
@@ -5376,7 +5462,7 @@
   <header class="mobile-top-bar">
     <div style="display:flex; align-items:center; gap:8px;">
       <strong style="font-size:15px;">职工订饭本</strong>
-      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v138</button>
+      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v139</button>
     </div>
     <div style="display:flex; align-items:center; gap:6px;">
       <button type="button" class="rail-status-btn" style="padding:3px 8px;" id="mobBfBtn" onclick="jumpToMeal('bf')"><span class="status-dot"></span><span>早</span></button>
@@ -10518,54 +10604,99 @@ function renderVouchersView() {
   }).join('');
 }
 
-let voucherExportShowCard = true;
-let voucherExportShowNoCard = true;
+let vfActiveTab = 'all'; // 'all' | 'card' | 'nocard'
+let vfSearchQuery = '';
+let vfExpandedMonths = new Set();
 
 function closeVoucherFlowDetailOverlay() {
   const el = document.getElementById('vfDetailOverlay');
   if (el) el.remove();
 }
 
-function toggleVoucherExportCat(cat) {
-  if (cat === 'card') {
-    voucherExportShowCard = !voucherExportShowCard;
+function setVfTab(tab) {
+  vfActiveTab = tab;
+  updateVoucherFlowBody();
+}
+
+function setVfSearch(val) {
+  vfSearchQuery = val || '';
+  updateVoucherFlowBody();
+}
+
+function clearVfSearch() {
+  vfSearchQuery = '';
+  const inp = document.getElementById('vfSearchInput');
+  if (inp) { inp.value = ''; inp.focus(); }
+  updateVoucherFlowBody();
+}
+
+function toggleVfMonth(monthKey) {
+  if (vfExpandedMonths.has(monthKey)) {
+    vfExpandedMonths.delete(monthKey);
   } else {
-    voucherExportShowNoCard = !voucherExportShowNoCard;
+    vfExpandedMonths.add(monthKey);
   }
-  renderVoucherHandCopyModal();
+  updateVoucherFlowBody();
+}
+
+function getVfScopedData() {
+  const baseList = getFilteredVouchers();
+  const q = vfSearchQuery.trim().toLowerCase();
+  const searched = q
+    ? baseList.filter(v =>
+        (v.memberName || '').toLowerCase().includes(q) ||
+        (v.note || '').toLowerCase().includes(q) ||
+        (v.date || '').includes(q))
+    : baseList;
+
+  const allCard = searched.filter(v => isVoucherCardType(v));
+  const allNoCard = searched.filter(v => !isVoucherCardType(v));
+  const tabList = vfActiveTab === 'card' ? allCard : (vfActiveTab === 'nocard' ? allNoCard : searched);
+
+  // 按月份分组（最新月份在前）
+  const monthMap = new Map();
+  tabList.forEach(v => {
+    const mk = (v.date || todayStr()).slice(0, 7);
+    if (!monthMap.has(mk)) monthMap.set(mk, []);
+    monthMap.get(mk).push(v);
+  });
+  const monthKeys = Array.from(monthMap.keys()).sort((a, b) => b.localeCompare(a));
+  const monthGroups = monthKeys.map(mk => {
+    const [yy, mm] = mk.split('-');
+    const title = `${yy}年${Number(mm)}月`;
+    const list = monthMap.get(mk);
+    const secPaid = roundMoney(list.reduce((s, v) => s + Number(v.actualPaid || 0), 0));
+    const secQty = list.reduce((s, v) => s + (v.itemsSnapshot || []).reduce((a, it) => a + (Number(it.qty) || 1), 0), 0);
+    return { key: mk, title, list, secPaid, secQty };
+  });
+
+  return { searched, allCard, allNoCard, tabList, monthGroups };
 }
 
 function openVoucherHandCopyModal() {
-  voucherExportShowCard = voucherTypeFilter !== 'nocard';
-  voucherExportShowNoCard = voucherTypeFilter !== 'card';
-  if (!voucherExportShowCard && !voucherExportShowNoCard) {
-    voucherExportShowCard = true;
-    voucherExportShowNoCard = true;
+  vfActiveTab = voucherTypeFilter === 'card' ? 'card' : (voucherTypeFilter === 'nocard' ? 'nocard' : 'all');
+  vfSearchQuery = '';
+  vfExpandedMonths = new Set();
+
+  // 默认仅展开最新一个月，历史月份自动折叠，避免以后流水太长
+  const { monthGroups } = getVfScopedData();
+  if (monthGroups.length) {
+    vfExpandedMonths.add(monthGroups[0].key);
   }
   renderVoucherHandCopyModal();
 }
 
 function buildVoucherFlowCanvasSpec() {
   const targetDate = voucherDateMode === 'day' ? voucherDate : todayStr();
-  const baseList = getFilteredVouchers();
-  const allCard = baseList.filter(v => isVoucherCardType(v));
-  const allNoCard = baseList.filter(v => !isVoucherCardType(v));
-
-  const activeSections = [];
-  if (allCard.length && voucherExportShowCard) {
-    activeSections.push({ key: 'card', title: '有卡', list: allCard });
-  }
-  if (allNoCard.length && voucherExportShowNoCard) {
-    activeSections.push({ key: 'nocard', title: '无卡', list: allNoCard });
-  }
+  const { monthGroups } = getVfScopedData();
+  const useSearch = vfSearchQuery.trim().length > 0;
+  const activeSections = monthGroups.filter(g => useSearch || vfExpandedMonths.has(g.key));
 
   const shownList = activeSections.reduce((acc, s) => acc.concat(s.list), []);
   const sumPaid = roundMoney(shownList.reduce((s, v) => s + Number(v.actualPaid || 0), 0));
   const sumQty = shownList.reduce((s, v) => s + (v.itemsSnapshot || []).reduce((a, it) => a + (Number(it.qty) || 1), 0), 0);
 
-  const vTypeLabel = (voucherExportShowCard && voucherExportShowNoCard)
-    ? '刷卡'
-    : (voucherExportShowCard ? '有卡' : '无卡');
+  const vTypeLabel = vfActiveTab === 'card' ? '有卡' : (vfActiveTab === 'nocard' ? '无卡' : '刷卡');
 
   const fmtYuan = (n) => {
     const val = roundMoney(Number(n || 0));
@@ -10574,7 +10705,7 @@ function buildVoucherFlowCanvasSpec() {
 
   const fontSans = '"SF Pro Text", "PingFang SC", -apple-system, BlinkMacSystemFont, "Microsoft YaHei", sans-serif';
   const W = 720, outerPad = 10, pad = 22, cw = W - pad * 2;
-  const colIdxW = 24, colNameW = 72, colTimeW = 86, colAmtW = 68;
+  const colIdxW = 24, colNameW = 76, colTimeW = 86, colAmtW = 68;
   const colDetW = cw - colIdxW - colNameW - colTimeW - colAmtW - 16;
 
   const measureCanvas = document.createElement('canvas');
@@ -10599,8 +10730,6 @@ function buildVoucherFlowCanvasSpec() {
   };
 
   const sections = activeSections.map(sec => {
-    const secPaid = roundMoney(sec.list.reduce((s, v) => s + Number(v.actualPaid || 0), 0));
-    const secQty = sec.list.reduce((s, v) => s + (v.itemsSnapshot || []).reduce((a, it) => a + (Number(it.qty) || 1), 0), 0);
     const rows = sec.list.map(v => {
       const items = v.itemsSnapshot || [];
       const qty = items.reduce((a, it) => a + (Number(it.qty) || 1), 0);
@@ -10620,7 +10749,7 @@ function buildVoucherFlowCanvasSpec() {
       return { v, detLines, noteLines, rh };
     });
     const bodyH = rows.reduce((s, r) => s + r.rh, 0);
-    return { ...sec, secPaid, secQty, rows, bodyH };
+    return { ...sec, rows, bodyH };
   });
 
   const headerH = 44;
@@ -10642,7 +10771,6 @@ function buildVoucherFlowCanvasSpec() {
     ctx.lineWidth = 1;
     ctx.stroke();
 
-    // 紧凑单行顶栏
     let y = outerPad + 26;
     ctx.fillStyle = '#0f172a';
     ctx.font = `700 16px ${fontSans}`;
@@ -10650,10 +10778,11 @@ function buildVoucherFlowCanvasSpec() {
     ctx.fillText(titleTxt, pad, y);
     const titleW = ctx.measureText(titleTxt).width;
 
-    const scopeDesc = voucherDateMode === 'all' ? `${todayStr()} 全部` : `${targetDate} ${getWeekdayCN(targetDate)}`;
+    const qSuffix = vfSearchQuery.trim() ? ` · 筛选"${vfSearchQuery.trim()}"` : '';
+    const scopeDesc = voucherDateMode === 'all' ? `${todayStr()} 导出` : `${targetDate} ${getWeekdayCN(targetDate)}`;
     ctx.fillStyle = '#94a3b8';
     ctx.font = `400 11px ${fontSans}`;
-    ctx.fillText(`${scopeDesc}  ·  ${shownList.length} 笔 ${sumQty} 份`, pad + titleW + 10, y - 0.5);
+    ctx.fillText(`${scopeDesc} · ${shownList.length} 笔 ${sumQty} 份${qSuffix}`, pad + titleW + 10, y - 0.5);
 
     ctx.textAlign = 'right';
     ctx.fillStyle = '#0f172a';
@@ -10778,7 +10907,7 @@ function buildVoucherFlowCanvasSpec() {
 
 async function exportVoucherFlowAsPdf() {
   const spec = buildVoucherFlowCanvasSpec();
-  if (!spec.shownCount) { showToast('请至少展开一个流水分类'); return; }
+  if (!spec.shownCount) { showToast('请先展开至少一个月份的流水'); return; }
   _lastExportPdfSpec = { W: spec.W, H: spec.H, drawFn: spec.drawDoc };
   const fname = `${spec.vTypeLabel}流水_${voucherDateMode === 'all' ? '全部' : spec.targetDate}.pdf`;
   await exportLastCanvasAsSinglePagePdf(fname);
@@ -10786,7 +10915,7 @@ async function exportVoucherFlowAsPdf() {
 
 async function exportVoucherFlowAsImage() {
   const spec = buildVoucherFlowCanvasSpec();
-  if (!spec.shownCount) { showToast('请至少展开一个流水分类'); return; }
+  if (!spec.shownCount) { showToast('请先展开至少一个月份的流水'); return; }
   const dpr = getMaxSafeExportDpr(spec.W, spec.H, 4);
   const canvas = document.createElement('canvas');
   canvas.width = Math.round(spec.W * dpr);
@@ -10876,30 +11005,46 @@ function openVoucherFlowDetailModal(voucherId) {
   document.body.appendChild(overlay);
 }
 
-function renderVoucherHandCopyModal() {
-  const targetDate = voucherDateMode === 'day' ? voucherDate : todayStr();
-  const baseList = getFilteredVouchers();
-  const allCard = baseList.filter(v => isVoucherCardType(v));
-  const allNoCard = baseList.filter(v => !isVoucherCardType(v));
-
+function updateVoucherFlowBody() {
+  const { searched, allCard, allNoCard, tabList, monthGroups } = getVfScopedData();
   const fmtYuan = (n) => {
     const val = roundMoney(Number(n || 0));
     return Number.isInteger(val) ? `¥${val}` : `¥${val.toFixed(2).replace(/0$/, '')}`;
   };
 
-  const shownList = [
-    ...(voucherExportShowCard ? allCard : []),
-    ...(voucherExportShowNoCard ? allNoCard : [])
-  ];
-  const sumPaid = roundMoney(shownList.reduce((s, v) => s + Number(v.actualPaid || 0), 0));
-  const sumQty = shownList.reduce((s, v) => s + (v.itemsSnapshot || []).reduce((a, it) => a + (Number(it.qty) || 1), 0), 0);
-  const scopeDesc = voucherDateMode === 'all' ? `${todayStr()} 全部` : `${targetDate} ${getWeekdayCN(targetDate)}`;
+  const sumPaid = roundMoney(tabList.reduce((s, v) => s + Number(v.actualPaid || 0), 0));
+  const sumQty = tabList.reduce((s, v) => s + (v.itemsSnapshot || []).reduce((a, it) => a + (Number(it.qty) || 1), 0), 0);
 
-  const renderGroup = (key, title, list, isOpen) => {
-    if (!list.length) return '';
-    const secPaid = roundMoney(list.reduce((s, v) => s + Number(v.actualPaid || 0), 0));
-    const secQty = list.reduce((s, v) => s + (v.itemsSnapshot || []).reduce((a, it) => a + (Number(it.qty) || 1), 0), 0);
-    const rowsHtml = list.map((v, idx) => {
+  const subEl = document.getElementById('vfSubSummary');
+  const heroEl = document.getElementById('vfHeroAmt');
+  const tabsEl = document.getElementById('vfTabsBar');
+  const clearBtn = document.getElementById('vfSearchClearBtn');
+  const listEl = document.getElementById('vfListContainer');
+  if (!listEl) return;
+
+  const targetDate = voucherDateMode === 'day' ? voucherDate : todayStr();
+  const scopeDesc = voucherDateMode === 'all' ? '全部有效流水' : `${targetDate} ${getWeekdayCN(targetDate)}`;
+  if (subEl) subEl.textContent = `${scopeDesc} · ${tabList.length} 笔 ${sumQty} 份`;
+  if (heroEl) heroEl.textContent = fmtYuan(sumPaid);
+  if (clearBtn) clearBtn.style.display = vfSearchQuery ? 'flex' : 'none';
+
+  if (tabsEl) {
+    tabsEl.innerHTML = `
+      <button type="button" class="vf-tab ${vfActiveTab === 'all' ? 'active' : ''}" onclick="setVfTab('all')">全部 (${searched.length})</button>
+      <button type="button" class="vf-tab ${vfActiveTab === 'card' ? 'active' : ''}" onclick="setVfTab('card')">有卡 (${allCard.length})</button>
+      <button type="button" class="vf-tab ${vfActiveTab === 'nocard' ? 'active' : ''}" onclick="setVfTab('nocard')">无卡 (${allNoCard.length})</button>
+    `;
+  }
+
+  if (!monthGroups.length) {
+    listEl.innerHTML = `<div style="padding:32px 0; text-align:center; color:#94a3b8; font-size:13px;">${vfSearchQuery.trim() ? '未找到匹配的流水记录' : '当前分类暂无流水记录'}</div>`;
+    return;
+  }
+
+  const forceOpen = vfSearchQuery.trim().length > 0;
+  listEl.innerHTML = monthGroups.map(g => {
+    const isOpen = forceOpen || vfExpandedMonths.has(g.key);
+    const rowsHtml = g.list.map((v, idx) => {
       const items = v.itemsSnapshot || [];
       const qty = items.reduce((a, it) => a + (Number(it.qty) || 1), 0);
       const detStr = items.length
@@ -10907,9 +11052,13 @@ function renderVoucherHandCopyModal() {
         : `共${qty}份`;
       const vNote = (v.note || '').trim();
       const timeStr = voucherDateMode === 'all' ? `${v.date.slice(5)} ${v.time}` : v.time;
+      const isCard = isVoucherCardType(v);
+      const dotHtml = vfActiveTab === 'all'
+        ? `<span class="vf-card-dot ${isCard ? 'is-card' : 'is-nocard'}" title="${isCard ? '有卡' : '无卡'}"></span>`
+        : '';
       return `<div class="vf-row" onclick="openVoucherFlowDetailModal('${v.id}')">
         <span class="vf-idx num">${String(idx + 1).padStart(2, '0')}</span>
-        <span class="vf-name">${esc(v.memberName)}</span>
+        <div class="vf-name-cell">${dotHtml}<span class="vf-name">${esc(v.memberName)}</span></div>
         <span class="vf-time num">${esc(timeStr)}</span>
         <div class="vf-det num">${esc(detStr)}${vNote ? `<span class="vf-note">[备注:${esc(vNote)}]</span>` : ''}</div>
         <div class="vf-amt-wrap">
@@ -10920,37 +11069,43 @@ function renderVoucherHandCopyModal() {
     }).join('');
 
     return `<div class="vf-group ${isOpen ? '' : 'is-collapsed'}">
-      <button type="button" class="vf-group-head" onclick="toggleVoucherExportCat('${key}')">
+      <button type="button" class="vf-group-head" onclick="toggleVfMonth('${g.key}')">
         <div class="vf-group-left">
           <span class="vf-chevron">${isOpen ? '▾' : '▸'}</span>
-          <span class="vf-group-name">${title}</span>
-          <span class="vf-group-meta num">${list.length} 笔 · ${secQty} 份</span>
+          <span class="vf-group-name">${g.title}</span>
+          <span class="vf-group-meta num">${g.list.length} 笔 · ${g.secQty} 份</span>
         </div>
-        <span class="vf-group-amt num">${fmtYuan(secPaid)}</span>
+        <span class="vf-group-amt num">${fmtYuan(g.secPaid)}</span>
       </button>
       <div class="vf-list">${rowsHtml}</div>
     </div>`;
-  };
+  }).join('');
+}
 
-  const groupsHtml = (!allCard.length && !allNoCard.length)
-    ? `<div style="padding:32px 0; text-align:center; color:#94a3b8; font-size:13px;">当前暂无有效刷卡流水</div>`
-    : `${renderGroup('card', '有卡', allCard, voucherExportShowCard)}${renderGroup('nocard', '无卡', allNoCard, voucherExportShowNoCard)}`;
-
+function renderVoucherHandCopyModal() {
   openModal('刷卡流水单',
     `<div class="vf-sheet">
        <div class="vf-head">
          <div class="vf-head-left">
            <span class="vf-title">刷卡核销流水</span>
-           <span class="vf-sub num">${scopeDesc} · 已展开 ${shownList.length} 笔 ${sumQty} 份</span>
+           <span id="vfSubSummary" class="vf-sub num"></span>
          </div>
-         <span class="vf-hero-amt num">${fmtYuan(sumPaid)}</span>
+         <span id="vfHeroAmt" class="vf-hero-amt num"></span>
        </div>
-       ${groupsHtml}
+       <div class="vf-toolbar">
+         <div id="vfTabsBar" class="vf-tabs"></div>
+         <div class="vf-search-wrap">
+           <input type="text" id="vfSearchInput" class="vf-search" placeholder="搜姓名 / 备注 / 日期…" value="${esc(vfSearchQuery)}" oninput="setVfSearch(this.value)" />
+           <button type="button" id="vfSearchClearBtn" class="vf-search-clear" style="display:none;" onclick="clearVfSearch()">×</button>
+         </div>
+       </div>
+       <div id="vfListContainer"></div>
      </div>`,
     `<button type="button" class="btn btn-subtle btn-sm" onclick="closeModal()">关闭</button>
      <button type="button" class="btn btn-outline btn-sm" onclick="exportVoucherFlowAsImage()">保存高清图</button>
      <button type="button" class="btn btn-dark btn-sm" onclick="exportVoucherFlowAsPdf()">导出单页 PDF</button>`,
     { wide: true });
+  updateVoucherFlowBody();
 }
 function setMemberFilter(f) {
   memberFilter = f;
