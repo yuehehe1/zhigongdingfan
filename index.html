@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="apple-touch-icon-precomposed" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=49" />
-  <title>职工订饭本 v146</title>
+  <title>职工订饭本 v147</title>
   <style>
     /* ==========================================================================
        1. 严格遵循 iPhone Duo (iOS PWA) 防下沉与视口适配规范
@@ -5493,7 +5493,7 @@
             <text x="32" y="43" text-anchor="middle" fill="#ffffff" font-size="32" font-weight="700" font-family="PingFang SC, Helvetica Neue, Microsoft YaHei, sans-serif">饭</text>
           </svg>
         </div>
-        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v146</button>
+        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v147</button>
       </div>
 
       <nav class="rail-nav">
@@ -5530,7 +5530,7 @@
   <header class="mobile-top-bar">
     <div style="display:flex; align-items:center; gap:8px;">
       <strong style="font-size:15px;">职工订饭本</strong>
-      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v146</button>
+      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v147</button>
     </div>
     <div style="display:flex; align-items:center; gap:6px;">
       <button type="button" class="rail-status-btn" style="padding:3px 8px;" id="mobBfBtn" onclick="jumpToMeal('bf')"><span class="status-dot"></span><span>早</span></button>
@@ -6366,6 +6366,17 @@ function loadStateSafe() {
           p.settings.heituxiangSeededV140 = true;
           migrated = true;
         }
+        // v147 清理无订餐记录的黑土巷空锁定，避免首页或进入时出现空锁状态
+        const htxIdSet = new Set(p.members.filter(m => isHeituxiangMember(m)).map(m => m.id));
+        Object.keys(p.confirmations || {}).forEach(dt => {
+          if (p.confirmations[dt] && p.confirmations[dt].htx_ln) {
+            const hasHtxRec = (p.records || []).some(r => r.date === dt && r.meal === 'ln' && htxIdSet.has(r.memberId));
+            if (!hasHtxRec) {
+              delete p.confirmations[dt].htx_ln;
+              migrated = true;
+            }
+          }
+        });
         p.members.sort((a, b) => (a.group === '#' ? 'ZZ' : a.group).localeCompare(b.group === '#' ? 'ZZ' : b.group) || a.name.localeCompare(b.name, 'zh-CN'));
         state = p;
         if (migrated) saveDB();
@@ -7009,6 +7020,10 @@ function requestConfirmMeal(meal) {
     const rm = getMember(r.memberId);
     return isHtx ? isHeituxiangMember(rm) : !isHeituxiangMember(rm);
   });
+  if (isHtx && recs.length === 0) {
+    showToast('黑土巷今日暂无订餐，无需确认锁定');
+    return;
+  }
   const uniqueMemberIds = Array.from(new Set(recs.map(r => r.memberId)));
   const totalPeople = isShop ? recs.length : uniqueMemberIds.length;
   const totalQty = recs.reduce((s, r) => s + r.qty, 0);
@@ -7678,7 +7693,7 @@ function renderRightPanel() {
       const htxAllList = state.records.filter(r => r.date === currentDate && r.meal === 'ln' && isHeituxiangMember(getMember(r.memberId)));
       const htxLnConf = getConfirmTime(currentDate, 'htx_ln');
       let htxCardHtml = '';
-      if (htxAllList.length || htxLnConf) {
+      if (htxAllList.length > 0) {
         const htxShowList = roUnpaidOnly ? htxAllList.filter(r => !isRecordSettled(r)) : htxAllList;
         const htxQty = htxShowList.reduce((s, r) => s + r.qty, 0);
         const htxAmt = roundMoney(htxShowList.reduce((s, r) => s + recAmt(r), 0));
@@ -7733,13 +7748,18 @@ function renderRightPanel() {
             { code: 'shop', codes: ['shop'], title: '其他' }
           ];
 
-      if (!dayRecs.length) {
+      const previewHtxList = !isInHeituxiangMode()
+        ? state.records.filter(r => r.date === currentDate && r.meal === 'ln' && isHeituxiangMember(getMember(r.memberId)))
+        : [];
+      if (!dayRecs.length && !previewHtxList.length) {
         listEl.innerHTML = `<div class="empty-tip">当日暂无任何记账记录</div>`;
       } else {
-        let roHtml = `<div class="panel-summary-subbar num">
-          <span>今日账单 · <strong>${subCntTxt}</strong></span>
-          <span class="panel-summary-amt">合计 ¥${dayTotalAmt}</span>
-        </div>`;
+        let roHtml = dayRecs.length
+          ? `<div class="panel-summary-subbar num">
+              <span>今日账单 · <strong>${subCntTxt}</strong></span>
+              <span class="panel-summary-amt">合计 ¥${dayTotalAmt}</span>
+            </div>`
+          : '';
         mealDefs.forEach(md => {
           const list = dayRecs.filter(r => md.codes.includes(r.meal));
           if (!list.length) return;
@@ -7753,6 +7773,16 @@ function renderRightPanel() {
           </div>`;
           roHtml += list.map((r, idx) => renderRoRow(r, idx)).join('');
         });
+        if (previewHtxList.length > 0) {
+          const htxQty = previewHtxList.reduce((s, r) => s + r.qty, 0);
+          const htxAmt = roundMoney(previewHtxList.reduce((s, r) => s + recAmt(r), 0));
+          const htxLocked = !!getConfirmTime(currentDate, 'htx_ln');
+          roHtml += `<div style="padding:6px 12px; background:#f0f9ff; border-top:1px solid #bae6fd; border-bottom:1px solid #bae6fd; display:flex; justify-content:space-between; align-items:center; font-size:12px;" class="num">
+            <strong style="color:#0369a1;">黑土巷 · 午餐${htxLocked ? ' <span style="color:var(--green); font-weight:700;">✓</span>' : ''}</strong>
+            <span style="color:#0369a1;">${previewHtxList.length}人·${htxQty}份 · ¥${htxAmt}</span>
+          </div>`;
+          roHtml += previewHtxList.map((r, idx) => renderRoRow(r, idx)).join('');
+        }
         listEl.innerHTML = roHtml;
       }
 
@@ -8505,7 +8535,7 @@ function openDayOverviewModal(filterMeal = 'all') {
   ];
   const normalizedFilter = filterMeal === 'dbf' ? 'bf' : filterMeal;
   const mealDefs = normalizedFilter === 'all'
-    ? allMealDefs.filter(md => md.core || allDayRecs.some(r => matchSectionRec(r, md)) || !!getConfirmTime(currentDate, md.code))
+    ? allMealDefs.filter(md => md.core || allDayRecs.some(r => matchSectionRec(r, md)) || (md.code !== 'htx_ln' && !!getConfirmTime(currentDate, md.code)))
     : allMealDefs.filter(x => x.code === normalizedFilter);
 
   const voucherMap = new Map();
