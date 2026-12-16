@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="apple-touch-icon-precomposed" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=49" />
-  <title>职工订饭本 v172</title>
+  <title>职工订饭本 v173</title>
   <style>
     /* ==========================================================================
        1. 严格遵循 iPhone Duo (iOS PWA) 防下沉与视口适配规范
@@ -5366,11 +5366,6 @@
     }
 
     /* v142 黑土巷独立模式（复用主页面完整点名逻辑，防混用标识） */
-    .htx-divider {
-      height: 1px;
-      background: #e2e8f0;
-      margin: 4px 6px;
-    }
     .htx-mode-pill {
       display: inline-flex;
       align-items: center;
@@ -6310,6 +6305,44 @@
         display: none !important;
       }
     }
+
+    /* v173 外屏顶部四行右侧像素级对齐 + 「更多 ▾」与搜索图标高度拉齐 */
+    @media (max-width: 720px) {
+      .mobile-top-bar,
+      #pane-entry .date-bar {
+        padding-left: 8px !important;
+        padding-right: 76px !important;
+      }
+      #pane-entry:not(.is-all-day-locked) #mobileSwitcherRow {
+        margin: 0 0 4px 0 !important;
+        padding: 0 76px 0 8px !important;
+        width: 100% !important;
+        box-sizing: border-box !important;
+      }
+      #pane-entry #leftEntryCard > div {
+        padding-left: 8px !important;
+        padding-right: 8px !important;
+      }
+      /* #leftEntryCard > div 已有 8px 右内边距，故 #entryUnifiedBar 用 68px，合计正好 76px 与上方完全齐平 */
+      #pane-entry #entryUnifiedBar {
+        padding-right: 68px !important;
+        align-items: center !important;
+      }
+      #pane-entry .meal-more-btn {
+        height: 34px !important;
+        padding: 0 9px !important;
+        border-radius: 10px !important;
+        font-size: 12px !important;
+        box-sizing: border-box !important;
+      }
+      #pane-entry .wall-search-toggle-btn {
+        width: 34px !important;
+        height: 34px !important;
+        border-radius: 10px !important;
+        flex-shrink: 0 !important;
+        box-sizing: border-box !important;
+      }
+    }
 </style>
 </head>
 <body>
@@ -6324,7 +6357,7 @@
             <text x="32" y="43" text-anchor="middle" fill="#ffffff" font-size="32" font-weight="700" font-family="PingFang SC, Helvetica Neue, Microsoft YaHei, sans-serif">饭</text>
           </svg>
         </div>
-        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v172</button>
+        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v173</button>
       </div>
 
       <nav class="rail-nav">
@@ -6361,7 +6394,7 @@
   <header class="mobile-top-bar">
     <div style="display:flex; align-items:center; gap:8px;">
       <strong style="font-size:15px;">职工订饭本</strong>
-      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v172</button>
+      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v173</button>
     </div>
     <div style="display:flex; align-items:center; gap:6px;">
       <button type="button" class="rail-status-btn" style="padding:3px 8px;" id="mobBfBtn" onclick="jumpToMeal('bf')"><span class="status-dot"></span><span>早</span></button>
@@ -8079,10 +8112,6 @@ function renderEntry() {
       </button>
       <button type="button" class="meal-pop-item ${selectedMeal === 'shop' ? 'active' : ''}" onclick="selectExtraMeal('shop')">
         <span>其他记账</span><span style="font-size:11px; color:var(--ink-3);">填金额</span>
-      </button>
-          <div class="htx-divider"></div>
-      <button type="button" class="meal-pop-item" onclick="enterHeituxiangMode()">
-        <span style="color:#0f172a; font-weight:600;">黑土巷订餐</span><span style="font-size:11px; color:#64748b;">仅午餐</span>
       </button>
     `;
   }
