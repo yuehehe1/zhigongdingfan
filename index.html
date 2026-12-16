@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="apple-touch-icon-precomposed" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=49" />
-  <title>职工订饭本 v163</title>
+  <title>职工订饭本 v164</title>
   <style>
     /* ==========================================================================
        1. 严格遵循 iPhone Duo (iOS PWA) 防下沉与视口适配规范
@@ -6036,6 +6036,100 @@
     #rightEntryCard .right-panel-head.state-extra #rightPanelTitle {
       color: #0f172a !important;
     }
+
+    /* v164 刷卡流水外屏极简排版 + 黑土巷卡片操作按钮降噪 */
+    .htx-card-act-btn {
+      padding: 1px 6px !important;
+      font-size: 11px !important;
+      background: transparent !important;
+      border-color: transparent !important;
+      color: #64748b !important;
+      font-weight: 500 !important;
+      box-shadow: none !important;
+    }
+    .htx-card-act-btn:hover {
+      background: #f1f5f9 !important;
+      color: #0f172a !important;
+    }
+    @media (max-width: 720px) {
+      #tallyVouchersPane .voucher-unified-bar {
+        padding: 8px 10px !important;
+        gap: 8px !important;
+      }
+      #tallyVouchersPane .voucher-type-row {
+        display: grid !important;
+        grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+        gap: 3px !important;
+        width: 100% !important;
+        background: #f1f5f9 !important;
+        border: 1px solid #e2e8f0 !important;
+        border-radius: 10px !important;
+        padding: 3px !important;
+      }
+      #tallyVouchersPane .voucher-type-row .filter-pill {
+        width: 100% !important;
+        justify-content: center !important;
+        padding: 5px 2px !important;
+        font-size: 11.5px !important;
+        border-radius: 7px !important;
+        white-space: nowrap !important;
+        background: transparent !important;
+        border: none !important;
+        color: #64748b !important;
+        box-shadow: none !important;
+      }
+      #tallyVouchersPane .voucher-type-row .filter-pill.active {
+        background: #0f172a !important;
+        color: #ffffff !important;
+        font-weight: 600 !important;
+      }
+      #tallyVouchersPane .voucher-controls-row {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 6px !important;
+      }
+      #tallyVouchersPane .voucher-controls-row > div:first-child {
+        display: flex !important;
+        align-items: center !important;
+        flex-wrap: wrap !important;
+        gap: 5px !important;
+        width: 100% !important;
+      }
+      #tallyVouchersPane #voucherSearchInput {
+        flex: 1 1 110px !important;
+        width: auto !important;
+        min-width: 0 !important;
+        height: 28px !important;
+        font-size: 12px !important;
+      }
+      #tallyVouchersPane .voucher-inline-stats {
+        width: 100% !important;
+        display: flex !important;
+        align-items: center !important;
+        gap: 4px !important;
+        padding: 2px 2px 0 !important;
+        font-size: 12px !important;
+        color: #64748b !important;
+        background: transparent !important;
+        border: none !important;
+      }
+      #tallyVouchersPane .voucher-controls-row > div:last-child {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: flex-end !important;
+        gap: 6px !important;
+        width: 100% !important;
+        margin-top: -24px !important;
+        pointer-events: none;
+      }
+      #tallyVouchersPane .voucher-controls-row > div:last-child .btn {
+        pointer-events: auto;
+        height: 26px !important;
+        padding: 0 9px !important;
+        font-size: 11.5px !important;
+      }
+    }
 </style>
 </head>
 <body>
@@ -6050,7 +6144,7 @@
             <text x="32" y="43" text-anchor="middle" fill="#ffffff" font-size="32" font-weight="700" font-family="PingFang SC, Helvetica Neue, Microsoft YaHei, sans-serif">饭</text>
           </svg>
         </div>
-        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v163</button>
+        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v164</button>
       </div>
 
       <nav class="rail-nav">
@@ -6087,7 +6181,7 @@
   <header class="mobile-top-bar">
     <div style="display:flex; align-items:center; gap:8px;">
       <strong style="font-size:15px;">职工订饭本</strong>
-      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v163</button>
+      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v164</button>
     </div>
     <div style="display:flex; align-items:center; gap:6px;">
       <button type="button" class="rail-status-btn" style="padding:3px 8px;" id="mobBfBtn" onclick="jumpToMeal('bf')"><span class="status-dot"></span><span>早</span></button>
@@ -6228,7 +6322,6 @@
                 <div class="tally-right-actions" id="tallyRightActions">
                   <button type="button" class="btn btn-card-pending btn-xs" id="btnTallyCardSwipe" onclick="openCardSwipeConfirmModal('all')" style="display:none;">有卡待刷确认</button>
                   <button type="button" class="btn btn-card-paper btn-xs" id="btnTallyCardPaper" onclick="openPendingCardPaperModal()" style="display:none;">有卡待划单</button>
-                  <button type="button" id="btnResetTallyAll" class="btn btn-outline btn-xs tally-reset-btn" onclick="resetTallyViewFilters()" style="display:none;" title="清空搜索并恢复默认待结列表">归位</button>
                 </div>
               </div>
               <div class="tally-search-drawer" id="tallySearchDrawer">
@@ -8368,17 +8461,17 @@ function renderRightPanel() {
           ? htxShowList.map((r, i) => renderRoRow(r, i)).join('')
           : `<div class="ro-card-empty">${htxAllList.length ? '黑土巷当日午餐已全部结清 ✓' : '黑土巷当日午餐无订餐'}</div>`;
         const htxActionBtn = htxLnConf
-          ? `<button type="button" class="btn btn-outline btn-xs" style="padding:1px 6px; font-size:10.5px; border-color:#7dd3fc; color:#0369a1;" onclick="requestUnlockMealWithTrace('htx_ln')">解锁</button>`
-          : `<button type="button" class="btn btn-outline btn-xs" style="padding:1px 6px; font-size:10.5px; border-color:#7dd3fc; color:#0369a1;" onclick="enterHeituxiangMode()">去确认</button>`;
+          ? `<button type="button" class="btn btn-outline btn-xs htx-card-act-btn" onclick="requestUnlockMealWithTrace('htx_ln')">解锁</button>`
+          : `<button type="button" class="btn btn-outline btn-xs htx-card-act-btn" onclick="enterHeituxiangMode()">去确认</button>`;
         htxCardHtml = `
-          <div class="ro-meal-card" style="border-color:#bae6fd;">
-            <div class="ro-meal-card-head num" style="background:#f0f9ff;">
+          <div class="ro-meal-card">
+            <div class="ro-meal-card-head num">
               <div style="display:flex; align-items:center; gap:6px;">
-                <strong style="font-size:13.5px; color:#0369a1;">黑土巷 · 午餐</strong>
-                ${htxLnConf ? `<span class="ro-lock-tag">已锁</span>` : `<span style="font-size:10.5px; color:#0284c7;">未锁</span>`}
+                <strong style="font-size:13.5px; color:var(--ink-1);">黑土巷 · 午餐</strong>
+                ${htxLnConf ? `<span class="ro-card-lock num">✓ ${esc(htxLnConf)}</span>` : `<span class="ro-card-lock is-open">未锁</span>`}
                 ${htxActionBtn}
               </div>
-              <span style="font-size:12px; color:#0369a1; font-weight:600;">${htxCountTxt}</span>
+              <span style="font-size:12px; color:var(--ink-2); font-weight:600;">${htxCountTxt}</span>
             </div>
             <div class="ro-meal-card-body">${htxRows}</div>
           </div>
@@ -8418,7 +8511,7 @@ function renderRightPanel() {
       if (!dayRecs.length && !previewHtxList.length) {
         listEl.innerHTML = `<div class="empty-tip">当日暂无任何记账记录</div>`;
       } else {
-        let roHtml = dayRecs.length
+        let roHtml = (dayRecs.length && !isInHeituxiangMode())
           ? `<div class="panel-summary-subbar num">
               <span>今日账单 · <strong>${subCntTxt}</strong></span>
               <span class="panel-summary-amt">合计 ¥${dayTotalAmt}</span>
@@ -8441,9 +8534,9 @@ function renderRightPanel() {
           const htxQty = previewHtxList.reduce((s, r) => s + r.qty, 0);
           const htxAmt = roundMoney(previewHtxList.reduce((s, r) => s + recAmt(r), 0));
           const htxLocked = !!getConfirmTime(currentDate, 'htx_ln');
-          roHtml += `<div style="padding:6px 12px; background:#f0f9ff; border-top:1px solid #bae6fd; border-bottom:1px solid #bae6fd; display:flex; justify-content:space-between; align-items:center; font-size:12px;" class="num">
-            <strong style="color:#0369a1;">黑土巷 · 午餐${htxLocked ? ' <span style="color:var(--green); font-weight:700;">✓</span>' : ''}</strong>
-            <span style="color:#0369a1;">${previewHtxList.length}人·${htxQty}份 · ¥${htxAmt}</span>
+          roHtml += `<div style="padding:6px 12px; background:#fafbfc; border-top:1px solid var(--border); border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; font-size:12px;" class="num">
+            <strong style="color:var(--ink-1);">黑土巷 · 午餐${htxLocked ? ' <span style="color:var(--green); font-weight:700;">✓</span>' : ''}</strong>
+            <span style="color:var(--ink-3);">${previewHtxList.length}人·${htxQty}份 · ¥${htxAmt}</span>
           </div>`;
           roHtml += previewHtxList.map((r, idx) => renderRoRow(r, idx)).join('');
         }
@@ -8971,11 +9064,7 @@ function syncTallyControlStates() {
     b.classList.toggle('active', !hasQ && b.dataset.tf === tallyFilter);
   });
 
-  const isDirty = hasQ || searchOpen || tallyFilter !== 'unpaid' || tallyAlpha !== 'ALL';
-  const resetBtn = document.getElementById('btnResetTallyAll');
-  if (resetBtn) {
-    resetBtn.style.display = isDirty ? 'inline-flex' : 'none';
-  }
+
 
   const rightBox = document.getElementById('tallyRightActions');
   if (rightBox) {
