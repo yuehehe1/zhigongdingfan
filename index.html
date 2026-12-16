@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="apple-touch-icon-precomposed" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=49" />
-  <title>职工订饭本 v141</title>
+  <title>职工订饭本 v142</title>
   <style>
     /* ==========================================================================
        1. 严格遵循 iPhone Duo (iOS PWA) 防下沉与视口适配规范
@@ -5412,90 +5412,43 @@
       border-bottom: none;
     }
 
-    /* v141 黑土巷隐藏入口专用订餐页 */
-    .htx-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 10px 12px;
-      background: #f0f9ff;
-      border: 1px solid #bae6fd;
-      border-radius: 10px;
-      margin-bottom: 12px;
-    }
-    .htx-grid {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 8px;
-    }
-    @media (max-width: 560px) {
-      .htx-grid {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 6px;
-      }
-    }
-    .htx-tile {
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 9px 6px;
-      border-radius: 9px;
-      border: 1px solid #e2e8f0;
-      background: #ffffff;
-      cursor: pointer;
-      user-select: none;
-      transition: all 0.12s ease;
-    }
-    .htx-tile:hover {
-      border-color: #94a3b8;
-      background: #f8fafc;
-    }
-    .htx-tile.is-ordered {
-      border-color: #0284c7;
-      background: #f0f9ff;
-    }
-    .htx-tile-name {
-      font-size: 13.5px;
-      font-weight: 600;
-      color: #0f172a;
-      line-height: 1.2;
-    }
-    .htx-tile-ctrl {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      margin-top: 5px;
-    }
-    .htx-qty-btn {
-      width: 20px;
-      height: 20px;
-      border-radius: 5px;
-      border: 1px solid #bae6fd;
-      background: #ffffff;
-      color: #0369a1;
-      font-size: 13px;
-      font-weight: 700;
-      line-height: 1;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      padding: 0;
-    }
-    .htx-qty-val {
-      font-size: 12px;
-      font-weight: 700;
-      color: #0369a1;
-      min-width: 18px;
-      text-align: center;
-    }
+    /* v142 黑土巷独立模式（复用主页面完整点名逻辑，防混用标识） */
     .htx-divider {
       height: 1px;
       background: #e2e8f0;
       margin: 4px 6px;
+    }
+    .htx-mode-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 30px;
+      padding: 0 11px;
+      border-radius: 8px;
+      background: #e0f2fe;
+      border: 1px solid #7dd3fc;
+      color: #0369a1;
+      font-size: 12.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .htx-exit-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      height: 30px;
+      padding: 0 10px;
+      border-radius: 8px;
+      background: #0f172a;
+      border: none;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .htx-exit-btn:hover {
+      background: #1e293b;
     }
 </style>
 </head>
@@ -5511,7 +5464,7 @@
             <text x="32" y="43" text-anchor="middle" fill="#ffffff" font-size="32" font-weight="700" font-family="PingFang SC, Helvetica Neue, Microsoft YaHei, sans-serif">饭</text>
           </svg>
         </div>
-        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v141</button>
+        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v142</button>
       </div>
 
       <nav class="rail-nav">
@@ -5548,7 +5501,7 @@
   <header class="mobile-top-bar">
     <div style="display:flex; align-items:center; gap:8px;">
       <strong style="font-size:15px;">职工订饭本</strong>
-      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v141</button>
+      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v142</button>
     </div>
     <div style="display:flex; align-items:center; gap:6px;">
       <button type="button" class="rail-status-btn" style="padding:3px 8px;" id="mobBfBtn" onclick="jumpToMeal('bf')"><span class="status-dot"></span><span>早</span></button>
@@ -6238,8 +6191,31 @@ const HEITUXIANG_DEFAULT_NAMES = [
   '王晨', '王兮', '温永飞', '武晶晶', '闫宏凯', '张芳', '张蓉', '张小娟',
   '张雅静', '张艳'
 ];
+let activeArea = 'jianbei'; // 'jianbei' | 'heituxiang'
 function isHeituxiangMember(m) {
   return !!(m && m.area === 'heituxiang');
+}
+function isInHeituxiangMode() {
+  return activeArea === 'heituxiang';
+}
+function enterHeituxiangMode() {
+  const pop = document.getElementById('mealMorePop');
+  if (pop) pop.classList.remove('open');
+  activeArea = 'heituxiang';
+  selectedMeal = 'ln';
+  selectedAlpha = 'ALL';
+  const inp = document.getElementById('wallSearch');
+  if (inp) inp.value = '';
+  renderEntry();
+  showToast('已切换至「黑土巷」午餐名单');
+}
+function exitHeituxiangMode() {
+  activeArea = 'jianbei';
+  selectedAlpha = 'ALL';
+  const inp = document.getElementById('wallSearch');
+  if (inp) inp.value = '';
+  renderEntry();
+  showToast('已返回「建北」订餐');
 }
 
 function loadStateSafe() {
@@ -7037,20 +7013,29 @@ function renderEntry() {
   document.getElementById('datePicker').value = currentDate;
   document.getElementById('dateLabel').textContent = `${m}月${d}日 · ${getWeekdayCN(currentDate).replace('星期', '周')}`;
 
-  document.getElementById('mealSwitchBox').innerHTML = `
-    <button type="button" class="meal-btn ${selectedMeal === 'bf' ? 'active-bf' : ''}" onclick="requestSwitchMeal('bf')">
-      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/></svg>
-      <span>早</span><span class="meal-price-tag num">¥${state.settings.breakfastPrice}</span>
-    </button>
-    <button type="button" class="meal-btn ${selectedMeal === 'ln' ? 'active-ln' : ''}" onclick="requestSwitchMeal('ln')">
-      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 11h18M5 11v4a7 7 0 0 0 14 0v-4M9 3v4M15 3v4"/></svg>
-      <span>午</span><span class="meal-price-tag num">¥${state.settings.lunchPrice}</span>
-    </button>
-  `;
+  if (isInHeituxiangMode()) {
+    selectedMeal = 'ln';
+    document.getElementById('mealSwitchBox').innerHTML = `
+      <span class="htx-mode-pill">黑土巷 · 午餐 <span class="num">¥${state.settings.lunchPrice}</span></span>
+      <button type="button" class="htx-exit-btn" onclick="exitHeituxiangMode()">返回建北</button>
+    `;
+  } else {
+    document.getElementById('mealSwitchBox').innerHTML = `
+      <button type="button" class="meal-btn ${selectedMeal === 'bf' ? 'active-bf' : ''}" onclick="requestSwitchMeal('bf')">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/></svg>
+        <span>早</span><span class="meal-price-tag num">¥${state.settings.breakfastPrice}</span>
+      </button>
+      <button type="button" class="meal-btn ${selectedMeal === 'ln' ? 'active-ln' : ''}" onclick="requestSwitchMeal('ln')">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 11h18M5 11v4a7 7 0 0 0 14 0v-4M9 3v4M15 3v4"/></svg>
+        <span>午</span><span class="meal-price-tag num">¥${state.settings.lunchPrice}</span>
+      </button>
+    `;
+  }
 
   const moreBtn = document.getElementById('mealMoreBtn');
   const morePop = document.getElementById('mealMorePop');
   if (moreBtn && morePop) {
+    moreBtn.style.display = isInHeituxiangMode() ? 'none' : '';
     moreBtn.className = 'meal-more-btn' + (selectedMeal === 'dbf' ? ' active-dbf' : (selectedMeal === 'ddn' ? ' active-ddn' : (selectedMeal === 'shop' ? ' active-shop' : '')));
     if (selectedMeal === 'dbf') moreBtn.textContent = `堂早 ¥${mealPrice('dbf')} ▾`;
     else if (selectedMeal === 'ddn') moreBtn.textContent = `堂晚 ¥${mealPrice('ddn')} ▾`;
@@ -7068,7 +7053,7 @@ function renderEntry() {
         <span>其他记账</span><span style="font-size:11px; color:var(--ink-3);">填金额</span>
       </button>
           <div class="htx-divider"></div>
-      <button type="button" class="meal-pop-item" onclick="openHeituxiangModal()">
+      <button type="button" class="meal-pop-item" onclick="enterHeituxiangMode()">
         <span style="color:#0369a1; font-weight:600;">黑土巷订餐</span><span style="font-size:11px; color:#0284c7;">仅午餐</span>
       </button>
     `;
@@ -7095,97 +7080,6 @@ function selectExtraMeal(meal) {
   renderEntry();
 }
 
-function adjustHtxLunch(memberId, delta, ev) {
-  if (ev) ev.stopPropagation();
-  if (getConfirmTime(currentDate, 'ln')) {
-    showToast('今日午餐已确认锁定，请先在主页面解锁');
-    return;
-  }
-  const m = getMember(memberId);
-  if (!m) return;
-  const existing = state.records.find(r => r.memberId === memberId && r.date === currentDate && r.meal === 'ln' && r.status === 'unpaid');
-  if (delta > 0) {
-    if (existing) {
-      existing.qty += delta;
-    } else {
-      state.records.push({
-        id: uid('r'),
-        date: currentDate,
-        memberId: m.id,
-        meal: 'ln',
-        qty: delta,
-        price: mealPrice('ln'),
-        status: 'unpaid',
-        voucherId: null,
-        createdAt: Date.now()
-      });
-    }
-  } else if (delta < 0 && existing) {
-    existing.qty += delta;
-    if (existing.qty <= 0) {
-      state.records = state.records.filter(r => r.id !== existing.id);
-    }
-  }
-  saveDB();
-  renderEntry();
-  openHeituxiangModal();
-}
-
-function openHeituxiangModal() {
-  const pop = document.getElementById('mealMorePop');
-  if (pop) pop.classList.remove('open');
-
-  const htxMembers = state.members.filter(m => isHeituxiangMember(m));
-  const lnPrice = mealPrice('ln');
-  const todayMap = new Map();
-  state.records
-    .filter(r => r.date === currentDate && r.meal === 'ln' && r.status === 'unpaid')
-    .forEach(r => {
-      if (htxMembers.some(m => m.id === r.memberId)) {
-        todayMap.set(r.memberId, (todayMap.get(r.memberId) || 0) + r.qty);
-      }
-    });
-
-  let orderedPeople = 0;
-  let orderedQty = 0;
-  todayMap.forEach(q => {
-    if (q > 0) { orderedPeople += 1; orderedQty += q; }
-  });
-  const orderedAmt = roundMoney(orderedQty * lnPrice);
-
-  const [, mm, dd] = currentDate.split('-');
-  const dateTxt = `${Number(mm)}月${Number(dd)}日 ${getWeekdayCN(currentDate).replace('星期', '周')}`;
-
-  const tilesHtml = htxMembers.map(m => {
-    const q = todayMap.get(m.id) || 0;
-    return `<div class="htx-tile ${q > 0 ? 'is-ordered' : ''}" onclick="adjustHtxLunch('${m.id}', 1)">
-      <div class="htx-tile-name">${esc(m.name)}</div>
-      ${q > 0
-        ? `<div class="htx-tile-ctrl">
-             <button type="button" class="htx-qty-btn" onclick="adjustHtxLunch('${m.id}', -1, event)">−</button>
-             <span class="htx-qty-val num">${q}份</span>
-             <button type="button" class="htx-qty-btn" onclick="adjustHtxLunch('${m.id}', 1, event)">+</button>
-           </div>`
-        : ''}
-    </div>`;
-  }).join('');
-
-  openModal('黑土巷 · 午餐订餐',
-    `<div class="htx-head">
-       <div>
-         <div style="font-size:13.5px; font-weight:700; color:#0369a1;">${dateTxt} · 仅午餐（¥${lnPrice}/份）</div>
-         <div style="font-size:11.5px; color:#64748b; margin-top:2px;">点人名记 1 份，已记可点 + / − 调整；总账单会自动单独分区</div>
-       </div>
-       <div style="text-align:right; flex-shrink:0;">
-         <div class="num" style="font-size:17px; font-weight:800; color:#0369a1;">¥${orderedAmt}</div>
-         <div class="num" style="font-size:11px; color:#64748b;">已订 ${orderedPeople}人 · ${orderedQty}份</div>
-       </div>
-     </div>
-     <div class="htx-grid">${tilesHtml}</div>`,
-    `<button type="button" class="btn btn-dark btn-sm" onclick="closeModal()">完成</button>`,
-    { wide: true });
-}
-
 document.addEventListener('click', e => {
   const pop = document.getElementById('mealMorePop');
   if (pop && pop.classList.contains('open') && !e.target.closest('.meal-switch-wrap')) {
@@ -7198,19 +7092,26 @@ function renderWall() {
   const exact = q && state.members.some(m => m.name.toLowerCase() === q.toLowerCase());
   document.getElementById('btnQuickAdd').style.display = (q && !exact) ? 'inline-flex' : 'none';
 
-  const jbMembers = state.members.filter(m => !isHeituxiangMember(m));
-  const total = jbMembers.length;
-  const cardCnt = jbMembers.filter(m => m.cardHeld).length;
+  const inHtx = isInHeituxiangMode();
+  const areaMembers = state.members.filter(m => inHtx ? isHeituxiangMember(m) : !isHeituxiangMember(m));
+  const total = areaMembers.length;
+  const cardCnt = areaMembers.filter(m => m.cardHeld).length;
   const tabCnt = total - cardCnt;
 
-  document.getElementById('wallFilterRow').innerHTML = `
-    <button type="button" class="filter-pill-xs ${wallFilter === 'all' ? 'active' : ''}" onclick="setWallFilter('all')">全部<span class="num" style="opacity:.7;margin-left:2px;">${total}</span></button>
-    <button type="button" class="filter-pill-xs ${wallFilter === 'normal' ? 'active' : ''}" onclick="setWallFilter('normal')">挂账<span class="num" style="opacity:.7;margin-left:2px;">${tabCnt}</span></button>
-    <button type="button" class="filter-pill-xs ${wallFilter === 'card' ? 'active' : ''}" onclick="setWallFilter('card')">有卡<span class="num" style="opacity:.7;margin-left:2px;">${cardCnt}</span></button>
-  `;
+  if (inHtx) {
+    document.getElementById('wallFilterRow').innerHTML = `
+      <span class="filter-pill-xs active" style="background:#0284c7; border-color:#0284c7; color:#ffffff; cursor:default;">黑土巷名单<span class="num" style="opacity:.85;margin-left:3px;">${total}</span></span>
+    `;
+  } else {
+    document.getElementById('wallFilterRow').innerHTML = `
+      <button type="button" class="filter-pill-xs ${wallFilter === 'all' ? 'active' : ''}" onclick="setWallFilter('all')">全部<span class="num" style="opacity:.7;margin-left:2px;">${total}</span></button>
+      <button type="button" class="filter-pill-xs ${wallFilter === 'normal' ? 'active' : ''}" onclick="setWallFilter('normal')">挂账<span class="num" style="opacity:.7;margin-left:2px;">${tabCnt}</span></button>
+      <button type="button" class="filter-pill-xs ${wallFilter === 'card' ? 'active' : ''}" onclick="setWallFilter('card')">有卡<span class="num" style="opacity:.7;margin-left:2px;">${cardCnt}</span></button>
+    `;
+  }
 
   const activeAlphaSet = new Set();
-  jbMembers.forEach(m => {
+  areaMembers.forEach(m => {
     if (m.group) activeAlphaSet.add(m.group);
     if (m.surnameInitial) activeAlphaSet.add(m.surnameInitial);
   });
@@ -7230,11 +7131,12 @@ function renderWall() {
   const histMap = new Map();
   if (showHist) state.records.forEach(r => histMap.set(r.memberId, (histMap.get(r.memberId) || 0) + 1));
 
-  let list = state.members.filter(m => {
-    if (isHeituxiangMember(m)) return false;
+  let list = areaMembers.filter(m => {
     if (!matchMember(m, q)) return false;
-    if (wallFilter === 'normal' && m.cardHeld) return false;
-    if (wallFilter === 'card' && !m.cardHeld) return false;
+    if (!inHtx) {
+      if (wallFilter === 'normal' && m.cardHeld) return false;
+      if (wallFilter === 'card' && !m.cardHeld) return false;
+    }
     if (!q && selectedAlpha !== 'ALL') {
       if (selectedAlpha === '#') {
         if (m.group !== '#' && !/[0-9]/.test(m.name)) return false;
@@ -7314,7 +7216,7 @@ function quickAddAndLog() {
   const name = document.getElementById('wallSearch').value.trim();
   if (!name) return;
   const meta = buildMeta(name);
-  const m = { id: uid('m'), name, group: meta.group, surnameInitial: meta.surnameInitial, initials: meta.initials, py: meta.py, cardHeld: false };
+  const m = { id: uid('m'), name, group: meta.group, surnameInitial: meta.surnameInitial, initials: meta.initials, py: meta.py, cardHeld: false, ...(isInHeituxiangMode() ? { area: 'heituxiang' } : {}) };
   state.members.push(m);
   resetSearchAndAlphaToAll();
   tapMember(m.id);
@@ -7466,7 +7368,7 @@ function delRec(recId) {
 }
 
 function renderRightPanel() {
-  const dayRecs = state.records.filter(r => r.date === currentDate);
+  const dayRecs = state.records.filter(r => r.date === currentDate && (isInHeituxiangMode() ? isHeituxiangMember(getMember(r.memberId)) : !isHeituxiangMember(getMember(r.memberId))));
   const bfQty = dayRecs.filter(r => r.meal === 'bf').reduce((s, r) => s + r.qty, 0);
   const lnQty = dayRecs.filter(r => r.meal === 'ln').reduce((s, r) => s + r.qty, 0);
   const bfConf = getConfirmTime(currentDate, 'bf');
@@ -7909,7 +7811,7 @@ function wrapCanvasText(ctx, text, maxWidth) {
 
 function buildHandCopyDataUrl(scope) {
   const [, mm, dd] = currentDate.split('-').map(Number);
-  const dayRecs = state.records.filter(r => r.date === currentDate);
+  const dayRecs = state.records.filter(r => r.date === currentDate && (isInHeituxiangMode() ? isHeituxiangMember(getMember(r.memberId)) : !isHeituxiangMember(getMember(r.memberId))));
   const sections = [];
   if (scope === 'all' || scope === 'bf') {
     const r = dayRecs.filter(x => x.meal === 'bf' || x.meal === 'dbf');
