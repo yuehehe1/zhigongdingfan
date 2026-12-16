@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="apple-touch-icon-precomposed" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=49" />
-  <title>职工订饭本 v155</title>
+  <title>职工订饭本 v156</title>
   <style>
     /* ==========================================================================
        1. 严格遵循 iPhone Duo (iOS PWA) 防下沉与视口适配规范
@@ -5829,6 +5829,35 @@
       background: transparent !important;
       color: #dc2626 !important;
     }
+
+    /* v156 现欠款总账单：暖琥珀金「截至时间」醒目标签（方案 A） */
+    .boss-bill-title-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px 10px;
+    }
+    .bill-cutoff-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: #fffbeb;
+      border: 1px solid #fcd34d;
+      color: #b45309;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.25;
+      white-space: nowrap;
+    }
+    .bill-cutoff-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #d97706;
+      flex-shrink: 0;
+    }
 </style>
 </head>
 <body>
@@ -5843,7 +5872,7 @@
             <text x="32" y="43" text-anchor="middle" fill="#ffffff" font-size="32" font-weight="700" font-family="PingFang SC, Helvetica Neue, Microsoft YaHei, sans-serif">饭</text>
           </svg>
         </div>
-        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v155</button>
+        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v156</button>
       </div>
 
       <nav class="rail-nav">
@@ -5880,7 +5909,7 @@
   <header class="mobile-top-bar">
     <div style="display:flex; align-items:center; gap:8px;">
       <strong style="font-size:15px;">职工订饭本</strong>
-      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v155</button>
+      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v156</button>
     </div>
     <div style="display:flex; align-items:center; gap:6px;">
       <button type="button" class="rail-status-btn" style="padding:3px 8px;" id="mobBfBtn" onclick="jumpToMeal('bf')"><span class="status-dot"></span><span>早</span></button>
@@ -6441,6 +6470,47 @@ function nowTimeStr() {
 }
 function nowDateTimeStr() {
   return `${todayStr()} ${nowTimeStr()}`;
+}
+function formatBillCutoffBadgeText() {
+  const dt = todayStr();
+  const [, mm, dd] = dt.split('-').map(Number);
+  const wk = getWeekdayCN(dt).replace('星期', '周');
+  return `截至 ${mm}月${dd}日 ${wk} ${nowTimeStr()}`;
+}
+function formatBillCutoffFileStamp() {
+  const dt = todayStr();
+  const [, mm, dd] = dt.split('-').map(Number);
+  const [hh, mi] = nowTimeStr().split(':');
+  return `${mm}月${dd}日${hh}点${mi}分`;
+}
+function drawBillCutoffPill(ctx, x, centerY, text, fontSans) {
+  ctx.save();
+  ctx.font = `700 11.5px ${fontSans}`;
+  const textW = ctx.measureText(text).width;
+  const dotR = 3;
+  const padX = 9;
+  const gap = 6;
+  const pillW = padX + dotR * 2 + gap + textW + padX;
+  const pillH = 22;
+  const pillY = centerY - pillH / 2;
+
+  drawRoundRect(ctx, x, pillY, pillW, pillH, 6);
+  ctx.fillStyle = '#fffbeb';
+  ctx.fill();
+  ctx.strokeStyle = '#fcd34d';
+  ctx.lineWidth = 1;
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.arc(x + padX + dotR, centerY, dotR, 0, Math.PI * 2);
+  ctx.fillStyle = '#d97706';
+  ctx.fill();
+
+  ctx.fillStyle = '#b45309';
+  ctx.textBaseline = 'middle';
+  ctx.textAlign = 'left';
+  ctx.fillText(text, x + padX + dotR * 2 + gap, centerY + 0.5);
+  ctx.restore();
 }
 function formatCountSummary(recs) {
   const mealQty = recs.filter(r => r.meal !== 'shop').reduce((s, r) => s + (Number(r.qty) || 1), 0);
@@ -10836,11 +10906,12 @@ function openDebtBillExportModal() {
     <div class="boss-bill-sheet">
       <div class="boss-bill-head">
         <div>
-          <div class="boss-bill-title">职工订饭 · 现欠款总账单</div>
+          <div class="boss-bill-title-row">
+            <div class="boss-bill-title">职工订饭 · ${areaTitle}现欠款总账单</div>
+            <span class="bill-cutoff-pill num"><span class="bill-cutoff-dot"></span>${formatBillCutoffBadgeText()}</span>
+          </div>
           <div class="boss-bill-meta num">
             <span>${rangeTxt}</span>
-            <span style="margin:0 6px; opacity:.45;">|</span>
-            <span>统计截止：${exportTs}</span>
           </div>
         </div>
         <div class="boss-bill-hero">
@@ -11088,10 +11159,13 @@ function openDebtBillImageModal() {
   drawRoundRect(ctx, 10, 10, W - 20, H - 20, 10);
   ctx.strokeStyle = '#eceff3'; ctx.lineWidth = 1; ctx.stroke();
 
+  const imgTitleTxt = `职工订饭 · ${areaTitle}现欠款总账单`;
   ctx.fillStyle = '#111827'; ctx.font = `700 20px ${fontSans}`;
-  ctx.fillText(`职工订饭 · ${areaTitle}现欠款总账单`, pad, 38);
+  ctx.fillText(imgTitleTxt, pad, 38);
+  const imgTitleW = ctx.measureText(imgTitleTxt).width;
+  drawBillCutoffPill(ctx, pad + imgTitleW + 10, 31, formatBillCutoffBadgeText(), fontSans);
   ctx.fillStyle = '#8b95a5'; ctx.font = `500 11.5px ${fontSans}`;
-  ctx.fillText(`${rangeTxt}  ·  统计截止：${exportTs}`, pad, 58);
+  ctx.fillText(rangeTxt, pad, 58);
 
   ctx.textAlign = 'right';
   ctx.fillStyle = '#8b95a5'; ctx.font = `500 11px ${fontSans}`;
@@ -11161,7 +11235,7 @@ function openDebtBillImageModal() {
     </div>`,
     `<button type="button" class="btn btn-outline btn-sm" onclick="openDebtBillExportModal()">返回预览表</button>
      <button type="button" class="btn btn-outline btn-sm" onclick="exportDebtBillPDF()">导出单页高清 PDF</button>
-     <button type="button" class="btn btn-dark btn-sm" onclick="saveGeneratedImage('${areaTitle}_现欠款总账单_${todayStr()}.png')">保存 / 分享高清图</button>`,
+     <button type="button" class="btn btn-dark btn-sm" onclick="saveGeneratedImage('${areaTitle}_现欠款总账单_${formatBillCutoffFileStamp()}.png')">保存 / 分享高清图</button>`,
     { wide: true });
 }
 
@@ -11355,10 +11429,13 @@ async function exportDebtBillPDF() {
     drawRoundRect(ctx, 12, 12, W - 24, totalH - 24, 10);
     ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1; ctx.stroke();
 
+    const pdfTitleTxt = `职工订饭 · ${areaTitle}现欠款总账单`;
     ctx.fillStyle = '#1c1917'; ctx.font = `800 20px ${fontSans}`;
-    ctx.fillText(`职工订饭 · ${areaTitle}现欠款总账单`, pad, 40);
+    ctx.fillText(pdfTitleTxt, pad, 40);
+    const pdfTitleW = ctx.measureText(pdfTitleTxt).width;
+    drawBillCutoffPill(ctx, pad + pdfTitleW + 10, 33, formatBillCutoffBadgeText(), fontSans);
     ctx.fillStyle = '#8c857d'; ctx.font = `500 11.5px ${fontSans}`;
-    ctx.fillText(`${rangeTxt}  ·  统计截止：${exportTs}`, pad, 60);
+    ctx.fillText(rangeTxt, pad, 60);
 
     ctx.textAlign = 'right';
     ctx.fillStyle = '#8c857d'; ctx.font = `600 10.5px ${fontSans}`;
@@ -11437,7 +11514,7 @@ async function exportDebtBillPDF() {
   }
 
   const pdfBlob = buildSinglePageStripPdf(strips, W, totalH);
-  const filename = `${areaTitle}_现欠款总账单_${todayStr()}.pdf`;
+  const filename = `${areaTitle}_现欠款总账单_${formatBillCutoffFileStamp()}.pdf`;
   const pdfFile = new File([pdfBlob], filename, { type: 'application/pdf' });
 
   try {
