@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="apple-touch-icon-precomposed" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=49" />
-  <title>职工订饭本 v142</title>
+  <title>职工订饭本 v143</title>
   <style>
     /* ==========================================================================
        1. 严格遵循 iPhone Duo (iOS PWA) 防下沉与视口适配规范
@@ -5450,6 +5450,32 @@
     .htx-exit-btn:hover {
       background: #1e293b;
     }
+    .htx-bar-btn {
+      flex-shrink: 0 !important;
+      color: #0369a1 !important;
+      border-color: #bae6fd !important;
+      background: #f0f9ff !important;
+      font-weight: 600 !important;
+    }
+    .htx-bar-btn.is-active {
+      background: #0284c7 !important;
+      border-color: #0284c7 !important;
+      color: #ffffff !important;
+    }
+    .htx-tag-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: #e0f2fe;
+      color: #0369a1;
+      font-size: 10px;
+      font-weight: 600;
+      line-height: 1.3;
+      margin-left: 4px;
+      vertical-align: middle;
+      flex-shrink: 0;
+    }
 </style>
 </head>
 <body>
@@ -5464,7 +5490,7 @@
             <text x="32" y="43" text-anchor="middle" fill="#ffffff" font-size="32" font-weight="700" font-family="PingFang SC, Helvetica Neue, Microsoft YaHei, sans-serif">饭</text>
           </svg>
         </div>
-        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v142</button>
+        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v143</button>
       </div>
 
       <nav class="rail-nav">
@@ -5501,7 +5527,7 @@
   <header class="mobile-top-bar">
     <div style="display:flex; align-items:center; gap:8px;">
       <strong style="font-size:15px;">职工订饭本</strong>
-      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v142</button>
+      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v143</button>
     </div>
     <div style="display:flex; align-items:center; gap:6px;">
       <button type="button" class="rail-status-btn" style="padding:3px 8px;" id="mobBfBtn" onclick="jumpToMeal('bf')"><span class="status-dot"></span><span>早</span></button>
@@ -5525,8 +5551,11 @@
           </div>
           <div class="date-stats num" id="dateStatsBar"></div>
         </div>
-        <button type="button" class="btn btn-outline btn-xs date-overview-btn" id="btnDateOverview" onclick="openDayOverviewModal('all')">当日总览</button>
-        <button type="button" class="btn btn-outline btn-xs ro-copy-mode-btn" id="btnRoCopyMode" onclick="toggleAllDayCopyMode()" style="display:none;">抄账大字</button>
+        <div style="display:flex; align-items:center; gap:5px; flex-shrink:0;">
+          <button type="button" class="btn btn-outline btn-xs htx-bar-btn" id="btnToggleHtxArea" onclick="toggleHeituxiangMode()">黑土巷</button>
+          <button type="button" class="btn btn-outline btn-xs date-overview-btn" id="btnDateOverview" onclick="openDayOverviewModal('all')">当日总览</button>
+          <button type="button" class="btn btn-outline btn-xs ro-copy-mode-btn" id="btnRoCopyMode" onclick="toggleAllDayCopyMode()" style="display:none;">抄账大字</button>
+        </div>
       </div>
 
       <!-- 分屏/外屏专属单屏切换条 -->
@@ -6197,6 +6226,19 @@ function isHeituxiangMember(m) {
 }
 function isInHeituxiangMode() {
   return activeArea === 'heituxiang';
+}
+function toggleHeituxiangMode() {
+  if (isInHeituxiangMode()) exitHeituxiangMode();
+  else enterHeituxiangMode();
+}
+function isHeituxiangVoucher(v) {
+  if (!v) return false;
+  const m = getMember(v.memberId);
+  if (m) return isHeituxiangMember(m);
+  return HEITUXIANG_DEFAULT_NAMES.includes(cleanMemberName(v.memberName || ''));
+}
+function htxBadgeHtml(isHtx) {
+  return isHtx ? '<span class="htx-tag-pill">黑土巷</span>' : '';
 }
 function enterHeituxiangMode() {
   const pop = document.getElementById('mealMorePop');
@@ -7034,6 +7076,11 @@ function renderEntry() {
 
   const moreBtn = document.getElementById('mealMoreBtn');
   const morePop = document.getElementById('mealMorePop');
+  const htxBarBtn = document.getElementById('btnToggleHtxArea');
+  if (htxBarBtn) {
+    htxBarBtn.classList.toggle('is-active', isInHeituxiangMode());
+    htxBarBtn.textContent = isInHeituxiangMode() ? '返回建北' : '黑土巷';
+  }
   if (moreBtn && morePop) {
     moreBtn.style.display = isInHeituxiangMode() ? 'none' : '';
     moreBtn.className = 'meal-more-btn' + (selectedMeal === 'dbf' ? ' active-dbf' : (selectedMeal === 'ddn' ? ' active-ddn' : (selectedMeal === 'shop' ? ' active-shop' : '')));
@@ -7212,7 +7259,7 @@ function renderWall() {
 }
 
 function quickAddAndLog() {
-  if (getConfirmTime(currentDate, selectedMeal)) { promptUnlockMealFirst(selectedMeal); return; }
+  if (!isInHeituxiangMode() && getConfirmTime(currentDate, selectedMeal)) { promptUnlockMealFirst(selectedMeal); return; }
   const name = document.getElementById('wallSearch').value.trim();
   if (!name) return;
   const meta = buildMeta(name);
@@ -7299,7 +7346,7 @@ function submitShopEntry(memberId, editRecId = '') {
 }
 
 function tapMember(memberId) {
-  if (getConfirmTime(currentDate, selectedMeal)) { promptUnlockMealFirst(selectedMeal); return; }
+  if (!isInHeituxiangMode() && getConfirmTime(currentDate, selectedMeal)) { promptUnlockMealFirst(selectedMeal); return; }
   if (selectedMeal === 'shop') { openShopEntryModal(memberId); return; }
   const m = getMember(memberId);
   if (!m) return;
@@ -7409,7 +7456,7 @@ function renderRightPanel() {
   const dateOvBtn = document.getElementById('btnDateOverview');
   const roCopyBtn = document.getElementById('btnRoCopyMode');
   const bothCoreLocked = !!bfConf && !!lnConf;
-  const isAllDayReadonly = bothCoreLocked && !!confTime;
+  const isAllDayReadonly = !isInHeituxiangMode() && bothCoreLocked && !!confTime;
 
   if (entryLayEl) {
     entryLayEl.classList.toggle('all-day-readonly', isAllDayReadonly);
@@ -9052,6 +9099,7 @@ function renderTallyPeople() {
             <div class="tlr-name-wrap">
               <div class="tlr-name-line">
                 <span class="tlr-name" title="${esc(x.m.name)}">${esc(x.m.name)}</span>
+                ${htxBadgeHtml(isHeituxiangMember(x.m))}
                 ${x.m.cardHeld ? `<span class="subtle-card-pill">有卡</span>` : ''}
               </div>
               <div class="tlr-last-swipe num">${x.lastV ? `上次刷 ${padDotDate(x.lastV.date)} ¥${x.lastV.actualPaid}` : '暂无刷卡记录'}</div>
@@ -9657,7 +9705,8 @@ function openSingleVoucherImageModal(voucherId) {
   ctx.fillStyle = '#8a96a8'; ctx.font = `500 11px ${fontSans}`;
   ctx.fillText('刷卡人', pad + 14, 118);
   ctx.fillStyle = '#1e293b'; ctx.font = `700 15px ${fontSans}`;
-  ctx.fillText(v.memberName, pad + 14, 138);
+  const vDisplayName = isHeituxiangVoucher(v) ? `${v.memberName}（黑土巷）` : v.memberName;
+  ctx.fillText(vDisplayName, pad + 14, 138);
 
   ctx.textAlign = 'right';
   ctx.fillStyle = '#8a96a8'; ctx.font = `500 11px ${fontSans}`;
@@ -11050,8 +11099,15 @@ function buildVoucherFlowCanvasSpec() {
           ctx.textAlign = 'left';
           ctx.fillStyle = '#0f172a';
           ctx.font = `600 13px ${fontSans}`;
+          const isHtxV = isHeituxiangVoucher(v);
           const sn = v.memberName.length > 5 ? v.memberName.slice(0, 5) + '…' : v.memberName;
           ctx.fillText(sn, pad + 8 + colIdxW + 2, midY);
+          if (isHtxV) {
+            const nw = ctx.measureText(sn).width;
+            ctx.fillStyle = '#0369a1';
+            ctx.font = `600 9.5px ${fontSans}`;
+            ctx.fillText('黑', pad + 8 + colIdxW + 5 + nw, midY - 1);
+          }
 
           ctx.fillStyle = '#94a3b8';
           ctx.font = `400 10.5px ${fontSans}`;
@@ -11169,7 +11225,7 @@ function openVoucherFlowDetailModal(voucherId) {
       <div class="vf-detail-body">
         <div class="vfd-head">
           <div>
-            <div style="font-size:14px; font-weight:700; color:#0f172a;">${esc(v.memberName)} <span style="font-size:11px; font-weight:500; color:#64748b; margin-left:4px;">${catLabel}</span></div>
+            <div style="font-size:14px; font-weight:700; color:#0f172a;">${esc(v.memberName)}${htxBadgeHtml(isHeituxiangVoucher(v))} <span style="font-size:11px; font-weight:500; color:#64748b; margin-left:4px;">${catLabel}</span></div>
             <div class="num" style="font-size:11px; color:#94a3b8; margin-top:2px;">${esc(v.date)} ${esc(v.time)} · 凭证 ${esc(v.voucherNo || '')}</div>
           </div>
           <div style="text-align:right;">
@@ -11253,7 +11309,7 @@ function updateVoucherFlowBody() {
         : '';
       return `<div class="vf-row" onclick="openVoucherFlowDetailModal('${v.id}')">
         <span class="vf-idx num">${String(idx + 1).padStart(2, '0')}</span>
-        <div class="vf-name-cell">${dotHtml}<span class="vf-name">${esc(v.memberName)}</span></div>
+        <div class="vf-name-cell">${dotHtml}<span class="vf-name">${esc(v.memberName)}</span>${htxBadgeHtml(isHeituxiangVoucher(v))}</div>
         <span class="vf-time num">${esc(timeStr)}</span>
         <div class="vf-det num">${esc(detStr)}${vNote ? `<span class="vf-note">[备注:${esc(vNote)}]</span>` : ''}</div>
         <div class="vf-amt-wrap">
