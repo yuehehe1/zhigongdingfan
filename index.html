@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="apple-touch-icon-precomposed" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=49" />
-  <title>职工订饭本 v148</title>
+  <title>职工订饭本 v149</title>
   <style>
     /* ==========================================================================
        1. 严格遵循 iPhone Duo (iOS PWA) 防下沉与视口适配规范
@@ -5479,6 +5479,143 @@
       vertical-align: middle;
       flex-shrink: 0;
     }
+
+    /* v149 总账单分区分页（建北/黑土巷独立导出） + 纸质手抄对账模式 */
+    .debt-area-tabs {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #f1f5f9;
+      padding: 3px;
+      border-radius: 10px;
+      border: 1px solid #e2e8f0;
+    }
+    .debt-area-tab {
+      border: none;
+      background: transparent;
+      color: #475569;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 7px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.14s ease;
+    }
+    .debt-area-tab.active {
+      background: #ffffff;
+      color: #0f172a;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+    }
+    .debt-area-tab.active.is-htx {
+      color: #0369a1;
+    }
+    .pr-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .pr-row {
+      display: flex;
+      align-items: stretch;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      background: #ffffff;
+      overflow: hidden;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .pr-row.is-done {
+      background: #f0fdf4;
+      border-color: #86efac;
+    }
+    .pr-name-col {
+      width: 92px;
+      flex-shrink: 0;
+      padding: 8px 8px;
+      border-right: 1px solid #cbd5e1;
+      background: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      cursor: pointer;
+      user-select: none;
+    }
+    .pr-row.is-done .pr-name-col {
+      background: #dcfce7;
+      border-right-color: #86efac;
+    }
+    .pr-name {
+      font-size: 15px;
+      font-weight: 700;
+      color: #0f172a;
+      line-height: 1.25;
+    }
+    .pr-row.is-done .pr-name {
+      color: #166534;
+      text-decoration: line-through;
+    }
+    .pr-sum {
+      font-size: 12px;
+      font-weight: 700;
+      color: #dc2626;
+      margin-top: 3px;
+    }
+    .pr-row.is-done .pr-sum {
+      color: #16a34a;
+    }
+    .pr-cells {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-wrap: wrap;
+      align-content: flex-start;
+      padding: 4px;
+      gap: 4px;
+    }
+    .pr-cell {
+      width: 52px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 4px 2px;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.12s ease;
+    }
+    .pr-cell:hover {
+      border-color: #64748b;
+      background: #f8fafc;
+    }
+    .pr-cell.is-checked {
+      background: #dcfce7;
+      border-color: #4ade80;
+    }
+    .pr-cell-amt {
+      font-size: 15px;
+      font-weight: 800;
+      color: #0f172a;
+      line-height: 1.15;
+    }
+    .pr-cell.is-checked .pr-cell-amt {
+      color: #166534;
+      text-decoration: line-through;
+    }
+    .pr-cell-date {
+      font-size: 11px;
+      font-weight: 600;
+      color: #64748b;
+      margin-top: 2px;
+      line-height: 1.1;
+    }
+    .pr-cell.is-checked .pr-cell-date {
+      color: #15803d;
+    }
 </style>
 </head>
 <body>
@@ -5493,7 +5630,7 @@
             <text x="32" y="43" text-anchor="middle" fill="#ffffff" font-size="32" font-weight="700" font-family="PingFang SC, Helvetica Neue, Microsoft YaHei, sans-serif">饭</text>
           </svg>
         </div>
-        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v148</button>
+        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v149</button>
       </div>
 
       <nav class="rail-nav">
@@ -5530,7 +5667,7 @@
   <header class="mobile-top-bar">
     <div style="display:flex; align-items:center; gap:8px;">
       <strong style="font-size:15px;">职工订饭本</strong>
-      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v148</button>
+      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v149</button>
     </div>
     <div style="display:flex; align-items:center; gap:6px;">
       <button type="button" class="rail-status-btn" style="padding:3px 8px;" id="mobBfBtn" onclick="jumpToMeal('bf')"><span class="status-dot"></span><span>早</span></button>
@@ -10292,9 +10429,138 @@ function drawDebtSectionBar(ctx, pad, y, cw, sec, fontSans) {
   ctx.textAlign = 'left';
 }
 
+let debtBillArea = 'jianbei'; // 'jianbei' | 'heituxiang'
+let paperReconCheckedRecs = new Set();
+let paperReconOnlyUnchecked = false;
+
+function getScopedDebtData(targetArea) {
+  const all = getActiveDebtList();
+  const jb = all.filter(x => !isHeituxiangMember(x.member));
+  const htx = all.filter(x => isHeituxiangMember(x.member));
+  let area = targetArea || debtBillArea;
+  if (area === 'heituxiang' && !htx.length && jb.length) area = 'jianbei';
+  if (area === 'jianbei' && !jb.length && htx.length) area = 'heituxiang';
+  debtBillArea = area;
+  const list = area === 'heituxiang' ? htx : jb;
+  const jbAmt = roundMoney(jb.reduce((s, x) => s + x.mealSum, 0));
+  const htxAmt = roundMoney(htx.reduce((s, x) => s + x.mealSum, 0));
+  return { all, jb, htx, jbAmt, htxAmt, area, list };
+}
+
+function switchDebtBillArea(area, viewMode = 'preview') {
+  debtBillArea = area;
+  if (viewMode === 'image') openDebtBillImageModal();
+  else if (viewMode === 'reconcile') openPaperReconcileModal();
+  else openDebtBillExportModal();
+}
+
+function renderDebtAreaTabsHTML(scoped, viewMode = 'preview') {
+  if (!scoped.htx.length && !scoped.jb.length) return '';
+  return `
+    <div class="debt-area-tabs num">
+      <button type="button" class="debt-area-tab ${scoped.area === 'jianbei' ? 'active' : ''}" onclick="switchDebtBillArea('jianbei', '${viewMode}')">建北 (${scoped.jb.length}人 · ¥${scoped.jbAmt})</button>
+      <button type="button" class="debt-area-tab is-htx ${scoped.area === 'heituxiang' ? 'active' : ''}" onclick="switchDebtBillArea('heituxiang', '${viewMode}')">黑土巷 (${scoped.htx.length}人 · ¥${scoped.htxAmt})</button>
+    </div>
+  `;
+}
+
+function fmtPaperShortDate(dt) {
+  if (!dt) return '';
+  const parts = dt.split('-');
+  if (parts.length < 3) return dt;
+  return `${Number(parts[1])}.${Number(parts[2])}`;
+}
+
+function togglePaperReconCell(recId) {
+  if (paperReconCheckedRecs.has(recId)) paperReconCheckedRecs.delete(recId);
+  else paperReconCheckedRecs.add(recId);
+  openPaperReconcileModal();
+}
+
+function togglePaperReconMember(memberId) {
+  const scoped = getScopedDebtData();
+  const row = scoped.list.find(x => x.member.id === memberId);
+  if (!row) return;
+  const allChecked = row.uRecs.every(r => paperReconCheckedRecs.has(r.id));
+  row.uRecs.forEach(r => {
+    if (allChecked) paperReconCheckedRecs.delete(r.id);
+    else paperReconCheckedRecs.add(r.id);
+  });
+  openPaperReconcileModal();
+}
+
+function resetPaperReconMarks() {
+  paperReconCheckedRecs.clear();
+  openPaperReconcileModal();
+  showToast('已重置对账勾选标记');
+}
+
+function openPaperReconcileModal() {
+  const scoped = getScopedDebtData();
+  if (!scoped.all.length) { showToast('当前没有任何未结欠款记录'); return; }
+  const list = scoped.list;
+  const areaTitle = scoped.area === 'heituxiang' ? '黑土巷' : '建北';
+
+  const donePeople = list.filter(x => x.uRecs.length > 0 && x.uRecs.every(r => paperReconCheckedRecs.has(r.id))).length;
+  const showList = paperReconOnlyUnchecked
+    ? list.filter(x => !x.uRecs.every(r => paperReconCheckedRecs.has(r.id)))
+    : list;
+
+  const rowsHtml = !list.length
+    ? `<div class="empty-tip" style="padding:28px 12px;">${areaTitle}当前暂无未结欠款记录</div>`
+    : (!showList.length
+      ? `<div class="empty-tip" style="padding:28px 12px; color:var(--green); font-weight:700;">✓ ${areaTitle}全部 ${list.length} 人已核对完成</div>`
+      : `<div class="pr-wrap">
+          ${showList.map(x => {
+            const isDone = x.uRecs.length > 0 && x.uRecs.every(r => paperReconCheckedRecs.has(r.id));
+            const cellsHtml = x.uRecs.map(r => {
+              const ck = paperReconCheckedRecs.has(r.id);
+              const amtVal = recAmt(r);
+              return `<div class="pr-cell num ${ck ? 'is-checked' : ''}" onclick="togglePaperReconCell('${r.id}')" title="${r.date} ${mealName(r.meal)} ¥${amtVal}">
+                <span class="pr-cell-amt">${amtVal}</span>
+                <span class="pr-cell-date">${fmtPaperShortDate(r.date)}</span>
+              </div>`;
+            }).join('');
+            return `<div class="pr-row ${isDone ? 'is-done' : ''}">
+              <div class="pr-name-col" onclick="togglePaperReconMember('${x.member.id}')" title="点击整行标记已核对">
+                <div class="pr-name">${esc(x.member.name)}</div>
+                <div class="pr-sum num">${isDone ? '已核对 ✓' : `¥${x.mealSum}`}</div>
+              </div>
+              <div class="pr-cells">${cellsHtml}</div>
+            </div>`;
+          }).join('')}
+        </div>`);
+
+  const body = `
+    <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:10px; padding:8px 10px; background:var(--bg-subtle); border:1px solid var(--border); border-radius:10px;">
+      ${renderDebtAreaTabsHTML(scoped, 'reconcile')}
+      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+        <span class="num" style="font-size:12.5px; font-weight:700; color:${donePeople === list.length && list.length ? 'var(--green)' : 'var(--ink-2)'};">已核对 ${donePeople}/${list.length} 人</span>
+        <label style="display:inline-flex; align-items:center; gap:4px; font-size:12px; color:var(--ink-2); cursor:pointer;">
+          <input type="checkbox" ${paperReconOnlyUnchecked ? 'checked' : ''} onchange="paperReconOnlyUnchecked=this.checked; openPaperReconcileModal();" style="width:14px; height:14px; accent-color:var(--accent);" />
+          <span>只看未核对</span>
+        </label>
+        <button type="button" class="btn btn-outline btn-xs" onclick="resetPaperReconMarks()">重置标记</button>
+      </div>
+    </div>
+    <div style="font-size:11.5px; color:var(--ink-3); margin-bottom:8px;">上排金额、下排日期（与纸质结算表一致）；点单个格子可逐笔打勾，点左侧姓名可整行标绿。</div>
+    ${rowsHtml}
+  `;
+
+  openModal(`纸质对账 · ${areaTitle}`, body, '', {
+    wide: true,
+    headRightHtml: `
+      <button type="button" class="btn btn-outline btn-xs" onclick="openDebtBillExportModal()">返回总账单</button>
+      <button type="button" class="btn btn-subtle btn-xs" onclick="closeModal()">关闭</button>
+    `
+  });
+}
+
 function openDebtBillExportModal() {
-  const list = getActiveDebtList();
-  if (!list.length) { showToast('当前没有任何未结欠款记录'); return; }
+  const scoped = getScopedDebtData();
+  if (!scoped.all.length) { showToast('当前没有任何未结欠款记录'); return; }
+  const list = scoped.list;
+  const areaTitle = scoped.area === 'heituxiang' ? '黑土巷' : '建北';
 
   const st = getDebtBillStats(list);
   const rangeTxt = getDebtDateRangeText();
@@ -10310,6 +10576,7 @@ function openDebtBillExportModal() {
 
   const body = `
     <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:10px; padding:8px 12px; background:var(--bg-subtle); border:1px solid var(--border); border-radius:10px;">
+      ${renderDebtAreaTabsHTML(scoped, 'preview')}
       <label style="display:inline-flex; align-items:center; gap:6px; font-size:12.5px; font-weight:600; color:var(--ink-1); cursor:pointer;">
         <input type="checkbox" ${showLastSwipeInBill ? 'checked' : ''} onchange="toggleShowLastSwipeInBill(this.checked, 'preview')" style="width:15px; height:15px; accent-color:var(--accent); cursor:pointer;" />
         <span>姓名下显示上次刷卡时间与金额</span>
@@ -10387,9 +10654,10 @@ function openDebtBillExportModal() {
     </div>
   `;
 
-  openModal('现欠款总账单预览', body, '', {
+  openModal(`${areaTitle} · 现欠款总账单预览`, body, '', {
     wide: true,
     headRightHtml: `
+      <button type="button" class="btn btn-outline btn-xs" style="border-color:#0284c7; color:#0369a1; font-weight:700;" onclick="openPaperReconcileModal()">纸质对账</button>
       <button type="button" class="btn btn-dark btn-xs" onclick="exportDebtBillPDF()">导出 PDF</button>
       <button type="button" class="btn btn-outline btn-xs" onclick="openDebtBillImageModal()">高清长图</button>
       <button type="button" class="btn btn-outline btn-xs" onclick="exportDebtBillCSV()">Excel</button>
@@ -10530,8 +10798,10 @@ function drawDebtTableHeader(ctx, y, dims, fontSans) {
 }
 
 function openDebtBillImageModal() {
-  const list = getActiveDebtList();
-  if (!list.length) return;
+  const scoped = getScopedDebtData();
+  if (!scoped.list.length) { showToast('当前区域暂无未结欠款记录'); return; }
+  const list = scoped.list;
+  const areaTitle = scoped.area === 'heituxiang' ? '黑土巷' : '建北';
   const st = getDebtBillStats(list);
   const rangeTxt = getDebtDateRangeText();
   const exportTs = nowDateTimeStr();
@@ -10568,7 +10838,7 @@ function openDebtBillImageModal() {
   ctx.strokeStyle = '#eceff3'; ctx.lineWidth = 1; ctx.stroke();
 
   ctx.fillStyle = '#111827'; ctx.font = `700 20px ${fontSans}`;
-  ctx.fillText('职工订饭 · 现欠款总账单', pad, 38);
+  ctx.fillText(`职工订饭 · ${areaTitle}现欠款总账单`, pad, 38);
   ctx.fillStyle = '#8b95a5'; ctx.font = `500 11.5px ${fontSans}`;
   ctx.fillText(`${rangeTxt}  ·  统计截止：${exportTs}`, pad, 58);
 
@@ -10626,8 +10896,9 @@ function openDebtBillImageModal() {
   const hdTip = dpr < 3
     ? `实测 ${actualW}×${actualH}px (${dpr}×，人数较多建议改点「导出单页高清 PDF」稳锁 4×)`
     : `实测 ${actualW}×${actualH}px (${dpr}×超清 · 含全部 ${list.length} 人)`;
-  openModal('现欠款总账单高清长图',
+  openModal(`${areaTitle} · 现欠款总账单高清长图`,
     `<div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+      ${renderDebtAreaTabsHTML(scoped, 'image')}
       <label style="display:inline-flex; align-items:center; gap:6px; font-size:12.5px; font-weight:600; color:var(--ink-1); cursor:pointer;">
         <input type="checkbox" ${showLastSwipeInBill ? 'checked' : ''} onchange="toggleShowLastSwipeInBill(this.checked, 'image')" style="width:15px; height:15px; accent-color:var(--accent); cursor:pointer;" />
         <span>姓名下显示上次刷卡记录</span>
@@ -10639,7 +10910,7 @@ function openDebtBillImageModal() {
     </div>`,
     `<button type="button" class="btn btn-outline btn-sm" onclick="openDebtBillExportModal()">返回预览表</button>
      <button type="button" class="btn btn-outline btn-sm" onclick="exportDebtBillPDF()">导出单页高清 PDF</button>
-     <button type="button" class="btn btn-dark btn-sm" onclick="saveGeneratedImage('职工订饭本_现欠款总账单_${todayStr()}.png')">保存 / 分享高清图</button>`,
+     <button type="button" class="btn btn-dark btn-sm" onclick="saveGeneratedImage('${areaTitle}_现欠款总账单_${todayStr()}.png')">保存 / 分享高清图</button>`,
     { wide: true });
 }
 
@@ -10800,8 +11071,10 @@ function buildSinglePageStripPdf(strips, pageWpt, totalHpt) {
 }
 
 async function exportDebtBillPDF() {
-  const list = getActiveDebtList();
-  if (!list.length) { showToast('当前没有任何未结欠款记录'); return; }
+  const scoped = getScopedDebtData();
+  if (!scoped.list.length) { showToast('当前区域暂无未结欠款记录'); return; }
+  const list = scoped.list;
+  const areaTitle = scoped.area === 'heituxiang' ? '黑土巷' : '建北';
   const st = getDebtBillStats(list);
   const rangeTxt = getDebtDateRangeText();
   const exportTs = nowDateTimeStr();
@@ -10832,7 +11105,7 @@ async function exportDebtBillPDF() {
     ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1; ctx.stroke();
 
     ctx.fillStyle = '#1c1917'; ctx.font = `800 20px ${fontSans}`;
-    ctx.fillText('职工订饭 · 现欠款总账单', pad, 40);
+    ctx.fillText(`职工订饭 · ${areaTitle}现欠款总账单`, pad, 40);
     ctx.fillStyle = '#8c857d'; ctx.font = `500 11.5px ${fontSans}`;
     ctx.fillText(`${rangeTxt}  ·  统计截止：${exportTs}`, pad, 60);
 
@@ -10913,7 +11186,7 @@ async function exportDebtBillPDF() {
   }
 
   const pdfBlob = buildSinglePageStripPdf(strips, W, totalH);
-  const filename = `职工订饭本_现欠款总账单_${todayStr()}.pdf`;
+  const filename = `${areaTitle}_现欠款总账单_${todayStr()}.pdf`;
   const pdfFile = new File([pdfBlob], filename, { type: 'application/pdf' });
 
   try {
