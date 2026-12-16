@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="apple-touch-icon-precomposed" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=49" />
-  <title>职工订饭本 v161</title>
+  <title>职工订饭本 v163</title>
   <style>
     /* ==========================================================================
        1. 严格遵循 iPhone Duo (iOS PWA) 防下沉与视口适配规范
@@ -6017,6 +6017,25 @@
       height: 5px !important;
       background: #10b981 !important;
     }
+
+    /* v162 黑土巷顶栏去嵌套双框 & 左侧登记抬头回归纯净白底 */
+    #mealSwitchBox:has(.htx-mode-pill) {
+      background: transparent !important;
+      border: none !important;
+      padding: 0 !important;
+      box-shadow: none !important;
+    }
+    #rightEntryCard .right-panel-head.state-bf,
+    #rightEntryCard .right-panel-head.state-ln,
+    #rightEntryCard .right-panel-head.state-extra {
+      background: #ffffff !important;
+      border-bottom: 1px solid #e2e8f0 !important;
+    }
+    #rightEntryCard .right-panel-head.state-bf #rightPanelTitle,
+    #rightEntryCard .right-panel-head.state-ln #rightPanelTitle,
+    #rightEntryCard .right-panel-head.state-extra #rightPanelTitle {
+      color: #0f172a !important;
+    }
 </style>
 </head>
 <body>
@@ -6031,7 +6050,7 @@
             <text x="32" y="43" text-anchor="middle" fill="#ffffff" font-size="32" font-weight="700" font-family="PingFang SC, Helvetica Neue, Microsoft YaHei, sans-serif">饭</text>
           </svg>
         </div>
-        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v161</button>
+        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v163</button>
       </div>
 
       <nav class="rail-nav">
@@ -6068,7 +6087,7 @@
   <header class="mobile-top-bar">
     <div style="display:flex; align-items:center; gap:8px;">
       <strong style="font-size:15px;">职工订饭本</strong>
-      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v161</button>
+      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v163</button>
     </div>
     <div style="display:flex; align-items:center; gap:6px;">
       <button type="button" class="rail-status-btn" style="padding:3px 8px;" id="mobBfBtn" onclick="jumpToMeal('bf')"><span class="status-dot"></span><span>早</span></button>
@@ -7743,7 +7762,6 @@ function renderEntry() {
   if (isInHeituxiangMode()) {
     selectedMeal = 'ln';
     document.getElementById('mealSwitchBox').innerHTML = `
-      <button type="button" class="htx-exit-btn" onclick="exitHeituxiangMode()">← 返回建北</button>
       <span class="htx-mode-pill">黑土巷 · 午餐 <span class="num">¥${state.settings.lunchPrice}</span></span>
     `;
   } else {
@@ -7830,11 +7848,11 @@ function renderWall() {
   const cardCnt = areaMembers.filter(m => m.cardHeld).length;
   const tabCnt = total - cardCnt;
 
+  const wfrEl = document.getElementById('wallFilterRow');
   if (inHtx) {
-    document.getElementById('wallFilterRow').innerHTML = `
-      <span class="filter-pill-xs active" style="background:#0284c7; border-color:#0284c7; color:#ffffff; cursor:default;">黑土巷名单<span class="num" style="opacity:.85;margin-left:3px;">${total}</span></span>
-    `;
+    if (wfrEl) { wfrEl.innerHTML = ''; wfrEl.style.display = 'none'; }
   } else {
+    if (wfrEl) wfrEl.style.display = '';
     document.getElementById('wallFilterRow').innerHTML = `
       <button type="button" class="filter-pill-xs ${wallFilter === 'all' ? 'active' : ''}" onclick="setWallFilter('all')">全部<span class="num" style="opacity:.7;margin-left:2px;">${total}</span></button>
       <button type="button" class="filter-pill-xs ${wallFilter === 'normal' ? 'active' : ''}" onclick="setWallFilter('normal')">挂账<span class="num" style="opacity:.7;margin-left:2px;">${tabCnt}</span></button>
@@ -8121,11 +8139,16 @@ function renderRightPanel() {
   const extraStats = (ddnQty > 0 ? `<button type="button" class="date-stat-pill" onclick="openDayOverviewModal('ddn')">堂晚 <strong>${ddnQty}</strong>${ddnConf ? `<span style="color:var(--green); font-weight:700;">✓</span>` : ''}</button>` : '')
     + (shopDayRecs.length > 0 ? `<button type="button" class="date-stat-pill" onclick="openDayOverviewModal('shop')">其他 <strong>¥${shopDayAmt}</strong>${shopConf ? `<span style="color:var(--green); font-weight:700;">✓</span>` : ''}</button>` : '');
   if (isInHeituxiangMode()) {
+    const _ovBtn = document.getElementById('btnDateOverview');
+    if (_ovBtn) _ovBtn.style.display = 'none';
+    
     const htxLnConfBar = getConfirmTime(currentDate, 'htx_ln');
     document.getElementById('dateStatsBar').innerHTML = `
       <span class="date-stat-pill">黑土巷午 <strong>${lnQty}</strong> 份${htxLnConfBar ? `<span style="color:var(--green); font-weight:700;">✓</span>` : ''}</span>
     `;
   } else {
+    const _ovBtn = document.getElementById('btnDateOverview');
+    if (_ovBtn) _ovBtn.style.display = '';
     document.getElementById('dateStatsBar').innerHTML = `
       <button type="button" class="date-stat-pill" onclick="openDayOverviewModal('bf')">早 <strong>${bfTotalQty}</strong> 份${bfConf ? `<span style="color:var(--green); font-weight:700;">✓</span>` : ''}</button>
       <button type="button" class="date-stat-pill" onclick="openDayOverviewModal('ln')">午 <strong>${lnQty}</strong> 份${lnConf ? `<span style="color:var(--green); font-weight:700;">✓</span>` : ''}</button>
@@ -8161,7 +8184,7 @@ function renderRightPanel() {
   }
   if (entryPaneEl) entryPaneEl.classList.toggle('is-all-day-locked', isAllDayReadonly);
   if (roActionsEl) roActionsEl.innerHTML = '';
-  if (dateOvBtn) dateOvBtn.style.display = isAllDayReadonly ? 'none' : '';
+  if (dateOvBtn && !isInHeituxiangMode()) dateOvBtn.style.display = isAllDayReadonly ? 'none' : '';
   if (roCopyBtn) {
     roCopyBtn.style.display = isAllDayReadonly ? 'inline-flex' : 'none';
     roCopyBtn.classList.toggle('active', dayOverviewCopyMode);
@@ -8555,7 +8578,8 @@ function renderRightPanel() {
 
     const confKey = activeLockKey;
     const confTxt = mealName(confKey);
-    footEl.innerHTML = `<button type="button" class="btn btn-dark" style="width:100%;" onclick="requestConfirmMeal('${confKey}')">✓ 确认${confTxt}已上账</button>`;
+    const isZeroRecs = curRecs.length === 0;
+    footEl.innerHTML = `<button type="button" class="btn ${isZeroRecs ? 'btn-subtle' : 'btn-dark'}" style="width:100%;${isZeroRecs ? ' color:#94a3b8; border-color:#e2e8f0;' : ''}" onclick="requestConfirmMeal('${confKey}')">✓ 确认${confTxt}已上账</button>`;
   }
 }
 
