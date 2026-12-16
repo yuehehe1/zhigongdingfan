@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="apple-touch-icon-precomposed" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=49" />
-  <title>职工订饭本 v159</title>
+  <title>职工订饭本 v160</title>
   <style>
     /* ==========================================================================
        1. 严格遵循 iPhone Duo (iOS PWA) 防下沉与视口适配规范
@@ -5863,9 +5863,13 @@
       background: #10b981 !important;
     }
     #rightEntryCard .right-panel-head.state-all-locked .ro-head-summary {
-      background: #f8fafc !important;
-      border: 1px solid #e2e8f0 !important;
-      color: #475569 !important;
+      background: transparent !important;
+      border: none !important;
+      border-left: 1px solid #e2e8f0 !important;
+      border-radius: 0 !important;
+      padding: 0 4px 0 10px !important;
+      margin-left: 4px !important;
+      color: #64748b !important;
     }
     #rightEntryCard .right-panel-head.state-all-locked .ro-head-summary strong {
       color: #0f172a !important;
@@ -5934,6 +5938,30 @@
       font-weight: 600 !important;
       padding: 2px 2px !important;
     }
+
+    /* v160 细节精修：已刷卡行姓名降灰 + 左下角早午状态块去薄荷绿 */
+    #entryLayout:not(.ro-copy-mode) .ro-meal-card-body .clean-row:has(.day-ov-badge.paid-card) .row-name,
+    #entryLayout:not(.ro-copy-mode) .ro-meal-card-body .clean-row:has(.day-ov-badge.paid-linked) .row-name,
+    .day-ov-list:not(.day-ov-copy-mode) .day-ov-row:has(.day-ov-badge.paid-card) .day-ov-name,
+    .day-ov-list:not(.day-ov-copy-mode) .day-ov-row:has(.day-ov-badge.paid-linked) .day-ov-name {
+      color: #64748b !important;
+      font-weight: 500 !important;
+    }
+    .rail-status-btn.ok:not(.is-active) {
+      background: #ffffff !important;
+      border-color: #e2e8f0 !important;
+      color: #475569 !important;
+    }
+    .rail-status-btn.ok:not(.is-active):hover {
+      background: #f8fafc !important;
+      border-color: #cbd5e1 !important;
+      color: #0f172a !important;
+    }
+    .rail-status-btn.ok .status-dot {
+      width: 5px !important;
+      height: 5px !important;
+      background: #10b981 !important;
+    }
 </style>
 </head>
 <body>
@@ -5948,7 +5976,7 @@
             <text x="32" y="43" text-anchor="middle" fill="#ffffff" font-size="32" font-weight="700" font-family="PingFang SC, Helvetica Neue, Microsoft YaHei, sans-serif">饭</text>
           </svg>
         </div>
-        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v159</button>
+        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v160</button>
       </div>
 
       <nav class="rail-nav">
@@ -5985,7 +6013,7 @@
   <header class="mobile-top-bar">
     <div style="display:flex; align-items:center; gap:8px;">
       <strong style="font-size:15px;">职工订饭本</strong>
-      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v159</button>
+      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v160</button>
     </div>
     <div style="display:flex; align-items:center; gap:6px;">
       <button type="button" class="rail-status-btn" style="padding:3px 8px;" id="mobBfBtn" onclick="jumpToMeal('bf')"><span class="status-dot"></span><span>早</span></button>
