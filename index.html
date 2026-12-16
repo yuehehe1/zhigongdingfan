@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="apple-touch-icon-precomposed" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=49" />
-  <title>职工订饭本 v158</title>
+  <title>职工订饭本 v159</title>
   <style>
     /* ==========================================================================
        1. 严格遵循 iPhone Duo (iOS PWA) 防下沉与视口适配规范
@@ -5881,18 +5881,32 @@
       background: #0f172a !important;
       color: #ffffff !important;
     }
-    #entryLayout.all-day-readonly #roActionsMount {
+    /* v159 去掉彩色出戏胶囊：黑土巷按钮、解锁按钮、未结标签全部回归极简黑白灰 */
+    #btnToggleHtxArea.htx-bar-btn:not(.is-active) {
+      background: #ffffff !important;
+      border-color: #e2e8f0 !important;
+      color: #334155 !important;
+      font-weight: 600 !important;
+    }
+    #btnToggleHtxArea.htx-bar-btn:not(.is-active):hover {
+      background: #f8fafc !important;
+      border-color: #cbd5e1 !important;
+      color: #0f172a !important;
+    }
+    #entryLayout.all-day-readonly #roHeadActions {
       gap: 2px !important;
     }
-    #entryLayout.all-day-readonly #roActionsMount .btn {
+    #entryLayout.all-day-readonly #roHeadActions .btn,
+    #entryLayout.all-day-readonly #roHeadActions .ro-unlock-btn {
       background: transparent !important;
       border-color: transparent !important;
       color: #64748b !important;
       font-weight: 500 !important;
-      padding: 4px 7px !important;
+      padding: 4px 8px !important;
       box-shadow: none !important;
     }
-    #entryLayout.all-day-readonly #roActionsMount .btn:hover {
+    #entryLayout.all-day-readonly #roHeadActions .btn:hover,
+    #entryLayout.all-day-readonly #roHeadActions .ro-unlock-btn:hover {
       background: #f1f5f9 !important;
       color: #0f172a !important;
     }
@@ -5912,12 +5926,13 @@
       font-weight: 500 !important;
       padding: 2px 2px !important;
     }
-    /* 未结：清晰克制的深炭黑/暖红微提示，一眼聚焦未结清项 */
+    /* 未结：去掉橙色胶囊，改为干净利落的深炭黑纯文字，靠深浅反差一眼聚焦 */
     .day-ov-badge.unpaid {
-      background: #fff7ed !important;
-      border: 1px solid #fed7aa !important;
-      color: #c2410c !important;
+      background: transparent !important;
+      border-color: transparent !important;
+      color: #1e293b !important;
       font-weight: 600 !important;
+      padding: 2px 2px !important;
     }
 </style>
 </head>
@@ -5933,7 +5948,7 @@
             <text x="32" y="43" text-anchor="middle" fill="#ffffff" font-size="32" font-weight="700" font-family="PingFang SC, Helvetica Neue, Microsoft YaHei, sans-serif">饭</text>
           </svg>
         </div>
-        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v158</button>
+        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v159</button>
       </div>
 
       <nav class="rail-nav">
@@ -5970,7 +5985,7 @@
   <header class="mobile-top-bar">
     <div style="display:flex; align-items:center; gap:8px;">
       <strong style="font-size:15px;">职工订饭本</strong>
-      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v158</button>
+      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v159</button>
     </div>
     <div style="display:flex; align-items:center; gap:6px;">
       <button type="button" class="rail-status-btn" style="padding:3px 8px;" id="mobBfBtn" onclick="jumpToMeal('bf')"><span class="status-dot"></span><span>早</span></button>
