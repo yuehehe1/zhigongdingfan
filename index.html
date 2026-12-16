@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="apple-touch-icon-precomposed" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=49" />
-  <title>职工订饭本 v150</title>
+  <title>职工订饭本 v151</title>
   <style>
     /* ==========================================================================
        1. 严格遵循 iPhone Duo (iOS PWA) 防下沉与视口适配规范
@@ -5689,7 +5689,7 @@
         box-shadow: none !important;
       }
       .modal-box.pr-modal .modal-head {
-        padding: calc(8px + env(safe-area-inset-top, 0px)) 10px 8px !important;
+        padding: max(18px, calc(12px + env(safe-area-inset-top, 0px))) 10px 8px !important;
         flex-wrap: nowrap !important;
         gap: 6px !important;
       }
@@ -5718,7 +5718,7 @@
         padding: 8px 8px calc(12px + env(safe-area-inset-bottom, 0px)) !important;
       }
       .modal-box.pr-modal .pr-toolbar {
-        padding: 6px 8px !important;
+        padding: 6px 60px 6px 8px !important;
         gap: 6px !important;
         margin-bottom: 6px !important;
       }
@@ -5738,7 +5738,7 @@
         gap: 6px !important;
       }
       .modal-box.pr-modal .pr-alpha-bar {
-        padding: 5px 6px !important;
+        padding: 5px 60px 5px 6px !important;
         gap: 3px !important;
         margin-bottom: 6px !important;
       }
@@ -5795,7 +5795,7 @@
             <text x="32" y="43" text-anchor="middle" fill="#ffffff" font-size="32" font-weight="700" font-family="PingFang SC, Helvetica Neue, Microsoft YaHei, sans-serif">饭</text>
           </svg>
         </div>
-        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v150</button>
+        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v151</button>
       </div>
 
       <nav class="rail-nav">
@@ -5832,7 +5832,7 @@
   <header class="mobile-top-bar">
     <div style="display:flex; align-items:center; gap:8px;">
       <strong style="font-size:15px;">职工订饭本</strong>
-      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v150</button>
+      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v151</button>
     </div>
     <div style="display:flex; align-items:center; gap:6px;">
       <button type="button" class="rail-status-btn" style="padding:3px 8px;" id="mobBfBtn" onclick="jumpToMeal('bf')"><span class="status-dot"></span><span>早</span></button>
@@ -10513,8 +10513,10 @@ function submitFullSettlement(memberId) {
   }
 }
 
-function getDebtDateRangeText() {
-  const dates = state.records.filter(r => r.status === 'unpaid').map(r => r.date).filter(Boolean).sort();
+function getDebtDateRangeText(scopedList = null) {
+  const dates = Array.isArray(scopedList)
+    ? scopedList.flatMap(x => x.uRecs || []).map(r => r.date).filter(Boolean).sort()
+    : state.records.filter(r => r.status === 'unpaid').map(r => r.date).filter(Boolean).sort();
   if (!dates.length) return `账单日期：${todayStr()}`;
   const fmt = d => { const [y, m, dd] = d.split('-'); return `${y}年${m}月${dd}日`; };
   return dates[0] === dates[dates.length - 1] ? `账单日期：${fmt(dates[0])}` : `账单日期：${fmt(dates[0])} 至 ${fmt(dates[dates.length - 1])}`;
@@ -10759,7 +10761,7 @@ function openDebtBillExportModal() {
   const areaTitle = scoped.area === 'heituxiang' ? '黑土巷' : '建北';
 
   const st = getDebtBillStats(list);
-  const rangeTxt = getDebtDateRangeText();
+  const rangeTxt = getDebtDateRangeText(list);
   const exportTs = nowDateTimeStr();
   const subBarItems = [
     `<span class="bbs-item">欠款人数 <strong>${list.length}人</strong></span>`,
@@ -10999,7 +11001,7 @@ function openDebtBillImageModal() {
   const list = scoped.list;
   const areaTitle = scoped.area === 'heituxiang' ? '黑土巷' : '建北';
   const st = getDebtBillStats(list);
-  const rangeTxt = getDebtDateRangeText();
+  const rangeTxt = getDebtDateRangeText(list);
   const exportTs = nowDateTimeStr();
 
   const fontSans = '"SF Pro Text", "PingFang SC", -apple-system, BlinkMacSystemFont, "Microsoft YaHei", sans-serif';
@@ -11272,7 +11274,7 @@ async function exportDebtBillPDF() {
   const list = scoped.list;
   const areaTitle = scoped.area === 'heituxiang' ? '黑土巷' : '建北';
   const st = getDebtBillStats(list);
-  const rangeTxt = getDebtDateRangeText();
+  const rangeTxt = getDebtDateRangeText(list);
   const exportTs = nowDateTimeStr();
   const fontSans = '"SF Pro Text", "PingFang SC", -apple-system, BlinkMacSystemFont, "Microsoft YaHei", sans-serif';
 
@@ -11414,7 +11416,7 @@ function copyDebtBillText() {
   const exportTs = nowDateTimeStr();
   const lines = [
     `【职工订饭本 · 现欠款总账单】`,
-    `${getDebtDateRangeText()} ｜ 统计截止：${exportTs}`,
+    `${getDebtDateRangeText(list)} ｜ 统计截止：${exportTs}`,
     `欠款人数：${list.length} 人 ｜ 实欠总额：¥${total}`,
     `--------------------------------`,
     ...list.map((x, i) => {
