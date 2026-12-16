@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="apple-touch-icon-precomposed" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=49" />
-  <title>职工订饭本 v147</title>
+  <title>职工订饭本 v148</title>
   <style>
     /* ==========================================================================
        1. 严格遵循 iPhone Duo (iOS PWA) 防下沉与视口适配规范
@@ -5493,7 +5493,7 @@
             <text x="32" y="43" text-anchor="middle" fill="#ffffff" font-size="32" font-weight="700" font-family="PingFang SC, Helvetica Neue, Microsoft YaHei, sans-serif">饭</text>
           </svg>
         </div>
-        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v147</button>
+        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v148</button>
       </div>
 
       <nav class="rail-nav">
@@ -5530,7 +5530,7 @@
   <header class="mobile-top-bar">
     <div style="display:flex; align-items:center; gap:8px;">
       <strong style="font-size:15px;">职工订饭本</strong>
-      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v147</button>
+      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v148</button>
     </div>
     <div style="display:flex; align-items:center; gap:6px;">
       <button type="button" class="rail-status-btn" style="padding:3px 8px;" id="mobBfBtn" onclick="jumpToMeal('bf')"><span class="status-dot"></span><span>早</span></button>
@@ -6364,6 +6364,78 @@ function loadStateSafe() {
             }
           });
           p.settings.heituxiangSeededV140 = true;
+          migrated = true;
+        }
+        // v148 一次性导入已核对的黑土巷历史未结午餐记录（共14条·15份·¥225，已自动排除标清项）
+        if (!p.settings.heituxiangBacklogImportedV148) {
+          const htxBacklog = [
+            { date: '2026-12-08', name: '刘云霞', qty: 1 },
+            { date: '2026-12-08', name: '齐淑琴', qty: 1 },
+            { date: '2026-12-08', name: '金欣',   qty: 1 },
+            { date: '2026-12-08', name: '李婷',   qty: 1 },
+            { date: '2026-12-10', name: '武晶晶', qty: 1 },
+            { date: '2026-12-10', name: '齐淑琴', qty: 1 },
+            { date: '2026-12-10', name: '金欣',   qty: 1 },
+            { date: '2026-12-10', name: '张雅静', qty: 1 },
+            { date: '2026-12-10', name: '张艳',   qty: 1 },
+            { date: '2026-12-10', name: '李婷',   qty: 1 },
+            { date: '2026-12-15', name: '金欣',   qty: 1 },
+            { date: '2026-12-15', name: '李婷',   qty: 1 },
+            { date: '2026-12-15', name: '齐淑琴', qty: 1 },
+            { date: '2026-12-15', name: '姬丽萍', qty: 2 }
+          ];
+          const lnUnitPrice = Number(p.settings.lunchPrice || 15);
+          const importedDates = new Set();
+          htxBacklog.forEach((item, idx) => {
+            let m = p.members.find(x => isHeituxiangMember(x) && cleanMemberName(x.name) === item.name);
+            if (!m) {
+              m = p.members.find(x => cleanMemberName(x.name) === item.name);
+              if (m) {
+                m.area = 'heituxiang';
+                m.cardHeld = false;
+              } else {
+                const meta = buildMeta(item.name);
+                m = {
+                  id: 'htx_b148_' + (idx + 1) + '_' + Date.now().toString(36),
+                  name: item.name,
+                  cardHeld: false,
+                  area: 'heituxiang',
+                  ...meta
+                };
+                p.members.push(m);
+              }
+            }
+            const dup = p.records.some(r =>
+              r.date === item.date &&
+              r.memberId === m.id &&
+              r.meal === 'ln' &&
+              r.status === 'unpaid'
+            );
+            if (!dup) {
+              const baseTs = new Date(item.date + 'T12:00:00').getTime() || Date.now();
+              p.records.push({
+                id: 'r_htx148_' + (idx + 1) + '_' + Date.now().toString(36),
+                date: item.date,
+                memberId: m.id,
+                meal: 'ln',
+                qty: item.qty,
+                price: lnUnitPrice,
+                status: 'unpaid',
+                voucherId: null,
+                createdAt: baseTs + idx * 1000
+              });
+            }
+            importedDates.add(item.date);
+          });
+          importedDates.forEach(dt => {
+            if (!p.confirmations[dt] || typeof p.confirmations[dt] !== 'object') {
+              p.confirmations[dt] = {};
+            }
+            if (!p.confirmations[dt].htx_ln) {
+              p.confirmations[dt].htx_ln = '历史已确认';
+            }
+          });
+          p.settings.heituxiangBacklogImportedV148 = true;
           migrated = true;
         }
         // v147 清理无订餐记录的黑土巷空锁定，避免首页或进入时出现空锁状态
