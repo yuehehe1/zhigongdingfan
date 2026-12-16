@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="apple-touch-icon-precomposed" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=49" />
-  <title>职工订饭本 v144</title>
+  <title>职工订饭本 v146</title>
   <style>
     /* ==========================================================================
        1. 严格遵循 iPhone Duo (iOS PWA) 防下沉与视口适配规范
@@ -5493,7 +5493,7 @@
             <text x="32" y="43" text-anchor="middle" fill="#ffffff" font-size="32" font-weight="700" font-family="PingFang SC, Helvetica Neue, Microsoft YaHei, sans-serif">饭</text>
           </svg>
         </div>
-        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v144</button>
+        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v146</button>
       </div>
 
       <nav class="rail-nav">
@@ -5530,7 +5530,7 @@
   <header class="mobile-top-bar">
     <div style="display:flex; align-items:center; gap:8px;">
       <strong style="font-size:15px;">职工订饭本</strong>
-      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v144</button>
+      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v146</button>
     </div>
     <div style="display:flex; align-items:center; gap:6px;">
       <button type="button" class="rail-status-btn" style="padding:3px 8px;" id="mobBfBtn" onclick="jumpToMeal('bf')"><span class="status-dot"></span><span>早</span></button>
@@ -6116,6 +6116,7 @@ function roundMoney(v) { return Math.round((Number(v) || 0) * 100) / 100; }
 function uid(p) { return `${p}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`; }
 function esc(s) { return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
 function mealName(m) {
+  if (m === 'htx_ln') return '黑土巷午餐';
   if (m === 'bf') return '早餐';
   if (m === 'ln') return '午餐';
   if (m === 'dbf') return '堂早';
@@ -6243,6 +6244,12 @@ function isHeituxiangVoucher(v) {
 }
 function htxBadgeHtml(isHtx) {
   return isHtx ? '<span class="htx-tag-pill">黑土巷</span>' : '';
+}
+function getRecordLockKey(rec) {
+  if (!rec) return confirmMealKey(selectedMeal);
+  const m = getMember(rec.memberId);
+  if (isHeituxiangMember(m) && rec.meal === 'ln') return 'htx_ln';
+  return confirmMealKey(rec.meal);
 }
 function enterHeituxiangMode() {
   const pop = document.getElementById('mealMorePop');
@@ -6725,7 +6732,7 @@ function updateHeaderStatusPills() {
   setBtnState(['railLnBtn', 'mobLnBtn'], 'ln');
 }
 
-function jumpToMeal(meal) { selectedMeal = meal; saveLastMealChoice(meal); leftPanelOverviewMode = false; switchTab('entry'); }
+function jumpToMeal(meal) { activeArea = 'jianbei'; selectedMeal = meal; saveLastMealChoice(meal); leftPanelOverviewMode = false; switchTab('entry'); }
 
 function switchTab(tab) {
   if (document.activeElement && typeof document.activeElement.blur === 'function') document.activeElement.blur();
@@ -6927,7 +6934,7 @@ function openExtraMealPickerModal() {
 }
 
 function requestUnlockMealWithTrace(meal) {
-  const key = confirmMealKey(meal);
+  const key = meal === 'htx_ln' ? 'htx_ln' : confirmMealKey(meal);
   const mTxt = mealName(key);
   const confTime = getConfirmTime(currentDate, key);
   const body = `
@@ -6943,7 +6950,7 @@ function requestUnlockMealWithTrace(meal) {
 }
 
 function confirmUnlockMealWithTrace(meal) {
-  const key = confirmMealKey(meal);
+  const key = meal === 'htx_ln' ? 'htx_ln' : confirmMealKey(meal);
   const inp = document.getElementById('unlockReasonInput');
   const reason = inp ? inp.value.trim() : '';
   const mTxt = mealName(key);
@@ -6952,8 +6959,14 @@ function confirmUnlockMealWithTrace(meal) {
     delete state.confirmations[currentDate][key];
     if (key === 'bf') delete state.confirmations[currentDate]['dbf'];
   }
-  selectedMeal = key;
-  saveLastMealChoice(key);
+  if (key === 'htx_ln') {
+    activeArea = 'heituxiang';
+    selectedMeal = 'ln';
+  } else {
+    activeArea = 'jianbei';
+    selectedMeal = key;
+    saveLastMealChoice(key);
+  }
   leftPanelOverviewMode = false;
   addAuditLog(currentDate, key, '解锁修改', `原确认时间 ${prevTime}`, reason);
   saveDB();
@@ -7393,7 +7406,8 @@ function tapMember(memberId) {
 function openAdjustQtyModal(recId) {
   const rec = state.records.find(r => r.id === recId);
   if (!rec) return;
-  if (getConfirmTime(rec.date, rec.meal)) { promptUnlockMealFirst(rec.meal); return; }
+  const recLockKey = getRecordLockKey(rec);
+  if (getConfirmTime(rec.date, recLockKey)) { promptUnlockMealFirst(recLockKey); return; }
   if (rec.voucherId) { showToast('该笔已在总账核销，如需处理请至备份设置撤销'); return; }
   const m = getMember(rec.memberId) || { name: '该成员' };
   const mTxt = mealName(rec.meal);
@@ -7425,7 +7439,8 @@ function delRec(recId) {
   const idx = state.records.findIndex(r => r.id === recId);
   if (idx === -1) return;
   const rec = state.records[idx];
-  if (getConfirmTime(rec.date, rec.meal)) { promptUnlockMealFirst(rec.meal); return; }
+  const recLockKey = getRecordLockKey(rec);
+  if (getConfirmTime(rec.date, recLockKey)) { promptUnlockMealFirst(recLockKey); return; }
   if (rec.voucherId) { showToast('该笔已在总账核销，如需处理请至备份设置撤销'); return; }
   state.records.splice(idx, 1);
   saveDB(); renderEntry();
@@ -7449,11 +7464,18 @@ function renderRightPanel() {
   const bfTotalQty = bfQty + dbfQty;
   const extraStats = (ddnQty > 0 ? `<button type="button" class="date-stat-pill" onclick="openDayOverviewModal('ddn')">堂晚 <strong>${ddnQty}</strong>${ddnConf ? `<span style="color:var(--green); font-weight:700;">✓</span>` : ''}</button>` : '')
     + (shopDayRecs.length > 0 ? `<button type="button" class="date-stat-pill" onclick="openDayOverviewModal('shop')">其他 <strong>¥${shopDayAmt}</strong>${shopConf ? `<span style="color:var(--green); font-weight:700;">✓</span>` : ''}</button>` : '');
-  document.getElementById('dateStatsBar').innerHTML = `
-    <button type="button" class="date-stat-pill" onclick="openDayOverviewModal('bf')">早 <strong>${bfTotalQty}</strong> 份${bfConf ? `<span style="color:var(--green); font-weight:700;">✓</span>` : ''}</button>
-    <button type="button" class="date-stat-pill" onclick="openDayOverviewModal('ln')">午 <strong>${lnQty}</strong> 份${lnConf ? `<span style="color:var(--green); font-weight:700;">✓</span>` : ''}</button>
-    ${extraStats}
-  `;
+  if (isInHeituxiangMode()) {
+    const htxLnConfBar = getConfirmTime(currentDate, 'htx_ln');
+    document.getElementById('dateStatsBar').innerHTML = `
+      <span class="date-stat-pill" style="cursor:default; color:#0369a1; border-color:#bae6fd; background:#f0f9ff;">黑土巷午 <strong>${lnQty}</strong> 份${htxLnConfBar ? `<span style="color:var(--green); font-weight:700;">✓</span>` : ''}</span>
+    `;
+  } else {
+    document.getElementById('dateStatsBar').innerHTML = `
+      <button type="button" class="date-stat-pill" onclick="openDayOverviewModal('bf')">早 <strong>${bfTotalQty}</strong> 份${bfConf ? `<span style="color:var(--green); font-weight:700;">✓</span>` : ''}</button>
+      <button type="button" class="date-stat-pill" onclick="openDayOverviewModal('ln')">午 <strong>${lnQty}</strong> 份${lnConf ? `<span style="color:var(--green); font-weight:700;">✓</span>` : ''}</button>
+      ${extraStats}
+    `;
+  }
 
   const isBfGroup = selectedMeal === 'bf' || selectedMeal === 'dbf';
   const curRecs = isBfGroup
@@ -7461,7 +7483,8 @@ function renderRightPanel() {
     : dayRecs.filter(r => r.meal === selectedMeal);
   const curQty = curRecs.reduce((s, r) => s + r.qty, 0);
   const mTxt = mealName(selectedMeal);
-  const confTime = getConfirmTime(currentDate, selectedMeal);
+  const activeLockKey = isInHeituxiangMode() ? 'htx_ln' : confirmMealKey(selectedMeal);
+  const confTime = getConfirmTime(currentDate, activeLockKey);
   const showOverview = !!confTime || leftPanelOverviewMode;
   const mesBadge = document.getElementById('mesListBadge');
   const listEl = document.getElementById('rightListMount');
@@ -7497,7 +7520,9 @@ function renderRightPanel() {
     if (isAllDayReadonly) {
       toggleBtn.style.display = 'none';
     } else if (confTime) {
-      if (!bothCoreLocked && (selectedMeal === 'bf' || selectedMeal === 'dbf') && !lnConf) {
+      if (isInHeituxiangMode()) {
+        toggleBtn.style.display = 'none';
+      } else if (!bothCoreLocked && (selectedMeal === 'bf' || selectedMeal === 'dbf') && !lnConf) {
         toggleBtn.style.display = 'inline-flex';
         toggleBtn.textContent = '去记午餐 →';
         toggleBtn.setAttribute('onclick', "jumpToMeal('ln')");
@@ -7649,7 +7674,7 @@ function renderRightPanel() {
         ? buildMealCard('shop', ['shop'], '其他记账', shopConf, '当日无其他记账')
         : '';
 
-      // 若当日黑土巷也有午餐录入，在首页只读区单独成卡展示（与建北严格区分）
+      // 若当日黑土巷也有午餐录入，在首页只读区单独成卡展示（与建北严格区分，完整支持抄账大字打勾）
       const htxAllList = state.records.filter(r => r.date === currentDate && r.meal === 'ln' && isHeituxiangMember(getMember(r.memberId)));
       const htxLnConf = getConfirmTime(currentDate, 'htx_ln');
       let htxCardHtml = '';
@@ -7657,28 +7682,24 @@ function renderRightPanel() {
         const htxShowList = roUnpaidOnly ? htxAllList.filter(r => !isRecordSettled(r)) : htxAllList;
         const htxQty = htxShowList.reduce((s, r) => s + r.qty, 0);
         const htxAmt = roundMoney(htxShowList.reduce((s, r) => s + recAmt(r), 0));
+        const htxCountTxt = (roUnpaidOnly && htxAllList.length > 0 && htxShowList.length === 0)
+          ? `<span style="color:var(--green); font-weight:700;">已全部结清 ✓</span>`
+          : `${htxShowList.length}人·${htxQty}份 · ¥${htxAmt}`;
         const htxRows = htxShowList.length
-          ? htxShowList.map((r, i) => {
-              const m = getMember(r.memberId) || { name: '未知' };
-              const settled = isRecordSettled(r);
-              return `<div class="ro-meal-row ${settled ? 'is-settled' : ''}" style="display:flex; align-items:center; justify-content:space-between; padding:6px 10px; border-bottom:1px solid #f1f5f9;">
-                <div style="display:flex; align-items:center; gap:6px; min-width:0;">
-                  <span class="num" style="font-size:11px; color:#94a3b8; width:18px;">${String(i + 1).padStart(2, '0')}</span>
-                  <strong style="font-size:13.5px; color:#0f172a;">${esc(m.name)}</strong>
-                  ${r.qty > 1 ? `<span class="num" style="font-size:11px; color:#dc2626; font-weight:700;">×${r.qty}</span>` : ''}
-                </div>
-                <span class="num" style="font-size:12.5px; font-weight:700; color:${settled ? '#16a34a' : '#0369a1'};">${settled ? '已结 ✓' : `¥${recAmt(r)}`}</span>
-              </div>`;
-            }).join('')
-          : `<div class="ro-card-empty">黑土巷当日午餐已全部结清 ✓</div>`;
+          ? htxShowList.map((r, i) => renderRoRow(r, i)).join('')
+          : `<div class="ro-card-empty">${htxAllList.length ? '黑土巷当日午餐已全部结清 ✓' : '黑土巷当日午餐无订餐'}</div>`;
+        const htxActionBtn = htxLnConf
+          ? `<button type="button" class="btn btn-outline btn-xs" style="padding:1px 6px; font-size:10.5px; border-color:#7dd3fc; color:#0369a1;" onclick="requestUnlockMealWithTrace('htx_ln')">解锁</button>`
+          : `<button type="button" class="btn btn-outline btn-xs" style="padding:1px 6px; font-size:10.5px; border-color:#7dd3fc; color:#0369a1;" onclick="enterHeituxiangMode()">去确认</button>`;
         htxCardHtml = `
           <div class="ro-meal-card" style="border-color:#bae6fd;">
             <div class="ro-meal-card-head num" style="background:#f0f9ff;">
               <div style="display:flex; align-items:center; gap:6px;">
                 <strong style="font-size:13.5px; color:#0369a1;">黑土巷 · 午餐</strong>
                 ${htxLnConf ? `<span class="ro-lock-tag">已锁</span>` : `<span style="font-size:10.5px; color:#0284c7;">未锁</span>`}
+                ${htxActionBtn}
               </div>
-              <span style="font-size:12px; color:#0369a1; font-weight:600;">${htxQty}份 · ¥${htxAmt}</span>
+              <span style="font-size:12px; color:#0369a1; font-weight:600;">${htxCountTxt}</span>
             </div>
             <div class="ro-meal-card-body">${htxRows}</div>
           </div>
@@ -7698,17 +7719,19 @@ function renderRightPanel() {
         headEl.classList.add('state-readonly');
       }
       const statusTitleHtml = confTime
-        ? `<span class="panel-state-dot is-locked"></span><span>${mealName(confirmMealKey(selectedMeal))}已锁 · 只读</span>`
+        ? `<span class="panel-state-dot is-locked"></span><span>${mealName(activeLockKey)}已锁 · 只读</span>`
         : `<span class="panel-state-dot is-preview"></span><span>今日账单 · 只读预览</span>`;
       document.getElementById('rightPanelTitle').innerHTML = statusTitleHtml;
       if (mesBadge) mesBadge.textContent = subCntTxt;
 
-      const mealDefs = [
-        { code: 'bf', codes: ['bf', 'dbf'], title: '早餐' },
-        { code: 'ln', codes: ['ln'], title: '午餐' },
-        { code: 'ddn', codes: ['ddn'], title: '堂食晚餐' },
-        { code: 'shop', codes: ['shop'], title: '其他' }
-      ];
+      const mealDefs = isInHeituxiangMode()
+        ? [{ code: 'htx_ln', codes: ['ln'], title: '黑土巷午餐' }]
+        : [
+            { code: 'bf', codes: ['bf', 'dbf'], title: '早餐' },
+            { code: 'ln', codes: ['ln'], title: '午餐' },
+            { code: 'ddn', codes: ['ddn'], title: '堂食晚餐' },
+            { code: 'shop', codes: ['shop'], title: '其他' }
+          ];
 
       if (!dayRecs.length) {
         listEl.innerHTML = `<div class="empty-tip">当日暂无任何记账记录</div>`;
@@ -7738,7 +7761,7 @@ function renderRightPanel() {
         const traceBtn = dayLogs.length
           ? `<button type="button" class="unlock-btn" style="white-space:nowrap; padding:4px 7px;" onclick="openAuditLogModal('${currentDate}')">追溯(${dayLogs.length})</button>`
           : '';
-        const lockKey = confirmMealKey(selectedMeal);
+        const lockKey = activeLockKey;
         const lockTxt = mealName(lockKey);
         footEl.innerHTML = `<div class="confirmed-bar" style="gap:6px;"><span class="num" style="white-space:nowrap; font-size:12px;">✓ ${lockTxt}已锁 ${confTime}</span><div style="display:flex; align-items:center; flex-shrink:0; gap:4px;">${traceBtn}<button type="button" class="unlock-btn" style="white-space:nowrap; padding:4px 8px;" onclick="requestUnlockMealWithTrace('${lockKey}')">解锁</button></div></div>`;
       } else if (selectedMeal === 'shop') {
@@ -7797,13 +7820,14 @@ function renderRightPanel() {
     footEl.innerHTML = `<button type="button" class="btn btn-dark" style="width:100%;" onclick="requestConfirmMeal('shop')">✓ 确认其他已上账</button>`;
   } else {
     // 当前餐次未锁定：正常展示可编辑的当餐登记名单（早餐与堂食合并显示）
-    const panelTitleTxt = isBfGroup ? '早餐名单' : `${mTxt}名单`;
+    const activeMealLabel = isInHeituxiangMode() ? '黑土巷午餐' : mTxt;
+    const panelTitleTxt = isInHeituxiangMode() ? '黑土巷午餐名单' : (isBfGroup ? '早餐名单' : `${mTxt}名单`);
     const curPeopleCnt = new Set(curRecs.map(r => r.memberId)).size;
     const curAmt = roundMoney(curRecs.reduce((s, r) => s + recAmt(r), 0));
     if (headEl) {
       headEl.classList.add(isBfGroup ? 'state-bf' : (selectedMeal === 'ln' ? 'state-ln' : 'state-extra'));
     }
-    const editTitleTxt = selectedMeal === 'dbf' ? '正在登记 · 堂早' : `正在登记 · ${mTxt}`;
+    const editTitleTxt = selectedMeal === 'dbf' ? '正在登记 · 堂早' : `正在登记 · ${activeMealLabel}`;
     const dotCls = isBfGroup ? 'is-bf' : (selectedMeal === 'ln' ? 'is-ln' : 'is-extra');
     document.getElementById('rightPanelTitle').innerHTML = `<span class="panel-state-dot ${dotCls}"></span><span>${editTitleTxt}</span>`;
     if (mesBadge) mesBadge.textContent = `${curPeopleCnt}人·${curQty}份`;
@@ -7858,7 +7882,7 @@ function renderRightPanel() {
       }).join('');
     }
 
-    const confKey = confirmMealKey(selectedMeal);
+    const confKey = activeLockKey;
     const confTxt = mealName(confKey);
     footEl.innerHTML = `<button type="button" class="btn btn-dark" style="width:100%;" onclick="requestConfirmMeal('${confKey}')">✓ 确认${confTxt}已上账</button>`;
   }
@@ -7957,7 +7981,7 @@ function buildHandCopyDataUrl(scope) {
 
   // 顶部简洁标题
   const dateShort = `${String(mm).padStart(2, '0')}.${String(dd).padStart(2, '0')}`;
-  const scopeTag = scope === 'bf' ? '早餐单' : (scope === 'ln' ? '午餐单' : '订饭手抄单');
+  const scopeTag = isInHeituxiangMode() ? '黑土巷午餐单' : (scope === 'bf' ? '早餐单' : (scope === 'ln' ? '午餐单' : '订饭手抄单'));
   ctx.fillStyle = '#1c1917';
   ctx.font = `700 16.5px ${fontSans}`;
   ctx.fillText(`${dateShort}  ${scopeTag}`, pad, 44);
@@ -8178,22 +8202,28 @@ async function saveGeneratedImage(filename) {
 }
 
 function renderHandCopyModal() {
-  const url = buildHandCopyDataUrl(handCopyScope); _lastExportImgUrl = url;
-  openModal('手抄账本图',
-    `<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
-      <div class="pill-row">
+  const inHtx = isInHeituxiangMode();
+  const effScope = inHtx ? 'ln' : handCopyScope;
+  const url = buildHandCopyDataUrl(effScope); _lastExportImgUrl = url;
+  const filePrefix = inHtx ? '黑土巷午餐手抄单' : '职工订饭手抄单';
+  const scopePillsHtml = inHtx
+    ? `<span class="filter-pill active" style="background:#0284c7; border-color:#0284c7; color:#fff; cursor:default;">黑土巷 · 仅午餐</span>`
+    : `<div class="pill-row">
         <button type="button" class="filter-pill ${handCopyScope === 'all' ? 'active' : ''}" onclick="setHandCopyScope('all')">全部</button>
         <button type="button" class="filter-pill ${handCopyScope === 'bf' ? 'active' : ''}" onclick="setHandCopyScope('bf')">仅早餐</button>
         <button type="button" class="filter-pill ${handCopyScope === 'ln' ? 'active' : ''}" onclick="setHandCopyScope('ln')">仅午餐</button>
-      </div>
+      </div>`;
+  openModal(inHtx ? '黑土巷手抄账本图' : '手抄账本图',
+    `<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+      ${scopePillsHtml}
       <span style="font-size:12px; color:var(--ink-3);">长按图片可直接保存</span>
     </div>
     <div style="text-align:center;">
       <img class="preview-save-img" src="${url}" alt="手抄账本图" style="max-width:100%; border-radius:10px; display:block; margin:0 auto; box-shadow:0 4px 18px rgba(28,25,23,0.08);" />
     </div>`,
     `<button type="button" class="btn btn-subtle btn-sm" onclick="closeModal()">关闭</button>
-     <button type="button" class="btn btn-outline btn-sm" onclick="exportLastCanvasAsSinglePagePdf('职工订饭手抄单_${currentDate}.pdf')">导出单页 PDF</button>
-     <button type="button" class="btn btn-dark btn-sm" onclick="saveGeneratedImage('职工订饭手抄单_${currentDate}.png')">保存图片</button>`,
+     <button type="button" class="btn btn-outline btn-sm" onclick="exportLastCanvasAsSinglePagePdf('${filePrefix}_${currentDate}.pdf')">导出单页 PDF</button>
+     <button type="button" class="btn btn-dark btn-sm" onclick="saveGeneratedImage('${filePrefix}_${currentDate}.png')">保存图片</button>`,
     { compact: true });
 }
 
@@ -8439,9 +8469,14 @@ function syncAllViews() {
 }
 
 function confirmMealFromOverview(mealCode) {
-  const key = confirmMealKey(mealCode);
+  const isHtx = mealCode === 'htx_ln';
+  const key = isHtx ? 'htx_ln' : confirmMealKey(mealCode);
   const codes = getMealGroupCodes(key);
-  const recs = state.records.filter(r => r.date === currentDate && codes.includes(r.meal));
+  const recs = state.records.filter(r => {
+    if (r.date !== currentDate || !codes.includes(r.meal)) return false;
+    const rm = getMember(r.memberId);
+    return isHtx ? isHeituxiangMember(rm) : !isHeituxiangMember(rm);
+  });
   const totalPeople = new Set(recs.map(r => r.memberId)).size;
   const totalQty = recs.reduce((s, r) => s + r.qty, 0);
   const totalAmt = roundMoney(recs.reduce((s, r) => s + recAmt(r), 0));
@@ -8456,15 +8491,21 @@ function confirmMealFromOverview(mealCode) {
 
 function openDayOverviewModal(filterMeal = 'all') {
   const allDayRecs = state.records.filter(r => r.date === currentDate);
+  const matchSectionRec = (r, md) => {
+    if (!md.codes.includes(r.meal)) return false;
+    const rm = getMember(r.memberId);
+    return md.area === 'heituxiang' ? isHeituxiangMember(rm) : !isHeituxiangMember(rm);
+  };
   const allMealDefs = [
-    { code: 'bf', codes: ['bf', 'dbf'], title: '早餐', core: true },
-    { code: 'ln', codes: ['ln'], title: '午餐', core: true },
-    { code: 'ddn', codes: ['ddn'], title: '堂食晚餐', core: false },
-    { code: 'shop', codes: ['shop'], title: '其他', core: false }
+    { code: 'bf', codes: ['bf', 'dbf'], title: '早餐', core: true, area: 'jianbei' },
+    { code: 'ln', codes: ['ln'], title: '午餐', core: true, area: 'jianbei' },
+    { code: 'ddn', codes: ['ddn'], title: '堂食晚餐', core: false, area: 'jianbei' },
+    { code: 'shop', codes: ['shop'], title: '其他', core: false, area: 'jianbei' },
+    { code: 'htx_ln', codes: ['ln'], title: '黑土巷 · 午餐', core: false, area: 'heituxiang' }
   ];
   const normalizedFilter = filterMeal === 'dbf' ? 'bf' : filterMeal;
   const mealDefs = normalizedFilter === 'all'
-    ? allMealDefs.filter(md => md.core || allDayRecs.some(r => md.codes.includes(r.meal)) || !!getConfirmTime(currentDate, md.code))
+    ? allMealDefs.filter(md => md.core || allDayRecs.some(r => matchSectionRec(r, md)) || !!getConfirmTime(currentDate, md.code))
     : allMealDefs.filter(x => x.code === normalizedFilter);
 
   const voucherMap = new Map();
@@ -8501,7 +8542,7 @@ function openDayOverviewModal(filterMeal = 'all') {
   const unconfirmedMeals = [];
 
   mealDefs.forEach(md => {
-    const list = allDayRecs.filter(r => md.codes.includes(r.meal));
+    const list = allDayRecs.filter(r => matchSectionRec(r, md));
     const secQty = list.reduce((s, r) => s + r.qty, 0);
     const secAmt = roundMoney(list.reduce((s, r) => s + recAmt(r), 0));
     const confVal = getConfirmTime(currentDate, md.code);
@@ -9234,6 +9275,7 @@ function renderCollapsibleVoucherItemHTML(v, showName = false, isOpen = false) {
        <div class="v-acc-meta">
          <div class="v-acc-title-line">
            <span class="v-acc-name">${esc(v.memberName)}</span>
+           ${htxBadgeHtml(isHeituxiangVoucher(v))}
            ${isCardV ? `<span class="subtle-card-pill">有卡</span>` : ''}
            ${stepPillsHtml}
          </div>
@@ -9995,7 +10037,7 @@ function renderMemberAccountModal() {
     ${contentHtml}
   `;
 
-  openModal(`${m.name} · 对账台`, body, footHtml, { compact: true });
+  openModal(`${m.name}${isHeituxiangMember(m) ? '（黑土巷）' : ''} · 对账台`, body, footHtml, { compact: true });
 }
 
 function requestConfirmFullSettlement(memberId) {
@@ -10815,10 +10857,11 @@ function copyDebtBillText() {
 function exportDebtBillCSV() {
   const list = getActiveDebtList();
   if (!list.length) { showToast('暂无欠款记录'); return; }
-  const head = ['序号', '姓名', '未结日期与金额明细', '份数', '实欠金额(元)'];
+  const head = ['序号', '区域', '姓名', '未结日期与金额明细', '份数', '实欠金额(元)'];
   const rows = list.map((x, i) => {
     const det = x.uRecs.map(r => `${padDotDate(r.date)}${mealShort(r.meal)}${r.meal === 'shop' && r.note ? `·${r.note}` : ''}${r.qty > 1 ? `×${r.qty}` : ''}(¥${recAmt(r)})`).join('、');
-    return [i + 1, x.member.name, det, formatCountSummary(x.uRecs), x.mealSum].map(v => `"${String(v).replace(/"/g, '""')}"`).join(',');
+    const areaLbl = isHeituxiangMember(x.member) ? '黑土巷' : '建北';
+    return [i + 1, areaLbl, x.member.name, det, formatCountSummary(x.uRecs), x.mealSum].map(v => `"${String(v).replace(/"/g, '""')}"`).join(',');
   });
   dlFile('\uFEFF' + [head.join(','), ...rows].join('\n'), `职工订饭本_现欠款总账单_${todayStr()}.csv`, 'text/csv;charset=utf-8;');
   showToast('已导出现欠款总账单 Excel (.csv)');
@@ -11420,8 +11463,9 @@ function setMemberFilter(f) {
 
 function renderMembers() {
   const q = document.getElementById('memberSearch').value.trim();
+  const areaBase = state.members.filter(m => memberFilter === 'heituxiang' ? isHeituxiangMember(m) : !isHeituxiangMember(m));
   const activeSet = new Set();
-  state.members.forEach(m => {
+  areaBase.forEach(m => {
     if (m.group) activeSet.add(m.group);
     if (m.surnameInitial) activeSet.add(m.surnameInitial);
   });
@@ -11555,9 +11599,17 @@ function toggleMemberPin(id) {
 }
 
 function openAddMemberModal() {
+  const defaultHtx = memberFilter === 'heituxiang';
   openModal('新增人员',
     `<div style="display:flex; flex-direction:column; gap:12px;">
       <input type="text" id="newMemInput" class="input" placeholder="输入姓名" />
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
+        <span style="font-size:13.5px; font-weight:600;">所属区域</span>
+        <select id="newMemArea" class="input" style="width:auto; min-width:116px; padding:5px 10px;" onchange="if(this.value==='heituxiang'){ const c=document.getElementById('newMemCard'); if(c) c.checked=false; }">
+          <option value="jianbei" ${!defaultHtx ? 'selected' : ''}>建北</option>
+          <option value="heituxiang" ${defaultHtx ? 'selected' : ''}>黑土巷</option>
+        </select>
+      </div>
       <label style="display:flex; align-items:center; justify-content:space-between; cursor:pointer;">
         <span style="font-size:13.5px; font-weight:600;">手头有卡</span>
         <span class="ios-switch"><input type="checkbox" id="newMemCard" /><span class="ios-slider"></span></span>
@@ -11574,37 +11626,65 @@ function confirmAddMember() {
     showToast(`「${name}」已存在，无需重复添加`);
     return;
   }
+  const areaSel = document.getElementById('newMemArea')?.value === 'heituxiang' ? 'heituxiang' : 'jianbei';
   const meta = buildMeta(name);
-  state.members.push({ id: uid('m'), name, group: meta.group, surnameInitial: meta.surnameInitial, initials: meta.initials, py: meta.py, cardHeld: document.getElementById('newMemCard').checked });
+  const newObj = { id: uid('m'), name, group: meta.group, surnameInitial: meta.surnameInitial, initials: meta.initials, py: meta.py, cardHeld: areaSel === 'heituxiang' ? false : document.getElementById('newMemCard').checked };
+  if (areaSel === 'heituxiang') newObj.area = 'heituxiang';
+  state.members.push(newObj);
   saveDB(); closeModal(); renderMembers();
-  showToast(`已添加「${name}」`);
+  showToast(`已添加「${name}」（${areaSel === 'heituxiang' ? '黑土巷' : '建北'}）`);
 }
 
 function openBatchAddModal() {
-  openModal('批量导入成员', `<textarea id="batchInput" class="textarea" placeholder="每行一个名字"></textarea>`,
+  const defaultHtx = memberFilter === 'heituxiang';
+  openModal('批量导入成员',
+    `<div style="display:flex; flex-direction:column; gap:10px;">
+       <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
+         <span style="font-size:13px; font-weight:600;">导入至区域</span>
+         <select id="batchMemArea" class="input" style="width:auto; min-width:116px; padding:5px 10px;">
+           <option value="jianbei" ${!defaultHtx ? 'selected' : ''}>建北</option>
+           <option value="heituxiang" ${defaultHtx ? 'selected' : ''}>黑土巷</option>
+         </select>
+       </div>
+       <textarea id="batchInput" class="textarea" placeholder="每行一个名字"></textarea>
+     </div>`,
     `<button type="button" class="btn btn-subtle btn-sm" onclick="closeModal()">取消</button>
      <button type="button" class="btn btn-dark btn-sm" onclick="confirmBatchAdd()">导入</button>`);
 }
 
 function confirmBatchAdd() {
   const set = new Set(state.members.map(m => m.name));
+  const areaSel = document.getElementById('batchMemArea')?.value === 'heituxiang' ? 'heituxiang' : 'jianbei';
   let cnt = 0;
   document.getElementById('batchInput').value.split(/\r?\n/).map(s => s.trim()).filter(Boolean).forEach(name => {
     if (!set.has(name)) {
       set.add(name);
       const meta = buildMeta(name);
-      state.members.push({ id: uid('m'), name, group: meta.group, surnameInitial: meta.surnameInitial, initials: meta.initials, py: meta.py, cardHeld: false });
+      const obj = { id: uid('m'), name, group: meta.group, surnameInitial: meta.surnameInitial, initials: meta.initials, py: meta.py, cardHeld: false };
+      if (areaSel === 'heituxiang') obj.area = 'heituxiang';
+      state.members.push(obj);
       cnt++;
     }
   });
   saveDB(); closeModal(); renderMembers();
-  showToast(`已导入 ${cnt} 位新成员`);
+  showToast(`已导入 ${cnt} 位新成员（${areaSel === 'heituxiang' ? '黑土巷' : '建北'}）`);
 }
 
 function openRenameModal(id) {
   const m = getMember(id);
   if (!m) return;
-  openModal('修改姓名', `<input type="text" id="renameInput" class="input" value="${esc(m.name)}" />`,
+  const isHtx = isHeituxiangMember(m);
+  openModal('编辑人员',
+    `<div style="display:flex; flex-direction:column; gap:12px;">
+       <input type="text" id="renameInput" class="input" value="${esc(m.name)}" placeholder="输入姓名" />
+       <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
+         <span style="font-size:13.5px; font-weight:600;">所属区域</span>
+         <select id="renameAreaSel" class="input" style="width:auto; min-width:116px; padding:5px 10px;">
+           <option value="jianbei" ${!isHtx ? 'selected' : ''}>建北</option>
+           <option value="heituxiang" ${isHtx ? 'selected' : ''}>黑土巷</option>
+         </select>
+       </div>
+     </div>`,
     `<button type="button" class="btn btn-subtle btn-sm" onclick="closeModal()">取消</button>
      <button type="button" class="btn btn-dark btn-sm" onclick="confirmRename('${id}')">保存</button>`);
 }
@@ -11617,11 +11697,18 @@ function confirmRename(id) {
     showToast(`「${val}」已存在，请换一个名字`);
     return;
   }
+  const areaSel = document.getElementById('renameAreaSel')?.value === 'heituxiang' ? 'heituxiang' : 'jianbei';
   const meta = buildMeta(val);
   m.name = val; m.group = meta.group; m.surnameInitial = meta.surnameInitial; m.initials = meta.initials; m.py = meta.py;
+  if (areaSel === 'heituxiang') {
+    m.area = 'heituxiang';
+    m.cardHeld = false;
+  } else {
+    delete m.area;
+  }
   state.vouchers.forEach(v => { if (v.memberId === id) v.memberName = val; });
   saveDB(); closeModal(); renderMembers();
-  showToast('姓名已更新');
+  showToast('人员信息已更新');
 }
 
 function deleteMember(id) {
@@ -11866,11 +11953,12 @@ function dlFile(content, name, mime) {
 }
 
 function exportRecordsCSV() {
-  const head = ['日期','姓名','餐次/类目','单价','份数','金额','备注','状态','关联凭条'];
+  const head = ['日期','区域','姓名','餐次/类目','单价','份数','金额','备注','状态','关联凭条'];
   const rows = state.records.slice().sort((a, b) => a.date.localeCompare(b.date)).map(r => {
     const m = getMember(r.memberId);
+    const areaLbl = isHeituxiangMember(m) ? '黑土巷' : '建北';
     const v = r.voucherId ? state.vouchers.find(x => x.id === r.voucherId) : null;
-    return [r.date, m ? m.name : '', mealName(r.meal), r.price, r.qty, recAmt(r), r.note || '', isRecordSettled(r) ? '已结清' : '未结', v ? v.voucherNo : '']
+    return [r.date, areaLbl, m ? m.name : '', mealName(r.meal), r.price, r.qty, recAmt(r), r.note || '', isRecordSettled(r) ? '已结清' : '未结', v ? v.voucherNo : '']
       .map(x => `"${String(x).replace(/"/g,'""')}"`).join(',');
   });
   dlFile('\uFEFF' + [head.join(','), ...rows].join('\n'), `职工订饭本_订餐明细_${todayStr()}.csv`, 'text/csv;charset=utf-8;');
