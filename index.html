@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="apple-touch-icon-precomposed" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=49" />
-  <title>职工订饭本 v149</title>
+  <title>职工订饭本 v150</title>
   <style>
     /* ==========================================================================
        1. 严格遵循 iPhone Duo (iOS PWA) 防下沉与视口适配规范
@@ -5616,6 +5616,171 @@
     .pr-cell.is-checked .pr-cell-date {
       color: #15803d;
     }
+
+    /* v150 纸质对账字母索引 + iPhone Duo 外屏全屏紧凑适配 */
+    .pr-alpha-bar {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+      padding: 6px 8px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+    }
+    .pr-alpha-btn {
+      min-width: 26px;
+      height: 26px;
+      padding: 0 6px;
+      border-radius: 6px;
+      border: 1px solid #e2e8f0;
+      background: #f8fafc;
+      color: #475569;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.12s ease;
+    }
+    .pr-alpha-btn.active {
+      background: #0f172a;
+      border-color: #0f172a;
+      color: #ffffff;
+    }
+    .pr-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px 8px;
+      margin-bottom: 8px;
+      padding: 7px 10px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    .pr-toolbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .pr-tip {
+      font-size: 11.5px;
+      color: var(--ink-3);
+      margin-bottom: 7px;
+    }
+    @media (max-width: 520px) {
+      .modal-backdrop:has(.pr-modal) {
+        padding: 0 !important;
+        align-items: stretch !important;
+      }
+      .modal-box.pr-modal {
+        width: 100vw !important;
+        max-width: 100vw !important;
+        height: 100dvh !important;
+        max-height: 100dvh !important;
+        margin: 0 !important;
+        border-radius: 0 !important;
+        border: none !important;
+        box-shadow: none !important;
+      }
+      .modal-box.pr-modal .modal-head {
+        padding: calc(8px + env(safe-area-inset-top, 0px)) 10px 8px !important;
+        flex-wrap: nowrap !important;
+        gap: 6px !important;
+      }
+      .modal-box.pr-modal #modalTitle {
+        font-size: 15px !important;
+        white-space: nowrap !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+      }
+      .modal-box.pr-modal #modalHeadRight {
+        display: flex !important;
+        align-items: center !important;
+        flex-wrap: nowrap !important;
+        gap: 5px !important;
+        flex-shrink: 0 !important;
+        width: auto !important;
+      }
+      .modal-box.pr-modal #modalHeadRight .btn {
+        width: auto !important;
+        flex: none !important;
+        padding: 4px 8px !important;
+        font-size: 12px !important;
+        white-space: nowrap !important;
+      }
+      .modal-box.pr-modal .modal-body {
+        padding: 8px 8px calc(12px + env(safe-area-inset-bottom, 0px)) !important;
+      }
+      .modal-box.pr-modal .pr-toolbar {
+        padding: 6px 8px !important;
+        gap: 6px !important;
+        margin-bottom: 6px !important;
+      }
+      .modal-box.pr-modal .debt-area-tabs {
+        width: 100% !important;
+        display: grid !important;
+        grid-template-columns: 1fr 1fr !important;
+      }
+      .modal-box.pr-modal .debt-area-tab {
+        padding: 5px 4px !important;
+        font-size: 12px !important;
+        text-align: center !important;
+      }
+      .modal-box.pr-modal .pr-toolbar-right {
+        width: 100% !important;
+        justify-content: space-between !important;
+        gap: 6px !important;
+      }
+      .modal-box.pr-modal .pr-alpha-bar {
+        padding: 5px 6px !important;
+        gap: 3px !important;
+        margin-bottom: 6px !important;
+      }
+      .modal-box.pr-modal .pr-alpha-btn {
+        min-width: 24px !important;
+        height: 24px !important;
+        padding: 0 5px !important;
+        font-size: 11.5px !important;
+      }
+      .modal-box.pr-modal .pr-tip {
+        font-size: 11px !important;
+        margin-bottom: 6px !important;
+      }
+      .modal-box.pr-modal .pr-wrap {
+        gap: 6px !important;
+      }
+      .modal-box.pr-modal .pr-name-col {
+        width: 72px !important;
+        padding: 6px 4px !important;
+      }
+      .modal-box.pr-modal .pr-name {
+        font-size: 13.5px !important;
+      }
+      .modal-box.pr-modal .pr-sum {
+        font-size: 11px !important;
+      }
+      .modal-box.pr-modal .pr-cells {
+        padding: 3px !important;
+        gap: 3px !important;
+      }
+      .modal-box.pr-modal .pr-cell {
+        width: calc((100% - 12px) / 5) !important;
+        min-width: 44px !important;
+        padding: 4px 1px !important;
+      }
+      .modal-box.pr-modal .pr-cell-amt {
+        font-size: 14px !important;
+      }
+      .modal-box.pr-modal .pr-cell-date {
+        font-size: 10.5px !important;
+      }
+    }
 </style>
 </head>
 <body>
@@ -5630,7 +5795,7 @@
             <text x="32" y="43" text-anchor="middle" fill="#ffffff" font-size="32" font-weight="700" font-family="PingFang SC, Helvetica Neue, Microsoft YaHei, sans-serif">饭</text>
           </svg>
         </div>
-        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v149</button>
+        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v150</button>
       </div>
 
       <nav class="rail-nav">
@@ -5667,7 +5832,7 @@
   <header class="mobile-top-bar">
     <div style="display:flex; align-items:center; gap:8px;">
       <strong style="font-size:15px;">职工订饭本</strong>
-      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v149</button>
+      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v150</button>
     </div>
     <div style="display:flex; align-items:center; gap:6px;">
       <button type="button" class="rail-status-btn" style="padding:3px 8px;" id="mobBfBtn" onclick="jumpToMeal('bf')"><span class="status-dot"></span><span>早</span></button>
@@ -6863,7 +7028,7 @@ function showToast(msg, undoFn = null) {
 
 function openModal(title, bodyHtml, footHtml = '', options = {}) {
   const box = document.getElementById('modalBox');
-  box.className = options.wide ? 'modal-box wide' : (options.compact ? 'modal-box compact' : 'modal-box');
+  box.className = (options.wide ? 'modal-box wide' : (options.compact ? 'modal-box compact' : 'modal-box')) + (options.extraClass ? ' ' + options.extraClass : '');
   document.getElementById('modalTitle').textContent = title;
   document.getElementById('modalHeadRight').innerHTML = options.headRightHtml
     || `<button type="button" class="btn btn-subtle btn-xs" onclick="closeModal()">关闭</button>`;
@@ -10432,6 +10597,8 @@ function drawDebtSectionBar(ctx, pad, y, cw, sec, fontSans) {
 let debtBillArea = 'jianbei'; // 'jianbei' | 'heituxiang'
 let paperReconCheckedRecs = new Set();
 let paperReconOnlyUnchecked = false;
+let paperReconAlpha = 'ALL';
+function setPaperReconAlpha(a) { paperReconAlpha = a; openPaperReconcileModal(); }
 
 function getScopedDebtData(targetArea) {
   const all = getActiveDebtList();
@@ -10501,15 +10668,42 @@ function openPaperReconcileModal() {
   const list = scoped.list;
   const areaTitle = scoped.area === 'heituxiang' ? '黑土巷' : '建北';
 
+  // 构建当前区域欠款人员的字母索引
+  const alphaSet = new Set();
+  list.forEach(x => {
+    const m = x.member;
+    if (m.group) alphaSet.add(m.group);
+    if (m.surnameInitial) alphaSet.add(m.surnameInitial);
+  });
+  const azList = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').filter(ch => alphaSet.has(ch));
+  if (alphaSet.has('#')) azList.push('#');
+  if (paperReconAlpha !== 'ALL' && !alphaSet.has(paperReconAlpha)) paperReconAlpha = 'ALL';
+
   const donePeople = list.filter(x => x.uRecs.length > 0 && x.uRecs.every(r => paperReconCheckedRecs.has(r.id))).length;
-  const showList = paperReconOnlyUnchecked
+  let showList = paperReconOnlyUnchecked
     ? list.filter(x => !x.uRecs.every(r => paperReconCheckedRecs.has(r.id)))
     : list;
+
+  if (paperReconAlpha !== 'ALL') {
+    showList = showList.filter(x => {
+      const m = x.member;
+      if (paperReconAlpha === '#') return m.group === '#' || /[0-9]/.test(m.name);
+      const iniStr = m.primaryInitials || m.initials || m.group || '';
+      return m.group === paperReconAlpha || m.surnameInitial === paperReconAlpha || iniStr.includes(paperReconAlpha);
+    });
+  }
+
+  const alphaBarHtml = azList.length
+    ? `<div class="pr-alpha-bar num">
+        <button type="button" class="pr-alpha-btn ${paperReconAlpha === 'ALL' ? 'active' : ''}" onclick="setPaperReconAlpha('ALL')">全</button>
+        ${azList.map(g => `<button type="button" class="pr-alpha-btn ${paperReconAlpha === g ? 'active' : ''}" onclick="setPaperReconAlpha('${g}')">${g}</button>`).join('')}
+      </div>`
+    : '';
 
   const rowsHtml = !list.length
     ? `<div class="empty-tip" style="padding:28px 12px;">${areaTitle}当前暂无未结欠款记录</div>`
     : (!showList.length
-      ? `<div class="empty-tip" style="padding:28px 12px; color:var(--green); font-weight:700;">✓ ${areaTitle}全部 ${list.length} 人已核对完成</div>`
+      ? `<div class="empty-tip" style="padding:28px 12px; color:var(--green); font-weight:700;">${paperReconAlpha !== 'ALL' ? `字母「${paperReconAlpha}」下暂无待核对人员` : `✓ ${areaTitle}全部 ${list.length} 人已核对完成`}</div>`
       : `<div class="pr-wrap">
           ${showList.map(x => {
             const isDone = x.uRecs.length > 0 && x.uRecs.every(r => paperReconCheckedRecs.has(r.id));
@@ -10532,10 +10726,10 @@ function openPaperReconcileModal() {
         </div>`);
 
   const body = `
-    <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:10px; padding:8px 10px; background:var(--bg-subtle); border:1px solid var(--border); border-radius:10px;">
+    <div class="pr-toolbar">
       ${renderDebtAreaTabsHTML(scoped, 'reconcile')}
-      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-        <span class="num" style="font-size:12.5px; font-weight:700; color:${donePeople === list.length && list.length ? 'var(--green)' : 'var(--ink-2)'};">已核对 ${donePeople}/${list.length} 人</span>
+      <div class="pr-toolbar-right">
+        <span class="num" style="font-size:12px; font-weight:700; color:${donePeople === list.length && list.length ? 'var(--green)' : 'var(--ink-2)'};">已核对 ${donePeople}/${list.length} 人</span>
         <label style="display:inline-flex; align-items:center; gap:4px; font-size:12px; color:var(--ink-2); cursor:pointer;">
           <input type="checkbox" ${paperReconOnlyUnchecked ? 'checked' : ''} onchange="paperReconOnlyUnchecked=this.checked; openPaperReconcileModal();" style="width:14px; height:14px; accent-color:var(--accent);" />
           <span>只看未核对</span>
@@ -10543,12 +10737,14 @@ function openPaperReconcileModal() {
         <button type="button" class="btn btn-outline btn-xs" onclick="resetPaperReconMarks()">重置标记</button>
       </div>
     </div>
-    <div style="font-size:11.5px; color:var(--ink-3); margin-bottom:8px;">上排金额、下排日期（与纸质结算表一致）；点单个格子可逐笔打勾，点左侧姓名可整行标绿。</div>
+    ${alphaBarHtml}
+    <div class="pr-tip">上排金额、下排日期；点单格逐笔打勾，点姓名整行标绿。</div>
     ${rowsHtml}
   `;
 
   openModal(`纸质对账 · ${areaTitle}`, body, '', {
     wide: true,
+    extraClass: 'pr-modal',
     headRightHtml: `
       <button type="button" class="btn btn-outline btn-xs" onclick="openDebtBillExportModal()">返回总账单</button>
       <button type="button" class="btn btn-subtle btn-xs" onclick="closeModal()">关闭</button>
