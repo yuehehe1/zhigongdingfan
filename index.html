@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="apple-touch-icon-precomposed" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=49" />
-  <title>职工订饭本 v151</title>
+  <title>职工订饭本 v152</title>
   <style>
     /* ==========================================================================
        1. 严格遵循 iPhone Duo (iOS PWA) 防下沉与视口适配规范
@@ -5781,6 +5781,21 @@
         font-size: 10.5px !important;
       }
     }
+
+    /* v152 账单去掉多份红底胶囊样式，统一为纯净白底数字 */
+    .meal-tile.multi {
+      background: #ffffff !important;
+      border-color: #e5e7eb !important;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.035) !important;
+    }
+    .meal-tile-val.multi {
+      color: #1f2937 !important;
+      font-weight: 500 !important;
+    }
+    .acct-grid-cell.multi {
+      background: #ffffff !important;
+      border-color: var(--border) !important;
+    }
 </style>
 </head>
 <body>
@@ -5795,7 +5810,7 @@
             <text x="32" y="43" text-anchor="middle" fill="#ffffff" font-size="32" font-weight="700" font-family="PingFang SC, Helvetica Neue, Microsoft YaHei, sans-serif">饭</text>
           </svg>
         </div>
-        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v151</button>
+        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v152</button>
       </div>
 
       <nav class="rail-nav">
@@ -5832,7 +5847,7 @@
   <header class="mobile-top-bar">
     <div style="display:flex; align-items:center; gap:8px;">
       <strong style="font-size:15px;">职工订饭本</strong>
-      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v151</button>
+      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v152</button>
     </div>
     <div style="display:flex; align-items:center; gap:6px;">
       <button type="button" class="rail-status-btn" style="padding:3px 8px;" id="mobBfBtn" onclick="jumpToMeal('bf')"><span class="status-dot"></span><span>早</span></button>
@@ -10899,11 +10914,11 @@ function drawDebtBillTableRow(ctx, x, idx, y, rh, dims, fontSans) {
     const isMulti = r.qty > 1;
     const amtTxt = isMulti ? `${mealShort(r.meal)}${r.price}×${r.qty}` : `${mealShort(r.meal)}${r.price}`;
 
-    const tilePalette = isMulti
-      ? { bg: '#fff5f5', bd: '#fecaca', fg: '#dc2626', wt: 600 }
-      : (r.meal === 'bf' || r.meal === 'dbf' ? { bg: '#ffffff', bd: '#e5e7eb', fg: '#9a6725', wt: 500 }
-      : (r.meal === 'shop' ? { bg: '#ffffff', bd: '#e5e7eb', fg: '#0f766e', wt: 500 }
-      : { bg: '#ffffff', bd: '#e5e7eb', fg: '#334155', wt: 500 }));
+    const tilePalette = (r.meal === 'bf' || r.meal === 'dbf')
+      ? { bg: '#ffffff', bd: '#e5e7eb', fg: '#9a6725', wt: 500 }
+      : (r.meal === 'shop'
+        ? { bg: '#ffffff', bd: '#e5e7eb', fg: '#0f766e', wt: 500 }
+        : { bg: '#ffffff', bd: '#e5e7eb', fg: '#1f2937', wt: 500 });
 
     drawRoundRect(ctx, cx, cy, cellW, cellH, 6);
     ctx.fillStyle = tilePalette.bg;
