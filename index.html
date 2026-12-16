@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="apple-touch-icon-precomposed" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=49" />
-  <title>职工订饭本 v167</title>
+  <title>职工订饭本 v168</title>
   <style>
     /* ==========================================================================
        1. 严格遵循 iPhone Duo (iOS PWA) 防下沉与视口适配规范
@@ -2298,16 +2298,6 @@
       color: var(--ink-1);
       font-weight: 700;
     }
-    .date-overview-btn {
-      flex-shrink: 0;
-      font-weight: 600 !important;
-      color: var(--accent) !important;
-      border-color: rgba(59, 80, 107, 0.25) !important;
-      background: #ffffff !important;
-    }
-    .date-overview-btn:hover {
-      background: var(--accent-soft) !important;
-    }
 
     /* 左侧名单标题主次分明：主标题稳重，人数份数缩小弱化 */
     #rightPanelTitle {
@@ -2418,12 +2408,6 @@
         flex-wrap: wrap !important;
         gap: 5px !important;
         min-width: 0 !important;
-      }
-      .date-overview-btn {
-        grid-column: 2 / 3 !important;
-        justify-self: end !important;
-        height: 27px !important;
-        padding: 0 10px !important;
       }
 
       /* 2. 记笔页点名区顶部栏：餐次行 & 筛选搜索行均满宽对齐 */
@@ -3299,11 +3283,6 @@
       .date-stats {
         display: none !important;
       }
-      .date-overview-btn {
-        flex-shrink: 0 !important;
-        height: 28px !important;
-        padding: 0 9px !important;
-      }
 
       /* 2. 选人点名 / 已点名单切换条收紧高度与左右留白 */
       .mobile-entry-switcher {
@@ -3410,14 +3389,8 @@
     .mobile-switcher-row {
       display: contents;
     }
-    .split-overview-btn {
-      display: none !important;
-    }
     @media (min-width: 381px) and (max-width: 720px) {
-      .date-bar .date-overview-btn {
-        display: none !important;
-      }
-      .mobile-switcher-row {
+      .date-bar      .mobile-switcher-row {
         display: flex !important;
         align-items: center !important;
         gap: 6px !important;
@@ -3427,16 +3400,6 @@
         flex: 1 1 auto !important;
         min-width: 0 !important;
         margin: 0 !important;
-      }
-      .split-overview-btn {
-        display: inline-flex !important;
-        align-items: center !important;
-        justify-content: center !important;
-        flex-shrink: 0 !important;
-        height: 30px !important;
-        padding: 0 10px !important;
-        font-size: 12px !important;
-        white-space: nowrap !important;
       }
     }
 
@@ -4666,15 +4629,6 @@
       height: 30px;
       border-radius: 9px;
     }
-    .tally-reset-btn {
-      padding: 0 10px !important;
-      font-size: 12px !important;
-      background: #eff6ff !important;
-      color: #1d4ed8 !important;
-      border-color: #93c5fd !important;
-      font-weight: 700 !important;
-      flex-shrink: 0;
-    }
     .tally-search-drawer {
       display: none;
       align-items: center;
@@ -5052,9 +5006,6 @@
     }
     @media (max-width: 720px) {
       #pane-entry.is-all-day-locked #mobileSwitcherRow,
-      #pane-entry.is-all-day-locked .split-overview-btn {
-        display: none !important;
-      }
       .ro-copy-mode-btn {
         height: 28px !important;
         padding: 0 9px !important;
@@ -5431,27 +5382,6 @@
       font-size: 12.5px;
       font-weight: 700;
       white-space: nowrap;
-    }
-    .htx-exit-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      height: 30px;
-      padding: 0 10px;
-      border-radius: 8px;
-      background: #ffffff;
-      border: 1px solid #cbd5e1;
-      color: #475569;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: all 0.14s ease;
-    }
-    .htx-exit-btn:hover {
-      background: #f8fafc;
-      border-color: #94a3b8;
-      color: #0f172a;
     }
     .htx-bar-btn {
       flex-shrink: 0 !important;
@@ -6261,7 +6191,7 @@
       }
     }
 
-    /* v167 外屏黑土巷：「黑土巷·午餐 ¥15」与「返回建北」同行显示，移除多余搜索图标 */
+    /* v168 外屏黑土巷：满宽双标签分段切换条（与上方「选人点名/已点名单」齐平），移除搜索图标 */
     .mob-htx-back-btn {
       display: none !important;
     }
@@ -6269,18 +6199,53 @@
       #pane-entry.is-htx-mode .split-htx-btn {
         display: none !important;
       }
-      #pane-entry.is-htx-mode #mealSwitchBox {
-        gap: 8px !important;
+      #pane-entry.is-htx-mode .meal-switch-wrap {
+        width: 100% !important;
+        flex: 1 1 100% !important;
       }
-      #pane-entry.is-htx-mode .mob-htx-back-btn {
+      #pane-entry.is-htx-mode #mealSwitchBox {
+        display: grid !important;
+        grid-template-columns: 1fr 1fr !important;
+        width: 100% !important;
+        background: #f1f5f9 !important;
+        border: 1px solid #e2e8f0 !important;
+        border-radius: 10px !important;
+        padding: 3px !important;
+        gap: 3px !important;
+        box-shadow: none !important;
+      }
+      #pane-entry.is-htx-mode #mealSwitchBox .htx-mode-pill {
+        width: 100% !important;
+        justify-content: center !important;
+        height: 30px !important;
+        padding: 0 8px !important;
+        background: #ffffff !important;
+        border: none !important;
+        border-radius: 7px !important;
+        color: #0f172a !important;
+        font-size: 12.5px !important;
+        font-weight: 700 !important;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06) !important;
+      }
+      #pane-entry.is-htx-mode #mealSwitchBox .mob-htx-back-btn {
         display: inline-flex !important;
         align-items: center !important;
         justify-content: center !important;
+        width: 100% !important;
         height: 30px !important;
-        padding: 0 12px !important;
-        font-size: 12px !important;
-        border-radius: 8px !important;
+        padding: 0 8px !important;
+        background: transparent !important;
+        border: none !important;
+        border-radius: 7px !important;
+        color: #64748b !important;
+        font-size: 12.5px !important;
+        font-weight: 600 !important;
+        box-shadow: none !important;
         white-space: nowrap !important;
+      }
+      #pane-entry.is-htx-mode #mealSwitchBox .mob-htx-back-btn:active {
+        background: rgba(255, 255, 255, 0.7) !important;
+        color: #0f172a !important;
       }
       #pane-entry.is-htx-mode .filter-search-row,
       #pane-entry.is-htx-mode #btnWallSearchToggle {
@@ -6301,7 +6266,7 @@
             <text x="32" y="43" text-anchor="middle" fill="#ffffff" font-size="32" font-weight="700" font-family="PingFang SC, Helvetica Neue, Microsoft YaHei, sans-serif">饭</text>
           </svg>
         </div>
-        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v167</button>
+        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v168</button>
       </div>
 
       <nav class="rail-nav">
@@ -6338,7 +6303,7 @@
   <header class="mobile-top-bar">
     <div style="display:flex; align-items:center; gap:8px;">
       <strong style="font-size:15px;">职工订饭本</strong>
-      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v167</button>
+      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v168</button>
     </div>
     <div style="display:flex; align-items:center; gap:6px;">
       <button type="button" class="rail-status-btn" style="padding:3px 8px;" id="mobBfBtn" onclick="jumpToMeal('bf')"><span class="status-dot"></span><span>早</span></button>
@@ -11115,14 +11080,14 @@ function splitDebtBillSections(list) {
 
 function drawDebtSectionBar(ctx, pad, y, cw, sec, fontSans) {
   drawRoundRect(ctx, pad, y, cw, 26, 6);
-  ctx.fillStyle = sec.key === 'heituxiang' ? '#f0f9ff' : '#f8fafc';
+  ctx.fillStyle = '#f8fafc';
   ctx.fill();
-  ctx.strokeStyle = sec.key === 'heituxiang' ? '#bae6fd' : '#e2e8f0';
+  ctx.strokeStyle = '#e2e8f0';
   ctx.lineWidth = 0.8;
   ctx.stroke();
 
   ctx.textAlign = 'left';
-  ctx.fillStyle = sec.key === 'heituxiang' ? '#0369a1' : '#334155';
+  ctx.fillStyle = '#334155';
   ctx.font = `700 12px ${fontSans}`;
   ctx.fillText(sec.title, pad + 10, y + 17);
 
@@ -11367,9 +11332,9 @@ function openDebtBillExportModal() {
             if (!hasHtx) return list.map((x, idx) => renderRow(x, idx)).join('');
             return sections.map(sec => `
               <tr>
-                <td colspan="5" style="padding:6px 10px; background:${sec.key === 'heituxiang' ? '#f0f9ff' : '#f8fafc'}; border-top:1px solid #e2e8f0; border-bottom:1px solid #e2e8f0;">
+                <td colspan="5" style="padding:6px 10px; background:#f8fafc; border-top:1px solid #e2e8f0; border-bottom:1px solid #e2e8f0;">
                   <div style="display:flex; align-items:center; justify-content:space-between;">
-                    <strong style="font-size:12.5px; color:${sec.key === 'heituxiang' ? '#0369a1' : '#334155'};">${sec.title}</strong>
+                    <strong style="font-size:12.5px; color:#334155;">${sec.title}</strong>
                     <span class="num" style="font-size:11.5px; color:#64748b;">${sec.list.length}人 · ${sec.cntTxt} · 小计 ¥${sec.amt}</span>
                   </div>
                 </td>
@@ -11656,98 +11621,6 @@ function openDebtBillImageModal() {
 }
 
 /* 纯前端多页 A4 PDF 构建器（零外部依赖，iOS PWA 离线直接导出清晰多页 PDF 发给老板） */
-function buildPdfFromJpegPages(jpegDataUrls, pageWpt, pageHpt, dpr = 2) {
-  const enc = new TextEncoder();
-  const chunks = [];
-  let offset = 0;
-  const pushStr = s => { const b = enc.encode(s); chunks.push(b); offset += b.length; };
-  const pushBytes = b => { chunks.push(b); offset += b.length; };
-
-  const n = jpegDataUrls.length;
-  // Obj 1: Catalog, Obj 2: Pages
-  // For each page i (0..n-1): Image = 3 + i*3, Content = 4 + i*3, Page = 5 + i*3
-  const offsets = new Array(3 + n * 3).fill(0);
-
-  pushStr('%PDF-1.4\n%\xFF\xFF\xFF\xFF\n');
-
-  offsets[1] = offset;
-  pushStr('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
-
-  const kids = [];
-  for (let i = 0; i < n; i++) kids.push(`${5 + i * 3} 0 R`);
-  offsets[2] = offset;
-  pushStr(`2 0 obj\n<< /Type /Pages /Kids [${kids.join(' ')}] /Count ${n} >>\nendobj\n`);
-
-  for (let i = 0; i < n; i++) {
-    const imgObj = 3 + i * 3;
-    const cntObj = 4 + i * 3;
-    const pgObj = 5 + i * 3;
-
-    const b64 = jpegDataUrls[i].split(',')[1];
-    const binStr = atob(b64);
-    const imgBytes = new Uint8Array(binStr.length);
-    for (let k = 0; k < binStr.length; k++) imgBytes[k] = binStr.charCodeAt(k);
-
-    const pxW = Math.round(pageWpt * dpr);
-    const pxH = Math.round(pageHpt * dpr);
-
-    offsets[imgObj] = offset;
-    pushStr(`${imgObj} 0 obj\n<< /Type /XObject /Subtype /Image /Width ${pxW} /Height ${pxH} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${imgBytes.length} >>\nstream\n`);
-    pushBytes(imgBytes);
-    pushStr('\nendstream\nendobj\n');
-
-    const streamStr = `q\n${pageWpt} 0 0 ${pageHpt} 0 0 cm\n/Im0 Do\nQ\n`;
-    offsets[cntObj] = offset;
-    pushStr(`${cntObj} 0 obj\n<< /Length ${streamStr.length} >>\nstream\n${streamStr}endstream\nendobj\n`);
-
-    offsets[pgObj] = offset;
-    pushStr(`${pgObj} 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageWpt} ${pageHpt}] /Resources << /XObject << /Im0 ${imgObj} 0 R >> >> /Contents ${cntObj} 0 R >>\nendobj\n`);
-  }
-
-  const xrefPos = offset;
-  const totalObjs = 3 + n * 3;
-  pushStr(`xref\n0 ${totalObjs}\n0000000000 65535 f \n`);
-  for (let i = 1; i < totalObjs; i++) {
-    pushStr(`${String(offsets[i]).padStart(10, '0')} 00000 n \n`);
-  }
-  pushStr(`trailer\n<< /Size ${totalObjs} /Root 1 0 R >>\nstartxref\n${xrefPos}\n%%EOF`);
-
-  const out = new Uint8Array(offset);
-  let p = 0;
-  for (const c of chunks) { out.set(c, p); p += c.length; }
-  return new Blob([out], { type: 'application/pdf' });
-}
-
-async function encodeCanvasStripLossless(canvas) {
-  if (typeof CompressionStream !== 'undefined') {
-    try {
-      const ctx = canvas.getContext('2d');
-      const pxW = canvas.width, pxH = canvas.height;
-      const rgba = ctx.getImageData(0, 0, pxW, pxH).data;
-      const rgb = new Uint8Array(pxW * pxH * 3);
-      for (let i = 0, j = 0; i < rgba.length; i += 4) {
-        rgb[j++] = rgba[i];
-        rgb[j++] = rgba[i + 1];
-        rgb[j++] = rgba[i + 2];
-      }
-      const cs = new CompressionStream('deflate');
-      const writer = cs.writable.getWriter();
-      writer.write(rgb);
-      writer.close();
-      const buf = await new Response(cs.readable).arrayBuffer();
-      const zBytes = new Uint8Array(buf);
-      if (zBytes.length > 2 && zBytes[0] === 0x78) {
-        return { filter: 'FlateDecode', bytes: zBytes };
-      }
-    } catch (e) {}
-  }
-  const b64 = canvas.toDataURL('image/jpeg', 0.99).split(',')[1];
-  const binStr = atob(b64);
-  const jpgBytes = new Uint8Array(binStr.length);
-  for (let k = 0; k < binStr.length; k++) jpgBytes[k] = binStr.charCodeAt(k);
-  return { filter: 'DCTDecode', bytes: jpgBytes };
-}
-
 function buildSinglePageStripPdf(strips, pageWpt, totalHpt) {
   const enc = new TextEncoder();
   const chunks = [];
@@ -12425,7 +12298,7 @@ function openVoucherFlowDetailModal(voucherId) {
     : `<tr><td colspan="4" style="text-align:center; color:var(--ink-3);">无明细项</td></tr>`;
 
   const noteHtml = vNote
-    ? `<div style="padding:7px 10px; background:#fffbeb; border:1px solid #fde68a; border-radius:8px; font-size:12px; color:#92400e; margin-bottom:10px;">备注：${esc(vNote)}</div>`
+    ? `<div style="padding:7px 10px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; font-size:12px; color:#475569; margin-bottom:10px;">备注：${esc(vNote)}</div>`
     : '';
 
   const overlay = document.createElement('div');
