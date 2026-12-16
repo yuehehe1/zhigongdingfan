@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="apple-touch-icon-precomposed" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=49" />
-  <title>职工订饭本 v152</title>
+  <title>职工订饭本 v155</title>
   <style>
     /* ==========================================================================
        1. 严格遵循 iPhone Duo (iOS PWA) 防下沉与视口适配规范
@@ -5782,19 +5782,52 @@
       }
     }
 
-    /* v152 账单去掉多份红底胶囊样式，统一为纯净白底数字 */
+    /* v153 全站多份(×2及以上)统一：白底无红胶囊，数字一律红色字 */
     .meal-tile.multi {
       background: #ffffff !important;
       border-color: #e5e7eb !important;
       box-shadow: 0 1px 2px rgba(15, 23, 42, 0.035) !important;
     }
     .meal-tile-val.multi {
-      color: #1f2937 !important;
-      font-weight: 500 !important;
+      color: #dc2626 !important;
+      font-weight: 600 !important;
     }
     .acct-grid-cell.multi {
       background: #ffffff !important;
       border-color: var(--border) !important;
+    }
+    .acct-grid-cell.multi .acct-gc-meal,
+    .acct-grid-cell.multi .acct-gc-x,
+    .acct-grid-cell.multi .acct-gc-amt {
+      color: #dc2626 !important;
+      font-weight: 700 !important;
+    }
+    .acct-mini-chip.multi {
+      background: #ffffff !important;
+      border-color: var(--border) !important;
+    }
+    .pr-cell.is-multi:not(.is-checked) .pr-cell-amt {
+      color: #dc2626 !important;
+    }
+    #entryLayout.ro-copy-mode .ro-amt-txt.is-multi,
+    .day-ov-copy-mode .day-ov-amt.is-multi {
+      color: #dc2626 !important;
+      font-weight: 700 !important;
+    }
+    .ledger-meal-btn.multi {
+      background: #ffffff !important;
+      border-color: var(--border) !important;
+      color: #dc2626 !important;
+      font-weight: 700 !important;
+    }
+    .member-qty-badge.multi {
+      background: transparent !important;
+      color: #dc2626 !important;
+      font-weight: 700 !important;
+    }
+    .acct-qty-x {
+      background: transparent !important;
+      color: #dc2626 !important;
     }
 </style>
 </head>
@@ -5810,7 +5843,7 @@
             <text x="32" y="43" text-anchor="middle" fill="#ffffff" font-size="32" font-weight="700" font-family="PingFang SC, Helvetica Neue, Microsoft YaHei, sans-serif">饭</text>
           </svg>
         </div>
-        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v152</button>
+        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v155</button>
       </div>
 
       <nav class="rail-nav">
@@ -5847,7 +5880,7 @@
   <header class="mobile-top-bar">
     <div style="display:flex; align-items:center; gap:8px;">
       <strong style="font-size:15px;">职工订饭本</strong>
-      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v152</button>
+      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v155</button>
     </div>
     <div style="display:flex; align-items:center; gap:6px;">
       <button type="button" class="rail-status-btn" style="padding:3px 8px;" id="mobBfBtn" onclick="jumpToMeal('bf')"><span class="status-dot"></span><span>早</span></button>
@@ -7428,8 +7461,8 @@ function requestConfirmMeal(meal) {
         const rightHtml = isShop
           ? `<span class="num" style="color:var(--ink-1); font-size:13px; font-weight:700;">¥${recAmt(r)}</span>`
           : (r.meal === 'dbf'
-              ? `<span class="num" style="color:var(--ink-1); font-size:12.5px; font-weight:700;">${r.qty >= 2 ? `×${r.qty}份 · ` : ''}¥${recAmt(r)}</span>`
-              : (r.qty >= 2 ? `<span style="background:var(--red-bg); color:var(--red); padding:1px 7px; border-radius:99px; font-size:11.5px; font-weight:800;" class="num">×${r.qty}份</span>` : `<span class="num" style="color:var(--ink-2); font-size:12.5px;">1份</span>`));
+              ? `<span class="num" style="color:${r.qty >= 2 ? '#dc2626' : 'var(--ink-1)'}; font-size:12.5px; font-weight:700;">${r.qty >= 2 ? `×${r.qty}份 · ` : ''}¥${recAmt(r)}</span>`
+              : (r.qty >= 2 ? `<span style="color:#dc2626; font-size:12.5px; font-weight:700;" class="num">×${r.qty}份</span>` : `<span class="num" style="color:var(--ink-2); font-size:12.5px;">1份</span>`));
         return `<div class="confirm-check-row">
           <div style="display:flex; align-items:center; gap:8px; min-width:0;">
             <span class="num" style="color:var(--ink-3); min-width:20px;">${idx + 1}.</span>
@@ -9658,12 +9691,13 @@ function renderCollapsibleVoucherItemHTML(v, showName = false, isOpen = false) {
   const mObj = getMember(v.memberId);
   const rows = items.map(it => {
     const mc = normalizeMeal(it.meal);
+    const isMultiIt = mc !== 'shop' && Number(it.qty) > 1;
     return `
     <tr>
       <td class="num">${esc(it.date)}</td>
       <td>${mealName(mc)}${mc === 'shop' && it.note ? `（${esc(it.note)}）` : ''}</td>
-      <td class="num">${mc === 'shop' ? '1笔' : `${it.qty}份`}</td>
-      <td class="num" style="font-weight:700;">¥${it.amt}</td>
+      <td class="num" style="${isMultiIt ? 'color:#dc2626; font-weight:700;' : ''}">${mc === 'shop' ? '1笔' : `${it.qty}份`}</td>
+      <td class="num" style="font-weight:700;${isMultiIt ? ' color:#dc2626;' : ''}">¥${it.amt}</td>
     </tr>
   `;
   }).join('');
@@ -10257,9 +10291,11 @@ function openSingleVoucherImageModal(voucherId) {
     const mc = normalizeMeal(it.meal);
     const mLabel = mc === 'shop' && it.note ? `其他(${it.note.slice(0, 6)})` : mealName(mc);
     ctx.fillText(mLabel, pad + 146, midY);
-    ctx.fillStyle = '#526075';
+    const isMultiIt = mc !== 'shop' && Number(it.qty) > 1;
+    ctx.fillStyle = isMultiIt ? '#dc2626' : '#526075';
+    ctx.font = isMultiIt ? `700 12.5px ${fontSans}` : `500 12.5px ${fontSans}`;
     ctx.fillText(mc === 'shop' ? '1 笔' : `${it.qty} 份`, pad + 248, midY);
-    ctx.textAlign = 'right'; ctx.fillStyle = '#1e293b'; ctx.font = `600 12.5px ${fontSans}`;
+    ctx.textAlign = 'right'; ctx.fillStyle = isMultiIt ? '#dc2626' : '#1e293b'; ctx.font = `${isMultiIt ? 700 : 600} 12.5px ${fontSans}`;
     ctx.fillText(`¥${Number(it.amt || 0).toFixed(2)}`, W - pad - 10, midY); ctx.textAlign = 'left';
     y += rowH;
   });
@@ -10727,7 +10763,7 @@ function openPaperReconcileModal() {
             const cellsHtml = x.uRecs.map(r => {
               const ck = paperReconCheckedRecs.has(r.id);
               const amtVal = recAmt(r);
-              return `<div class="pr-cell num ${ck ? 'is-checked' : ''}" onclick="togglePaperReconCell('${r.id}')" title="${r.date} ${mealName(r.meal)} ¥${amtVal}">
+              return `<div class="pr-cell num ${ck ? 'is-checked' : ''} ${r.qty > 1 ? 'is-multi' : ''}" onclick="togglePaperReconCell('${r.id}')" title="${r.date} ${mealName(r.meal)} ¥${amtVal}">
                 <span class="pr-cell-amt">${amtVal}</span>
                 <span class="pr-cell-date">${fmtPaperShortDate(r.date)}</span>
               </div>`;
@@ -10914,11 +10950,13 @@ function drawDebtBillTableRow(ctx, x, idx, y, rh, dims, fontSans) {
     const isMulti = r.qty > 1;
     const amtTxt = isMulti ? `${mealShort(r.meal)}${r.price}×${r.qty}` : `${mealShort(r.meal)}${r.price}`;
 
-    const tilePalette = (r.meal === 'bf' || r.meal === 'dbf')
-      ? { bg: '#ffffff', bd: '#e5e7eb', fg: '#9a6725', wt: 500 }
-      : (r.meal === 'shop'
-        ? { bg: '#ffffff', bd: '#e5e7eb', fg: '#0f766e', wt: 500 }
-        : { bg: '#ffffff', bd: '#e5e7eb', fg: '#1f2937', wt: 500 });
+    const tilePalette = isMulti
+      ? { bg: '#ffffff', bd: '#e5e7eb', fg: '#dc2626', wt: 600 }
+      : ((r.meal === 'bf' || r.meal === 'dbf')
+        ? { bg: '#ffffff', bd: '#e5e7eb', fg: '#9a6725', wt: 500 }
+        : (r.meal === 'shop'
+          ? { bg: '#ffffff', bd: '#e5e7eb', fg: '#0f766e', wt: 500 }
+          : { bg: '#ffffff', bd: '#e5e7eb', fg: '#1f2937', wt: 500 }));
 
     drawRoundRect(ctx, cx, cy, cellW, cellH, 6);
     ctx.fillStyle = tilePalette.bg;
