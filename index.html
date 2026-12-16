@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="apple-touch-icon-precomposed" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=49" />
-  <title>职工订饭本 v135</title>
+  <title>职工订饭本 v136</title>
   <style>
     /* ==========================================================================
        1. 严格遵循 iPhone Duo (iOS PWA) 防下沉与视口适配规范
@@ -5093,7 +5093,7 @@
             <text x="32" y="43" text-anchor="middle" fill="#ffffff" font-size="32" font-weight="700" font-family="PingFang SC, Helvetica Neue, Microsoft YaHei, sans-serif">饭</text>
           </svg>
         </div>
-        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v135</button>
+        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v136</button>
       </div>
 
       <nav class="rail-nav">
@@ -5130,7 +5130,7 @@
   <header class="mobile-top-bar">
     <div style="display:flex; align-items:center; gap:8px;">
       <strong style="font-size:15px;">职工订饭本</strong>
-      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v135</button>
+      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v136</button>
     </div>
     <div style="display:flex; align-items:center; gap:6px;">
       <button type="button" class="rail-status-btn" style="padding:3px 8px;" id="mobBfBtn" onclick="jumpToMeal('bf')"><span class="status-dot"></span><span>早</span></button>
@@ -7397,14 +7397,9 @@ function buildHandCopyDataUrl(scope) {
   }
   const H = 68 + bodyH + 26;
 
-  const dpr = getMaxSafeExportDpr(W, H, 4);
-  const canvas = document.createElement('canvas');
-  canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
-  const ctx = canvas.getContext('2d');
-  ctx.scale(dpr, dpr);
-
   const fontSans = '"PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif';
 
+  const drawDoc = (ctx) => {
   // 温润米白纸底 + 精致极细内框
   ctx.fillStyle = '#ffffff';
   ctx.fillRect(0, 0, W, H);
@@ -7525,12 +7520,82 @@ function buildHandCopyDataUrl(scope) {
       curY += sec.recs.length * rowH + (sIdx < sections.length - 1 ? 14 : 0);
     });
   }
+  };
 
-  return canvas.toDataURL('image/png');
+  _lastExportPdfSpec = { W, H, drawFn: drawDoc };
+  const dpr = getMaxSafeExportDpr(W, H, 4);
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+  const ctx = canvas.getContext('2d');
+  ctx.scale(dpr, dpr);
+  drawDoc(ctx);
+  const url = canvas.toDataURL('image/png');
+  canvas.width = 0; canvas.height = 0;
+  return url;
 }
 
 
 let _lastExportImgUrl = '';
+let _lastExportPdfSpec = null;
+
+async function exportLastCanvasAsSinglePagePdf(filename) {
+  if (!_lastExportPdfSpec || typeof _lastExportPdfSpec.drawFn !== 'function') {
+    showToast('PDF 尚未准备好，请重新打开预览');
+    return;
+  }
+  const { W, H, drawFn } = _lastExportPdfSpec;
+  const maxStripH = 520;
+  const strips = [];
+  for (let sy = 0; sy < H; sy += maxStripH) {
+    const sh = Math.min(maxStripH, H - sy);
+    const dpr = getMaxSafeExportDpr(W, sh, 4);
+    const pxW = Math.round(W * dpr);
+    const pxH = Math.round(sh * dpr);
+    const canvas = document.createElement('canvas');
+    canvas.width = pxW;
+    canvas.height = pxH;
+    const ctx = canvas.getContext('2d');
+    ctx.scale(dpr, dpr);
+    ctx.translate(0, -sy);
+    drawFn(ctx);
+    const encoded = await encodeCanvasStripLossless(canvas);
+    canvas.width = 0;
+    canvas.height = 0;
+    strips.push({
+      filter: encoded.filter,
+      bytes: encoded.bytes,
+      yPt: sy,
+      hPt: sh,
+      pxW,
+      pxH
+    });
+  }
+
+  const pdfBlob = buildSinglePageStripPdf(strips, W, H);
+  const pdfFile = new File([pdfBlob], filename, { type: 'application/pdf' });
+
+  try {
+    if (navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
+      try {
+        await navigator.share({ files: [pdfFile], title: filename });
+        return;
+      } catch (shareErr) {
+        if (shareErr && shareErr.name === 'AbortError') return;
+      }
+    }
+    const url = URL.createObjectURL(pdfBlob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    showToast('已生成单页无损高清 PDF');
+  } catch (err) {
+    showToast('PDF 导出失败，请改用图片保存');
+  }
+}
 
 async function saveGeneratedImage(filename) {
   const dataUrl = _lastExportImgUrl;
@@ -7580,7 +7645,8 @@ function renderHandCopyModal() {
       <img class="preview-save-img" src="${url}" alt="手抄账本图" style="max-width:100%; border-radius:10px; display:block; margin:0 auto; box-shadow:0 4px 18px rgba(28,25,23,0.08);" />
     </div>`,
     `<button type="button" class="btn btn-subtle btn-sm" onclick="closeModal()">关闭</button>
-     <button type="button" class="btn btn-dark btn-sm" onclick="saveGeneratedImage('职工订饭手抄单_${currentDate}.png')">保存 / 分享图片</button>`,
+     <button type="button" class="btn btn-outline btn-sm" onclick="exportLastCanvasAsSinglePagePdf('职工订饭手抄单_${currentDate}.pdf')">导出单页 PDF</button>
+     <button type="button" class="btn btn-dark btn-sm" onclick="saveGeneratedImage('职工订饭手抄单_${currentDate}.png')">保存图片</button>`,
     { compact: true });
 }
 
@@ -9125,12 +9191,7 @@ function openSingleVoucherImageModal(voucherId) {
   const noteGap = noteLines.length ? (noteBoxH + 10) : 0;
   const H = 192 + noteGap + (items.length ? items.length * rowH : 36) + 92;
 
-  const dpr = getMaxSafeExportDpr(W, H, 4);
-  const canvas = document.createElement('canvas');
-  canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
-  const ctx = canvas.getContext('2d');
-  ctx.scale(dpr, dpr);
-
+  const drawDoc = (ctx) => {
   ctx.fillStyle = '#f4f6f9'; ctx.fillRect(0, 0, W, H);
   drawRoundRect(ctx, outerPad, outerPad, W - outerPad * 2, H - outerPad * 2, 12);
   ctx.fillStyle = '#ffffff'; ctx.fill();
@@ -9210,16 +9271,26 @@ function openSingleVoucherImageModal(voucherId) {
   ctx.fillStyle = '#8a96a8'; ctx.font = `500 9.5px ${fontSans}`;
   ctx.fillText('财务核销专用印', pad + 10, y + 14);
   drawLuxBarcode(ctx, pad + 10, y + 19, 146, 16, String(v.voucherNo || v.id));
+  };
 
+  _lastExportPdfSpec = { W, H, drawFn: drawDoc };
+  const dpr = getMaxSafeExportDpr(W, H, 4);
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+  const ctx = canvas.getContext('2d');
+  ctx.scale(dpr, dpr);
+  drawDoc(ctx);
   const url = canvas.toDataURL('image/png');
+  canvas.width = 0; canvas.height = 0;
   _lastExportImgUrl = url;
   openModal(`刷卡凭证图 · ${v.memberName}`,
-    `<div style="font-size:12px; color:var(--ink-3); margin-bottom:8px;">长按图片可直接保存或发微信对账</div>
+    `<div style="font-size:12px; color:var(--ink-3); margin-bottom:8px;">发微信推荐点「导出高清 PDF」，放大不糊</div>
      <div style="background:var(--bg-subtle); padding:10px; border-radius:12px;">
        <img class="preview-save-img" src="${url}" alt="刷卡核销凭证" style="max-width:100%; border-radius:8px; display:block; margin:0 auto;" />
      </div>`,
     `<button type="button" class="btn btn-subtle btn-sm" onclick="closeModal()">关闭</button>
-     <button type="button" class="btn btn-dark btn-sm" onclick="saveGeneratedImage('刷卡凭证_${esc(v.memberName)}_${v.date}.png')">保存 / 分享图片</button>`,
+     <button type="button" class="btn btn-outline btn-sm" onclick="exportLastCanvasAsSinglePagePdf('刷卡凭证_${esc(v.memberName)}_${v.date}.pdf')">导出高清 PDF</button>
+     <button type="button" class="btn btn-dark btn-sm" onclick="saveGeneratedImage('刷卡凭证_${esc(v.memberName)}_${v.date}.png')">保存图片</button>`,
     { compact: true });
 }
 
@@ -10318,14 +10389,7 @@ function renderVoucherHandCopyModal() {
   const footerH = 40;
   const H = outerPad * 2 + headerH + colHeadH + sectionsTotalH + footerH;
 
-  // 最高 4x 超清渲染（按安全像素上限自动平滑降档，防超长图白屏）
-  const dpr = getMaxSafeExportDpr(W, H, 4);
-  const canvas = document.createElement('canvas');
-  canvas.width = Math.round(W * dpr);
-  canvas.height = Math.round(H * dpr);
-  const ctx = canvas.getContext('2d');
-  ctx.scale(dpr, dpr);
-
+  const drawDoc = (ctx) => {
   // 纯白高清底纸 + 极细外框
   ctx.fillStyle = '#ffffff';
   ctx.fillRect(0, 0, W, H);
@@ -10467,7 +10531,17 @@ function renderVoucherHandCopyModal() {
   ctx.font = `600 12px ${fontSans}`;
   ctx.fillText(`合计 ${shownList.length} 笔 · ${fmtYuan(sumPaid)}`, W - pad, y);
   ctx.textAlign = 'left';
+  };
 
+  _lastExportPdfSpec = { W, H, drawFn: drawDoc };
+  // 最高 4x 超清渲染（按安全像素上限自动平滑降档，防超长图白屏）
+  const dpr = getMaxSafeExportDpr(W, H, 4);
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.round(W * dpr);
+  canvas.height = Math.round(H * dpr);
+  const ctx = canvas.getContext('2d');
+  ctx.scale(dpr, dpr);
+  drawDoc(ctx);
   const actualW = canvas.width, actualH = canvas.height;
   const url = canvas.toDataURL('image/png');
   canvas.width = 0; canvas.height = 0;
@@ -10490,7 +10564,8 @@ function renderVoucherHandCopyModal() {
        <img class="preview-save-img" src="${url}" alt="刷卡流水" style="max-width:100%; border-radius:6px; display:block; margin:0 auto;" />
      </div>`,
     `<button type="button" class="btn btn-subtle btn-sm" onclick="closeModal()">关闭</button>
-     <button type="button" class="btn btn-dark btn-sm" onclick="saveGeneratedImage('${vTypeLabel}流水_${voucherDateMode === 'all' ? '全部' : targetDate}.png')">保存 / 分享高清图</button>`,
+     <button type="button" class="btn btn-outline btn-sm" onclick="exportLastCanvasAsSinglePagePdf('${vTypeLabel}流水_${voucherDateMode === 'all' ? '全部' : targetDate}.pdf')">导出单页 PDF</button>
+     <button type="button" class="btn btn-dark btn-sm" onclick="saveGeneratedImage('${vTypeLabel}流水_${voucherDateMode === 'all' ? '全部' : targetDate}.png')">保存高清图</button>`,
     { wide: true });
 }
 function setMemberFilter(f) {
