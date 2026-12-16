@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="apple-touch-icon-precomposed" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=49" />
-  <title>职工订饭本 v139</title>
+  <title>职工订饭本 v141</title>
   <style>
     /* ==========================================================================
        1. 严格遵循 iPhone Duo (iOS PWA) 防下沉与视口适配规范
@@ -5411,6 +5411,92 @@
     .vfd-table tr:last-child td {
       border-bottom: none;
     }
+
+    /* v141 黑土巷隐藏入口专用订餐页 */
+    .htx-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      background: #f0f9ff;
+      border: 1px solid #bae6fd;
+      border-radius: 10px;
+      margin-bottom: 12px;
+    }
+    .htx-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+    @media (max-width: 560px) {
+      .htx-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 6px;
+      }
+    }
+    .htx-tile {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 9px 6px;
+      border-radius: 9px;
+      border: 1px solid #e2e8f0;
+      background: #ffffff;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.12s ease;
+    }
+    .htx-tile:hover {
+      border-color: #94a3b8;
+      background: #f8fafc;
+    }
+    .htx-tile.is-ordered {
+      border-color: #0284c7;
+      background: #f0f9ff;
+    }
+    .htx-tile-name {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #0f172a;
+      line-height: 1.2;
+    }
+    .htx-tile-ctrl {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 5px;
+    }
+    .htx-qty-btn {
+      width: 20px;
+      height: 20px;
+      border-radius: 5px;
+      border: 1px solid #bae6fd;
+      background: #ffffff;
+      color: #0369a1;
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+    }
+    .htx-qty-val {
+      font-size: 12px;
+      font-weight: 700;
+      color: #0369a1;
+      min-width: 18px;
+      text-align: center;
+    }
+    .htx-divider {
+      height: 1px;
+      background: #e2e8f0;
+      margin: 4px 6px;
+    }
 </style>
 </head>
 <body>
@@ -5425,7 +5511,7 @@
             <text x="32" y="43" text-anchor="middle" fill="#ffffff" font-size="32" font-weight="700" font-family="PingFang SC, Helvetica Neue, Microsoft YaHei, sans-serif">饭</text>
           </svg>
         </div>
-        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v139</button>
+        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v141</button>
       </div>
 
       <nav class="rail-nav">
@@ -5462,7 +5548,7 @@
   <header class="mobile-top-bar">
     <div style="display:flex; align-items:center; gap:8px;">
       <strong style="font-size:15px;">职工订饭本</strong>
-      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v139</button>
+      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v141</button>
     </div>
     <div style="display:flex; align-items:center; gap:6px;">
       <button type="button" class="rail-status-btn" style="padding:3px 8px;" id="mobBfBtn" onclick="jumpToMeal('bf')"><span class="status-dot"></span><span>早</span></button>
@@ -6146,6 +6232,16 @@ function createDemoDB() {
 
 let state = createDemoDB();
 
+const HEITUXIANG_DEFAULT_NAMES = [
+  '冯菲', '郭金莎', '韩建玲', '郝梦蓉', '吉艳丽', '姬丽萍', '金欣', '康荣梅',
+  '李聪', '李欢', '李姣', '李蕾', '李婷', '刘云霞', '马艳红', '齐淑琴',
+  '王晨', '王兮', '温永飞', '武晶晶', '闫宏凯', '张芳', '张蓉', '张小娟',
+  '张雅静', '张艳'
+];
+function isHeituxiangMember(m) {
+  return !!(m && m.area === 'heituxiang');
+}
+
 function loadStateSafe() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -6221,6 +6317,24 @@ function loadStateSafe() {
           });
           p.settings.histAutoConfirmedV76 = true;
           p.settings.histAutoConfirmedV74 = true;
+          migrated = true;
+        }
+        if (!p.settings.heituxiangSeededV140) {
+          const existingNames = new Set(p.members.map(m => cleanMemberName(m.name)));
+          HEITUXIANG_DEFAULT_NAMES.forEach((nm, idx) => {
+            if (!existingNames.has(nm)) {
+              const meta = buildMeta(nm);
+              p.members.push({
+                id: 'htx_' + (idx + 1) + '_' + Date.now().toString(36),
+                name: nm,
+                cardHeld: false,
+                area: 'heituxiang',
+                ...meta
+              });
+              existingNames.add(nm);
+            }
+          });
+          p.settings.heituxiangSeededV140 = true;
           migrated = true;
         }
         p.members.sort((a, b) => (a.group === '#' ? 'ZZ' : a.group).localeCompare(b.group === '#' ? 'ZZ' : b.group) || a.name.localeCompare(b.name, 'zh-CN'));
@@ -6953,6 +7067,10 @@ function renderEntry() {
       <button type="button" class="meal-pop-item ${selectedMeal === 'shop' ? 'active' : ''}" onclick="selectExtraMeal('shop')">
         <span>其他记账</span><span style="font-size:11px; color:var(--ink-3);">填金额</span>
       </button>
+          <div class="htx-divider"></div>
+      <button type="button" class="meal-pop-item" onclick="openHeituxiangModal()">
+        <span style="color:#0369a1; font-weight:600;">黑土巷订餐</span><span style="font-size:11px; color:#0284c7;">仅午餐</span>
+      </button>
     `;
   }
 
@@ -6977,6 +7095,97 @@ function selectExtraMeal(meal) {
   renderEntry();
 }
 
+function adjustHtxLunch(memberId, delta, ev) {
+  if (ev) ev.stopPropagation();
+  if (getConfirmTime(currentDate, 'ln')) {
+    showToast('今日午餐已确认锁定，请先在主页面解锁');
+    return;
+  }
+  const m = getMember(memberId);
+  if (!m) return;
+  const existing = state.records.find(r => r.memberId === memberId && r.date === currentDate && r.meal === 'ln' && r.status === 'unpaid');
+  if (delta > 0) {
+    if (existing) {
+      existing.qty += delta;
+    } else {
+      state.records.push({
+        id: uid('r'),
+        date: currentDate,
+        memberId: m.id,
+        meal: 'ln',
+        qty: delta,
+        price: mealPrice('ln'),
+        status: 'unpaid',
+        voucherId: null,
+        createdAt: Date.now()
+      });
+    }
+  } else if (delta < 0 && existing) {
+    existing.qty += delta;
+    if (existing.qty <= 0) {
+      state.records = state.records.filter(r => r.id !== existing.id);
+    }
+  }
+  saveDB();
+  renderEntry();
+  openHeituxiangModal();
+}
+
+function openHeituxiangModal() {
+  const pop = document.getElementById('mealMorePop');
+  if (pop) pop.classList.remove('open');
+
+  const htxMembers = state.members.filter(m => isHeituxiangMember(m));
+  const lnPrice = mealPrice('ln');
+  const todayMap = new Map();
+  state.records
+    .filter(r => r.date === currentDate && r.meal === 'ln' && r.status === 'unpaid')
+    .forEach(r => {
+      if (htxMembers.some(m => m.id === r.memberId)) {
+        todayMap.set(r.memberId, (todayMap.get(r.memberId) || 0) + r.qty);
+      }
+    });
+
+  let orderedPeople = 0;
+  let orderedQty = 0;
+  todayMap.forEach(q => {
+    if (q > 0) { orderedPeople += 1; orderedQty += q; }
+  });
+  const orderedAmt = roundMoney(orderedQty * lnPrice);
+
+  const [, mm, dd] = currentDate.split('-');
+  const dateTxt = `${Number(mm)}月${Number(dd)}日 ${getWeekdayCN(currentDate).replace('星期', '周')}`;
+
+  const tilesHtml = htxMembers.map(m => {
+    const q = todayMap.get(m.id) || 0;
+    return `<div class="htx-tile ${q > 0 ? 'is-ordered' : ''}" onclick="adjustHtxLunch('${m.id}', 1)">
+      <div class="htx-tile-name">${esc(m.name)}</div>
+      ${q > 0
+        ? `<div class="htx-tile-ctrl">
+             <button type="button" class="htx-qty-btn" onclick="adjustHtxLunch('${m.id}', -1, event)">−</button>
+             <span class="htx-qty-val num">${q}份</span>
+             <button type="button" class="htx-qty-btn" onclick="adjustHtxLunch('${m.id}', 1, event)">+</button>
+           </div>`
+        : ''}
+    </div>`;
+  }).join('');
+
+  openModal('黑土巷 · 午餐订餐',
+    `<div class="htx-head">
+       <div>
+         <div style="font-size:13.5px; font-weight:700; color:#0369a1;">${dateTxt} · 仅午餐（¥${lnPrice}/份）</div>
+         <div style="font-size:11.5px; color:#64748b; margin-top:2px;">点人名记 1 份，已记可点 + / − 调整；总账单会自动单独分区</div>
+       </div>
+       <div style="text-align:right; flex-shrink:0;">
+         <div class="num" style="font-size:17px; font-weight:800; color:#0369a1;">¥${orderedAmt}</div>
+         <div class="num" style="font-size:11px; color:#64748b;">已订 ${orderedPeople}人 · ${orderedQty}份</div>
+       </div>
+     </div>
+     <div class="htx-grid">${tilesHtml}</div>`,
+    `<button type="button" class="btn btn-dark btn-sm" onclick="closeModal()">完成</button>`,
+    { wide: true });
+}
+
 document.addEventListener('click', e => {
   const pop = document.getElementById('mealMorePop');
   if (pop && pop.classList.contains('open') && !e.target.closest('.meal-switch-wrap')) {
@@ -6989,8 +7198,9 @@ function renderWall() {
   const exact = q && state.members.some(m => m.name.toLowerCase() === q.toLowerCase());
   document.getElementById('btnQuickAdd').style.display = (q && !exact) ? 'inline-flex' : 'none';
 
-  const total = state.members.length;
-  const cardCnt = state.members.filter(m => m.cardHeld).length;
+  const jbMembers = state.members.filter(m => !isHeituxiangMember(m));
+  const total = jbMembers.length;
+  const cardCnt = jbMembers.filter(m => m.cardHeld).length;
   const tabCnt = total - cardCnt;
 
   document.getElementById('wallFilterRow').innerHTML = `
@@ -7000,7 +7210,7 @@ function renderWall() {
   `;
 
   const activeAlphaSet = new Set();
-  state.members.forEach(m => {
+  jbMembers.forEach(m => {
     if (m.group) activeAlphaSet.add(m.group);
     if (m.surnameInitial) activeAlphaSet.add(m.surnameInitial);
   });
@@ -7021,6 +7231,7 @@ function renderWall() {
   if (showHist) state.records.forEach(r => histMap.set(r.memberId, (histMap.get(r.memberId) || 0) + 1));
 
   let list = state.members.filter(m => {
+    if (isHeituxiangMember(m)) return false;
     if (!matchMember(m, q)) return false;
     if (wallFilter === 'normal' && m.cardHeld) return false;
     if (wallFilter === 'card' && !m.cardHeld) return false;
@@ -9894,6 +10105,44 @@ function getDebtBillStats(list) {
   return { bfQty, bfAmt, dbfQty, dbfAmt, lnQty, lnAmt, ddnQty, ddnAmt, shopCnt, shopAmt, mealOnlyQty, totalQty, totalAmt, totalCountText };
 }
 
+function splitDebtBillSections(list) {
+  const jb = list.filter(x => !isHeituxiangMember(x.member));
+  const htx = list.filter(x => isHeituxiangMember(x.member));
+  const hasHtx = htx.length > 0;
+  const sections = [];
+  if (jb.length) {
+    const amt = roundMoney(jb.reduce((s, x) => s + x.mealSum, 0));
+    const cntTxt = formatCountSummary(jb.flatMap(x => x.uRecs));
+    sections.push({ key: 'jianbei', title: '建北', list: jb, amt, cntTxt });
+  }
+  if (htx.length) {
+    const amt = roundMoney(htx.reduce((s, x) => s + x.mealSum, 0));
+    const cntTxt = formatCountSummary(htx.flatMap(x => x.uRecs));
+    sections.push({ key: 'heituxiang', title: '黑土巷', list: htx, amt, cntTxt });
+  }
+  return { hasHtx, sections };
+}
+
+function drawDebtSectionBar(ctx, pad, y, cw, sec, fontSans) {
+  drawRoundRect(ctx, pad, y, cw, 26, 6);
+  ctx.fillStyle = sec.key === 'heituxiang' ? '#f0f9ff' : '#f8fafc';
+  ctx.fill();
+  ctx.strokeStyle = sec.key === 'heituxiang' ? '#bae6fd' : '#e2e8f0';
+  ctx.lineWidth = 0.8;
+  ctx.stroke();
+
+  ctx.textAlign = 'left';
+  ctx.fillStyle = sec.key === 'heituxiang' ? '#0369a1' : '#334155';
+  ctx.font = `700 12px ${fontSans}`;
+  ctx.fillText(sec.title, pad + 10, y + 17);
+
+  ctx.textAlign = 'right';
+  ctx.fillStyle = '#64748b';
+  ctx.font = `500 11px ${fontSans}`;
+  ctx.fillText(`${sec.list.length}人 · ${sec.cntTxt} · 小计 ¥${sec.amt}`, pad + cw - 10, y + 17);
+  ctx.textAlign = 'left';
+}
+
 function openDebtBillExportModal() {
   const list = getActiveDebtList();
   if (!list.length) { showToast('当前没有任何未结欠款记录'); return; }
@@ -9950,18 +10199,32 @@ function openDebtBillExportModal() {
           </tr>
         </thead>
         <tbody>
-          ${list.map((x, idx) => `
-            <tr>
-              <td class="num" style="text-align:center; color:var(--ink-3); font-size:12px;">${String(idx + 1).padStart(2, '0')}</td>
-              <td>
-                <div style="font-weight:700; font-size:14.5px; color:var(--ink-1);">${esc(x.member.name)}</div>
-                ${showLastSwipeInBill ? `<div class="num" style="font-size:10.5px; color:var(--ink-3); margin-top:2px; line-height:1.25;">${esc(getDebtLastSwipeText(x.member.id))}</div>` : ''}
-              </td>
-              <td>${renderCompactMealsHTML(x.uRecs)}</td>
-              <td class="num" style="text-align:center; color:var(--ink-2); font-size:12px;">${formatCountSummary(x.uRecs)}</td>
-              <td class="num" style="text-align:right; font-weight:800; font-size:14.5px; color:var(--debt);">¥${x.mealSum}</td>
-            </tr>
-          `).join('')}
+          ${(() => {
+            const { hasHtx, sections } = splitDebtBillSections(list);
+            const renderRow = (x, idx) => `
+              <tr>
+                <td class="num" style="text-align:center; color:var(--ink-3); font-size:12px;">${String(idx + 1).padStart(2, '0')}</td>
+                <td>
+                  <div style="font-weight:700; font-size:14.5px; color:var(--ink-1);">${esc(x.member.name)}</div>
+                  ${showLastSwipeInBill ? `<div class="num" style="font-size:10.5px; color:var(--ink-3); margin-top:2px; line-height:1.25;">${esc(getDebtLastSwipeText(x.member.id))}</div>` : ''}
+                </td>
+                <td>${renderCompactMealsHTML(x.uRecs)}</td>
+                <td class="num" style="text-align:center; color:var(--ink-2); font-size:12px;">${formatCountSummary(x.uRecs)}</td>
+                <td class="num" style="text-align:right; font-weight:800; font-size:14.5px; color:var(--debt);">¥${x.mealSum}</td>
+              </tr>`;
+            if (!hasHtx) return list.map((x, idx) => renderRow(x, idx)).join('');
+            return sections.map(sec => `
+              <tr>
+                <td colspan="5" style="padding:6px 10px; background:${sec.key === 'heituxiang' ? '#f0f9ff' : '#f8fafc'}; border-top:1px solid #e2e8f0; border-bottom:1px solid #e2e8f0;">
+                  <div style="display:flex; align-items:center; justify-content:space-between;">
+                    <strong style="font-size:12.5px; color:${sec.key === 'heituxiang' ? '#0369a1' : '#334155'};">${sec.title}</strong>
+                    <span class="num" style="font-size:11.5px; color:#64748b;">${sec.list.length}人 · ${sec.cntTxt} · 小计 ¥${sec.amt}</span>
+                  </div>
+                </td>
+              </tr>
+              ${sec.list.map((x, idx) => renderRow(x, idx)).join('')}
+            `).join('');
+          })()}
         </tbody>
         <tfoot>
           <tr>
@@ -10128,13 +10391,19 @@ function openDebtBillImageModal() {
   const dims = getDebtBillLayoutDims(showLastSwipeInBill);
   const { W, pad, cw, colIdxW, colNameW, colDetW, colQtyW, cellH, cellGapY, cellsPerRow } = dims;
 
+  const { hasHtx, sections } = splitDebtBillSections(list);
   const minRowH = showLastSwipeInBill ? 50 : 46;
-  const rowHeights = list.map(x => {
+  const calcRowH = (x) => {
     const rows = Math.ceil(x.uRecs.length / cellsPerRow);
     return Math.max(minRowH, rows * cellH + Math.max(0, rows - 1) * cellGapY + 14);
+  };
+  const secBarH = 34;
+  let bodyH = 0;
+  sections.forEach((sec, sIdx) => {
+    if (hasHtx) bodyH += secBarH + (sIdx > 0 ? 8 : 0);
+    sec.rowHeights = sec.list.map(calcRowH);
+    bodyH += sec.rowHeights.reduce((s, h) => s + h, 0);
   });
-
-  const bodyH = rowHeights.reduce((s, h) => s + h, 0);
   const H = 138 + 28 + bodyH + 40 + 38;
 
   // 最高 4x 超清输出，自动按 iOS Canvas 安全像素上限平滑降档
@@ -10169,10 +10438,17 @@ function openDebtBillImageModal() {
   drawDebtTableHeader(ctx, y, dims, fontSans);
   y += 30;
 
-  list.forEach((x, idx) => {
-    const rh = rowHeights[idx];
-    drawDebtBillTableRow(ctx, x, idx, y, rh, dims, fontSans);
-    y += rh;
+  sections.forEach((sec, sIdx) => {
+    if (hasHtx) {
+      if (sIdx > 0) y += 8;
+      drawDebtSectionBar(ctx, pad, y + 2, cw, sec, fontSans);
+      y += secBarH;
+    }
+    sec.list.forEach((x, idx) => {
+      const rh = sec.rowHeights[idx];
+      drawDebtBillTableRow(ctx, x, idx, y, rh, dims, fontSans);
+      y += rh;
+    });
   });
 
   // 合计底栏
@@ -10386,13 +10662,19 @@ async function exportDebtBillPDF() {
   const dims = getDebtBillLayoutDims(showLastSwipeInBill);
   const { W, pad, cw, colIdxW, colNameW, colDetW, colQtyW, cellH, cellGapY, cellsPerRow } = dims;
 
+  const { hasHtx, sections } = splitDebtBillSections(list);
   const minRowH = showLastSwipeInBill ? 50 : 46;
-  const rowHeights = list.map(x => {
+  const calcRowH = (x) => {
     const rows = Math.ceil(x.uRecs.length / cellsPerRow);
     return Math.max(minRowH, rows * cellH + Math.max(0, rows - 1) * cellGapY + 14);
+  };
+  const secBarH = 34;
+  let bodyH = 0;
+  sections.forEach((sec, sIdx) => {
+    if (hasHtx) bodyH += secBarH + (sIdx > 0 ? 8 : 0);
+    sec.rowHeights = sec.list.map(calcRowH);
+    bodyH += sec.rowHeights.reduce((s, h) => s + h, 0);
   });
-
-  const bodyH = rowHeights.reduce((s, h) => s + h, 0);
   const totalH = 126 + 30 + bodyH + 46 + 34;
 
   const drawFullDebtBill = (ctx) => {
@@ -10420,10 +10702,17 @@ async function exportDebtBillPDF() {
     drawDebtTableHeader(ctx, y, dims, fontSans);
     y += 30;
 
-    list.forEach((x, idx) => {
-      const rh = rowHeights[idx];
-      drawDebtBillTableRow(ctx, x, idx, y, rh, dims, fontSans);
-      y += rh;
+    sections.forEach((sec, sIdx) => {
+      if (hasHtx) {
+        if (sIdx > 0) y += 8;
+        drawDebtSectionBar(ctx, pad, y + 2, cw, sec, fontSans);
+        y += secBarH;
+      }
+      sec.list.forEach((x, idx) => {
+        const rh = sec.rowHeights[idx];
+        drawDebtBillTableRow(ctx, x, idx, y, rh, dims, fontSans);
+        y += rh;
+      });
     });
 
     // 合计底栏
@@ -10664,7 +10953,11 @@ function getVfScopedData() {
   const monthGroups = monthKeys.map(mk => {
     const [yy, mm] = mk.split('-');
     const title = `${yy}年${Number(mm)}月`;
-    const list = monthMap.get(mk);
+    const list = monthMap.get(mk).slice().sort((a, b) => {
+      const ka = `${a.date || ''} ${a.time || ''}`;
+      const kb = `${b.date || ''} ${b.time || ''}`;
+      return kb.localeCompare(ka) || (b.createdAt || 0) - (a.createdAt || 0);
+    });
     const secPaid = roundMoney(list.reduce((s, v) => s + Number(v.actualPaid || 0), 0));
     const secQty = list.reduce((s, v) => s + (v.itemsSnapshot || []).reduce((a, it) => a + (Number(it.qty) || 1), 0), 0);
     return { key: mk, title, list, secPaid, secQty };
