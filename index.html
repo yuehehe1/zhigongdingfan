@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="apple-touch-icon-precomposed" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=49" />
-  <title>职工订饭本 v160</title>
+  <title>职工订饭本 v161</title>
   <style>
     /* ==========================================================================
        1. 严格遵循 iPhone Duo (iOS PWA) 防下沉与视口适配规范
@@ -5962,6 +5962,61 @@
       height: 5px !important;
       background: #10b981 !important;
     }
+
+    /* v161 黑土巷页面同步「极简财务风」+ 修复左下角双餐完成薄荷绿残留 */
+    #btnToggleHtxArea.htx-bar-btn.is-active {
+      background: #0f172a !important;
+      border-color: #0f172a !important;
+      color: #ffffff !important;
+    }
+    #btnToggleHtxArea.htx-bar-btn.is-active:hover {
+      background: #1e293b !important;
+      border-color: #1e293b !important;
+    }
+    .htx-mode-pill {
+      background: #f8fafc !important;
+      border-color: #e2e8f0 !important;
+      color: #0f172a !important;
+      font-weight: 700 !important;
+    }
+    .confirmed-bar {
+      background: #f8fafc !important;
+      border: 1px solid #e2e8f0 !important;
+      color: #334155 !important;
+      font-weight: 600 !important;
+    }
+    .confirmed-bar .unlock-btn {
+      background: transparent !important;
+      border-color: transparent !important;
+      color: #64748b !important;
+      font-weight: 500 !important;
+    }
+    .confirmed-bar .unlock-btn:hover {
+      background: #e2e8f0 !important;
+      color: #0f172a !important;
+    }
+    /* 左侧账单列表（含黑土巷只读）已清/已刷卡行姓名同步降灰 */
+    #rightListMount .clean-row:has(.day-ov-badge.paid-card) .row-name,
+    #rightListMount .clean-row:has(.day-ov-badge.paid-linked) .row-name {
+      color: #64748b !important;
+      font-weight: 500 !important;
+    }
+    /* 修复左下角早/午双餐完成(is-both-done)薄荷绿残留 */
+    .rail-status-btn.is-both-done:not(.is-active) {
+      background: #ffffff !important;
+      border-color: #e2e8f0 !important;
+      color: #475569 !important;
+    }
+    .rail-status-btn.is-both-done:not(.is-active):hover {
+      background: #f8fafc !important;
+      border-color: #cbd5e1 !important;
+      color: #0f172a !important;
+    }
+    .rail-status-btn.is-both-done .status-dot {
+      width: 5px !important;
+      height: 5px !important;
+      background: #10b981 !important;
+    }
 </style>
 </head>
 <body>
@@ -5976,7 +6031,7 @@
             <text x="32" y="43" text-anchor="middle" fill="#ffffff" font-size="32" font-weight="700" font-family="PingFang SC, Helvetica Neue, Microsoft YaHei, sans-serif">饭</text>
           </svg>
         </div>
-        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v160</button>
+        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v161</button>
       </div>
 
       <nav class="rail-nav">
@@ -6013,7 +6068,7 @@
   <header class="mobile-top-bar">
     <div style="display:flex; align-items:center; gap:8px;">
       <strong style="font-size:15px;">职工订饭本</strong>
-      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v160</button>
+      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v161</button>
     </div>
     <div style="display:flex; align-items:center; gap:6px;">
       <button type="button" class="rail-status-btn" style="padding:3px 8px;" id="mobBfBtn" onclick="jumpToMeal('bf')"><span class="status-dot"></span><span>早</span></button>
@@ -8068,7 +8123,7 @@ function renderRightPanel() {
   if (isInHeituxiangMode()) {
     const htxLnConfBar = getConfirmTime(currentDate, 'htx_ln');
     document.getElementById('dateStatsBar').innerHTML = `
-      <span class="date-stat-pill" style="cursor:default; color:#0369a1; border-color:#bae6fd; background:#f0f9ff;">黑土巷午 <strong>${lnQty}</strong> 份${htxLnConfBar ? `<span style="color:var(--green); font-weight:700;">✓</span>` : ''}</span>
+      <span class="date-stat-pill">黑土巷午 <strong>${lnQty}</strong> 份${htxLnConfBar ? `<span style="color:var(--green); font-weight:700;">✓</span>` : ''}</span>
     `;
   } else {
     document.getElementById('dateStatsBar').innerHTML = `
