@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="apple-touch-icon-precomposed" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=49" />
-  <title>职工订饭本 v190</title>
+  <title>职工订饭本 v191</title>
   <style>
     /* ==========================================================================
        1. 严格遵循 iPhone Duo (iOS PWA) 防下沉与视口适配规范
@@ -352,8 +352,8 @@
     .btn-subtle { background: var(--bg-subtle); color: var(--ink-1); }
     .btn-outline { background: #ffffff; border-color: var(--border-strong); color: var(--ink-1); }
     .btn-green { background: var(--green); color: #ffffff; }
-    .btn-amber { background: var(--bf-main); color: #ffffff; }
-    .btn-blue { background: var(--ln-main); color: #ffffff; }
+    
+    
     .btn-red-soft { background: var(--red-bg); color: var(--red); border-color: var(--red-bd); }
 
     .btn-sm { min-height: 32px; padding: 0 11px; font-size: 12.5px; border-radius: 8px; }
@@ -942,17 +942,7 @@
     }
 
     /* 刷卡流水紧凑栏 & 精致折叠列表 */
-    .voucher-stat-chips {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      font-size: 12.5px;
-      color: var(--ink-2);
-      padding-top: 8px;
-      margin-top: 8px;
-      border-top: 1px solid var(--border);
-      width: 100%;
-    }
+    
 
     .date-group-header {
       display: flex;
@@ -1010,24 +1000,20 @@
     /* ==========================================================================
        7. 财务表 & 凭条明细表 & 个人对账台
        ========================================================================== */
-    .fin-sheet { background: #fcfbf8; border: 1px solid var(--border-strong); border-radius: 14px; padding: 18px 20px; }
-    .fin-summary-bar {
-      display: grid; grid-template-columns: repeat(4, 1fr);
-      grid-auto-rows: max-content; align-content: start; align-items: start;
-      border: 1px solid var(--border); border-radius: 10px; overflow: hidden; margin-bottom: 14px; background: #ffffff;
-    }
-    @media (max-width: 560px) { .fin-summary-bar { grid-template-columns: repeat(2, 1fr); } }
-    .fin-sum-cell { align-self: start; height: auto; padding: 9px 10px; text-align: center; border-right: 1px solid var(--border); }
-    .fin-sum-cell:last-child { border-right: none; }
-    .fin-sum-lbl { font-size: 11px; color: var(--ink-3); }
-    .fin-sum-val { font-size: 15.5px; font-weight: 800; margin-top: 2px; color: var(--ink-1); }
+    
+    
+    
+    
+    
+    
+    
 
     .fin-table { width: 100%; border-collapse: collapse; font-size: 13px; background: #ffffff; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
     .fin-table thead th { background: #f4f2ee; color: #57534e; font-size: 12px; font-weight: 700; padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--border); }
     .fin-table tbody td { padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: middle; }
     .fin-table tbody tr:nth-child(even) { background: #faf9f6; }
     .fin-table tfoot td { background: #faf9f6; font-weight: 800; padding: 9px 10px; border-top: 1px solid var(--border-strong); }
-    .fin-sign-bar { margin-top: 12px; padding-top: 8px; border-top: 1px dashed var(--border-strong); font-size: 12px; font-weight: 600; color: var(--ink-2); }
+    
 
     .confirm-sheet-badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: var(--r-pill); font-size: 13px; font-weight: 700; }
     .confirm-sheet-badge.bf { background: var(--bf-bg); color: var(--bf-main); border: 1px solid var(--bf-bd); }
@@ -1148,53 +1134,13 @@
     .member-qty-badge.multi { background: var(--red); color: #ffffff; }
 
     /* 图2: 刷卡流水极简工具栏 */
-    .voucher-clean-toolbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-    .voucher-clean-left {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-    .voucher-clean-right {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-    .voucher-meta-strip {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 8px;
-      padding: 8px 14px;
-      background: #ffffff;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      margin-bottom: 12px;
-      font-size: 12.5px;
-      color: var(--ink-2);
-    }
+    
+    
+    
+    
 
     /* 图5: 个人对账台分类排版 */
-    .acct-hero {
-      background: linear-gradient(135deg, #1c1917 0%, #2c2825 100%);
-      color: #ffffff;
-      border-radius: 14px;
-      padding: 16px 18px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 14px;
-    }
+    
     .acct-hero-amt {
       font-size: 28px;
       font-weight: 800;
@@ -1202,30 +1148,9 @@
       line-height: 1.1;
       margin-top: 3px;
     }
-    .acct-hero-right {
-      text-align: right;
-      background: rgba(255, 255, 255, 0.09);
-      padding: 8px 12px;
-      border-radius: 10px;
-      flex-shrink: 0;
-    }
-    .acct-cat-card {
-      background: #ffffff;
-      border: 1px solid var(--border);
-      border-radius: 13px;
-      overflow: hidden;
-      margin-bottom: 10px;
-    }
-    .acct-cat-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 9px 14px;
-      background: #faf9f6;
-      border-bottom: 1px solid var(--border);
-      font-size: 13px;
-      font-weight: 700;
-    }
+    
+    
+    
     .acct-cat-tag {
       display: inline-flex;
       align-items: center;
@@ -1238,24 +1163,8 @@
     }
     .acct-cat-dot.bf { background: var(--bf-main); }
     .acct-cat-dot.ln { background: var(--ln-main); }
-    .acct-cat-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(136px, 1fr));
-      grid-auto-rows: max-content;
-      align-content: start;
-      align-items: start;
-      gap: 6px;
-      padding: 10px 12px;
-    }
-    .acct-item-pill {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 6px 10px;
-      border-radius: 9px;
-      background: var(--bg-subtle);
-      font-size: 12.5px;
-    }
+    
+    
 
   
     /* v26 精细化改版样式 */
@@ -1356,17 +1265,7 @@
     .modal-box.compact {
       max-width: 430px;
     }
-    .acct-compact-summary {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 10px 13px;
-      background: #faf9f6;
-      border: 1px solid var(--border);
-      border-radius: 11px;
-      margin-bottom: 10px;
-    }
+    
     .acct-compact-card {
       background: #ffffff;
       border: 1px solid var(--border);
@@ -1812,11 +1711,7 @@
       outline: none;
     }
 
-    .modal-backdrop {
-      background: rgba(15, 23, 42, 0.30) !important;
-      backdrop-filter: blur(4px);
-      -webkit-backdrop-filter: blur(4px);
-    }
+    
     .modal-box {
       background: #f9fafc !important;
       border: 1px solid var(--border-strong) !important;
@@ -1853,7 +1748,6 @@
       background: #fdf2f4 !important;
       border-color: #eccad0 !important;
     }
-
 
     /* v46 极简对账台（默认按日期 + 可选按餐次分类） */
     .acct-top-bar {
@@ -1933,60 +1827,14 @@
       color: var(--ink-2);
       margin-right: 1px;
     }
-    .acct-date-list {
-      background: #ffffff;
-      border: 1px solid var(--border);
-      border-radius: 13px;
-      overflow: hidden;
-    }
-    .acct-date-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 9px 14px;
-      border-bottom: 1px solid #f1f4f8;
-      font-size: 13px;
-    }
-    .acct-date-row:last-child {
-      border-bottom: none;
-    }
-    .acct-date-left {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
-    }
-    .acct-date-str {
-      font-size: 12.5px;
-      font-weight: 600;
-      color: var(--ink-2);
-      min-width: 40px;
-    }
-    .acct-meal-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      font-size: 12.5px;
-      font-weight: 500;
-      color: var(--ink-1);
-    }
-    .acct-qty-x {
-      display: inline-flex;
-      align-items: center;
-      padding: 0 5px;
-      border-radius: 5px;
-      background: var(--red-bg);
-      color: var(--red);
-      font-size: 11px;
-      font-weight: 700;
-      line-height: 1.45;
-    }
-    .acct-date-amt {
-      font-size: 13.5px;
-      font-weight: 700;
-      color: var(--ink-1);
-    }
-
+    
+    
+    
+    
+    
+    
+    
+    
 
     /* ==========================================================================
        11. v47 紧凑对账台 + 有卡刷卡确认 + 人员字母条 + iPhone Duo 外屏/小屏/内屏分页修复
@@ -2147,9 +1995,7 @@
         padding: 5px 5px !important;
         min-height: 36px !important;
       }
-      .member-card .m-name {
-        font-size: 12.5px !important;
-      }
+      
     }
     @media (min-width: 721px) {
       .mobile-entry-switcher { display: none !important; }
@@ -2258,7 +2104,6 @@
       border: 1px solid var(--border);
     }
 
-
     /* v49 顶部日期栏合计胶囊 + 主次分明名单标题 */
     .date-bar-left {
       display: flex;
@@ -2310,12 +2155,7 @@
       white-space: nowrap;
       min-width: 0;
     }
-    .panel-sub-count {
-      font-size: 11px;
-      font-weight: 500;
-      color: var(--ink-3);
-      letter-spacing: 0.1px;
-    }
+    
 
     @media (max-width: 720px) {
       .date-bar {
@@ -2327,7 +2167,6 @@
         font-size: 11.5px;
       }
     }
-
 
     /* v53 字母条大屏单行撑满 / 小屏分屏两行紧凑 + 图片长按兼容 */
     .preview-save-img {
@@ -2374,7 +2213,6 @@
         justify-content: center;
       }
     }
-
 
     /* ==========================================================================
        v56 iPhone Duo 外屏 / 小屏 / 分屏 严格等比对齐整理
@@ -2588,7 +2426,6 @@
       }
     }
 
-
     /* ==========================================================================
        v58 外屏「现欠款总账单预览」卡片化适配 + 总览头部贴边对齐
        ========================================================================== */
@@ -2709,7 +2546,6 @@
       }
     }
 
-
     /* v60 左下角早/午三态精准控制：单餐亮起 / 双餐完成专属色 */
     .rail-status-btn {
       transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
@@ -2731,14 +2567,12 @@
       background: var(--green) !important;
     }
 
-
     /* v62 人员页 4 标签外屏等宽单排 */
     @media (max-width: 720px) {
       #pane-members .tally-filter-strip .pill-row {
         grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
       }
     }
-
 
     /* v64 超市记账专属样式 */
     .meal-more-btn.active-shop {
@@ -2760,27 +2594,12 @@
     .acct-cat-dot.dbf { background: #9d174d; }
     .acct-cat-dot.ddn { background: #6b21a8; }
     .acct-cat-dot.shop { background: #059669; }
-    .shop-note-tag {
-      display: inline-block;
-      font-size: 11px;
-      color: #047857;
-      background: #ecfdf5;
-      border: 1px solid #a7f3d0;
-      border-radius: 99px;
-      padding: 0 6px;
-      line-height: 1.5;
-      max-width: 96px;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
+    
     .ledger-meal-btn.shop {
       background: #ecfdf5;
       border-color: #a7f3d0;
       color: #047857;
     }
-
 
     /* v65 现欠款总账单汇总条单行均分 + 统一配色 + 个人对账台超市备注完整显示 */
     .boss-bill-subbar {
@@ -2869,7 +2688,6 @@
       cursor: pointer;
     }
 
-
     /* v68 明亮晴朗白背景 + 总账行距与小方框比例优化 */
     :root {
       --bg-app: #fbfbfc;
@@ -2938,7 +2756,6 @@
         font-size: 11.5px !important;
       }
     }
-
 
     /* v69 精致原生字体排版 + 高对比度清爽纯白配色（告别灰蒙与五颜六色眼糊） */
     :root {
@@ -3043,7 +2860,6 @@
       color: #dc2626 !important;
     }
 
-
     /* v73 轻量内置日历选择器（兼容 iOS PWA 任意日期直选） */
     .cal-head {
       display: flex;
@@ -3110,7 +2926,6 @@
       background: #ffffff;
     }
 
-
     /* v76 全版面底色提亮一个度：去雾霾、去重阴影、去灰蒙衬底，通透清爽 */
     :root {
       --bg-app: #fdfdfe;
@@ -3174,11 +2989,7 @@
       border-color: #eef1f5 !important;
     }
 
-    .modal-backdrop {
-      background: rgba(15, 23, 42, 0.14) !important;
-      backdrop-filter: none !important;
-      -webkit-backdrop-filter: none !important;
-    }
+    
 
     .tos-hero,
     .acct-hero-v46 {
@@ -3202,7 +3013,6 @@
     .tos-hero-btn:hover {
       background: #f2f4f8 !important;
     }
-
 
     /* v78 外屏与内屏分屏隐藏搜索框（收纳为筛选栏右侧放大镜图标），内屏全屏保持原样不动 */
     .filter-search-row {
@@ -3250,7 +3060,6 @@
       }
     }
 
-
     /* v81 修复左侧名单顶栏「人数份数」与「有卡待刷 / 今日账单」按钮重叠问题 */
     .right-panel-head {
       flex-wrap: wrap !important;
@@ -3264,7 +3073,6 @@
       margin-left: auto;
       flex-shrink: 0;
     }
-
 
     /* v83 内屏分屏专属（381px ~ 720px，精准避开 <=380px 外屏与 >=721px 内屏全屏）：压缩顶部冗余行、取消外围大白框、右侧人员区完全撑满 */
     @media (min-width: 381px) and (max-width: 720px) {
@@ -3384,7 +3192,6 @@
       }
     }
 
-
     /* v84 分屏专属：把「当日总览」并入「选人点名 / 已点名单」同一行，消除单独占行 */
     .mobile-switcher-row {
       display: contents;
@@ -3402,7 +3209,6 @@
         margin: 0 !important;
       }
     }
-
 
     /* v85 全模式右侧真正贴边铺满：去掉右侧灰底留白、右边框与卡片阴影缝 */
     html, body, #app {
@@ -3449,7 +3255,6 @@
         margin-right: 4px !important;
       }
     }
-
 
     /* v88 全页面统一铺满边缘对齐（记笔 / 总账 / 人员 / 设置） */
     html, body, #app, .main-area, .tab-pane, .page-inner {
@@ -3525,7 +3330,6 @@
       }
     }
 
-
     /* v89 全页面右侧内容与横线彻底齐平拉满（0px 右侧内缩） */
     @media (max-width: 720px) {
       .mobile-top-bar {
@@ -3580,14 +3384,12 @@
       }
     }
 
-
     /* v90 外屏总账右侧红字金额与份数略微往里收，不缩小页面与边缘横线 */
     @media (max-width: 380px) {
       #pane-tally .tally-ledger-row .tlr-right {
         padding-right: 12px !important;
       }
     }
-
 
     /* v91 刷卡流水分类（有卡刷卡 / 无卡结账） + 总账页字母搜索（严格沿用 v89/v90 零留白齐平基准） */
     .voucher-unified-bar {
@@ -3608,32 +3410,10 @@
       flex-wrap: wrap;
       gap: 8px;
     }
-    .voucher-subcat-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 5px 10px;
-      margin-top: 6px;
-      font-size: 11.5px;
-      font-weight: 700;
-      border-top: 1px solid var(--border);
-      border-left: 1px solid var(--border);
-      border-right: 1px solid var(--border);
-      border-radius: 10px 10px 0 0;
-    }
-    .voucher-subcat-head.is-card {
-      background: #f0f7ff;
-      color: var(--sky);
-    }
-    .voucher-subcat-head.is-nocard {
-      background: #f5f7fa;
-      color: var(--ink-2);
-    }
-    .voucher-subcat-head + .voucher-accordion-list {
-      border-top-left-radius: 0;
-      border-top-right-radius: 0;
-      margin-bottom: 6px;
-    }
+    
+    
+    
+    
 
     /* 宽屏（>= 721px）：刷卡流水栏与列表同步右侧贴边齐平 */
     @media (min-width: 721px) {
@@ -3689,9 +3469,7 @@
       #pane-tally .date-group-header {
         padding: 2px 0 4px 8px !important;
       }
-      #pane-tally .voucher-subcat-head {
-        padding: 5px 0 5px 8px !important;
-      }
+      
       #pane-tally .v-acc-summary {
         padding: 8px 0 8px 8px !important;
       }
@@ -3706,15 +3484,9 @@
       }
     }
 
-
     /* v92 总账页取消「字母」按钮：宽屏单排（筛选 | 字母 | 搜索框），分屏/外屏常驻字母条 */
-    .tally-filter-inline-alpha {
-      flex-wrap: nowrap !important;
-      gap: 8px !important;
-    }
-    .tally-filter-inline-alpha .pill-row {
-      flex-shrink: 0;
-    }
+    
+    
     .tally-alpha-inline-wrap {
       flex: 1 1 auto;
       min-width: 0;
@@ -3727,12 +3499,7 @@
       padding: 3px 6px !important;
       gap: 3px !important;
     }
-    .tally-search-group {
-      display: flex;
-      gap: 6px;
-      align-items: center;
-      flex-shrink: 0;
-    }
+    
 
     @media (min-width: 721px) {
       #pane-tally .tally-alpha-inline-wrap .alpha-strip {
@@ -3748,17 +3515,11 @@
         padding: 0 5px !important;
         font-size: 12px !important;
       }
-      #pane-tally .tally-filter-inline-alpha {
-        padding-right: 0 !important;
-      }
+      
     }
 
     @media (max-width: 720px) {
-      #pane-tally .tally-filter-inline-alpha {
-        flex-direction: column !important;
-        align-items: stretch !important;
-        gap: 6px !important;
-      }
+      
       #pane-tally .tally-filter-strip .pill-row {
         grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
         gap: 6px !important;
@@ -3771,12 +3532,8 @@
         order: 3;
         width: 100%;
       }
-      #pane-tally .tally-search-group {
-        order: 2;
-        width: 100%;
-      }
+      
     }
-
 
     /* v93 刷卡流水主次层级优化：日期一级、分组二级、人名金额突出、时间份数变轻、宽屏紧凑单行 */
     #pane-tally .date-group-header {
@@ -3790,13 +3547,7 @@
     #pane-tally .date-group-header:first-child {
       margin-top: 6px !important;
     }
-    #pane-tally .voucher-subcat-head {
-      padding: 4px 0 4px 8px !important;
-      margin-top: 6px !important;
-      font-size: 11.5px !important;
-      font-weight: 700 !important;
-      border-top: none !important;
-    }
+    
     #pane-tally .v-acc-name {
       font-size: 14px !important;
       font-weight: 700 !important;
@@ -3835,9 +3586,7 @@
       #pane-tally .date-group-header {
         padding-right: 6px !important;
       }
-      #pane-tally .voucher-subcat-head {
-        padding-right: 10px !important;
-      }
+      
     }
 
     /* 分屏与外屏（<= 720px）：保持两行但弱化第二行，严格维持右侧贴边齐平 */
@@ -3851,13 +3600,11 @@
       }
     }
 
-
     /* v94 对账台多份标签样式（与外部总账统一：淡红底 + 淡红边框 + 红字单价×份数） */
     .acct-mini-chip.multi {
       background: var(--red-bg);
       border: 1px solid var(--red-bd);
     }
-
 
     /* v96 抄账防串行临时标记（点一下变灰带小勾，再点恢复，纯视觉不改账目） */
     .copy-mark-row {
@@ -3889,7 +3636,6 @@
       text-decoration-color: rgba(100, 116, 139, 0.55);
     }
 
-
     /* v97/v99 当日总览「抄账大字」切换开关 */
     .day-ov-row {
       border-bottom: 1px solid #e9eef4;
@@ -3910,11 +3656,7 @@
       font-size: 13.5px;
       color: var(--ink-1);
     }
-    .day-ov-qty {
-      font-size: 11px;
-      color: var(--red);
-      font-weight: 700;
-    }
+    
     .day-ov-amt {
       font-size: 12px;
       color: var(--ink-3);
@@ -3977,15 +3719,7 @@
     .day-ov-copy-mode .ddn-inline-tag {
       display: inline-flex !important;
     }
-    .day-ov-copy-mode .day-ov-qty {
-      display: inline-flex !important;
-      font-size: 15px;
-      font-weight: 700;
-      padding: 0;
-      background: transparent;
-      border: none;
-      color: #dc2626;
-    }
+    
     .day-ov-copy-mode .day-ov-amt {
       margin-left: auto;
       font-size: 17px;
@@ -4001,7 +3735,6 @@
     .day-ov-copy-mode .copy-mark-check {
       font-size: 14.5px;
     }
-
 
     /* v103 精细修复：所有卡片边框与分割线 100% 贯通撑满，仅内部文字/按钮精准避让右上角时间电量区 */
     @media (min-width: 721px) {
@@ -4063,7 +3796,6 @@
       }
     }
 
-
     /* v104 恢复全页面内部右侧呼吸间距（覆盖旧版 v89 的 0px 贴边内缩），卡片边框仍 100% 撑满，文字/金额/按钮不再贴边或超出 */
     @media (min-width: 721px) {
       #leftEntryCard > div {
@@ -4098,7 +3830,6 @@
       }
     }
 
-
     /* v106 内屏人名墙锁定 5 列铺满、分屏保持 4 列 + 内屏日期栏下移留呼吸感并紧贴下方卡片 */
     @media (min-width: 721px) {
       #pane-entry .date-bar {
@@ -4123,7 +3854,6 @@
         padding: 5px 5px !important;
       }
     }
-
 
     /* v107 本子划账：清爽防误触界面 + 待划本子徽章 */
     .voucher-type-row {
@@ -4391,7 +4121,6 @@
       font-weight: 700 !important;
     }
 
-
     /* v126 堂食 / 堂晚纯文字行内标注（无胶囊边框） */
     .dbf-inline-tag,
     .ddn-inline-tag {
@@ -4407,7 +4136,6 @@
     }
     .dbf-inline-tag { color: #9d174d; }
     .ddn-inline-tag { color: #6b21a8; }
-
 
     /* v111 左侧栏状态标题视觉区分 + 统计下移副栏 */
     #rightEntryCard .right-panel-head {
@@ -4476,7 +4204,6 @@
       color: var(--ink-1);
     }
 
-
     /* v112 刷卡流水备注标签与编辑栏 */
     .v-note-pill {
       display: inline-block;
@@ -4515,7 +4242,6 @@
       flex-shrink: 0;
     }
 
-
     /* v115 有卡待刷后面的整单待划本子按钮 */
     .btn-card-paper {
       background: #fffbeb !important;
@@ -4526,12 +4252,7 @@
     .btn-card-paper:active {
       background: #fef3c7 !important;
     }
-    @media (max-width: 720px) {
-      #pane-tally .tally-search-group {
-        flex-wrap: wrap !important;
-      }
-    }
-
+    
 
     /* v116 流水明确步骤状态标签（已代刷 / 已刷卡 / 已清账） */
     .step-done-pill {
@@ -4560,7 +4281,6 @@
       white-space: nowrap;
       flex-shrink: 0;
     }
-
 
     /* v118 按人欠款总账：单排紧凑布局 + 字母旁小放大镜搜索按钮 */
     .tally-command-card {
@@ -4751,7 +4471,6 @@
       }
     }
 
-
     /* v119 全天已锁极简只读页面：收起右侧闲置点名墙，展开左右双列干净对账单 */
     .ro-head-summary {
       font-size: 12px;
@@ -4856,12 +4575,7 @@
       align-items: center;
       gap: 6px;
     }
-    .ro-qty-txt {
-      font-size: 12px;
-      font-weight: 700;
-      color: #dc2626;
-      flex-shrink: 0;
-    }
+    
     .ro-amt-txt {
       font-size: 12px;
       font-weight: 600;
@@ -4971,11 +4685,7 @@
     #entryLayout.ro-copy-mode .ddn-inline-tag {
       display: inline-flex !important;
     }
-    #entryLayout.ro-copy-mode .ro-qty-txt {
-      font-size: 15px !important;
-      font-weight: 700 !important;
-      color: #dc2626 !important;
-    }
+    
     #entryLayout.ro-copy-mode .ro-amt-txt {
       margin-left: auto !important;
       font-size: 17px !important;
@@ -5392,20 +5102,7 @@
       border-color: #0284c7 !important;
       color: #ffffff !important;
     }
-    .htx-tag-pill {
-      display: inline-flex;
-      align-items: center;
-      padding: 1px 5px;
-      border-radius: 4px;
-      background: #e0f2fe;
-      color: #0369a1;
-      font-size: 10px;
-      font-weight: 600;
-      line-height: 1.3;
-      margin-left: 4px;
-      vertical-align: middle;
-      flex-shrink: 0;
-    }
+    
 
     /* v149 总账单分区分页（建北/黑土巷独立导出） + 纸质手抄对账模式 */
     .debt-area-tabs {
@@ -5601,7 +5298,7 @@
       margin-bottom: 7px;
     }
     @media (max-width: 520px) {
-      .modal-backdrop:has(.pr-modal) {
+      .modal-mask:has(.pr-modal) {
         padding: 0 !important;
         align-items: stretch !important;
       }
@@ -5752,10 +5449,7 @@
       color: #dc2626 !important;
       font-weight: 700 !important;
     }
-    .acct-qty-x {
-      background: transparent !important;
-      color: #dc2626 !important;
-    }
+    
 
     /* v157 现欠款总账单：深炭黑反白「截至时间」财务方标（沉稳大气、与表头同色系） */
     .boss-bill-title-row {
@@ -6117,9 +5811,7 @@
     }
 
     /* v166 外屏「黑土巷/返回建北」并入切换行（不再单独占行）+ 清理残留亮蓝样式 */
-    .split-htx-btn {
-      display: none !important;
-    }
+    
     .htx-bar-btn:not(.is-active) {
       background: #ffffff !important;
       border-color: #e2e8f0 !important;
@@ -6140,11 +5832,7 @@
       background: #1e293b !important;
       border-color: #1e293b !important;
     }
-    .htx-tag-pill {
-      background: #f1f5f9 !important;
-      color: #475569 !important;
-      border: 1px solid #e2e8f0;
-    }
+    
     /* 顶部/左下角「● 早 / ● 午」当前选中态去亮蓝，统一极简深炭黑 */
     .rail-status-btn.is-active {
       background: #f1f5f9 !important;
@@ -6179,30 +5867,14 @@
         min-width: 0 !important;
         margin: 0 !important;
       }
-      #pane-entry:not(.is-all-day-locked) .split-htx-btn {
-        display: inline-flex !important;
-        align-items: center !important;
-        justify-content: center !important;
-        flex-shrink: 0 !important;
-        height: 30px !important;
-        padding: 0 11px !important;
-        font-size: 12px !important;
-        border-radius: 8px !important;
-        white-space: nowrap !important;
-      }
-      #pane-entry.is-all-day-locked .split-htx-btn {
-        display: none !important;
-      }
+      
+      
     }
 
     /* v168 外屏黑土巷：满宽双标签分段切换条（与上方「选人点名/已点名单」齐平），移除搜索图标 */
-    .mob-htx-back-btn {
-      display: none !important;
-    }
+    
     @media (max-width: 720px) {
-      #pane-entry.is-htx-mode:has(#entryLayout.mob-view-wall) .split-htx-btn {
-        display: none !important;
-      }
+      
       #pane-entry.is-htx-mode .meal-switch-wrap {
         width: 100% !important;
         flex: 1 1 100% !important;
@@ -6235,26 +5907,8 @@
         font-weight: 700 !important;
         box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06) !important;
       }
-      #pane-entry.is-htx-mode #mealSwitchBox .mob-htx-back-btn {
-        display: inline-flex !important;
-        align-items: center !important;
-        justify-content: center !important;
-        width: 100% !important;
-        height: 30px !important;
-        padding: 0 8px !important;
-        background: transparent !important;
-        border: none !important;
-        border-radius: 7px !important;
-        color: var(--ink-2) !important;
-        font-size: 12.5px !important;
-        font-weight: 600 !important;
-        box-shadow: none !important;
-        white-space: nowrap !important;
-      }
-      #pane-entry.is-htx-mode #mealSwitchBox .mob-htx-back-btn:active {
-        background: rgba(255, 255, 255, 0.7) !important;
-        color: #0f172a !important;
-      }
+      
+      
       #pane-entry.is-htx-mode .filter-search-row,
       #pane-entry.is-htx-mode #btnWallSearchToggle {
         display: none !important;
@@ -6345,13 +5999,7 @@
     }
 
     /* v174 外屏黑土巷字母栏右避让 + 人员管理双段单行切换栏 */
-    .mem-filter-line {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: nowrap;
-      min-width: 0;
-    }
+    
     .mem-area-seg {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -6404,10 +6052,7 @@
       #pane-members .tally-filter-strip {
         padding-right: 76px !important;
       }
-      #pane-members .mem-filter-line {
-        width: 100%;
-        gap: 5px;
-      }
+      
       #pane-members .mem-area-seg .mas-btn {
         padding: 0 8px;
         font-size: 12px;
@@ -6742,9 +6387,7 @@
       white-space: nowrap !important;
       flex-shrink: 0 !important;
     }
-    .v-acc-title-line .htx-tag-pill {
-      margin-left: 0 !important;
-    }
+    
     /* 属性/区域标签（黑土巷 / 有卡）：素雅浅灰底 + 炭灰字 */
     .htx-tag-pill,
     .subtle-card-pill {
@@ -6850,83 +6493,18 @@
       font-weight: 700;
       line-height: 1;
     }
-    .pl-top-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 6px;
-    }
-    .pl-summary {
-      font-size: 13px;
-      color: var(--ink-2);
-    }
-    .pl-summary strong {
-      color: var(--ink-1);
-    }
-    .pl-toggle-lbl {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      font-size: 12px;
-      color: var(--ink-2);
-      cursor: pointer;
-    }
-    .pl-tip {
-      font-size: 11.5px;
-      color: var(--ink-3);
-      margin-bottom: 10px;
-      padding: 6px 10px;
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
-      border-radius: 8px;
-    }
-    .pl-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      max-height: 56vh;
-      overflow-y: auto;
-      -webkit-overflow-scrolling: touch;
-    }
-    .pl-sec-head {
-      font-size: 11.5px;
-      font-weight: 700;
-      color: #475569;
-      padding: 4px 2px 0;
-      border-top: 1px dashed #e2e8f0;
-      margin-top: 2px;
-    }
-    .pl-row {
-      padding: 9px 10px;
-      background: #ffffff;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .pl-row.is-all-done {
-      background: #f8fafc;
-      opacity: 0.65;
-    }
-    .pl-row-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-    .pl-person {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      min-width: 0;
-    }
-    .pl-name {
-      font-size: 14px;
-      font-weight: 700;
-      color: var(--ink-1);
-    }
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
     .pl-mode-tag {
       display: inline-flex;
       align-items: center;
@@ -6947,130 +6525,34 @@
       color: #8a5a2b;
       border: 1px solid #e6d6bf;
     }
-    .pl-done-badge {
-      font-size: 11.5px;
-      font-weight: 600;
-      color: #3d5a47;
-    }
-    .pl-check-btn {
-      height: 26px !important;
-      padding: 0 10px !important;
-      border-radius: 7px !important;
-      font-size: 12px !important;
-    }
-    .pl-cells {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-    .pl-cell {
-      display: inline-flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      min-width: 52px;
-      padding: 5px 8px;
-      border-radius: 8px;
-      border: 1px solid #cbd5e1;
-      background: #ffffff;
-      cursor: pointer;
-      font-family: inherit;
-      transition: all 0.15s ease;
-    }
-    .pl-cell-top {
-      font-size: 14px;
-      font-weight: 700;
-      color: #0f172a;
-      line-height: 1.2;
-    }
-    .pl-cell-top.is-multi {
-      color: #dc2626;
-    }
-    .pl-cell-top small {
-      font-size: 10.5px;
-      margin-left: 1px;
-    }
-    .pl-cell-bot {
-      font-size: 11px;
-      color: #64748b;
-      line-height: 1.2;
-      margin-top: 2px;
-    }
-    .pl-cell.is-done {
-      background: #f1f5f9;
-      border-color: #e2e8f0;
-      opacity: 0.55;
-      text-decoration: line-through;
-    }
+    
+    
+    
+    
+    
+    
+    
+    
+    
 
     /* v185 待登纸质明细表：更直观的「本次待抄 + 未刷旧账衔接」双行排版 */
-    .pl-v2-row {
-      padding: 10px 12px !important;
-      align-items: center !important;
-      gap: 10px !important;
-    }
-    .pl-v2-top {
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 7px;
-    }
+    
+    
     .pl-v2-name {
       font-size: 15px;
       font-weight: 700;
       color: var(--ink-1);
     }
-    .pl-v2-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      padding: 2px 8px;
-      border-radius: 6px;
-      background: #f8fafc;
-      border: 1px solid #cbd5e1;
-      font-size: 12.5px;
-      line-height: 1.3;
-    }
-    .pl-v2-amt {
-      font-size: 14px;
-      font-weight: 800;
-      color: #0f172a;
-    }
-    .pl-v2-amt.is-multi {
-      color: #dc2626;
-    }
-    .pl-v2-sep {
-      color: #94a3b8;
-    }
-    .pl-v2-date {
-      font-weight: 600;
-      color: #334155;
-    }
-    .pl-v2-meal {
-      font-size: 11.5px;
-      color: #64748b;
-    }
-    .pl-prior-bar {
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 4px 8px;
-      margin-top: 5px;
-      padding-left: 24px;
-      font-size: 11.5px;
-      color: #475569;
-      line-height: 1.4;
-    }
-    .pl-prior-lbl {
-      font-weight: 600;
-      color: #334155;
-    }
-    .pl-prior-tail {
-      color: #64748b;
-    }
-    .pl-prior-bar.is-new-tip {
-      color: #8a5a2b;
-    }
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
 
     /* v186 纸质明细表登记：弹窗双标签（待登记 | 登记流水）+ 可点「续写」折叠旧账小方块 + 独立登记流水 */
     .btn-paper-log-idle {
@@ -7263,66 +6745,15 @@
         margin-top: 1px;
       }
     }
-    .pl-hist-date-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 11.5px;
-      font-weight: 700;
-      color: #475569;
-      padding: 0 2px 4px;
-    }
-    .pl-hist-card {
-      background: #ffffff;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      overflow: hidden;
-    }
-    .pl-hist-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 8px 10px;
-      border-bottom: 1px solid #f1f5f9;
-    }
-    .pl-hist-row:last-child {
-      border-bottom: none;
-    }
-    .pl-hist-left {
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 7px;
-      min-width: 0;
-    }
-    .pl-hist-name {
-      font-size: 13.5px;
-      color: var(--ink-1);
-    }
-    .pl-hist-unpaid-tag {
-      display: inline-flex;
-      align-items: center;
-      height: 19px;
-      padding: 0 6px;
-      border-radius: 5px;
-      font-size: 10.5px;
-      font-weight: 600;
-      background: #f8fafc;
-      color: #64748b;
-      border: 1px solid #e2e8f0;
-    }
-    .pl-hist-right {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      flex-shrink: 0;
-    }
-    .pl-hist-time {
-      font-size: 11px;
-      color: var(--ink-3);
-      white-space: nowrap;
-    }
+    
+    
+    
+    
+    
+    
+    
+    
+    
 
     /* v187 非胶囊方角「登记」按钮 + 点完强对比变灰盖章态 */
     .pl-reg-btn {
@@ -7504,7 +6935,7 @@
             <text x="32" y="43" text-anchor="middle" fill="#ffffff" font-size="32" font-weight="700" font-family="PingFang SC, Helvetica Neue, Microsoft YaHei, sans-serif">饭</text>
           </svg>
         </div>
-        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v190</button>
+        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v191</button>
       </div>
 
       <nav class="rail-nav">
@@ -7541,7 +6972,7 @@
   <header class="mobile-top-bar">
     <div style="display:flex; align-items:center; gap:8px;">
       <strong style="font-size:15px;">职工订饭本</strong>
-      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v190</button>
+      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v191</button>
     </div>
     <div style="display:flex; align-items:center; gap:6px;">
       <button type="button" class="rail-status-btn" style="padding:3px 8px;" id="mobBfBtn" onclick="jumpToMeal('bf')"><span class="status-dot"></span><span>早</span></button>
@@ -7593,7 +7024,6 @@
             <strong style="font-size:14px; white-space:nowrap; min-width:0; display:inline-flex; align-items:baseline; gap:5px;" id="rightPanelTitle" class="num">午餐名单 (0人·0份)</strong>
             <div class="right-panel-actions" id="rightPanelActions">
               <span id="roHeadActions" class="ro-head-actions"></span>
-              <button type="button" class="btn btn-outline btn-xs" id="btnEntryCardSwipe" onclick="openCardSwipeConfirmModal('day')" style="display:none;">有卡待刷</button>
               <button type="button" class="btn btn-outline btn-xs" id="btnLeftTodayToggle" onclick="toggleLeftPanelOverview()" style="display:none;">今日账单</button>
             </div>
           </div>
@@ -8022,7 +7452,6 @@ const POLYPHONIC_MAP = {
   '解': ['X', 'J'], '查': ['Z', 'C'], '区': ['O', 'Q'], '仇': ['Q', 'C'],
   '郭': ['G'], '高': ['G'], '关': ['G'], '广': ['G'], '国': ['G']
 };
-const GROUP_ORDER = ['A','B','C','D','F','G','H','J','K','L','M','Q','R','S','T','W','X','Y','Z','#'];
 
 function charToInitial(ch) {
   if (!ch) return '#';
@@ -10578,16 +10007,6 @@ function getPendingCardRecords(scope) {
 }
 
 function updateCardSwipeButtons() {
-  const dayRecs = getPendingCardRecords('day');
-  const dayPeople = new Set(dayRecs.map(r => r.memberId)).size;
-  const btnEntry = document.getElementById('btnEntryCardSwipe');
-  if (btnEntry) {
-    if (dayPeople > 0) {
-      btnEntry.style.display = 'none';
-    } else {
-      btnEntry.style.display = 'none';
-    }
-  }
 
   const allRecs = getPendingCardRecords('all');
   const allPeople = new Set(allRecs.map(r => r.memberId)).size;
@@ -13844,9 +13263,7 @@ function confirmToggleCardHeld(id, val) {
   m.cardHeld = val;
   saveDB();
   closeModal();
-  renderMembers();
-  renderEntry();
-  if (activeTab === 'tally') renderTally();
+  syncAllViews();
   showToast(val ? `「${m.name}」已标记为手头有卡` : `「${m.name}」已改为常挂账`);
 }
 
@@ -13987,7 +13404,7 @@ function deleteMember(id) {
 function executeDeleteMember(id) {
   state.members = state.members.filter(x => x.id !== id);
   state.records = state.records.filter(x => x.memberId !== id);
-  saveDB(); closeModal(); renderMembers();
+  saveDB(); closeModal(); syncAllViews();
   showToast('已删除该成员');
 }
 
@@ -14684,14 +14101,22 @@ function togglePaperLogPrior(recId) {
   if (btn) btn.classList.toggle('open', willOpen);
 }
 
+function getPaperLogHistoryCount() {
+  return state.records.filter(r => {
+    if (!r || r.paperLogged !== true) return false;
+    const m = getMember(r.memberId);
+    return !!(m && !m.cardHeld);
+  }).length;
+}
+
 function renderPaperLogTabsHTML(pendingCnt) {
-  const histCnt = state.records.filter(r => r && r.paperLogged === true && !getMember(r.memberId)?.cardHeld).length;
+  const histCnt = getPaperLogHistoryCount();
   return `
     <div class="pl-modal-tabs">
-      <button type="button" class="pl-mtab ${paperLogModalTab === 'pending' ? 'active' : ''}" onclick="switchPaperLogTab('pending')">
+      <button type="button" id="plTabPending" class="pl-mtab ${paperLogModalTab === 'pending' ? 'active' : ''}" onclick="switchPaperLogTab('pending')">
         待登记${pendingCnt > 0 ? ` <span class="pl-mtab-cnt num">${pendingCnt}</span>` : ''}
       </button>
-      <button type="button" class="pl-mtab ${paperLogModalTab === 'history' ? 'active' : ''}" onclick="switchPaperLogTab('history')">
+      <button type="button" id="plTabHistory" class="pl-mtab ${paperLogModalTab === 'history' ? 'active' : ''}" onclick="switchPaperLogTab('history')">
         登记流水 <span class="pl-mtab-cnt num">${histCnt}</span>
       </button>
     </div>
@@ -14973,6 +14398,15 @@ function refreshPaperLogProgressUI() {
       closeBtn.className = 'btn btn-dark btn-sm';
       closeBtn.textContent = '稍后继续';
     }
+  }
+  const tabPendingEl = document.getElementById('plTabPending');
+  if (tabPendingEl) {
+    const livePending = getPendingPaperLogRecords().length;
+    tabPendingEl.innerHTML = `待登记${livePending > 0 ? ` <span class="pl-mtab-cnt num">${livePending}</span>` : ''}`;
+  }
+  const tabHistoryEl = document.getElementById('plTabHistory');
+  if (tabHistoryEl) {
+    tabHistoryEl.innerHTML = `登记流水 <span class="pl-mtab-cnt num">${getPaperLogHistoryCount()}</span>`;
   }
   updatePaperLogBadge();
 }

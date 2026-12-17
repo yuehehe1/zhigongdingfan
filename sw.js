@@ -1,4 +1,4 @@
-const CACHE_NAME = 'zhigong-dingfanben-v190';
+const CACHE_NAME = 'zhigong-dingfanben-v191';
 const ASSETS = [
   './',
   './index.html',
@@ -10,7 +10,15 @@ const ASSETS = [
 
 self.addEventListener('install', event => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then(cache => cache.addAll(ASSETS))
+    caches.open(CACHE_NAME).then(cache =>
+      Promise.all(ASSETS.map(url => {
+        const isHtml = url === './' || url.endsWith('.html');
+        const req = isHtml ? new Request(url, { cache: 'no-cache' }) : url;
+        return fetch(req).then(res => {
+          if (res && res.ok) return cache.put(url, res);
+        });
+      }))
+    )
   );
   self.skipWaiting();
 });
@@ -31,8 +39,11 @@ self.addEventListener('fetch', event => {
   if (url.origin !== self.location.origin) return;
   if (url.pathname.startsWith('/api/') || url.pathname.includes('/api/')) return;
 
+  const isHtmlNav = req.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('/index.html');
+  const fetchReq = isHtmlNav ? new Request(req.url, { cache: 'no-cache' }) : req;
+
   let cacheWritePromise = Promise.resolve();
-  const networkPromise = fetch(req).then(res => {
+  const networkPromise = fetch(fetchReq).then(res => {
     if (res && res.status === 200 && res.type === 'basic') {
       const clone1 = res.clone();
       const isRootNav = req.mode === 'navigate' && url.pathname.endsWith('/');
@@ -46,7 +57,7 @@ self.addEventListener('fetch', event => {
     return res;
   });
 
-  // 后台静默拉取最新版本写回缓存
+  // 后台静默绕过 HTTP 缓存拉取最新版本写回本地，加速更新生效
   event.waitUntil(
     networkPromise.then(() => cacheWritePromise).catch(() => {})
   );
