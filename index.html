@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="apple-touch-icon-precomposed" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=49" />
-  <title>职工订饭本 v178</title>
+  <title>职工订饭本 v179</title>
   <style>
     /* ==========================================================================
        1. 严格遵循 iPhone Duo (iOS PWA) 防下沉与视口适配规范
@@ -6659,6 +6659,66 @@
         flex: 1.25 1 0 !important;
       }
     }
+
+    /* v179 流水页顶栏：全控件 30px 等高齐平 + 修复日期框文字上浮 + 吸顶右侧避让电量圈 */
+    #tallyVouchersPane .voucher-unified-bar {
+      box-sizing: border-box !important;
+    }
+    #tallyVouchersPane .voucher-controls-row {
+      align-items: center !important;
+      gap: 6px !important;
+    }
+    #tallyVouchersPane .voucher-controls-row .filter-pill,
+    #tallyVouchersPane .voucher-controls-row .btn-xs,
+    #tallyVouchersPane .voucher-inline-stats {
+      height: 30px !important;
+      padding-top: 0 !important;
+      padding-bottom: 0 !important;
+      font-size: 12px !important;
+      line-height: 28px !important;
+      box-sizing: border-box !important;
+      display: inline-flex !important;
+      align-items: center !important;
+    }
+    #tallyVouchersPane #voucherDateInput {
+      height: 30px !important;
+      min-height: 30px !important;
+      padding: 0 10px !important;
+      font-size: 12px !important;
+      line-height: 28px !important;
+      border-radius: 8px !important;
+      box-sizing: border-box !important;
+      -webkit-appearance: none !important;
+      appearance: none !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      vertical-align: middle !important;
+      background: #ffffff !important;
+    }
+    #tallyVouchersPane #voucherDateInput::-webkit-date-and-time-value {
+      text-align: center !important;
+      margin: 0 !important;
+    }
+    #tallyVouchersPane #voucherSearchInput {
+      height: 30px !important;
+      min-height: 30px !important;
+      width: 132px !important;
+      padding: 0 10px !important;
+      font-size: 12px !important;
+      line-height: 28px !important;
+      border-radius: 8px !important;
+      box-sizing: border-box !important;
+    }
+    @media (min-width: 721px) {
+      #tallyVouchersPane .voucher-unified-bar {
+        padding-right: 94px !important;
+      }
+    }
+    @media (max-width: 720px) {
+      #tallyVouchersPane .voucher-unified-bar {
+        padding-right: 76px !important;
+      }
+    }
 </style>
 </head>
 <body>
@@ -6673,7 +6733,7 @@
             <text x="32" y="43" text-anchor="middle" fill="#ffffff" font-size="32" font-weight="700" font-family="PingFang SC, Helvetica Neue, Microsoft YaHei, sans-serif">饭</text>
           </svg>
         </div>
-        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v178</button>
+        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v179</button>
       </div>
 
       <nav class="rail-nav">
@@ -6710,7 +6770,7 @@
   <header class="mobile-top-bar">
     <div style="display:flex; align-items:center; gap:8px;">
       <strong style="font-size:15px;">职工订饭本</strong>
-      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v178</button>
+      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v179</button>
     </div>
     <div style="display:flex; align-items:center; gap:6px;">
       <button type="button" class="rail-status-btn" style="padding:3px 8px;" id="mobBfBtn" onclick="jumpToMeal('bf')"><span class="status-dot"></span><span>早</span></button>
@@ -12304,41 +12364,12 @@ function renderVouchersView() {
     const arr = byDate[dt];
     const dSum = roundMoney(arr.reduce((s, v) => s + Number(v.actualPaid || 0), 0));
     const [yy, mm, dd] = dt.split('-');
-    let bodyHtml = '';
-    if (voucherTypeFilter === 'all') {
-      const cardArr = arr.filter(v => isVoucherCardType(v));
-      const noCardArr = arr.filter(v => !isVoucherCardType(v));
-      if (cardArr.length) {
-        const cSum = roundMoney(cardArr.reduce((s, v) => s + Number(v.actualPaid || 0), 0));
-        bodyHtml += `
-          <div class="voucher-subcat-head is-card num">
-            <span>有卡刷卡</span>
-            <span>${cardArr.length} 笔 · ¥${cSum}</span>
-          </div>
-          <div class="voucher-accordion-list">
-            ${cardArr.map(v => renderCollapsibleVoucherItemHTML(v, true, expandedVoucherIds.has(v.id))).join('')}
-          </div>
-        `;
-      }
-      if (noCardArr.length) {
-        const nSum = roundMoney(noCardArr.reduce((s, v) => s + Number(v.actualPaid || 0), 0));
-        bodyHtml += `
-          <div class="voucher-subcat-head is-nocard num">
-            <span>无卡结账</span>
-            <span>${noCardArr.length} 笔 · ¥${nSum}</span>
-          </div>
-          <div class="voucher-accordion-list">
-            ${noCardArr.map(v => renderCollapsibleVoucherItemHTML(v, true, expandedVoucherIds.has(v.id))).join('')}
-          </div>
-        `;
-      }
-    } else {
-      bodyHtml = `
-        <div class="voucher-accordion-list">
-          ${arr.map(v => renderCollapsibleVoucherItemHTML(v, true, expandedVoucherIds.has(v.id))).join('')}
-        </div>
-      `;
-    }
+    arr.sort((a, b) => String(b.time || '').localeCompare(String(a.time || '')));
+    const bodyHtml = `
+      <div class="voucher-accordion-list">
+        ${arr.map(v => renderCollapsibleVoucherItemHTML(v, true, expandedVoucherIds.has(v.id))).join('')}
+      </div>
+    `;
     return `
       <div class="date-group-header num">
         <span>${yy}年${mm}月${dd}日 · ${getWeekdayCN(dt)}</span>
