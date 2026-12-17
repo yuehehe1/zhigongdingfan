@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="apple-touch-icon-precomposed" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=49" />
-  <title>职工订饭本 v191</title>
+  <title>职工订饭本 v192</title>
   <style>
     /* ==========================================================================
        1. 严格遵循 iPhone Duo (iOS PWA) 防下沉与视口适配规范
@@ -6843,7 +6843,7 @@
         min-height: 0 !important;
         overflow-y: auto !important;
         -webkit-overflow-scrolling: touch !important;
-        padding: 10px 12px 14px !important;
+        padding: 10px 12px max(16px, var(--safe-bottom)) !important;
         background: #ffffff !important;
       }
       .modal-box.pl-modal .pl-modal-tabs {
@@ -6851,7 +6851,7 @@
       }
       .modal-box.pl-modal .modal-foot {
         flex-shrink: 0 !important;
-        padding: 10px 12px max(14px, calc(10px + var(--safe-bottom))) !important;
+        padding: 8px 12px max(8px, calc(var(--safe-bottom) - 12px)) !important;
         background: #ffffff !important;
       }
     }
@@ -6935,7 +6935,7 @@
             <text x="32" y="43" text-anchor="middle" fill="#ffffff" font-size="32" font-weight="700" font-family="PingFang SC, Helvetica Neue, Microsoft YaHei, sans-serif">饭</text>
           </svg>
         </div>
-        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v191</button>
+        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v192</button>
       </div>
 
       <nav class="rail-nav">
@@ -6972,7 +6972,7 @@
   <header class="mobile-top-bar">
     <div style="display:flex; align-items:center; gap:8px;">
       <strong style="font-size:15px;">职工订饭本</strong>
-      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v191</button>
+      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v192</button>
     </div>
     <div style="display:flex; align-items:center; gap:6px;">
       <button type="button" class="rail-status-btn" style="padding:3px 8px;" id="mobBfBtn" onclick="jumpToMeal('bf')"><span class="status-dot"></span><span>早</span></button>
@@ -14157,7 +14157,7 @@ function openPaperLogModal(keepSession = false, forceTab) {
         <div class="card empty-tip" style="padding:32px 14px;">当前没有待登记的无卡欠款，所有记录均已登记 ✓</div>
       </div>
     `;
-    openModal('纸质明细表登记', emptyBody, `<button type="button" class="btn btn-dark btn-sm" onclick="closeModal()">关闭</button>`, { extraClass: 'pl-modal' });
+    openModal('纸质明细表登记', emptyBody, '', { extraClass: 'pl-modal' });
     return;
   }
 
@@ -14264,11 +14264,7 @@ function openPaperLogModal(keepSession = false, forceTab) {
     ? `<button type="button" class="btn btn-outline btn-sm" id="plBulkBtn" onclick="resetPaperLogSession()">重新核对</button>`
     : `<button type="button" class="btn btn-outline btn-sm" id="plBulkBtn" onclick="armOrConfirmPaperLogAll()">全部标为已登记</button>`;
 
-  const rightBtnHtml = allDone
-    ? `<button type="button" class="btn btn-green btn-sm" id="plCloseBtn" onclick="closeModal()">✓ 纸表已登记完，关闭</button>`
-    : `<button type="button" class="btn btn-dark btn-sm" id="plCloseBtn" onclick="closeModal()">稍后继续</button>`;
-
-  openModal('纸质明细表登记', bodyHtml, `${leftBtnHtml}${rightBtnHtml}`, { extraClass: 'pl-modal' });
+  openModal('纸质明细表登记', bodyHtml, leftBtnHtml, { extraClass: 'pl-modal' });
 }
 
 function renderPaperLogHistoryModal(pendingCnt) {
@@ -14353,7 +14349,7 @@ function renderPaperLogHistoryModal(pendingCnt) {
     ${tabsHtml}
     <div class="pl-hist-wrap">${listHtml}</div>
   `;
-  openModal('纸质明细表登记', bodyHtml, `<button type="button" class="btn btn-dark btn-sm" onclick="closeModal()">关闭</button>`, { extraClass: 'pl-modal' });
+  openModal('纸质明细表登记', bodyHtml, '', { extraClass: 'pl-modal' });
 }
 
 function refreshPaperLogProgressUI() {
@@ -14387,16 +14383,6 @@ function refreshPaperLogProgressUI() {
     } else {
       bulkBtn.textContent = '全部标为已登记';
       bulkBtn.setAttribute('onclick', 'armOrConfirmPaperLogAll()');
-    }
-  }
-  const closeBtn = document.getElementById('plCloseBtn');
-  if (closeBtn) {
-    if (allDone) {
-      closeBtn.className = 'btn btn-green btn-sm';
-      closeBtn.textContent = '✓ 纸表已登记完，关闭';
-    } else {
-      closeBtn.className = 'btn btn-dark btn-sm';
-      closeBtn.textContent = '稍后继续';
     }
   }
   const tabPendingEl = document.getElementById('plTabPending');
