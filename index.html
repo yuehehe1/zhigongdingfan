@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="apple-touch-icon-precomposed" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=49" />
-  <title>职工订饭本 v177</title>
+  <title>职工订饭本 v178</title>
   <style>
     /* ==========================================================================
        1. 严格遵循 iPhone Duo (iOS PWA) 防下沉与视口适配规范
@@ -6593,6 +6593,72 @@
         grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
       }
     }
+
+    /* v178 彻底修复外屏人员管理折行居中 Bug + 总账字母栏强制单行撑满 */
+    @media (max-width: 720px) {
+      /* 图一：覆盖旧版 .tally-filter-strip 的 flex-direction: column，确保「建北|黑土巷」与「批量导入/+新增人员/🔍」严格同处第一行 */
+      #pane-members #memberFilterStrip {
+        flex-direction: row !important;
+        flex-wrap: wrap !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        gap: 6px 4px !important;
+        padding: 8px 76px 8px 8px !important;
+      }
+      #pane-members .mem-area-seg {
+        height: 30px !important;
+        flex-shrink: 0 !important;
+      }
+      #pane-members .mem-area-seg .mas-btn {
+        height: 24px !important;
+        padding: 0 7px !important;
+        font-size: 11.5px !important;
+      }
+      #pane-members .mem-top-actions {
+        margin-left: auto !important;
+        gap: 4px !important;
+        flex-shrink: 0 !important;
+      }
+      #pane-members .mem-top-actions .btn-xs {
+        height: 30px !important;
+        padding: 0 7px !important;
+        font-size: 11.5px !important;
+        border-radius: 8px !important;
+      }
+      #pane-members .mem-search-toggle-btn {
+        width: 30px !important;
+        height: 30px !important;
+        border-radius: 8px !important;
+      }
+      #pane-members .mem-sub-seg {
+        height: 30px !important;
+      }
+      #pane-members .mem-sub-seg .mss-btn {
+        height: 24px !important;
+        font-size: 11.5px !important;
+      }
+      /* 图二：外屏总账字母栏强制单行紧凑撑满，不再把 Y/Z 折到第二行 */
+      #pane-tally .tally-alpha-inline-wrap #tallyAlphaStrip {
+        display: flex !important;
+        flex-wrap: nowrap !important;
+        justify-content: space-between !important;
+        align-items: center !important;
+        gap: 2px !important;
+        padding: 3px 4px !important;
+        overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch;
+      }
+      #pane-tally .tally-alpha-inline-wrap #tallyAlphaStrip .alpha-btn {
+        flex: 1 1 0 !important;
+        min-width: 20px !important;
+        padding: 0 2px !important;
+        height: 26px !important;
+        font-size: 12px !important;
+      }
+      #pane-tally .tally-alpha-inline-wrap #tallyAlphaStrip .alpha-btn.active {
+        flex: 1.25 1 0 !important;
+      }
+    }
 </style>
 </head>
 <body>
@@ -6607,7 +6673,7 @@
             <text x="32" y="43" text-anchor="middle" fill="#ffffff" font-size="32" font-weight="700" font-family="PingFang SC, Helvetica Neue, Microsoft YaHei, sans-serif">饭</text>
           </svg>
         </div>
-        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v177</button>
+        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v178</button>
       </div>
 
       <nav class="rail-nav">
@@ -6644,7 +6710,7 @@
   <header class="mobile-top-bar">
     <div style="display:flex; align-items:center; gap:8px;">
       <strong style="font-size:15px;">职工订饭本</strong>
-      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v177</button>
+      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v178</button>
     </div>
     <div style="display:flex; align-items:center; gap:6px;">
       <button type="button" class="rail-status-btn" style="padding:3px 8px;" id="mobBfBtn" onclick="jumpToMeal('bf')"><span class="status-dot"></span><span>早</span></button>
