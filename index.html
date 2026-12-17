@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="apple-touch-icon-precomposed" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=49" />
-  <title>职工订饭本 v189</title>
+  <title>职工订饭本 v190</title>
   <style>
     /* ==========================================================================
        1. 严格遵循 iPhone Duo (iOS PWA) 防下沉与视口适配规范
@@ -7424,6 +7424,72 @@
         background: #ffffff !important;
       }
     }
+
+    /* v190 导出账单极简表头升级：去双层大胶囊（无框通栏统计行 + 极细底线平直表头）+ 表头顶部留白平衡 + 高清图弹窗避让右上角浮窗 */
+    .boss-bill-sheet {
+      padding: 28px 24px 22px !important;
+    }
+    .boss-bill-sheet .boss-bill-head {
+      padding-bottom: 14px !important;
+      margin-bottom: 6px !important;
+    }
+    .boss-bill-sheet .boss-bill-subbar {
+      background: transparent !important;
+      border: none !important;
+      border-radius: 0 !important;
+      padding: 8px 0 10px !important;
+      margin-bottom: 4px !important;
+    }
+    .boss-bill-sheet .boss-bill-subbar .bbs-item + .bbs-item {
+      border-left: 1px solid #e2e8f0 !important;
+    }
+    .boss-bill-sheet .fin-table {
+      border-left: none !important;
+      border-right: none !important;
+      border-radius: 0 !important;
+      border-top: none !important;
+    }
+    .boss-bill-sheet .fin-table thead th {
+      background: #f8fafc !important;
+      color: #475569 !important;
+      font-weight: 600 !important;
+      border-top: 1px solid #e2e8f0 !important;
+      border-bottom: 1px solid #cbd5e1 !important;
+      border-radius: 0 !important;
+    }
+    .modal-box.bill-img-modal .modal-head {
+      padding-right: 78px !important;
+    }
+    @media (max-width: 720px) {
+      .boss-bill-sheet {
+        padding: 18px 12px 14px !important;
+      }
+      .boss-bill-sheet .boss-bill-subbar {
+        padding: 8px 0 !important;
+      }
+      .boss-bill-sheet .boss-bill-subbar .bbs-item + .bbs-item {
+        border-left: none !important;
+      }
+      .modal-box.bill-img-modal .modal-head {
+        flex-wrap: nowrap !important;
+        padding-right: 76px !important;
+      }
+      .modal-box.bill-img-modal #modalTitle {
+        white-space: nowrap !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+        min-width: 0 !important;
+      }
+      .modal-box.bill-img-modal #modalHeadRight {
+        display: flex !important;
+        width: auto !important;
+        flex-shrink: 0 !important;
+      }
+      .modal-box.bill-img-modal #modalHeadRight .btn {
+        width: auto !important;
+        padding: 4px 10px !important;
+      }
+    }
 </style>
 </head>
 <body>
@@ -7438,7 +7504,7 @@
             <text x="32" y="43" text-anchor="middle" fill="#ffffff" font-size="32" font-weight="700" font-family="PingFang SC, Helvetica Neue, Microsoft YaHei, sans-serif">饭</text>
           </svg>
         </div>
-        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v189</button>
+        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v190</button>
       </div>
 
       <nav class="rail-nav">
@@ -7475,7 +7541,7 @@
   <header class="mobile-top-bar">
     <div style="display:flex; align-items:center; gap:8px;">
       <strong style="font-size:15px;">职工订饭本</strong>
-      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v189</button>
+      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v190</button>
     </div>
     <div style="display:flex; align-items:center; gap:6px;">
       <button type="button" class="rail-status-btn" style="padding:3px 8px;" id="mobBfBtn" onclick="jumpToMeal('bf')"><span class="status-dot"></span><span>早</span></button>
@@ -12649,52 +12715,61 @@ function getDebtBillLayoutDims(showSwipe) {
 }
 
 function drawDebtBillSubbar(ctx, pad, y, cw, list, st, fontSans) {
-  drawRoundRect(ctx, pad, y, cw, 34, 8);
-  ctx.fillStyle = '#fbfcfd';
-  ctx.fill();
-  ctx.strokeStyle = '#e5e7eb';
-  ctx.lineWidth = 1;
-  ctx.stroke();
-
+  // v190 极简无框通栏统计行（去大胶囊外框与底色，与下方表头彻底拉开层级）
   const items = [
-    `欠款人数 ${list.length}人`,
-    `早餐 ${st.bfQty}份 (¥${st.bfAmt})`,
-    `午餐 ${st.lnQty}份 (¥${st.lnAmt})`
+    { lbl: '欠款人数', val: `${list.length}人` },
+    { lbl: '早餐', val: `${st.bfQty}份 (¥${st.bfAmt})` },
+    { lbl: '午餐', val: `${st.lnQty}份 (¥${st.lnAmt})` }
   ];
-  if (st.dbfQty > 0) items.push(`堂早 ${st.dbfQty}份 (¥${st.dbfAmt})`);
-  if (st.ddnQty > 0) items.push(`堂晚 ${st.ddnQty}份 (¥${st.ddnAmt})`);
-  if (st.shopCnt > 0) items.push(`其他 ${st.shopCnt}笔 (¥${st.shopAmt})`);
+  if (st.dbfQty > 0) items.push({ lbl: '堂早', val: `${st.dbfQty}份 (¥${st.dbfAmt})` });
+  if (st.ddnQty > 0) items.push({ lbl: '堂晚', val: `${st.ddnQty}份 (¥${st.ddnAmt})` });
+  if (st.shopCnt > 0) items.push({ lbl: '其他', val: `${st.shopCnt}笔 (¥${st.shopAmt})` });
 
   const n = items.length;
   const slotW = cw / n;
   const fSize = n >= 6 ? 10.5 : (n >= 5 ? 11 : 11.5);
-  ctx.font = `500 ${fSize}px ${fontSans}`;
-  ctx.fillStyle = '#64748b';
-  ctx.textAlign = 'center';
+  const gap = 4;
+  const textY = y + 20;
 
-  items.forEach((txt, i) => {
+  ctx.textAlign = 'left';
+  items.forEach((it, i) => {
     const cx = pad + slotW * i + slotW / 2;
     if (i > 0) {
-      ctx.fillStyle = '#d8dee6';
-      ctx.fillRect(pad + slotW * i, y + 10, 1, 14);
-      ctx.fillStyle = '#4b5563';
+      ctx.fillStyle = '#e2e8f0';
+      ctx.fillRect(pad + slotW * i, y + 10, 1, 12);
     }
-    ctx.fillText(txt, cx, y + 21.5);
+    ctx.font = `500 ${fSize}px ${fontSans}`;
+    const lblW = ctx.measureText(it.lbl).width;
+    ctx.font = `600 ${fSize}px ${fontSans}`;
+    const valW = ctx.measureText(it.val).width;
+    const startX = cx - (lblW + gap + valW) / 2;
+
+    ctx.fillStyle = '#64748b';
+    ctx.font = `500 ${fSize}px ${fontSans}`;
+    ctx.fillText(it.lbl, startX, textY);
+
+    ctx.fillStyle = '#0f172a';
+    ctx.font = `600 ${fSize}px ${fontSans}`;
+    ctx.fillText(it.val, startX + lblW + gap, textY);
   });
-  ctx.textAlign = 'left';
 }
 
 function drawDebtTableHeader(ctx, y, dims, fontSans) {
+  // v190 经典平直财务表头（去圆角胶囊侧边框，仅保留极细上下底线）
   const { W, pad, cw, colIdxW, colNameW, colDetW, colQtyW } = dims;
-  drawRoundRect(ctx, pad, y, cw, 28, 6);
-  ctx.fillStyle = '#f9fafb'; ctx.fill();
-  ctx.strokeStyle = '#eceff3'; ctx.lineWidth = 1; ctx.stroke();
-  ctx.fillStyle = '#64748b'; ctx.font = `500 11px ${fontSans}`;
-  ctx.textAlign = 'center'; ctx.fillText('#', pad + colIdxW / 2, y + 18);
-  ctx.textAlign = 'left'; ctx.fillText('姓名', pad + colIdxW + 6, y + 18);
-  ctx.fillText('未结明细', pad + colIdxW + colNameW + 6, y + 18);
-  ctx.textAlign = 'center'; ctx.fillText('份数', pad + colIdxW + colNameW + colDetW + colQtyW / 2, y + 18);
-  ctx.textAlign = 'right'; ctx.fillText('应结金额', W - pad - 8, y + 18);
+  ctx.fillStyle = '#f8fafc';
+  ctx.fillRect(pad, y, cw, 30);
+  ctx.fillStyle = '#e2e8f0';
+  ctx.fillRect(pad, y, cw, 0.75);
+  ctx.fillStyle = '#cbd5e1';
+  ctx.fillRect(pad, y + 29, cw, 1);
+  ctx.fillStyle = '#475569';
+  ctx.font = `600 11px ${fontSans}`;
+  ctx.textAlign = 'center'; ctx.fillText('#', pad + colIdxW / 2, y + 19);
+  ctx.textAlign = 'left'; ctx.fillText('姓名', pad + colIdxW + 6, y + 19);
+  ctx.fillText('未结明细', pad + colIdxW + colNameW + 6, y + 19);
+  ctx.textAlign = 'center'; ctx.fillText('份数', pad + colIdxW + colNameW + colDetW + colQtyW / 2, y + 19);
+  ctx.textAlign = 'right'; ctx.fillText('应结金额', W - pad - 8, y + 19);
   ctx.textAlign = 'left';
 }
 
@@ -12724,7 +12799,7 @@ function openDebtBillImageModal() {
     sec.rowHeights = sec.list.map(calcRowH);
     bodyH += sec.rowHeights.reduce((s, h) => s + h, 0);
   });
-  const H = 138 + 28 + bodyH + 40 + 38;
+  const H = 168 + bodyH + 86;
 
   // 最高 4x 超清输出，自动按 iOS Canvas 安全像素上限平滑降档
   const dpr = getMaxSafeExportDpr(W, H, 4);
@@ -12740,24 +12815,24 @@ function openDebtBillImageModal() {
 
   const imgTitleTxt = `职工订饭 · ${areaTitle}现欠款总账单`;
   ctx.fillStyle = '#111827'; ctx.font = `700 20px ${fontSans}`;
-  ctx.fillText(imgTitleTxt, pad, 38);
+  ctx.fillText(imgTitleTxt, pad, 58);
   const imgTitleW = ctx.measureText(imgTitleTxt).width;
-  drawBillCutoffPill(ctx, pad + imgTitleW + 10, 31, formatBillCutoffBadgeText(), fontSans);
+  drawBillCutoffPill(ctx, pad + imgTitleW + 10, 51, formatBillCutoffBadgeText(), fontSans);
   ctx.fillStyle = '#8b95a5'; ctx.font = `500 11.5px ${fontSans}`;
-  ctx.fillText(rangeTxt, pad, 58);
+  ctx.fillText(rangeTxt, pad, 78);
 
   ctx.textAlign = 'right';
   ctx.fillStyle = '#8b95a5'; ctx.font = `500 11px ${fontSans}`;
-  ctx.fillText('实欠总额', W - pad, 26);
+  ctx.fillText('实欠总额', W - pad, 46);
   ctx.fillStyle = '#dc2626'; ctx.font = `700 30px ${fontSans}`;
-  ctx.fillText(`¥${st.totalAmt}`, W - pad, 58);
+  ctx.fillText(`¥${st.totalAmt}`, W - pad, 78);
   ctx.textAlign = 'left';
 
-  ctx.fillStyle = '#1f2937'; ctx.fillRect(pad, 70, cw, 1.5);
+  ctx.fillStyle = '#1f2937'; ctx.fillRect(pad, 92, cw, 1.5);
 
-  drawDebtBillSubbar(ctx, pad, 82, cw, list, st, fontSans);
+  drawDebtBillSubbar(ctx, pad, 98, cw, list, st, fontSans);
 
-  let y = 128;
+  let y = 138;
   drawDebtTableHeader(ctx, y, dims, fontSans);
   y += 30;
 
@@ -12790,7 +12865,7 @@ function openDebtBillImageModal() {
 
   // 底部导出时间记录
   ctx.textAlign = 'center'; ctx.fillStyle = '#8b95a5'; ctx.font = `500 10.5px ${fontSans}`;
-  ctx.fillText(`统计截止：${exportTs}  ·  职工订饭本`, W / 2, y + 52);
+  ctx.fillText(`统计截止：${exportTs}  ·  职工订饭本`, W / 2, y + 58);
   ctx.textAlign = 'left';
 
   const actualW = canvas.width, actualH = canvas.height;
@@ -12815,7 +12890,7 @@ function openDebtBillImageModal() {
     `<button type="button" class="btn btn-outline btn-sm" onclick="openDebtBillExportModal()">返回预览表</button>
      <button type="button" class="btn btn-outline btn-sm" onclick="exportDebtBillPDF()">导出单页高清 PDF</button>
      <button type="button" class="btn btn-dark btn-sm" onclick="saveGeneratedImage('${areaTitle}_现欠款总账单_${formatBillCutoffFileStamp()}.png')">保存 / 分享高清图</button>`,
-    { wide: true });
+    { wide: true, extraClass: 'bill-img-modal' });
 }
 
 /* 纯前端多页 A4 PDF 构建器（零外部依赖，iOS PWA 离线直接导出清晰多页 PDF 发给老板） */
@@ -12909,7 +12984,7 @@ async function exportDebtBillPDF() {
     sec.rowHeights = sec.list.map(calcRowH);
     bodyH += sec.rowHeights.reduce((s, h) => s + h, 0);
   });
-  const totalH = 126 + 30 + bodyH + 46 + 34;
+  const totalH = 170 + bodyH + 86;
 
   const drawFullDebtBill = (ctx) => {
     ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, totalH);
@@ -12918,24 +12993,24 @@ async function exportDebtBillPDF() {
 
     const pdfTitleTxt = `职工订饭 · ${areaTitle}现欠款总账单`;
     ctx.fillStyle = '#1c1917'; ctx.font = `800 20px ${fontSans}`;
-    ctx.fillText(pdfTitleTxt, pad, 40);
+    ctx.fillText(pdfTitleTxt, pad, 60);
     const pdfTitleW = ctx.measureText(pdfTitleTxt).width;
-    drawBillCutoffPill(ctx, pad + pdfTitleW + 10, 33, formatBillCutoffBadgeText(), fontSans);
+    drawBillCutoffPill(ctx, pad + pdfTitleW + 10, 53, formatBillCutoffBadgeText(), fontSans);
     ctx.fillStyle = '#8c857d'; ctx.font = `500 11.5px ${fontSans}`;
-    ctx.fillText(rangeTxt, pad, 60);
+    ctx.fillText(rangeTxt, pad, 80);
 
     ctx.textAlign = 'right';
     ctx.fillStyle = '#8c857d'; ctx.font = `600 10.5px ${fontSans}`;
-    ctx.fillText('实欠总额', W - pad, 28);
+    ctx.fillText('实欠总额', W - pad, 48);
     ctx.fillStyle = '#dc2626'; ctx.font = `700 30px ${fontSans}`;
-    ctx.fillText(`¥${st.totalAmt}`, W - pad, 60);
+    ctx.fillText(`¥${st.totalAmt}`, W - pad, 80);
     ctx.textAlign = 'left';
 
-    ctx.fillStyle = '#3b506b'; ctx.fillRect(pad, 72, cw, 1.2);
+    ctx.fillStyle = '#3b506b'; ctx.fillRect(pad, 94, cw, 1.2);
 
-    drawDebtBillSubbar(ctx, pad, 84, cw, list, st, fontSans);
+    drawDebtBillSubbar(ctx, pad, 100, cw, list, st, fontSans);
 
-    let y = 126;
+    let y = 140;
     drawDebtTableHeader(ctx, y, dims, fontSans);
     y += 30;
 
@@ -12968,7 +13043,7 @@ async function exportDebtBillPDF() {
     // 页脚信息
     ctx.fillStyle = '#94a3b8'; ctx.font = `500 10.5px ${fontSans}`;
     ctx.textAlign = 'center';
-    ctx.fillText(`职工订饭本 · 单页完整总账单 · 统计截止 ${exportTs}`, W / 2, totalH - 20);
+    ctx.fillText(`职工订饭本 · 单页完整总账单 · 统计截止 ${exportTs}`, W / 2, totalH - 26);
     ctx.textAlign = 'left';
   };
 
