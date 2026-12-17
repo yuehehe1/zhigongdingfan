@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="apple-touch-icon-precomposed" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=49" />
-  <title>职工订饭本 v183</title>
+  <title>职工订饭本 v184</title>
   <style>
     /* ==========================================================================
        1. 严格遵循 iPhone Duo (iOS PWA) 防下沉与视口适配规范
@@ -7016,7 +7016,7 @@
             <text x="32" y="43" text-anchor="middle" fill="#ffffff" font-size="32" font-weight="700" font-family="PingFang SC, Helvetica Neue, Microsoft YaHei, sans-serif">饭</text>
           </svg>
         </div>
-        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v183</button>
+        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v184</button>
       </div>
 
       <nav class="rail-nav">
@@ -7053,7 +7053,7 @@
   <header class="mobile-top-bar">
     <div style="display:flex; align-items:center; gap:8px;">
       <strong style="font-size:15px;">职工订饭本</strong>
-      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v183</button>
+      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v184</button>
     </div>
     <div style="display:flex; align-items:center; gap:6px;">
       <button type="button" class="rail-status-btn" style="padding:3px 8px;" id="mobBfBtn" onclick="jumpToMeal('bf')"><span class="status-dot"></span><span>早</span></button>
@@ -14140,8 +14140,10 @@ if (document.readyState === 'loading') {
   initApp();
 }
 
-/* ===== v183 纸质《就餐结算明细表》待登队列（无卡未结记录：登记上一个划一个） ===== */
-let paperLogShowDoneToday = false;
+/* ===== v184 纸质《就餐结算明细表》待登队列（完全复用「待划本子」不消失、带进度条、防误触体验） ===== */
+let paperLogSessionIds = [];
+let paperLogBulkArmed = false;
+let paperLogBulkTimer = null;
 
 function getPendingPaperLogRecords() {
   return state.records.filter(r => {
@@ -14166,146 +14168,234 @@ function updatePaperLogBadge() {
   }
 }
 
-function getPaperLogGroups(includeTodayDone = false) {
-  const td = todayStr();
-  const recs = state.records.filter(r => {
-    if (!r || r.status !== 'unpaid') return false;
-    const m = getMember(r.memberId);
-    if (!m || m.cardHeld) return false;
-    if (r.paperLogged !== true) return true;
-    return includeTodayDone && r.date === td;
-  });
-  const byMember = new Map();
-  recs.forEach(r => {
-    if (!byMember.has(r.memberId)) byMember.set(r.memberId, []);
-    byMember.get(r.memberId).push(r);
-  });
-  const groups = [];
-  byMember.forEach((mRecs, mid) => {
-    const m = getMember(mid);
-    if (!m) return;
-    mRecs.sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')) || String(a.createdAt || '').localeCompare(String(b.createdAt || '')));
-    const hasPriorUnpaid = state.records.some(x => x && x.memberId === mid && x.status === 'unpaid' && x.paperLogged === true && !mRecs.some(mr => mr.id === x.id));
-    const pendingCnt = mRecs.filter(x => x.paperLogged !== true).length;
-    groups.push({ member: m, isHtx: isHeituxiangMember(m), recs: mRecs, hasPriorUnpaid, pendingCnt });
-  });
-  groups.sort((a, b) => {
-    if (a.isHtx !== b.isHtx) return a.isHtx ? 1 : -1;
-    if ((a.pendingCnt === 0) !== (b.pendingCnt === 0)) return a.pendingCnt === 0 ? 1 : -1;
-    return String(a.member.name || '').localeCompare(String(b.member.name || ''), 'zh-CN');
-  });
-  return groups;
-}
+function openPaperLogModal(keepSession = false) {
+  paperLogBulkArmed = false;
+  if (paperLogBulkTimer) { clearTimeout(paperLogBulkTimer); paperLogBulkTimer = null; }
 
-function togglePaperLogRec(recId) {
-  const r = state.records.find(x => x.id === recId);
-  if (!r) return;
-  r.paperLogged = !(r.paperLogged === true);
-  saveDB();
-  updatePaperLogBadge();
-  openPaperLogModal();
-}
-
-function markMemberPaperLogged(memberId) {
-  let changed = 0;
-  state.records.forEach(r => {
-    if (r && r.memberId === memberId && r.status === 'unpaid' && r.paperLogged !== true) {
-      r.paperLogged = true;
-      changed++;
-    }
-  });
-  if (changed > 0) {
-    saveDB();
-    updatePaperLogBadge();
-    openPaperLogModal();
+  let sessionRecs = [];
+  if (keepSession && paperLogSessionIds.length) {
+    const idSet = new Set(paperLogSessionIds);
+    sessionRecs = state.records.filter(r => r && idSet.has(r.id) && r.status === 'unpaid');
+  } else {
+    sessionRecs = getPendingPaperLogRecords();
+    paperLogSessionIds = sessionRecs.map(r => r.id);
   }
-}
 
-function markAllPaperLogged() {
-  const pending = getPendingPaperLogRecords();
-  if (!pending.length) return;
-  pending.forEach(r => { r.paperLogged = true; });
-  saveDB();
-  updatePaperLogBadge();
-  closeModal();
-  showToast(`已将 ${pending.length} 笔无卡欠款标为已登纸表`);
-}
+  if (!sessionRecs.length) {
+    showToast('所有无卡欠款都已登记到纸质明细表 ✓');
+    return;
+  }
 
-function togglePaperLogShowDone(val) {
-  paperLogShowDoneToday = !!val;
-  openPaperLogModal();
-}
+  // 排序：先建北后黑土巷，再按日期从早到晚、姓名排序
+  sessionRecs.sort((a, b) => {
+    const ma = getMember(a.memberId);
+    const mb = getMember(b.memberId);
+    const ha = ma ? isHeituxiangMember(ma) : false;
+    const hb = mb ? isHeituxiangMember(mb) : false;
+    if (ha !== hb) return ha ? 1 : -1;
+    const dc = String(a.date || '').localeCompare(String(b.date || ''));
+    if (dc !== 0) return dc;
+    return String(ma?.name || '').localeCompare(String(mb?.name || ''), 'zh-CN');
+  });
 
-function openPaperLogModal() {
-  const groups = getPaperLogGroups(paperLogShowDoneToday);
-  const pendingRecs = getPendingPaperLogRecords();
-  const pendingPeople = new Set(pendingRecs.map(r => r.memberId)).size;
+  const total = sessionRecs.length;
+  const doneCnt = sessionRecs.filter(r => r.paperLogged === true).length;
+  const remCnt = Math.max(0, total - doneCnt);
+  const pct = total > 0 ? Math.round((doneCnt / total) * 100) : 100;
+  const allDone = total > 0 && remCnt === 0;
+  const peopleCnt = new Set(sessionRecs.map(r => r.memberId)).size;
+  const totalAmt = roundMoney(sessionRecs.reduce((s, r) => s + recAmt(r), 0));
 
-  const renderGroupRow = (g) => {
-    const allDone = g.pendingCnt === 0;
-    const modeTag = g.hasPriorUnpaid
+  const sessionIdSet = new Set(sessionRecs.map(r => r.id));
+  let htxHeaderShown = false;
+
+  const rowsHtml = sessionRecs.map((r, idx) => {
+    const m = getMember(r.memberId);
+    const isHtx = m ? isHeituxiangMember(m) : false;
+    let secHead = '';
+    if (isHtx && !htxHeaderShown) {
+      htxHeaderShown = true;
+      secHead = `<div class="pc-month-divider">黑土巷</div>`;
+    }
+    const isDone = r.paperLogged === true;
+    const mc = normalizeMeal(r.meal);
+    const qty = Number(r.qty) || 1;
+    const amt = recAmt(r);
+    const isMulti = mc !== 'shop' && qty > 1;
+    const hasPriorUnpaid = state.records.some(x => x && x.memberId === r.memberId && x.status === 'unpaid' && x.paperLogged === true && !sessionIdSet.has(x.id));
+    const modeTag = hasPriorUnpaid
       ? `<span class="pl-mode-tag is-cont">续写</span>`
       : `<span class="pl-mode-tag is-new">新起</span>`;
-    const cellsHtml = g.recs.map(r => {
-      const done = r.paperLogged === true;
-      const amt = recAmt(r);
-      const qty = Number(r.qty) || 1;
-      const isMulti = normalizeMeal(r.meal) !== 'shop' && qty > 1;
-      const subDate = fmtPaperShortDate(r.date);
-      return `
-        <button type="button" class="pl-cell ${done ? 'is-done' : ''}" onclick="togglePaperLogRec('${r.id}')" title="${done ? '点击撤销已登' : '点击标记已登纸表'}">
-          <span class="pl-cell-top num ${isMulti ? 'is-multi' : ''}">${amt}${isMulti ? `<small>×${qty}</small>` : ''}</span>
-          <span class="pl-cell-bot num">${subDate}</span>
-        </button>
-      `;
-    }).join('');
+    const qtyTag = isMulti ? `<span class="pc-qty-tag">×${qty}</span>` : '';
+    const noteHtml = mc === 'shop' && r.note ? `<div class="pc-note">备注：${esc(r.note)}</div>` : '';
+
     return `
-      <div class="pl-row ${allDone ? 'is-all-done' : ''}">
-        <div class="pl-row-head">
-          <div class="pl-person">
-            ${renderAvatarHTML(g.member)}
-            <span class="pl-name">${esc(g.member.name)}</span>
+      ${secHead}
+      <div class="pc-row ${isDone ? 'is-crossed' : ''}" id="plRow_${r.id}">
+        <div class="pc-row-main">
+          <div class="pc-row-top">
+            <span class="pc-idx num">${String(idx + 1).padStart(2, '0')}</span>
+            <strong style="font-size:14px; color:var(--ink-1);">${esc(m ? m.name : '未知')}</strong>
             ${modeTag}
+            <span class="pc-date num">${fmtPaperShortDate(r.date)}</span>
+            <span class="pc-meal">${mealName(mc)}</span>
+            ${qtyTag}
+            <span class="pc-amt num">¥${amt}</span>
           </div>
-          ${allDone
-            ? `<span class="pl-done-badge">已登 ✓</span>`
-            : `<button type="button" class="btn btn-dark btn-xs pl-check-btn" onclick="markMemberPaperLogged('${g.member.id}')">已登</button>`}
+          ${noteHtml}
         </div>
-        <div class="pl-cells">${cellsHtml}</div>
+        <button type="button" class="pc-action-btn ${isDone ? 'done' : ''}" id="plBtn_${r.id}" onclick="togglePaperLogItem('${r.id}')">
+          ${isDone ? '✓ 已登' : '已登'}
+        </button>
       </div>
     `;
-  };
+  }).join('');
 
-  const jbGroups = groups.filter(g => !g.isHtx);
-  const htxGroups = groups.filter(g => g.isHtx);
-  let listHtml = '';
-  if (!groups.length) {
-    listHtml = `<div style="padding:28px 12px; text-align:center; color:var(--ink-3); font-size:13px;">所有无卡欠款都已登记到纸质明细表 ✓</div>`;
-  } else {
-    if (jbGroups.length) {
-      listHtml += jbGroups.map(renderGroupRow).join('');
-    }
-    if (htxGroups.length) {
-      listHtml += `<div class="pl-sec-head">黑土巷 (${htxGroups.length}人)</div>` + htxGroups.map(renderGroupRow).join('');
+  const bodyHtml = `
+    <div class="pc-wrap">
+      <div class="pc-head-card">
+        <div class="pc-head-top">
+          <div>
+            <div class="pc-person">无卡欠款待登纸表 <span class="pc-total-amt num">¥${totalAmt}</span></div>
+            <div class="pc-sub num">共 ${peopleCnt} 人 · ${total} 笔（上排写金额，下排写日期）</div>
+          </div>
+          <div class="pc-progress-txt num" id="plProgressTxt">
+            ${allDone ? `<span class="pc-all-done-tag">✓ 已全部登完</span>` : `已登 <strong>${doneCnt}</strong>/${total} · 剩 <strong style="color:var(--debt);">${remCnt}</strong>`}
+          </div>
+        </div>
+        <div class="pc-bar-track">
+          <div class="pc-bar-fill ${allDone ? 'complete' : ''}" id="plBarFill" style="width:${pct}%;"></div>
+        </div>
+        <div class="pc-hint">每点一次变灰打勾且保留在原位方便核对 · 再次点击可撤销 · 自动永久保存</div>
+      </div>
+
+      <div class="pc-list-card">
+        ${rowsHtml}
+      </div>
+    </div>
+  `;
+
+  const leftBtnHtml = allDone
+    ? `<button type="button" class="btn btn-outline btn-sm" id="plBulkBtn" onclick="resetPaperLogSession()">重新核对</button>`
+    : `<button type="button" class="btn btn-outline btn-sm" id="plBulkBtn" onclick="armOrConfirmPaperLogAll()">全部标为已登</button>`;
+
+  const rightBtnHtml = allDone
+    ? `<button type="button" class="btn btn-green btn-sm" id="plCloseBtn" onclick="closeModal()">✓ 纸表已登完，关闭</button>`
+    : `<button type="button" class="btn btn-dark btn-sm" id="plCloseBtn" onclick="closeModal()">稍后继续</button>`;
+
+  openModal('待登纸质明细表', bodyHtml, `${leftBtnHtml}${rightBtnHtml}`);
+}
+
+function refreshPaperLogProgressUI() {
+  const idSet = new Set(paperLogSessionIds);
+  const sessionRecs = state.records.filter(r => r && idSet.has(r.id) && r.status === 'unpaid');
+  const total = sessionRecs.length;
+  const doneCnt = sessionRecs.filter(r => r.paperLogged === true).length;
+  const remCnt = Math.max(0, total - doneCnt);
+  const pct = total > 0 ? Math.round((doneCnt / total) * 100) : 100;
+  const allDone = total > 0 && remCnt === 0;
+
+  const progEl = document.getElementById('plProgressTxt');
+  if (progEl) {
+    progEl.innerHTML = allDone
+      ? `<span class="pc-all-done-tag">✓ 已全部登完</span>`
+      : `已登 <strong>${doneCnt}</strong>/${total} · 剩 <strong style="color:var(--debt);">${remCnt}</strong>`;
+  }
+  const barEl = document.getElementById('plBarFill');
+  if (barEl) {
+    barEl.style.width = `${pct}%`;
+    barEl.classList.toggle('complete', allDone);
+  }
+  const bulkBtn = document.getElementById('plBulkBtn');
+  if (bulkBtn) {
+    paperLogBulkArmed = false;
+    if (paperLogBulkTimer) { clearTimeout(paperLogBulkTimer); paperLogBulkTimer = null; }
+    bulkBtn.classList.remove('btn-red-soft');
+    if (allDone) {
+      bulkBtn.textContent = '重新核对';
+      bulkBtn.setAttribute('onclick', 'resetPaperLogSession()');
+    } else {
+      bulkBtn.textContent = '全部标为已登';
+      bulkBtn.setAttribute('onclick', 'armOrConfirmPaperLogAll()');
     }
   }
+  const closeBtn = document.getElementById('plCloseBtn');
+  if (closeBtn) {
+    if (allDone) {
+      closeBtn.className = 'btn btn-green btn-sm';
+      closeBtn.textContent = '✓ 纸表已登完，关闭';
+    } else {
+      closeBtn.className = 'btn btn-dark btn-sm';
+      closeBtn.textContent = '稍后继续';
+    }
+  }
+  updatePaperLogBadge();
+}
 
-  const body = `
-    <div class="pl-top-bar">
-      <div class="pl-summary num">待登 <strong>${pendingPeople}</strong> 人 · <strong>${pendingRecs.length}</strong> 笔</div>
-      <label class="pl-toggle-lbl">
-        <input type="checkbox" ${paperLogShowDoneToday ? 'checked' : ''} onchange="togglePaperLogShowDone(this.checked)" />
-        <span>显示今日已登</span>
-      </label>
-    </div>
-    <div class="pl-tip">照着《就餐结算明细表》抄：上排写金额、下排写日期，登记一格点一格划掉。</div>
-    <div class="pl-list">${listHtml}</div>
-  `;
-  const foot = `
-    ${pendingRecs.length > 0 ? `<button type="button" class="btn btn-outline btn-sm" style="margin-right:auto;" onclick="markAllPaperLogged()">全部标为已登</button>` : ''}
-    <button type="button" class="btn btn-dark btn-sm" onclick="closeModal()">完成</button>
-  `;
-  openModal('待登纸质明细表', body, foot);
+function togglePaperLogItem(recId) {
+  const r = state.records.find(x => x.id === recId);
+  if (!r) return;
+  const nowDone = !(r.paperLogged === true);
+  r.paperLogged = nowDone;
+  saveDB();
+
+  const rowEl = document.getElementById(`plRow_${recId}`);
+  const btnEl = document.getElementById(`plBtn_${recId}`);
+  if (rowEl) rowEl.classList.toggle('is-crossed', nowDone);
+  if (btnEl) {
+    btnEl.classList.toggle('done', nowDone);
+    btnEl.textContent = nowDone ? '✓ 已登' : '已登';
+  }
+  refreshPaperLogProgressUI();
+}
+
+function armOrConfirmPaperLogAll() {
+  const btn = document.getElementById('plBulkBtn');
+  if (!paperLogBulkArmed) {
+    paperLogBulkArmed = true;
+    if (btn) {
+      btn.textContent = '再点一次确认全登';
+      btn.classList.add('btn-red-soft');
+    }
+    paperLogBulkTimer = setTimeout(() => {
+      paperLogBulkArmed = false;
+      if (btn) {
+        btn.textContent = '全部标为已登';
+        btn.classList.remove('btn-red-soft');
+      }
+    }, 3500);
+    return;
+  }
+  paperLogBulkArmed = false;
+  if (paperLogBulkTimer) { clearTimeout(paperLogBulkTimer); paperLogBulkTimer = null; }
+  const idSet = new Set(paperLogSessionIds);
+  state.records.forEach(r => {
+    if (r && idSet.has(r.id) && r.status === 'unpaid') {
+      r.paperLogged = true;
+      const rowEl = document.getElementById(`plRow_${r.id}`);
+      const btnEl = document.getElementById(`plBtn_${r.id}`);
+      if (rowEl) rowEl.classList.add('is-crossed');
+      if (btnEl) { btnEl.classList.add('done'); btnEl.textContent = '✓ 已登'; }
+    }
+  });
+  saveDB();
+  refreshPaperLogProgressUI();
+  showToast('本批无卡欠款已全部标为已登 ✓');
+}
+
+function resetPaperLogSession() {
+  const idSet = new Set(paperLogSessionIds);
+  state.records.forEach(r => {
+    if (r && idSet.has(r.id) && r.status === 'unpaid') {
+      r.paperLogged = false;
+      const rowEl = document.getElementById(`plRow_${r.id}`);
+      const btnEl = document.getElementById(`plBtn_${r.id}`);
+      if (rowEl) rowEl.classList.remove('is-crossed');
+      if (btnEl) { btnEl.classList.remove('done'); btnEl.textContent = '已登'; }
+    }
+  });
+  saveDB();
+  refreshPaperLogProgressUI();
 }
 </script>
 </body>
