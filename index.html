@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="apple-touch-icon-precomposed" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=49" />
-  <title>职工订饭本 v176</title>
+  <title>职工订饭本 v177</title>
   <style>
     /* ==========================================================================
        1. 严格遵循 iPhone Duo (iOS PWA) 防下沉与视口适配规范
@@ -6445,20 +6445,6 @@
       #pane-settings .card:first-child {
         padding-right: 76px !important;
       }
-      #pane-members .tally-filter-strip > div:last-child {
-        width: 100% !important;
-        flex-wrap: nowrap !important;
-        gap: 6px !important;
-      }
-      #pane-members #memberSearch {
-        flex: 1 1 auto !important;
-        width: auto !important;
-        min-width: 0 !important;
-      }
-      #pane-members .tally-filter-strip > div:last-child .btn-xs {
-        flex-shrink: 0 !important;
-        white-space: nowrap !important;
-      }
       /* 人员管理-黑土巷：12 个字母单行紧凑排布，不再折出第二行 */
       #pane-members.is-htx-mode #memberAlphaStrip {
         display: flex !important;
@@ -6480,94 +6466,131 @@
       }
     }
 
-    /* v176 人员管理：搜索收进放大镜图标，「建北|黑土巷」与「批量导入/+新增人员/🔍」同行极简排布 */
-    #pane-members #memberFilterStrip {
-      display: flex !important;
-      flex-direction: column !important;
-      align-items: stretch !important;
-      gap: 6px !important;
-    }
-    .mem-top-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      width: 100%;
-      flex-wrap: nowrap;
-    }
-    .mem-top-actions {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      flex-shrink: 0;
-    }
-    .mem-search-toggle-btn {
+    /* v177 彻底修复内屏「建北|黑土巷」高亮丢失 + 搜索框默认严格隐藏 + 全站控件 34px 等高齐平 */
+    .mas-btn {
+      border: none;
+      background: transparent;
+      color: var(--ink-2);
+      height: 28px;
+      padding: 0 10px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      white-space: nowrap;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 30px;
-      height: 30px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: #ffffff;
-      color: var(--ink-2);
+      transition: all 0.15s ease;
+    }
+    .mas-btn.active {
+      background: #0f172a !important;
+      color: #ffffff !important;
+      font-weight: 700 !important;
+    }
+    /* 人员管理顶栏：所有控件统一 34px 高度、10px 圆角，彻底消除一个框大一个框小 */
+    #pane-members #memberFilterStrip {
+      display: flex !important;
+      flex-wrap: wrap !important;
+      align-items: center !important;
+      gap: 6px !important;
+      box-sizing: border-box !important;
+    }
+    #pane-members .mem-area-seg,
+    #pane-members .mem-sub-seg {
+      height: 34px !important;
+      box-sizing: border-box !important;
+      border-radius: 10px !important;
+      padding: 2px !important;
+      align-items: center !important;
+    }
+    #pane-members .mem-top-actions {
+      display: inline-flex !important;
+      align-items: center !important;
+      gap: 6px !important;
+      flex-shrink: 0 !important;
+      margin-left: auto !important;
+    }
+    #pane-members .mem-top-actions .btn-xs {
+      height: 34px !important;
+      padding: 0 11px !important;
+      border-radius: 10px !important;
+      font-size: 12px !important;
+      box-sizing: border-box !important;
+      white-space: nowrap !important;
+    }
+    .mem-search-toggle-btn {
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      width: 34px !important;
+      height: 34px !important;
+      border-radius: 10px !important;
+      border: 1px solid var(--border) !important;
+      background: #ffffff !important;
+      color: var(--ink-2) !important;
       cursor: pointer;
-      flex-shrink: 0;
-      padding: 0;
+      flex-shrink: 0 !important;
+      padding: 0 !important;
+      box-sizing: border-box !important;
       transition: all 0.15s ease;
     }
     .mem-search-toggle-btn:hover {
-      border-color: var(--border-strong);
-      color: var(--ink-1);
-      background: var(--bg-subtle);
+      border-color: var(--border-strong) !important;
+      color: var(--ink-1) !important;
+      background: var(--bg-subtle) !important;
     }
     .mem-search-toggle-btn.active {
-      background: #0f172a;
-      border-color: #0f172a;
-      color: #ffffff;
+      background: #0f172a !important;
+      border-color: #0f172a !important;
+      color: #ffffff !important;
     }
-    .mem-search-wrap {
-      display: none;
-      width: 100%;
+    /* 搜索框默认严格隐藏，仅点放大镜时展开 */
+    #pane-members .mem-search-wrap {
+      display: none !important;
+      flex-basis: 100% !important;
+      width: 100% !important;
+      order: 10 !important;
     }
-    #memberFilterStrip.search-open .mem-search-wrap {
+    #pane-members #memberFilterStrip.search-open .mem-search-wrap {
       display: flex !important;
     }
-    #memberFilterStrip .mem-search-wrap #memberSearch {
+    #pane-members #memberSearch {
       width: 100% !important;
       flex: 1 1 auto !important;
+      height: 34px !important;
+      padding: 0 12px !important;
+      border-radius: 10px !important;
+      font-size: 12.5px !important;
+      line-height: 32px !important;
+      box-sizing: border-box !important;
     }
     @media (min-width: 721px) {
-      #pane-members #memberFilterStrip {
-        flex-direction: row !important;
-        flex-wrap: wrap !important;
-        align-items: center !important;
-        justify-content: space-between !important;
+      /* 内屏人员管理：左「建北|黑土巷」+「全部|挂账|有卡|未订」，右「批量导入/+新增人员/🔍」，统一 94px 右避让 */
+      #pane-members #memberFilterStrip,
+      #pane-members .member-alpha-wrap {
+        padding-right: 94px !important;
       }
-      #pane-members .mem-top-row {
-        width: auto !important;
-        flex: 1 1 auto !important;
-      }
-      #pane-members #memSubSeg {
-        order: 2;
-      }
-      #pane-members .mem-top-actions {
-        margin-left: auto;
-      }
-      #pane-members .mem-search-wrap {
-        order: 3;
-        flex-basis: 100%;
-      }
+      #pane-members .mem-area-seg { order: 1 !important; }
+      #pane-members .mem-sub-seg { order: 2 !important; }
+      #pane-members .mem-top-actions { order: 3 !important; }
     }
     @media (max-width: 720px) {
-      #pane-members #memSubSeg {
+      /* 外屏人员管理：第一行「建北|黑土巷 + 批量导入/+新增人员/🔍」，第二行「全部|挂账|有卡|未订」，统一 76px 右避让 */
+      #pane-members #memberFilterStrip,
+      #pane-members .member-alpha-wrap {
+        padding-right: 76px !important;
+      }
+      #pane-members .mem-area-seg { order: 1 !important; }
+      #pane-members .mem-top-actions { order: 2 !important; gap: 5px !important; }
+      #pane-members .mem-top-actions .btn-xs { padding: 0 8px !important; }
+      #pane-members .mem-sub-seg {
+        order: 3 !important;
+        flex-basis: 100% !important;
         width: 100% !important;
         display: grid !important;
         grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
-      }
-      #pane-members .mem-top-actions .btn-xs {
-        padding: 0 8px !important;
-        font-size: 12px !important;
       }
     }
 </style>
@@ -6584,7 +6607,7 @@
             <text x="32" y="43" text-anchor="middle" fill="#ffffff" font-size="32" font-weight="700" font-family="PingFang SC, Helvetica Neue, Microsoft YaHei, sans-serif">饭</text>
           </svg>
         </div>
-        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v176</button>
+        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v177</button>
       </div>
 
       <nav class="rail-nav">
@@ -6621,7 +6644,7 @@
   <header class="mobile-top-bar">
     <div style="display:flex; align-items:center; gap:8px;">
       <strong style="font-size:15px;">职工订饭本</strong>
-      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v176</button>
+      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v177</button>
     </div>
     <div style="display:flex; align-items:center; gap:6px;">
       <button type="button" class="rail-status-btn" style="padding:3px 8px;" id="mobBfBtn" onclick="jumpToMeal('bf')"><span class="status-dot"></span><span>早</span></button>
@@ -6819,24 +6842,22 @@
       <div class="page-scroll scroll-y">
         <div class="page-inner">
           <div class="tally-filter-strip" id="memberFilterStrip">
-            <div class="mem-top-row">
-              <div class="mem-area-seg" id="memAreaSeg">
-                <button type="button" class="mas-btn active" id="memAreaBtnJb" onclick="setMemberFilter('all')">建北</button>
-                <button type="button" class="mas-btn" id="memAreaBtnHtx" onclick="setMemberFilter('heituxiang')">黑土巷</button>
-              </div>
-              <div class="mem-top-actions">
-                <button type="button" class="btn btn-outline btn-xs" onclick="openBatchAddModal()">批量导入</button>
-                <button type="button" class="btn btn-dark btn-xs" onclick="openAddMemberModal()">+ 新增人员</button>
-                <button type="button" class="mem-search-toggle-btn" id="btnMemberSearchToggle" onclick="toggleMemberSearchBox()" title="搜姓名/拼音" aria-label="搜姓名/拼音">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-                </button>
-              </div>
+            <div class="mem-area-seg" id="memAreaSeg">
+              <button type="button" class="mas-btn active" id="memAreaBtnJb" onclick="setMemberFilter('all')">建北</button>
+              <button type="button" class="mas-btn" id="memAreaBtnHtx" onclick="setMemberFilter('heituxiang')">黑土巷</button>
             </div>
             <div class="mem-sub-seg" id="memSubSeg">
               <button type="button" class="mss-btn active" data-mf="all" onclick="setMemberFilter('all')">全部</button>
               <button type="button" class="mss-btn" data-mf="normal" onclick="setMemberFilter('normal')">挂账</button>
               <button type="button" class="mss-btn" data-mf="card" onclick="setMemberFilter('card')">有卡</button>
               <button type="button" class="mss-btn" data-mf="inactive" onclick="setMemberFilter('inactive')">未订</button>
+            </div>
+            <div class="mem-top-actions">
+              <button type="button" class="btn btn-outline btn-xs" onclick="openBatchAddModal()">批量导入</button>
+              <button type="button" class="btn btn-dark btn-xs" onclick="openAddMemberModal()">+ 新增人员</button>
+              <button type="button" class="mem-search-toggle-btn" id="btnMemberSearchToggle" onclick="toggleMemberSearchBox()" title="搜姓名/拼音" aria-label="搜姓名/拼音">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              </button>
             </div>
             <div class="mem-search-wrap" id="memberSearchWrap">
               <input type="text" id="memberSearch" class="input" placeholder="搜姓名/拼音…" oninput="renderMembers()" autocomplete="off" />
