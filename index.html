@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="apple-touch-icon-precomposed" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=49" />
-  <title>职工订饭本 v186</title>
+  <title>职工订饭本 v187</title>
   <style>
     /* ==========================================================================
        1. 严格遵循 iPhone Duo (iOS PWA) 防下沉与视口适配规范
@@ -7268,6 +7268,46 @@
       border-radius: 6px !important;
       font-size: 11px !important;
     }
+
+    /* v187 非胶囊方角「登记」按钮 + 点完强对比变灰盖章态 */
+    .pl-reg-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 66px;
+      height: 32px;
+      padding: 0 12px;
+      border-radius: 8px;
+      border: 1px solid #0f172a;
+      background: #0f172a;
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: all 0.15s ease;
+    }
+    .pl-reg-btn:active {
+      transform: scale(0.96);
+    }
+    .pl-reg-btn.done {
+      background: #f4f7f5;
+      border-color: #d7e2da;
+      color: #3d5a47;
+      font-weight: 600;
+    }
+    .pl-v3-row.is-crossed {
+      background: #f8fafc !important;
+    }
+    .pl-v3-row.is-crossed .pl-v3-left {
+      opacity: 0.42 !important;
+    }
+    .pl-v3-row.is-crossed .pl-v2-name {
+      text-decoration: line-through !important;
+      text-decoration-color: rgba(100, 116, 139, 0.7) !important;
+    }
 </style>
 </head>
 <body>
@@ -7282,7 +7322,7 @@
             <text x="32" y="43" text-anchor="middle" fill="#ffffff" font-size="32" font-weight="700" font-family="PingFang SC, Helvetica Neue, Microsoft YaHei, sans-serif">饭</text>
           </svg>
         </div>
-        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v186</button>
+        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v187</button>
       </div>
 
       <nav class="rail-nav">
@@ -7319,7 +7359,7 @@
   <header class="mobile-top-bar">
     <div style="display:flex; align-items:center; gap:8px;">
       <strong style="font-size:15px;">职工订饭本</strong>
-      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v186</button>
+      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v187</button>
     </div>
     <div style="display:flex; align-items:center; gap:6px;">
       <button type="button" class="rail-status-btn" style="padding:3px 8px;" id="mobBfBtn" onclick="jumpToMeal('bf')"><span class="status-dot"></span><span>早</span></button>
@@ -14569,8 +14609,8 @@ function openPaperLogModal(keepSession = false, forceTab) {
             ${modeTag}
             <div class="pl-v3-tile-wrap">${renderCompactMealsHTML([r])}</div>
           </div>
-          <button type="button" class="pc-action-btn ${isDone ? 'done' : ''}" id="plBtn_${r.id}" onclick="togglePaperLogItem('${r.id}')">
-            ${isDone ? '✓ 已登记' : '已登记'}
+          <button type="button" class="pl-reg-btn ${isDone ? 'done' : ''}" id="plBtn_${r.id}" onclick="togglePaperLogItem('${r.id}')">
+            ${isDone ? '✓ 已登记' : '登记'}
           </button>
         </div>
         ${noteHtml}
@@ -14644,39 +14684,53 @@ function renderPaperLogHistoryModal(pendingCnt) {
 
     listHtml = Array.from(byDate.entries()).map(([dKey, dRecs]) => {
       const dAmt = roundMoney(dRecs.reduce((s, r) => s + recAmt(r), 0));
+      const parts = dKey.includes('-') ? dKey.split('-') : null;
+      const dateTitle = parts && parts.length === 3
+        ? `${parts[0]}年${parts[1]}月${parts[2]}日 · ${getWeekdayCN(dKey)}`
+        : dKey;
       const itemsHtml = dRecs.map(r => {
         const m = getMember(r.memberId);
-        const timeStr = (r.paperLoggedAt && r.paperLoggedAt.length >= 16) ? `${r.paperLoggedAt.slice(11, 16)} 登记` : '已登记';
+        const mc = normalizeMeal(r.meal);
+        const qty = Number(r.qty) || 1;
+        const timeStr = (r.paperLoggedAt && r.paperLoggedAt.length >= 16) ? r.paperLoggedAt.slice(11, 16) : '';
+        const mealDesc = mc === 'shop'
+          ? `其他${r.note ? `（${esc(r.note)}）` : ''} (${padDotDate(r.date)})`
+          : `${mealName(mc)} · 共 ${qty} 份 (${padDotDate(r.date)})`;
+        const subLine = timeStr ? `${timeStr} · ${mealDesc}` : mealDesc;
         const isPaid = r.status !== 'unpaid';
         const statusTag = isPaid
           ? `<span class="step-done-pill">已结清</span>`
-          : `<span class="pl-hist-unpaid-tag">未结</span>`;
+          : `<span class="step-settled-pill">已登记</span>`;
         const undoBtn = !isPaid
           ? `<button type="button" class="btn btn-outline btn-xs pl-undo-btn" onclick="undoPaperLogFromHistory('${r.id}')">撤销</button>`
           : '';
         return `
-          <div class="pl-hist-row">
-            <div class="pl-hist-left">
-              ${m ? renderAvatarHTML(m) : ''}
-              <strong class="pl-hist-name">${esc(m ? m.name : '未知')}</strong>
-              ${renderCompactMealsHTML([r])}
-              ${statusTag}
-            </div>
-            <div class="pl-hist-right num">
-              <span class="pl-hist-time">${timeStr}</span>
-              ${undoBtn}
+          <div class="v-acc-item">
+            <div class="v-acc-summary" style="cursor:default;">
+              <div class="v-acc-left">
+                ${m ? renderAvatarHTML(m) : ''}
+                <div class="v-acc-meta">
+                  <div class="v-acc-title-line">
+                    <span class="v-acc-name">${esc(m ? m.name : '未知')}</span>
+                    ${statusTag}
+                  </div>
+                  <div class="v-acc-sub num">${subLine}</div>
+                </div>
+              </div>
+              <div class="v-acc-right num">
+                ${undoBtn}
+                <span class="v-acc-amt" style="color:${isPaid ? 'var(--green)' : 'var(--ink-1)'};">¥${recAmt(r)}</span>
+              </div>
             </div>
           </div>
         `;
       }).join('');
       return `
-        <div class="pl-hist-group">
-          <div class="pl-hist-date-head num">
-            <span>${dKey}</span>
-            <span>${dRecs.length} 笔 · ¥${dAmt}</span>
-          </div>
-          <div class="pl-hist-card">${itemsHtml}</div>
+        <div class="date-group-header num" style="margin-top:4px;">
+          <span>${dateTitle}</span>
+          <span style="color:var(--green);">${dRecs.length} 笔 · ¥${dAmt}</span>
         </div>
+        <div class="voucher-accordion-list">${itemsHtml}</div>
       `;
     }).join('');
   }
@@ -14759,7 +14813,7 @@ function togglePaperLogItem(recId) {
   if (rowEl) rowEl.classList.toggle('is-crossed', nowDone);
   if (btnEl) {
     btnEl.classList.toggle('done', nowDone);
-    btnEl.textContent = nowDone ? '✓ 已登记' : '已登记';
+    btnEl.textContent = nowDone ? '✓ 已登记' : '登记';
   }
   refreshPaperLogProgressUI();
 }
@@ -14809,7 +14863,7 @@ function resetPaperLogSession() {
       const rowEl = document.getElementById(`plRow_${r.id}`);
       const btnEl = document.getElementById(`plBtn_${r.id}`);
       if (rowEl) rowEl.classList.remove('is-crossed');
-      if (btnEl) { btnEl.classList.remove('done'); btnEl.textContent = '已登记'; }
+      if (btnEl) { btnEl.classList.remove('done'); btnEl.textContent = '登记'; }
     }
   });
   saveDB();
