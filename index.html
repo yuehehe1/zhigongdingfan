@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="apple-touch-icon-precomposed" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=49" />
-  <title>职工订饭本 v180</title>
+  <title>职工订饭本 v181</title>
   <style>
     /* ==========================================================================
        1. 严格遵循 iPhone Duo (iOS PWA) 防下沉与视口适配规范
@@ -6789,6 +6789,30 @@
         padding: 6px 4px max(6px, calc(var(--safe-bottom) - 12px)) !important;
       }
     }
+
+    /* v181 黑土巷头像角标「黑」（与「卡」角标同款尺寸，若同时有卡则自动错开至左下角） */
+    .avatar-htx-badge {
+      position: absolute;
+      right: -3px;
+      bottom: -3px;
+      width: 13px;
+      height: 13px;
+      border-radius: 4px;
+      background: #0f172a;
+      color: #ffffff;
+      font-size: 8.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+      border: 1.2px solid #ffffff;
+      z-index: 2;
+    }
+    .avatar-htx-badge.with-card {
+      right: auto;
+      left: -3px;
+    }
 </style>
 </head>
 <body>
@@ -6803,7 +6827,7 @@
             <text x="32" y="43" text-anchor="middle" fill="#ffffff" font-size="32" font-weight="700" font-family="PingFang SC, Helvetica Neue, Microsoft YaHei, sans-serif">饭</text>
           </svg>
         </div>
-        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v180</button>
+        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v181</button>
       </div>
 
       <nav class="rail-nav">
@@ -6840,7 +6864,7 @@
   <header class="mobile-top-bar">
     <div style="display:flex; align-items:center; gap:8px;">
       <strong style="font-size:15px;">职工订饭本</strong>
-      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v180</button>
+      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v181</button>
     </div>
     <div style="display:flex; align-items:center; gap:6px;">
       <button type="button" class="rail-status-btn" style="padding:3px 8px;" id="mobBfBtn" onclick="jumpToMeal('bf')"><span class="status-dot"></span><span>早</span></button>
@@ -7302,7 +7326,11 @@ function getSurnameAvatarStyle(name) {
 
 function renderAvatarHTML(member) {
   const st = getSurnameAvatarStyle(member.name);
-  return `<span class="avatar-box" style="background:${st.bg}; color:${st.fg}; border:1px solid ${st.bd};">${esc(st.char)}${member.cardHeld ? '<span class="avatar-card-badge">卡</span>' : ''}</span>`;
+  const isHtx = isHeituxiangMember(member);
+  const hasCard = !!member.cardHeld;
+  const htxBadge = isHtx ? `<span class="avatar-htx-badge${hasCard ? ' with-card' : ''}">黑</span>` : '';
+  const cardBadge = hasCard ? '<span class="avatar-card-badge">卡</span>' : '';
+  return `<span class="avatar-box" style="background:${st.bg}; color:${st.fg}; border:1px solid ${st.bd};">${esc(st.char)}${htxBadge}${cardBadge}</span>`;
 }
 
 const PY_BOUNDS = [
@@ -7593,7 +7621,7 @@ function isHeituxiangVoucher(v) {
   return HEITUXIANG_DEFAULT_NAMES.includes(cleanMemberName(v.memberName || ''));
 }
 function htxBadgeHtml(isHtx) {
-  return isHtx ? '<span class="htx-tag-pill">黑土巷</span>' : '';
+  return '';
 }
 function getRecordLockKey(rec) {
   if (!rec) return confirmMealKey(selectedMeal);
@@ -11658,10 +11686,11 @@ function getScopedDebtData(targetArea) {
   if (area === 'heituxiang' && !htx.length && jb.length) area = 'jianbei';
   if (area === 'jianbei' && !jb.length && htx.length) area = 'heituxiang';
   debtBillArea = area;
-  const list = area === 'heituxiang' ? htx : jb;
+  const list = area === 'all' ? all : (area === 'heituxiang' ? htx : jb);
   const jbAmt = roundMoney(jb.reduce((s, x) => s + x.mealSum, 0));
   const htxAmt = roundMoney(htx.reduce((s, x) => s + x.mealSum, 0));
-  return { all, jb, htx, jbAmt, htxAmt, area, list };
+  const allAmt = roundMoney(all.reduce((s, x) => s + x.mealSum, 0));
+  return { all, jb, htx, jbAmt, htxAmt, allAmt, area, list };
 }
 
 function switchDebtBillArea(area, viewMode = 'preview') {
@@ -11677,6 +11706,7 @@ function renderDebtAreaTabsHTML(scoped, viewMode = 'preview') {
     <div class="debt-area-tabs num">
       <button type="button" class="debt-area-tab ${scoped.area === 'jianbei' ? 'active' : ''}" onclick="switchDebtBillArea('jianbei', '${viewMode}')">建北 (${scoped.jb.length}人 · ¥${scoped.jbAmt})</button>
       <button type="button" class="debt-area-tab is-htx ${scoped.area === 'heituxiang' ? 'active' : ''}" onclick="switchDebtBillArea('heituxiang', '${viewMode}')">黑土巷 (${scoped.htx.length}人 · ¥${scoped.htxAmt})</button>
+      <button type="button" class="debt-area-tab ${scoped.area === 'all' ? 'active' : ''}" onclick="switchDebtBillArea('all', '${viewMode}')">合并总账 (${scoped.all.length}人 · ¥${scoped.allAmt})</button>
     </div>
   `;
 }
@@ -11716,7 +11746,7 @@ function openPaperReconcileModal() {
   const scoped = getScopedDebtData();
   if (!scoped.all.length) { showToast('当前没有任何未结欠款记录'); return; }
   const list = scoped.list;
-  const areaTitle = scoped.area === 'heituxiang' ? '黑土巷' : '建北';
+  const areaTitle = scoped.area === 'all' ? '建北+黑土巷' : (scoped.area === 'heituxiang' ? '黑土巷' : '建北');
 
   // 构建当前区域欠款人员的字母索引
   const alphaSet = new Set();
@@ -11806,7 +11836,7 @@ function openDebtBillExportModal() {
   const scoped = getScopedDebtData();
   if (!scoped.all.length) { showToast('当前没有任何未结欠款记录'); return; }
   const list = scoped.list;
-  const areaTitle = scoped.area === 'heituxiang' ? '黑土巷' : '建北';
+  const areaTitle = scoped.area === 'all' ? '建北+黑土巷' : (scoped.area === 'heituxiang' ? '黑土巷' : '建北');
 
   const st = getDebtBillStats(list);
   const rangeTxt = getDebtDateRangeText(list);
@@ -12050,7 +12080,7 @@ function openDebtBillImageModal() {
   const scoped = getScopedDebtData();
   if (!scoped.list.length) { showToast('当前区域暂无未结欠款记录'); return; }
   const list = scoped.list;
-  const areaTitle = scoped.area === 'heituxiang' ? '黑土巷' : '建北';
+  const areaTitle = scoped.area === 'all' ? '建北+黑土巷' : (scoped.area === 'heituxiang' ? '黑土巷' : '建北');
   const st = getDebtBillStats(list);
   const rangeTxt = getDebtDateRangeText(list);
   const exportTs = nowDateTimeStr();
@@ -12234,7 +12264,7 @@ async function exportDebtBillPDF() {
   const scoped = getScopedDebtData();
   if (!scoped.list.length) { showToast('当前区域暂无未结欠款记录'); return; }
   const list = scoped.list;
-  const areaTitle = scoped.area === 'heituxiang' ? '黑土巷' : '建北';
+  const areaTitle = scoped.area === 'all' ? '建北+黑土巷' : (scoped.area === 'heituxiang' ? '黑土巷' : '建北');
   const st = getDebtBillStats(list);
   const rangeTxt = getDebtDateRangeText(list);
   const exportTs = nowDateTimeStr();
