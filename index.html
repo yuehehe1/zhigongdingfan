@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="apple-touch-icon-precomposed" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=49" />
-  <title>职工订饭本 v188</title>
+  <title>职工订饭本 v189</title>
   <style>
     /* ==========================================================================
        1. 严格遵循 iPhone Duo (iOS PWA) 防下沉与视口适配规范
@@ -7323,12 +7323,6 @@
       color: var(--ink-3);
       white-space: nowrap;
     }
-    .pl-undo-btn {
-      height: 24px !important;
-      padding: 0 8px !important;
-      border-radius: 6px !important;
-      font-size: 11px !important;
-    }
 
     /* v187 非胶囊方角「登记」按钮 + 点完强对比变灰盖章态 */
     .pl-reg-btn {
@@ -7369,6 +7363,67 @@
       text-decoration: line-through !important;
       text-decoration-color: rgba(100, 116, 139, 0.7) !important;
     }
+
+    /* v189 外屏「纸质明细表登记」撑满全屏页 + 右上角 76px 避让时间/电量浮窗 */
+    @media (max-width: 720px) {
+      .modal-mask:has(.pl-modal) {
+        padding: 0 !important;
+        align-items: stretch !important;
+        justify-content: stretch !important;
+        background: #ffffff !important;
+      }
+      .modal-box.pl-modal {
+        width: 100vw !important;
+        max-width: 100vw !important;
+        height: 100vh !important;
+        height: 100dvh !important;
+        max-height: 100dvh !important;
+        margin: 0 !important;
+        border-radius: 0 !important;
+        border: none !important;
+        box-shadow: none !important;
+        background: #ffffff !important;
+      }
+      .modal-box.pl-modal .modal-head {
+        padding: max(18px, calc(12px + var(--safe-top))) 76px 10px 14px !important;
+        flex-wrap: nowrap !important;
+        gap: 8px !important;
+        flex-shrink: 0 !important;
+        background: #ffffff !important;
+      }
+      .modal-box.pl-modal #modalTitle {
+        font-size: 16px !important;
+        white-space: nowrap !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+      }
+      .modal-box.pl-modal #modalHeadRight {
+        display: flex !important;
+        align-items: center !important;
+        flex-shrink: 0 !important;
+        width: auto !important;
+      }
+      .modal-box.pl-modal #modalHeadRight .btn {
+        white-space: nowrap !important;
+        flex-shrink: 0 !important;
+      }
+      .modal-box.pl-modal .modal-body {
+        flex: 1 1 auto !important;
+        min-height: 0 !important;
+        overflow-y: auto !important;
+        -webkit-overflow-scrolling: touch !important;
+        padding: 10px 12px 14px !important;
+        background: #ffffff !important;
+      }
+      .modal-box.pl-modal .pl-modal-tabs {
+        margin-right: 64px !important;
+      }
+      .modal-box.pl-modal .modal-foot {
+        flex-shrink: 0 !important;
+        padding: 10px 12px max(14px, calc(10px + var(--safe-bottom))) !important;
+        background: #ffffff !important;
+      }
+    }
 </style>
 </head>
 <body>
@@ -7383,7 +7438,7 @@
             <text x="32" y="43" text-anchor="middle" fill="#ffffff" font-size="32" font-weight="700" font-family="PingFang SC, Helvetica Neue, Microsoft YaHei, sans-serif">饭</text>
           </svg>
         </div>
-        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v188</button>
+        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v189</button>
       </div>
 
       <nav class="rail-nav">
@@ -7420,7 +7475,7 @@
   <header class="mobile-top-bar">
     <div style="display:flex; align-items:center; gap:8px;">
       <strong style="font-size:15px;">职工订饭本</strong>
-      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v188</button>
+      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v189</button>
     </div>
     <div style="display:flex; align-items:center; gap:6px;">
       <button type="button" class="rail-status-btn" style="padding:3px 8px;" id="mobBfBtn" onclick="jumpToMeal('bf')"><span class="status-dot"></span><span>早</span></button>
@@ -14602,7 +14657,7 @@ function openPaperLogModal(keepSession = false, forceTab) {
         <div class="card empty-tip" style="padding:32px 14px;">当前没有待登记的无卡欠款，所有记录均已登记 ✓</div>
       </div>
     `;
-    openModal('纸质明细表登记', emptyBody, `<button type="button" class="btn btn-dark btn-sm" onclick="closeModal()">关闭</button>`);
+    openModal('纸质明细表登记', emptyBody, `<button type="button" class="btn btn-dark btn-sm" onclick="closeModal()">关闭</button>`, { extraClass: 'pl-modal' });
     return;
   }
 
@@ -14713,7 +14768,7 @@ function openPaperLogModal(keepSession = false, forceTab) {
     ? `<button type="button" class="btn btn-green btn-sm" id="plCloseBtn" onclick="closeModal()">✓ 纸表已登记完，关闭</button>`
     : `<button type="button" class="btn btn-dark btn-sm" id="plCloseBtn" onclick="closeModal()">稍后继续</button>`;
 
-  openModal('纸质明细表登记', bodyHtml, `${leftBtnHtml}${rightBtnHtml}`);
+  openModal('纸质明细表登记', bodyHtml, `${leftBtnHtml}${rightBtnHtml}`, { extraClass: 'pl-modal' });
 }
 
 function renderPaperLogHistoryModal(pendingCnt) {
@@ -14762,9 +14817,6 @@ function renderPaperLogHistoryModal(pendingCnt) {
         const statusTag = isPaid
           ? `<span class="step-done-pill">已结清</span>`
           : `<span class="step-settled-pill">已登记</span>`;
-        const undoBtn = !isPaid
-          ? `<button type="button" class="btn btn-outline btn-xs pl-undo-btn" onclick="undoPaperLogFromHistory('${r.id}')">撤销</button>`
-          : '';
         return `
           <div class="v-acc-item">
             <div class="v-acc-summary" style="cursor:default;">
@@ -14779,7 +14831,6 @@ function renderPaperLogHistoryModal(pendingCnt) {
                 </div>
               </div>
               <div class="v-acc-right num">
-                ${undoBtn}
                 <span class="v-acc-amt" style="color:${isPaid ? 'var(--green)' : 'var(--ink-1)'};">¥${recAmt(r)}</span>
               </div>
             </div>
@@ -14802,18 +14853,7 @@ function renderPaperLogHistoryModal(pendingCnt) {
     ${tabsHtml}
     <div class="pl-hist-wrap">${listHtml}</div>
   `;
-  openModal('纸质明细表登记', bodyHtml, `<button type="button" class="btn btn-dark btn-sm" onclick="closeModal()">关闭</button>`);
-}
-
-function undoPaperLogFromHistory(recId) {
-  const r = state.records.find(x => x.id === recId);
-  if (!r) return;
-  r.paperLogged = false;
-  delete r.paperLoggedAt;
-  saveDB();
-  updatePaperLogBadge();
-  openPaperLogModal(true, 'history');
-  showToast('已撤回至「待登记」列表');
+  openModal('纸质明细表登记', bodyHtml, `<button type="button" class="btn btn-dark btn-sm" onclick="closeModal()">关闭</button>`, { extraClass: 'pl-modal' });
 }
 
 function refreshPaperLogProgressUI() {
