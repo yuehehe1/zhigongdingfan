@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="apple-touch-icon-precomposed" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=49" />
-  <title>职工订饭本 v179</title>
+  <title>职工订饭本 v180</title>
   <style>
     /* ==========================================================================
        1. 严格遵循 iPhone Duo (iOS PWA) 防下沉与视口适配规范
@@ -6719,6 +6719,76 @@
         padding-right: 76px !important;
       }
     }
+
+    /* v180 统一极简财务风状态标签体系（去高饱和亮蓝/亮绿/亮黄，统一圆角与高度）+ 外屏整体微下移平衡上下留白 */
+    .htx-tag-pill,
+    .subtle-card-pill,
+    .step-settled-pill,
+    .step-done-pill,
+    .paper-done-pill,
+    .paper-pending-pill {
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      height: 19px !important;
+      padding: 0 6px !important;
+      border-radius: 5px !important;
+      font-size: 10.5px !important;
+      font-weight: 600 !important;
+      line-height: 1 !important;
+      letter-spacing: 0.01em !important;
+      box-sizing: border-box !important;
+      vertical-align: middle !important;
+      white-space: nowrap !important;
+      flex-shrink: 0 !important;
+    }
+    .v-acc-title-line .htx-tag-pill {
+      margin-left: 0 !important;
+    }
+    /* 属性/区域标签（黑土巷 / 有卡）：素雅浅灰底 + 炭灰字 */
+    .htx-tag-pill,
+    .subtle-card-pill {
+      background: #f1f5f9 !important;
+      color: #475569 !important;
+      border: 1px solid #e2e8f0 !important;
+    }
+    /* 已清账：白底细灰框 + 深炭黑字（替代旧版违和亮蓝） */
+    .step-settled-pill {
+      background: #ffffff !important;
+      color: #334155 !important;
+      border: 1px solid #cbd5e1 !important;
+    }
+    /* 已代刷 / 已刷卡 / 本子已划：低饱和浅鼠尾草灰绿，沉稳耐看（替代旧版亮薄荷绿） */
+    .step-done-pill,
+    .paper-done-pill {
+      background: #f4f7f5 !important;
+      color: #3d5a47 !important;
+      border: 1px solid #d7e2da !important;
+    }
+    /* 待划本子：低饱和暖石色提醒（替代旧版亮黄） */
+    .paper-pending-pill {
+      background: #faf6f0 !important;
+      color: #8a5a2b !important;
+      border: 1px solid #e6d6bf !important;
+    }
+    /* 备注标签：统一中性灰石色 */
+    .v-note-pill {
+      background: #f8fafc !important;
+      border: 1px solid #e2e8f0 !important;
+      color: #475569 !important;
+      border-radius: 5px !important;
+    }
+
+    /* 仅外屏（<= 720px）：顶部微增呼吸留白、底部收紧多余白边，让整页视觉微向下居中；内屏完全不动 */
+    @media (max-width: 720px) {
+      .mobile-top-bar {
+        padding-top: 14px !important;
+        padding-bottom: 7px !important;
+      }
+      .bottom-nav {
+        padding: 6px 4px max(6px, calc(var(--safe-bottom) - 12px)) !important;
+      }
+    }
 </style>
 </head>
 <body>
@@ -6733,7 +6803,7 @@
             <text x="32" y="43" text-anchor="middle" fill="#ffffff" font-size="32" font-weight="700" font-family="PingFang SC, Helvetica Neue, Microsoft YaHei, sans-serif">饭</text>
           </svg>
         </div>
-        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v179</button>
+        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v180</button>
       </div>
 
       <nav class="rail-nav">
@@ -6770,7 +6840,7 @@
   <header class="mobile-top-bar">
     <div style="display:flex; align-items:center; gap:8px;">
       <strong style="font-size:15px;">职工订饭本</strong>
-      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v179</button>
+      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v180</button>
     </div>
     <div style="display:flex; align-items:center; gap:6px;">
       <button type="button" class="rail-status-btn" style="padding:3px 8px;" id="mobBfBtn" onclick="jumpToMeal('bf')"><span class="status-dot"></span><span>早</span></button>
