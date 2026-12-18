@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="apple-touch-icon-precomposed" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=49" />
-  <title>职工订饭本 v192</title>
+  <title>职工订饭本 v194</title>
   <style>
     /* ==========================================================================
        1. 严格遵循 iPhone Duo (iOS PWA) 防下沉与视口适配规范
@@ -6935,7 +6935,7 @@
             <text x="32" y="43" text-anchor="middle" fill="#ffffff" font-size="32" font-weight="700" font-family="PingFang SC, Helvetica Neue, Microsoft YaHei, sans-serif">饭</text>
           </svg>
         </div>
-        <button type="button" class="ver-reset-btn" onclick="manualResetViewport()" title="点击归位界面">v192</button>
+        <button type="button" class="ver-reset-btn" onclick="handleVersionBtnTap()" title="单击归位界面 · 双击强制拉取新版">v194</button>
       </div>
 
       <nav class="rail-nav">
@@ -6972,7 +6972,7 @@
   <header class="mobile-top-bar">
     <div style="display:flex; align-items:center; gap:8px;">
       <strong style="font-size:15px;">职工订饭本</strong>
-      <button type="button" class="ver-reset-btn" onclick="manualResetViewport()">v192</button>
+      <button type="button" class="ver-reset-btn" onclick="handleVersionBtnTap()" title="单击归位界面 · 双击强制拉取新版">v194</button>
     </div>
     <div style="display:flex; align-items:center; gap:6px;">
       <button type="button" class="rail-status-btn" style="padding:3px 8px;" id="mobBfBtn" onclick="jumpToMeal('bf')"><span class="status-dot"></span><span>早</span></button>
@@ -8132,6 +8132,41 @@ function manualResetViewport() {
   vpMaxHeightByWidth.clear();
   checkAndHealViewport(true);
   showToast('界面已归位');
+}
+
+let _verLastTapAt = 0;
+let _verSingleTapTimer = null;
+
+function handleVersionBtnTap() {
+  const now = Date.now();
+  if (now - _verLastTapAt < 360) {
+    _verLastTapAt = 0;
+    if (_verSingleTapTimer) { clearTimeout(_verSingleTapTimer); _verSingleTapTimer = null; }
+    forceRefreshAppCache();
+    return;
+  }
+  _verLastTapAt = now;
+  if (_verSingleTapTimer) clearTimeout(_verSingleTapTimer);
+  _verSingleTapTimer = setTimeout(() => {
+    _verSingleTapTimer = null;
+    manualResetViewport();
+  }, 360);
+}
+
+async function forceRefreshAppCache() {
+  showToast('正在清理页面缓存并拉取新版（本地账本数据不受影响）…');
+  try {
+    // 仅清理 Cache Storage，严禁触碰 localStorage 与 IndexedDB
+    if ('caches' in window) {
+      const keys = await caches.keys();
+      await Promise.all(keys.map(k => caches.delete(k)));
+    }
+    if ('serviceWorker' in navigator) {
+      const reg = _swReg || await navigator.serviceWorker.getRegistration();
+      if (reg) await reg.update().catch(() => {});
+    }
+  } catch (e) {}
+  setTimeout(() => { window.location.reload(); }, 180);
 }
 
 detectStandalone();
@@ -14037,15 +14072,42 @@ function initApp() {
       }
     }
     renderEntry();
-    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
-    }
+    setupPwaHotUpdate();
   } catch (err) {
     console.error('Init error:', err);
     state = createDemoDB();
     saveDB();
     renderEntry();
   }
+}
+
+let _swReg = null;
+let _swUpdateInited = false;
+let _swReloading = false;
+
+function setupPwaHotUpdate() {
+  if (_swUpdateInited) return;
+  if (!('serviceWorker' in navigator) || !location.protocol.startsWith('http')) return;
+  _swUpdateInited = true;
+
+  const hadController = !!navigator.serviceWorker.controller;
+
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!hadController || _swReloading) return;
+    _swReloading = true;
+    window.location.reload();
+  });
+
+  navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then(reg => {
+    _swReg = reg;
+    reg.update().catch(() => {});
+  }).catch(() => {});
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && _swReg) {
+      _swReg.update().catch(() => {});
+    }
+  });
 }
 
 if (document.readyState === 'loading') {
@@ -14261,7 +14323,7 @@ function openPaperLogModal(keepSession = false, forceTab) {
   `;
 
   const leftBtnHtml = allDone
-    ? `<button type="button" class="btn btn-outline btn-sm" id="plBulkBtn" onclick="resetPaperLogSession()">重新核对</button>`
+    ? `<button type="button" class="btn btn-green btn-sm" id="plBulkBtn" onclick="closeModal()">✓ 确认完成</button>`
     : `<button type="button" class="btn btn-outline btn-sm" id="plBulkBtn" onclick="armOrConfirmPaperLogAll()">全部标为已登记</button>`;
 
   openModal('纸质明细表登记', bodyHtml, leftBtnHtml, { extraClass: 'pl-modal' });
@@ -14378,9 +14440,11 @@ function refreshPaperLogProgressUI() {
     if (paperLogBulkTimer) { clearTimeout(paperLogBulkTimer); paperLogBulkTimer = null; }
     bulkBtn.classList.remove('btn-red-soft');
     if (allDone) {
-      bulkBtn.textContent = '重新核对';
-      bulkBtn.setAttribute('onclick', 'resetPaperLogSession()');
+      bulkBtn.className = 'btn btn-green btn-sm';
+      bulkBtn.textContent = '✓ 确认完成';
+      bulkBtn.setAttribute('onclick', 'closeModal()');
     } else {
+      bulkBtn.className = 'btn btn-outline btn-sm';
       bulkBtn.textContent = '全部标为已登记';
       bulkBtn.setAttribute('onclick', 'armOrConfirmPaperLogAll()');
     }
@@ -14452,21 +14516,6 @@ function armOrConfirmPaperLogAll() {
   showToast('本批无卡欠款已全部标为已登记 ✓');
 }
 
-function resetPaperLogSession() {
-  const idSet = new Set(paperLogSessionIds);
-  state.records.forEach(r => {
-    if (r && idSet.has(r.id) && r.status === 'unpaid') {
-      r.paperLogged = false;
-      delete r.paperLoggedAt;
-      const rowEl = document.getElementById(`plRow_${r.id}`);
-      const btnEl = document.getElementById(`plBtn_${r.id}`);
-      if (rowEl) rowEl.classList.remove('is-crossed');
-      if (btnEl) { btnEl.classList.remove('done'); btnEl.textContent = '登记'; }
-    }
-  });
-  saveDB();
-  refreshPaperLogProgressUI();
-}
 </script>
 </body>
 </html>
