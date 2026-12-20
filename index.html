@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="apple-touch-icon-precomposed" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=49" />
-  <title>职工订饭本 v207</title>
+  <title>职工订饭本 v208</title>
   <style>
     /* ==========================================================================
        1. 严格遵循 iPhone Duo (iOS PWA) 防下沉与视口适配规范
@@ -76,6 +76,8 @@
     }
 
     html, body {
+      -webkit-text-size-adjust: 100% !important;
+      text-size-adjust: 100% !important;
       margin: 0;
       padding: 0;
       width: 100%;
@@ -7264,30 +7266,31 @@
     }
 
     /* ==========================================================================
-       v207 一目了然 · 总账工作台（极简白底、单主色引导、账本/账表分离划销）
+       v208 极简紧凑 · 总账工作台（防iOS字体膨胀 + 横向4步流水线 + 首屏直达欠款名单）
        ========================================================================== */
     .tw-top-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      padding: 13px 16px;
+      gap: 10px;
+      padding: 10px 14px;
       background: #ffffff;
       border: 1px solid var(--border);
-      border-radius: 14px;
-      margin-bottom: 12px;
+      border-radius: 12px;
+      margin-bottom: 8px;
     }
     .tw-top-left {
       display: flex;
-      flex-direction: column;
-      gap: 3px;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px 12px;
       min-width: 0;
     }
     .tw-debt-line {
-      display: flex;
+      display: inline-flex;
       align-items: baseline;
-      gap: 8px;
-      flex-wrap: wrap;
+      gap: 6px;
+      flex-shrink: 0;
     }
     .tw-debt-lbl {
       font-size: 12px;
@@ -7295,17 +7298,23 @@
       color: var(--ink-3);
     }
     .tw-debt-val {
-      font-size: 25px;
+      font-size: 21px;
       font-weight: 800;
       color: var(--debt);
-      letter-spacing: -0.5px;
-      line-height: 1.05;
+      letter-spacing: -0.4px;
+      line-height: 1;
+    }
+    .tw-top-sep {
+      width: 1px;
+      height: 14px;
+      background: #e2e8f0;
+      flex-shrink: 0;
     }
     .tw-meta-line {
-      display: flex;
+      display: inline-flex;
       align-items: center;
       flex-wrap: wrap;
-      gap: 5px 10px;
+      gap: 4px 8px;
       font-size: 12px;
       color: var(--ink-3);
     }
@@ -7330,13 +7339,13 @@
       flex-shrink: 0;
     }
     .tw-ghost-btn {
-      height: 32px;
-      padding: 0 12px;
-      border-radius: 9px;
+      height: 29px;
+      padding: 0 11px;
+      border-radius: 8px;
       border: 1px solid var(--border-strong);
       background: #ffffff;
       color: var(--ink-1);
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 600;
       cursor: pointer;
       font-family: inherit;
@@ -7348,14 +7357,14 @@
       border-color: #cbd5e1;
     }
 
-    /* 区块通用外壳 */
+    /* 区块间距收紧 */
     .tw-block {
-      margin-bottom: 12px;
+      margin-bottom: 8px;
     }
     .tw-sec-card {
       background: #ffffff;
       border: 1px solid var(--border);
-      border-radius: 14px;
+      border-radius: 12px;
       overflow: hidden;
     }
     .tw-sec-head {
@@ -7363,53 +7372,165 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      padding: 10px 15px;
+      padding: 7px 14px;
       background: #fafbfc;
       border-bottom: 1px solid var(--border);
     }
     .tw-sec-title-wrap {
-      display: flex;
+      display: inline-flex;
       align-items: center;
       gap: 7px;
       min-width: 0;
     }
     .tw-sec-title {
-      font-size: 13.5px;
+      font-size: 12.5px;
       font-weight: 700;
       color: #0f172a;
     }
     .tw-sec-sub {
-      font-size: 12px;
+      font-size: 11.5px;
       color: var(--ink-3);
     }
     .tw-cnt-pill {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      height: 19px;
-      padding: 0 7px;
+      height: 18px;
+      padding: 0 6px;
       border-radius: 999px;
-      background: #0f172a;
-      color: #ffffff;
-      font-size: 11px;
-      font-weight: 700;
-    }
-    .tw-cnt-pill.is-warm {
       background: #faf6f0;
       color: #8a5a2b;
       border: 1px solid #e6d6bf;
+      font-size: 10.5px;
+      font-weight: 700;
     }
 
-    /* 今日登账 4 步进度卡 */
+    /* 今日登账：横向 4 步流水线（宽屏一排4列，窄屏2×2，彻底告别竖向占满整屏） */
+    .tw-pipe-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    .tw-pipe-cell {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 10px 12px;
+      background: #ffffff;
+      border-right: 1px solid #eef2f6;
+      cursor: pointer;
+      transition: background 0.14s ease;
+      min-width: 0;
+      text-align: left;
+    }
+    .tw-pipe-cell:last-child {
+      border-right: none;
+    }
+    .tw-pipe-cell:hover {
+      background: #f8fafc;
+    }
+    .tw-pipe-cell.is-active {
+      background: #f8fafc;
+      box-shadow: inset 0 2px 0 #0f172a;
+    }
+    .tw-pipe-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      min-width: 0;
+    }
+    .tw-pipe-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+    .tw-pipe-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .tw-pipe-dot.is-active {
+      background: #0f172a;
+      color: #ffffff;
+    }
+    .tw-pipe-dot.is-wait {
+      background: #f1f5f9;
+      color: #64748b;
+      border: 1px solid #dbe2ea;
+    }
+    .tw-pipe-dot.is-done {
+      background: #f0fdf4;
+      color: #15803d;
+      border: 1px solid #bbf7d0;
+    }
+    .tw-pipe-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #0f172a;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .tw-pipe-cell.is-done .tw-pipe-title {
+      color: #64748b;
+      font-weight: 600;
+    }
+    .tw-pipe-go {
+      display: inline-flex;
+      align-items: center;
+      height: 20px;
+      padding: 0 7px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+    .tw-pipe-go.is-primary {
+      background: #0f172a;
+      color: #ffffff;
+    }
+    .tw-pipe-go.is-soft {
+      background: #f1f5f9;
+      color: #475569;
+    }
+    .tw-pipe-go.is-done {
+      color: #15803d;
+      padding: 0 2px;
+      font-size: 11px;
+    }
+    .tw-pipe-sub {
+      font-size: 11.5px;
+      line-height: 1.3;
+      color: var(--ink-3);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .tw-pipe-cell.is-active .tw-pipe-sub {
+      color: #334155;
+      font-weight: 600;
+    }
+
+    /* 4 步全完成后的极简绿条 */
     .tw-all-done-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding: 11px 15px;
+      padding: 8px 14px;
       background: #ffffff;
       border: 1px solid var(--border);
-      border-radius: 14px;
+      border-radius: 12px;
       cursor: pointer;
     }
     .tw-all-done-left {
@@ -7417,7 +7538,7 @@
       align-items: center;
       gap: 8px;
       min-width: 0;
-      font-size: 13.5px;
+      font-size: 13px;
       font-weight: 700;
       color: #15803d;
     }
@@ -7426,99 +7547,68 @@
       font-weight: 500;
       color: var(--ink-3);
     }
-    .tw-step-row {
+
+    /* 清账待划紧凑条（先划账本 → 再划账表） */
+    .tw-cross-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-left: 3px solid #d97706;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .tw-cross-row {
       display: flex;
       align-items: center;
-      gap: 12px;
-      padding: 13px 15px;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 14px;
       border-bottom: 1px solid #f1f5f9;
-      cursor: pointer;
-      transition: background 0.14s ease;
     }
-    .tw-step-row:last-child { border-bottom: none; }
-    .tw-step-row:hover { background: #fafbfc; }
-    .tw-step-row.is-active {
-      background: #f8fafc;
-    }
-    .tw-step-row.is-done {
-      background: #ffffff;
-    }
-    .tw-step-dot {
-      width: 24px;
-      height: 24px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 700;
-      display: inline-flex;
+    .tw-cross-row:last-child { border-bottom: none; }
+    .tw-cross-left {
+      display: flex;
       align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-    .tw-step-dot.is-active {
-      background: #0f172a;
-      color: #ffffff;
-    }
-    .tw-step-dot.is-wait {
-      background: #f1f5f9;
-      color: #64748b;
-      border: 1px solid #dbe2ea;
-    }
-    .tw-step-dot.is-done {
-      background: #f0fdf4;
-      color: #15803d;
-      border: 1px solid #bbf7d0;
-    }
-    .tw-step-body {
+      gap: 9px;
+      min-width: 0;
       flex: 1 1 auto;
+    }
+    .tw-cross-info {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 2px 8px;
       min-width: 0;
     }
-    .tw-step-top {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      flex-wrap: wrap;
-    }
-    .tw-step-title {
-      font-size: 14.5px;
+    .tw-cross-name {
+      font-size: 14px;
       font-weight: 700;
       color: #0f172a;
-      line-height: 1.3;
     }
-    .tw-step-row.is-done .tw-step-title {
-      color: #64748b;
-      font-weight: 600;
+    .tw-cross-amt {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--green);
     }
-    .tw-now-tag {
-      display: inline-flex;
-      align-items: center;
-      height: 18px;
-      padding: 0 7px;
-      border-radius: 5px;
-      background: #0f172a;
-      color: #ffffff;
-      font-size: 10.5px;
-      font-weight: 600;
-    }
-    .tw-step-sub {
-      font-size: 12px;
+    .tw-cross-sub {
+      font-size: 11.5px;
       color: var(--ink-3);
-      margin-top: 2px;
     }
-    .tw-step-row.is-active .tw-step-sub {
-      color: #334155;
-      font-weight: 500;
-    }
-    .tw-step-acts {
-      display: flex;
+    .tw-cross-steps {
+      display: inline-flex;
       align-items: center;
       gap: 6px;
       flex-shrink: 0;
     }
+    .tw-step-arrow {
+      font-size: 11px;
+      color: #cbd5e1;
+      user-select: none;
+    }
     .tw-act-btn {
-      height: 31px;
-      padding: 0 13px;
+      height: 29px;
+      padding: 0 11px;
       border-radius: 8px;
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 600;
       cursor: pointer;
       font-family: inherit;
@@ -7542,98 +7632,25 @@
       border: 1px solid #d7e2da;
       font-weight: 600;
     }
-    .tw-done-lbl {
-      font-size: 12px;
-      font-weight: 600;
-      color: #15803d;
-      padding: 0 4px;
-    }
 
-    /* 清账待划区（账本 / 账表分离两步按钮） */
-    .tw-cross-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 12px 15px;
-      border-bottom: 1px solid #f1f5f9;
-    }
-    .tw-cross-row:last-child { border-bottom: none; }
-    .tw-cross-left {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
-      flex: 1 1 auto;
-    }
-    .tw-cross-info {
-      min-width: 0;
-      flex: 1 1 auto;
-    }
-    .tw-cross-name-line {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-    .tw-cross-name {
-      font-size: 14.5px;
-      font-weight: 700;
-      color: #0f172a;
-    }
-    .tw-cross-amt {
-      font-size: 14px;
-      font-weight: 700;
-      color: var(--green);
-    }
-    .tw-cross-sub {
-      font-size: 11.5px;
-      color: var(--ink-3);
-      margin-top: 2px;
-    }
-    .tw-cross-steps {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-shrink: 0;
-    }
-    .tw-step-arrow {
-      font-size: 11px;
-      color: #cbd5e1;
-      user-select: none;
-    }
-
-    /* 欠款名单区块小标题 */
-    .tw-list-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 2px 4px 7px;
-    }
-    .tw-list-head-title {
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--ink-2);
-    }
-
-    /* 历史流水独立页顶栏 */
+    /* 历史流水顶栏 */
     .tw-hist-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
       flex-wrap: wrap;
-      padding: 10px 14px;
+      padding: 9px 14px;
       background: #ffffff;
       border: 1px solid var(--border);
-      border-radius: 14px;
+      border-radius: 12px;
       margin-bottom: 10px;
     }
     .tw-back-btn {
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      height: 31px;
+      height: 30px;
       padding: 0 11px;
       border-radius: 8px;
       border: 1px solid var(--border-strong);
@@ -7676,7 +7693,7 @@
       color: #15803d;
     }
 
-    /* iPhone Duo 宽屏 / 分屏 / 外屏 精准适配 & 右上角安全区避让 */
+    /* 宽屏（内屏全屏 >= 721px）右侧贴边 & 避让右上角 94px 电量圈 */
     @media (min-width: 721px) {
       #pane-tally .tw-top-bar,
       #pane-tally .tw-hist-bar {
@@ -7686,6 +7703,7 @@
         border-bottom-right-radius: 0 !important;
       }
       #pane-tally .tw-sec-card,
+      #pane-tally .tw-cross-card,
       #pane-tally .tw-all-done-bar,
       #pane-tally .tally-command-card,
       #pane-tally .tally-ledger-list,
@@ -7695,16 +7713,26 @@
         border-bottom-right-radius: 0 !important;
       }
     }
+
+    /* 外屏 / 分屏（<= 720px）：顶部紧凑避让 76px，4步自动切2×2紧凑格 */
     @media (max-width: 720px) {
       #pane-tally .tw-top-bar {
         flex-direction: column;
         align-items: stretch;
-        gap: 9px;
-        padding: 11px 76px 11px 12px !important;
+        gap: 8px;
+        padding: 10px 76px 10px 12px !important;
         border-left: none !important;
         border-right: none !important;
         border-radius: 0 !important;
-        margin-bottom: 8px;
+        margin-bottom: 6px;
+      }
+      #pane-tally .tw-top-left {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 3px;
+      }
+      #pane-tally .tw-top-sep {
+        display: none;
       }
       #pane-tally .tw-top-actions {
         width: 100%;
@@ -7722,6 +7750,7 @@
         border-radius: 0 !important;
       }
       #pane-tally .tw-sec-card,
+      #pane-tally .tw-cross-card,
       #pane-tally .tw-all-done-bar,
       #pane-tally .tally-command-card,
       #pane-tally .tally-ledger-list,
@@ -7730,15 +7759,31 @@
         border-right: none !important;
         border-radius: 0 !important;
       }
-      #pane-tally .tw-step-row {
-        padding: 11px 12px;
-        gap: 9px;
+      #pane-tally .tw-cross-card {
+        border-left: 3px solid #d97706 !important;
+      }
+      #pane-tally .tw-pipe-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      #pane-tally .tw-pipe-cell {
+        padding: 9px 10px;
+        border-bottom: 1px solid #eef2f6;
+      }
+      #pane-tally .tw-pipe-cell:nth-child(2n) {
+        border-right: none;
+      }
+      #pane-tally .tw-pipe-cell:nth-child(n+3) {
+        border-bottom: none;
       }
       #pane-tally .tw-cross-row {
         flex-direction: column;
         align-items: stretch;
-        gap: 9px;
-        padding: 11px 12px;
+        gap: 8px;
+        padding: 10px 12px;
+      }
+      #pane-tally .tw-cross-info {
+        flex-direction: column;
+        gap: 2px;
       }
       #pane-tally .tw-cross-steps {
         width: 100%;
@@ -7748,9 +7793,6 @@
       #pane-tally .tw-cross-steps .tw-act-btn {
         width: 100%;
         justify-content: center;
-      }
-      #pane-tally .tw-list-head {
-        padding: 2px 12px 6px;
       }
       #pane-tally .log-hist-filter-row {
         padding: 0 10px;
@@ -7771,7 +7813,7 @@
             <text x="32" y="43" text-anchor="middle" fill="#ffffff" font-size="32" font-weight="700" font-family="PingFang SC, Helvetica Neue, Microsoft YaHei, sans-serif">饭</text>
           </svg>
         </div>
-        <button type="button" class="ver-reset-btn" onclick="handleVersionBtnTap()" title="单击归位界面 · 双击强制拉取新版">v207</button>
+        <button type="button" class="ver-reset-btn" onclick="handleVersionBtnTap()" title="单击归位界面 · 双击强制拉取新版">v208</button>
       </div>
 
       <nav class="rail-nav">
@@ -7809,7 +7851,7 @@
   <header class="mobile-top-bar">
     <div style="display:flex; align-items:center; gap:8px;">
       <strong style="font-size:15px;">职工订饭本</strong>
-      <button type="button" class="ver-reset-btn" onclick="handleVersionBtnTap()" title="单击归位界面 · 双击强制拉取新版">v207</button>
+      <button type="button" class="ver-reset-btn" onclick="handleVersionBtnTap()" title="单击归位界面 · 双击强制拉取新版">v208</button>
     </div>
     <div style="display:flex; align-items:center; gap:6px;">
       <button type="button" class="rail-status-btn" style="padding:3px 8px;" id="mobBfBtn" onclick="jumpToMeal('bf')"><span class="status-dot"></span><span>早</span></button>
@@ -7910,6 +7952,7 @@
                   <span class="tw-debt-lbl">累计实欠</span>
                   <strong class="tw-debt-val num" id="kpiUnpaidAmt">¥0</strong>
                 </div>
+                <span class="tw-top-sep" aria-hidden="true"></span>
                 <div class="tw-meta-line num">
                   <span>欠款 <strong id="kpiUnpaidPeople">0 人</strong></span>
                   <span>·</span>
@@ -7924,17 +7967,14 @@
               </div>
             </div>
 
-            <!-- 第 1 块：今日登账 4 步进度卡（自动亮当前唯一一步，做完自动折叠） -->
+            <!-- 第 1 块：今日登账横向 4 步条（宽屏一排4列，做完自动折叠） -->
             <div class="tw-block" id="twDailyMount"></div>
 
-            <!-- 第 2 块：清账待划区（结清后自动浮现，账本 / 账表分开划，划完自动消失） -->
+            <!-- 第 2 块：清账待划区（结清后浮现，先划账本再划账表，划完消失） -->
             <div class="tw-block" id="twPendingCrossMount" style="display:none;"></div>
 
-            <!-- 第 3 块：欠款名单（随时查人结账） -->
+            <!-- 第 3 块：欠款名单 -->
             <div id="tallyPeoplePane">
-              <div class="tw-list-head">
-                <span class="tw-list-head-title">欠款名单</span>
-              </div>
               <div class="tally-command-card" id="tallyCommandCard">
                 <div class="tally-main-row">
                   <div class="pill-row tally-scope-pills">
@@ -11856,7 +11896,7 @@ function renderTwPendingCrossBlock() {
 
     const step1Btn = bookDone
       ? `<button type="button" class="tw-act-btn is-done-pill" onclick="openPaperCrossModal('${v.id}')">✓ 账本已划</button>`
-      : `<button type="button" class="tw-act-btn is-primary num" onclick="openPaperCrossModal('${v.id}')">① 划账本 (${remCnt}/${items.length})</button>`;
+      : `<button type="button" class="tw-act-btn is-primary num" onclick="openPaperCrossModal('${v.id}')">① 划账本 · 剩${remCnt}笔</button>`;
 
     const step2Btn = bookDone
       ? `<button type="button" class="tw-act-btn is-primary" onclick="confirmPaperSheetCleared('${v.id}')">② 账表已划 ✓</button>`
@@ -11867,12 +11907,10 @@ function renderTwPendingCrossBlock() {
         <div class="tw-cross-left">
           ${m ? renderAvatarHTML(m) : ''}
           <div class="tw-cross-info">
-            <div class="tw-cross-name-line">
-              <span class="tw-cross-name">${esc(v.memberName)}</span>
-              ${htxBadgeHtml(isHtx)}
-              <span class="tw-cross-amt num">¥${v.actualPaid}</span>
-            </div>
-            <div class="tw-cross-sub num">${padDotDate(v.date)} ${v.time || ''} 已结清 · 共 ${items.length} 笔</div>
+            <span class="tw-cross-name">${esc(v.memberName)}</span>
+            ${htxBadgeHtml(isHtx)}
+            <span class="tw-cross-amt num">¥${v.actualPaid}</span>
+            <span class="tw-cross-sub num">${padDotDate(v.date)} ${v.time || ''} 结清 · 共${items.length}笔</span>
           </div>
         </div>
         <div class="tw-cross-steps">
@@ -11886,11 +11924,11 @@ function renderTwPendingCrossBlock() {
 
   mount.style.display = 'block';
   mount.innerHTML = `
-    <div class="tw-sec-card">
+    <div class="tw-cross-card">
       <div class="tw-sec-head">
         <div class="tw-sec-title-wrap">
           <span class="tw-sec-title">清账待划</span>
-          <span class="tw-cnt-pill is-warm num">${pendingVouchers.length} 人</span>
+          <span class="tw-cnt-pill num">${pendingVouchers.length}人</span>
         </div>
         <span class="tw-sec-sub">先划账本，再划账表</span>
       </div>
@@ -15104,7 +15142,6 @@ function buildDailyChecklistCardHTML() {
 
   const copyPending = getPendingNotebookCopyRecords();
   const copyPendingPeople = new Set(copyPending.map(r => r.memberId)).size;
-  const copyHtxPeople = new Set(copyPending.filter(r => isHeituxiangMember(getMember(r.memberId))).map(r => r.memberId)).size;
   const todayPeople = new Set(todayRecs.map(r => r.memberId)).size;
   const step2Pending = copyPending.length > 0;
 
@@ -15115,22 +15152,20 @@ function buildDailyChecklistCardHTML() {
 
   const logPending = getPendingPaperLogRecords();
   const logPeople = new Set(logPending.map(r => r.memberId)).size;
-  const logHtxPeople = new Set(logPending.filter(r => isHeituxiangMember(getMember(r.memberId))).map(r => r.memberId)).size;
   const logAmt = roundMoney(logPending.reduce((s, r) => s + recAmt(r), 0));
-  const backlogCnt = logPending.filter(r => r.status !== 'unpaid' && r.paperNeedBacklog === true).length;
   const step4Pending = logPeople > 0;
 
   const all4Done = step1Done && !step2Pending && !step3Pending && !step4Pending;
 
   if (all4Done && !dailyCardForceExpand) {
-    const mealSummary = `早 ${bfQty}份 · 午 ${lnQty}份${htxQty > 0 ? ` · 黑土巷 ${htxQty}份` : ''}`;
+    const mealSummary = `早${bfQty} · 午${lnQty}${htxQty > 0 ? ` · 黑土巷${htxQty}` : ''}`;
     return `
       <div class="tw-all-done-bar" onclick="toggleDailyCardExpand()">
         <div class="tw-all-done-left">
           <span>✓ 今日账务已全部登完</span>
           <span class="tw-all-done-meta num">${mealSummary}</span>
         </div>
-        <button type="button" class="tw-act-btn is-outline" onclick="event.stopPropagation(); toggleDailyCardExpand();">查看 ▾</button>
+        <span class="tw-sec-sub">查看 ▾</span>
       </div>
     `;
   }
@@ -15148,65 +15183,44 @@ function buildDailyChecklistCardHTML() {
     activeStep = 1;
   }
 
-  const doneCnt = (step1Done ? 1 : 0) + (!step2Pending ? 1 : 0) + (!step3Pending ? 1 : 0) + (!step4Pending ? 1 : 0);
+  const doneCnt = (step1Done ? 1 : 0) + (!step2Pending && todayPeople > 0 ? 1 : 0) + (!step3Pending ? 1 : 0) + (!step4Pending ? 1 : 0);
 
-  const s1Parts = [];
-  s1Parts.push(bfConf ? `早 ${bfQty}份✓` : (bfQty > 0 ? `早 ${bfQty}份待确认` : '早未录'));
-  s1Parts.push(lnConf ? `午 ${lnQty}份✓` : (lnQty > 0 ? `午 ${lnQty}份待确认` : '午未录'));
-  if (todayHtxRecs.length > 0) {
-    s1Parts.push(htxConf ? `黑土巷 ${htxQty}份✓` : `黑土巷 ${htxQty}份待确认`);
-  }
-  const s1Sub = s1Parts.join(' · ');
-  const s1Right = step1Done
-    ? `<span class="tw-done-lbl">✓ 已锁</span>`
-    : `<button type="button" class="tw-act-btn ${activeStep === 1 ? 'is-primary' : 'is-outline'}" onclick="event.stopPropagation(); goEntryTodayForStep1();">去记笔</button>`;
-
+  const s1Sub = `早${bfQty}${bfConf ? '✓' : ''} · 午${lnQty}${lnConf ? '✓' : ''}${htxQty > 0 ? ` · 黑${htxQty}${htxConf ? '✓' : ''}` : ''}`;
   const s2Sub = step2Pending
-    ? `待抄 ${copyPendingPeople}人 · ${copyPending.length}笔${copyHtxPeople > 0 ? `（含黑土巷 ${copyHtxPeople}人）` : ''}`
-    : (todayPeople > 0 ? `今日 ${todayPeople}人 已抄完` : '今日暂未录餐');
-  const s2Right = step2Pending
-    ? `<button type="button" class="tw-act-btn ${activeStep === 2 ? 'is-primary' : 'is-outline'}" onclick="event.stopPropagation(); openNotebookCopyModal();">去抄账本</button>`
-    : (todayPeople > 0
-      ? `<button type="button" class="tw-act-btn is-outline" onclick="event.stopPropagation(); openNotebookCopyModal();">查看</button>`
-      : `<span class="tw-done-lbl">✓ 完成</span>`);
-
+    ? `待抄 ${copyPendingPeople}人 · ${copyPending.length}笔`
+    : (todayPeople > 0 ? `今日 ${todayPeople}人已抄` : '今日暂未录餐');
   const s3Sub = step3Pending
     ? `待刷 ${cardPeople}人 · ¥${cardAmt}`
-    : '暂无待刷卡人员';
-  const s3Right = step3Pending
-    ? `<button type="button" class="tw-act-btn is-outline" onclick="event.stopPropagation(); openPendingCardPaperModal();">划本清单</button>
-       <button type="button" class="tw-act-btn ${activeStep === 3 ? 'is-primary' : 'is-outline'}" onclick="event.stopPropagation(); openCardSwipeConfirmModal('all');">去刷卡</button>`
-    : `<span class="tw-done-lbl">✓ 完成</span>`;
-
-  const s4Extra = [
-    logHtxPeople > 0 ? `黑土巷 ${logHtxPeople}人` : '',
-    backlogCnt > 0 ? `${backlogCnt}笔补登` : ''
-  ].filter(Boolean).join('·');
+    : '无待刷卡人员';
   const s4Sub = step4Pending
-    ? `待登 ${logPeople}人 · ¥${logAmt}${s4Extra ? `（含${s4Extra}）` : ''}`
-    : '无卡欠款均已登表';
-  const s4Right = step4Pending
-    ? `<button type="button" class="tw-act-btn ${activeStep === 4 ? 'is-primary' : 'is-outline'}" onclick="event.stopPropagation(); openPaperLogModal();">去登账表</button>`
-    : `<span class="tw-done-lbl">✓ 完成</span>`;
+    ? `待登 ${logPeople}人 · ¥${logAmt}`
+    : '欠款均已登表';
 
   const headRight = all4Done
-    ? `<button type="button" class="tw-act-btn is-outline" style="height:26px; padding:0 10px; font-size:11.5px;" onclick="toggleDailyCardExpand()">收起 ▴</button>`
-    : `<span class="tw-sec-sub num">进度 <strong>${doneCnt}/4</strong></span>`;
+    ? `<button type="button" class="tw-ghost-btn" style="height:24px; padding:0 9px; font-size:11px;" onclick="toggleDailyCardExpand()">收起 ▴</button>`
+    : `<span class="tw-sec-sub num">已完成 <strong>${doneCnt}/4</strong></span>`;
 
-  const renderStepRow = (num, title, sub, isDone, isActive, rightHtml, rowClick) => {
+  const renderCell = (num, title, sub, isDone, isActive, goText, onClick) => {
     const dotCls = isActive ? 'is-active' : (isDone ? 'is-done' : 'is-wait');
-    const rowCls = isActive ? 'is-active' : (isDone ? 'is-done' : '');
+    const cellCls = isActive ? 'is-active' : (isDone ? 'is-done' : '');
+    let badgeHtml = '';
+    if (isActive) {
+      badgeHtml = `<span class="tw-pipe-go is-primary">${goText} ›</span>`;
+    } else if (isDone) {
+      badgeHtml = `<span class="tw-pipe-go is-done">已完</span>`;
+    } else if (goText) {
+      badgeHtml = `<span class="tw-pipe-go is-soft">${goText} ›</span>`;
+    }
     return `
-      <div class="tw-step-row ${rowCls}" ${rowClick ? `onclick="${rowClick}"` : ''}>
-        <span class="tw-step-dot ${dotCls} num">${isDone ? '✓' : num}</span>
-        <div class="tw-step-body">
-          <div class="tw-step-top">
-            <span class="tw-step-title">${title}</span>
-            ${isActive ? `<span class="tw-now-tag">当前步骤</span>` : ''}
+      <div class="tw-pipe-cell ${cellCls}" ${onClick ? `onclick="${onClick}"` : ''}>
+        <div class="tw-pipe-top">
+          <div class="tw-pipe-left">
+            <span class="tw-pipe-dot ${dotCls} num">${isDone ? '✓' : num}</span>
+            <span class="tw-pipe-title">${title}</span>
           </div>
-          <div class="tw-step-sub num">${sub}</div>
+          ${badgeHtml}
         </div>
-        <div class="tw-step-acts">${rightHtml}</div>
+        <div class="tw-pipe-sub num">${sub}</div>
       </div>
     `;
   };
@@ -15220,10 +15234,12 @@ function buildDailyChecklistCardHTML() {
         </div>
         ${headRight}
       </div>
-      ${renderStepRow(1, '程序登记', s1Sub, step1Done, activeStep === 1, s1Right, 'goEntryTodayForStep1()')}
-      ${renderStepRow(2, '抄上账本', s2Sub, !step2Pending && todayPeople > 0, activeStep === 2, s2Right, (step2Pending || todayPeople > 0) ? 'openNotebookCopyModal()' : '')}
-      ${renderStepRow(3, '刷手头有卡', s3Sub, !step3Pending, activeStep === 3, s3Right, step3Pending ? "openCardSwipeConfirmModal('all')" : '')}
-      ${renderStepRow(4, '登欠款账表', s4Sub, !step4Pending, activeStep === 4, s4Right, step4Pending ? 'openPaperLogModal()' : '')}
+      <div class="tw-pipe-grid">
+        ${renderCell(1, '程序登记', s1Sub, step1Done, activeStep === 1, step1Done ? '' : '去记', 'goEntryTodayForStep1()')}
+        ${renderCell(2, '抄上账本', s2Sub, !step2Pending && todayPeople > 0, activeStep === 2, step2Pending ? '去抄' : (todayPeople > 0 ? '查看' : ''), (step2Pending || todayPeople > 0) ? 'openNotebookCopyModal()' : '')}
+        ${renderCell(3, '刷有卡', s3Sub, !step3Pending, activeStep === 3, step3Pending ? '去刷' : '', step3Pending ? "openCardSwipeConfirmModal('all')" : '')}
+        ${renderCell(4, '登欠款表', s4Sub, !step4Pending, activeStep === 4, step4Pending ? '去登' : '', step4Pending ? 'openPaperLogModal()' : '')}
+      </div>
     </div>
   `;
 }
