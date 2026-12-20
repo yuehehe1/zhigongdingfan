@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="apple-touch-icon-precomposed" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=49" />
-  <title>职工订饭本 v213</title>
+  <title>职工订饭本 v214</title>
   <style>
     /* ==========================================================================
        1. 严格遵循 iPhone Duo (iOS PWA) 防下沉与视口适配规范
@@ -8672,6 +8672,65 @@
       margin-left: auto;
     }
 
+
+    /* ==========================================================================
+       v214 精修「账本 → 每日登账」：去多余程序登记页，纯净3步直出 + 单行3等分进度条
+       ========================================================================== */
+    #pane-paper .pw-stepper {
+      grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    }
+    @media (max-width: 720px) {
+      #pane-paper .pw-stepper {
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+      }
+      #pane-paper .pw-step-tab {
+        padding: 8px 8px !important;
+        border-bottom: none !important;
+        border-right: 1px solid #eef2f6 !important;
+      }
+      #pane-paper .pw-step-tab:last-child {
+        border-right: none !important;
+      }
+      #pane-paper .pw-step-meta {
+        padding-left: 0 !important;
+        margin-top: 2px;
+      }
+    }
+    .pw-unlock-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 7px 13px;
+      margin-bottom: 8px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      font-size: 12px;
+      color: #475569;
+    }
+    .pw-unlock-link {
+      border: none;
+      background: transparent;
+      color: #0f172a;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 2px 4px;
+      font-family: inherit;
+      white-space: nowrap;
+    }
+    .pw-unlock-link:hover { text-decoration: underline; }
+    @media (max-width: 720px) {
+      #pane-paper .pw-unlock-strip {
+        border-left: none;
+        border-right: none;
+        border-radius: 0;
+        padding: 7px 12px;
+      }
+    }
+
 </style>
 </head>
 <body>
@@ -8686,7 +8745,7 @@
             <text x="32" y="43" text-anchor="middle" fill="#ffffff" font-size="32" font-weight="700" font-family="PingFang SC, Helvetica Neue, Microsoft YaHei, sans-serif">饭</text>
           </svg>
         </div>
-        <button type="button" class="ver-reset-btn" onclick="handleVersionBtnTap()" title="单击归位界面 · 双击强制拉取新版">v213</button>
+        <button type="button" class="ver-reset-btn" onclick="handleVersionBtnTap()" title="单击归位界面 · 双击强制拉取新版">v214</button>
       </div>
 
       <nav class="rail-nav">
@@ -8728,7 +8787,7 @@
   <header class="mobile-top-bar">
     <div style="display:flex; align-items:center; gap:8px;">
       <strong style="font-size:15px;">职工订饭本</strong>
-      <button type="button" class="ver-reset-btn" onclick="handleVersionBtnTap()" title="单击归位界面 · 双击强制拉取新版">v213</button>
+      <button type="button" class="ver-reset-btn" onclick="handleVersionBtnTap()" title="单击归位界面 · 双击强制拉取新版">v214</button>
     </div>
     <div style="display:flex; align-items:center; gap:6px;">
       <button type="button" class="rail-status-btn" style="padding:3px 8px;" id="mobBfBtn" onclick="jumpToMeal('bf')"><span class="status-dot"></span><span>早</span></button>
@@ -9827,7 +9886,7 @@ function toggleLeftPanelOverview(forceVal) {
 
 let tallyViewMode = 'list'; // 'list' (纯净欠款名单) | 'vouchers' (清账流水)
 let paperSubTab = 'daily'; // 'daily' (每日登账) | 'cross' (清账待划) | 'history' (登账留痕)
-let paperActiveStep = 0; // 1..4，0 表示自动定位到当前未完成步骤
+let paperActiveStep = 0; // 1..3（1抄账本 2刷有卡 3登账表），0表示全部完成
 let paperCopySelectedDate = ''; // 抄上账本当前选中的日期（多日积压时一天一页单独抄，绝不混杂）
 let paperLookupDate = todayStr(); // 按日查账当前查询日期
 let paperLookupOnlyIncomplete = false; // 按日查账是否只看未完成项
@@ -11935,8 +11994,8 @@ function openCardSwipeConfirmModal(scope) {
     ? `<button type="button" class="btn btn-outline btn-sm" onclick="closeModal(); openPendingCardPaperModal();">先看划本清单</button>`
     : '';
   const hasNextSheet = scope === 'all' && getPendingPaperLogRecords().length > 0;
-  const confirmLbl = hasNextSheet ? '✓ 确认已刷卡，去第4步登账表 →' : '✓ 确认已刷卡';
-  openModal('3. 刷手头有卡', body,
+  const confirmLbl = hasNextSheet ? '✓ 确认已刷卡，去第3步登账表 →' : '✓ 确认已刷卡';
+  openModal('2. 刷手头有卡', body,
     `${paperJumpBtn}
      <button type="button" class="btn btn-green btn-sm" onclick="executeCardSwipeConfirm('${scope}')">${confirmLbl}</button>`,
     { extraClass: 'pl-modal focus-modal' });
@@ -13457,7 +13516,7 @@ function requestConfirmFullSettlement(memberId) {
         + (unlogged.length > 3 ? ` 等${unlogged.length}笔` : '');
       paperNoticeHtml = `
         <div class="wf-settle-alert num">
-          含 ${unlogged.length} 笔（${esc(sampleTxt)}）尚未登账表，结清后会自动保留在左侧「账本 → 4. 登欠款账表」待补登
+          含 ${unlogged.length} 笔（${esc(sampleTxt)}）尚未登账表，结清后会自动保留在左侧「账本 → 3. 登欠款账表」待补登
         </div>`;
     }
   }
@@ -15971,7 +16030,11 @@ function getPendingPaperLogRecords() {
 function getNotebookCopyDisplayRecords() {
   const td = todayStr();
   const pendingDates = new Set(getPendingNotebookCopyRecords().map(r => r.date).filter(Boolean));
-  pendingDates.add(td);
+  const hasTodayRecs = state.records.some(r => r && r.date === td && !!getMember(r.memberId));
+  // 只有当天真正有录餐，或者没有任何往日待抄时，才纳入今天（避免大清早0单却多出一个空日期标签）
+  if (hasTodayRecs || pendingDates.size === 0) {
+    pendingDates.add(td);
+  }
   return state.records.filter(r => r && pendingDates.has(r.date) && !!getMember(r.memberId));
 }
 
@@ -15991,54 +16054,50 @@ function getPaperWorkflowState() {
   const lnConf = !!getConfirmTime(td, 'ln');
   const htxConf = todayHtxRecs.length === 0 || !!getConfirmTime(td, 'htx_ln');
 
-  const step1Done = bfConf && lnConf && htxConf;
-  const hasUnlockedRecordedMeal = (bfRecs.length > 0 && !bfConf)
-    || (lnRecs.length > 0 && !lnConf)
-    || (todayHtxRecs.length > 0 && !htxConf);
+  const unlockedMeals = [];
+  if (bfRecs.length > 0 && !bfConf) unlockedMeals.push(`早餐 ${bfQty}份`);
+  if (lnRecs.length > 0 && !lnConf) unlockedMeals.push(`午餐 ${lnQty}份`);
+  if (todayHtxRecs.length > 0 && !htxConf) unlockedMeals.push(`黑土巷 ${htxQty}份`);
+  const hasUnlockedRecordedMeal = unlockedMeals.length > 0;
 
+  // 第 1 步：抄上账本
   const copyPending = getPendingNotebookCopyRecords();
   const copyPendingPeople = new Set(copyPending.map(r => r.memberId)).size;
+  const copyPendingDates = Array.from(new Set(copyPending.map(r => r.date).filter(Boolean))).sort();
   const todayPeople = new Set(todayRecs.map(r => r.memberId)).size;
-  const step2Pending = copyPending.length > 0;
-  const step2Done = !step2Pending && todayPeople > 0;
+  const step1Pending = copyPending.length > 0;
+  const step1Done = !step1Pending;
 
+  // 第 2 步：刷手头有卡
   const cardPending = getPendingCardRecords('all');
   const cardPeople = new Set(cardPending.map(r => r.memberId)).size;
   const cardAmt = roundMoney(cardPending.reduce((s, r) => s + recAmt(r), 0));
-  const step3Pending = cardPeople > 0;
-  const step3Done = !step3Pending;
+  const step2Pending = cardPeople > 0;
+  const step2Done = !step2Pending;
 
+  // 第 3 步：登欠款账表
   const logPending = getPendingPaperLogRecords();
   const logPeople = new Set(logPending.map(r => r.memberId)).size;
   const logAmt = roundMoney(logPending.reduce((s, r) => s + recAmt(r), 0));
-  const step4Pending = logPeople > 0;
-  const step4Done = !step4Pending;
+  const step3Pending = logPeople > 0;
+  const step3Done = !step3Pending;
 
-  let recommendedStep = 1;
-  if (todayRecs.length === 0 || hasUnlockedRecordedMeal) {
-    recommendedStep = 1;
-  } else if (step2Pending) {
-    recommendedStep = 2;
-  } else if (step3Pending) {
-    recommendedStep = 3;
-  } else if (step4Pending) {
-    recommendedStep = 4;
-  } else if (!step1Done) {
-    recommendedStep = 1;
-  } else {
-    recommendedStep = 0; // 4步全完
-  }
+  let recommendedStep = 0;
+  if (step1Pending) recommendedStep = 1;
+  else if (step2Pending) recommendedStep = 2;
+  else if (step3Pending) recommendedStep = 3;
+  else recommendedStep = 0; // 3步全部完成
 
-  const dailyPendingSteps = (step2Pending ? 1 : 0) + (step3Pending ? 1 : 0) + (step4Pending ? 1 : 0);
+  const dailyPendingSteps = (step1Pending ? 1 : 0) + (step2Pending ? 1 : 0) + (step3Pending ? 1 : 0);
   const crossPendingCnt = getPendingPaperVouchersCount();
 
   return {
     td, todayRecs, todayJbRecs, todayHtxRecs, bfRecs, lnRecs,
     bfQty, lnQty, htxQty, bfConf, lnConf, htxConf,
-    step1Done, hasUnlockedRecordedMeal,
-    copyPending, copyPendingPeople, todayPeople, step2Pending, step2Done,
-    cardPending, cardPeople, cardAmt, step3Pending, step3Done,
-    logPending, logPeople, logAmt, step4Pending, step4Done,
+    unlockedMeals, hasUnlockedRecordedMeal,
+    copyPending, copyPendingPeople, copyPendingDates, todayPeople, step1Pending, step1Done,
+    cardPending, cardPeople, cardAmt, step2Pending, step2Done,
+    logPending, logPeople, logAmt, step3Pending, step3Done,
     recommendedStep, dailyPendingSteps, crossPendingCnt
   };
 }
@@ -16087,14 +16146,14 @@ function autoFocusPaperTabOnEnter() {
   const wf = getPaperWorkflowState();
   if (wf.dailyPendingSteps > 0) {
     paperSubTab = 'daily';
-    paperActiveStep = wf.recommendedStep || 2;
+    paperActiveStep = wf.recommendedStep || 1;
   } else if (wf.crossPendingCnt > 0) {
     paperSubTab = 'cross';
   } else {
     paperSubTab = 'daily';
-    paperActiveStep = wf.recommendedStep; // 0 = 全部完成
+    paperActiveStep = 0; // 3步全部完成
   }
-  if (paperActiveStep === 4) {
+  if (paperActiveStep === 3) {
     paperLogSessionIds = getPendingPaperLogRecords().map(r => r.id);
   }
 }
@@ -16104,7 +16163,7 @@ function setPaperSubTab(sub) {
   if (paperSubTab === 'daily') {
     const wf = getPaperWorkflowState();
     paperActiveStep = wf.recommendedStep;
-    if (paperActiveStep === 4) {
+    if (paperActiveStep === 3) {
       paperLogSessionIds = getPendingPaperLogRecords().map(r => r.id);
     }
   }
@@ -16117,7 +16176,7 @@ function setPaperSubTab(sub) {
 function selectPaperStep(stepNum) {
   paperSubTab = 'daily';
   paperActiveStep = stepNum;
-  if (stepNum === 4) {
+  if (stepNum === 3) {
     paperLogSessionIds = getPendingPaperLogRecords().map(r => r.id);
   }
   notebookCopyBulkArmed = false;
@@ -16191,18 +16250,31 @@ function goEntryTodayForStep1() {
   switchTab('entry');
 }
 
+function getPaperStep1MetaText(wf) {
+  if (!wf.step1Pending) {
+    return wf.todayPeople > 0 ? '已抄完' : '暂无待抄';
+  }
+  if (wf.copyPendingDates.length > 1) {
+    return `${wf.copyPendingDates.length}天 · 待抄 ${wf.copyPendingPeople}人`;
+  }
+  const onlyDate = wf.copyPendingDates[0];
+  if (onlyDate && onlyDate < wf.td) {
+    return `${padDotDate(onlyDate)} 待抄 ${wf.copyPendingPeople}人`;
+  }
+  return `待抄 ${wf.copyPendingPeople}人`;
+}
+
 function renderPaperDailyWorkspace() {
   const stepperEl = document.getElementById('pwStepperMount');
   const bodyEl = document.getElementById('pwStepBodyMount');
   if (!stepperEl || !bodyEl) return;
 
   const wf = getPaperWorkflowState();
-  const curStep = paperActiveStep; // 0 means all done summary
+  const curStep = paperActiveStep; // 0 = 全部完成
 
-  const s1Meta = `早${wf.bfQty}${wf.bfConf ? '✓' : ''} · 午${wf.lnQty}${wf.lnConf ? '✓' : ''}${wf.htxQty > 0 ? ` · 黑${wf.htxQty}${wf.htxConf ? '✓' : ''}` : ''}`;
-  const s2Meta = wf.step2Pending ? `待抄 ${wf.copyPendingPeople}人` : (wf.todayPeople > 0 ? '已抄完' : '暂无');
-  const s3Meta = wf.step3Pending ? `待刷 ${wf.cardPeople}人 · ¥${wf.cardAmt}` : '无待刷';
-  const s4Meta = wf.step4Pending ? `待登 ${wf.logPeople}人 · ¥${wf.logAmt}` : '已登完';
+  const s1Meta = getPaperStep1MetaText(wf);
+  const s2Meta = wf.step2Pending ? `待刷 ${wf.cardPeople}人 · ¥${wf.cardAmt}` : '无待刷';
+  const s3Meta = wf.step3Pending ? `待登 ${wf.logPeople}人 · ¥${wf.logAmt}` : '已登完';
 
   const renderStepTab = (num, title, meta, isDone) => {
     const isSel = curStep === num;
@@ -16220,21 +16292,35 @@ function renderPaperDailyWorkspace() {
   };
 
   stepperEl.innerHTML =
-    renderStepTab(1, '程序登记', s1Meta, wf.step1Done) +
-    renderStepTab(2, '抄上账本', s2Meta, wf.step2Done) +
-    renderStepTab(3, '刷有卡', s3Meta, wf.step3Done) +
-    renderStepTab(4, '登账表', s4Meta, wf.step4Done);
+    renderStepTab(1, '抄上账本', s1Meta, wf.step1Done) +
+    renderStepTab(2, '刷有卡', s2Meta, wf.step2Done) +
+    renderStepTab(3, '登账表', s3Meta, wf.step3Done);
+
+  // 仅当今日已录餐但还没确认锁定时，显示一条极轻的单行提醒（平时完全隐藏不占空间）
+  const unlockTipHtml = wf.hasUnlockedRecordedMeal
+    ? `<div class="pw-unlock-strip num">
+        <span>提示：今日 ${wf.unlockedMeals.join('、')} 尚未在「记笔」确认锁定</span>
+        <button type="button" class="pw-unlock-link" onclick="goEntryTodayForStep1()">去确认 ›</button>
+      </div>`
+    : '';
 
   if (curStep === 0 && wf.recommendedStep === 0) {
+    const hasToday = wf.todayRecs.length > 0;
+    const titleTxt = hasToday ? '今日纸账已全部登完' : '暂无待登纸账';
+    const subTxt = hasToday
+      ? `${fmtPaperDateCN(wf.td)} · 早 ${wf.bfQty}份 · 午 ${wf.lnQty}份${wf.htxQty > 0 ? ` · 黑土巷 ${wf.htxQty}份` : ''}（点击上方任意步骤可回看）`
+      : '今日尚未在「记笔」录餐，往日账本与账表均已处理完毕';
     bodyEl.innerHTML = `
+      ${unlockTipHtml}
       <div class="pw-work-card">
         <div class="pw-empty-done">
           <div class="pw-empty-icon">✓</div>
-          <div class="pw-empty-title">今日登账已全部完成</div>
-          <div class="pw-empty-sub num">${fmtPaperDateCN(wf.td)} · 早 ${wf.bfQty}份 · 午 ${wf.lnQty}份${wf.htxQty > 0 ? ` · 黑土巷 ${wf.htxQty}份` : ''}（点击上方任意步骤可回看）</div>
+          <div class="pw-empty-title">${titleTxt}</div>
+          <div class="pw-empty-sub num">${subTxt}</div>
           <div style="display:flex; justify-content:center; gap:8px; flex-wrap:wrap;">
-            ${wf.crossPendingCnt > 0 ? `<button type="button" class="btn btn-dark btn-sm" onclick="setPaperSubTab('cross')">去处理清账待划 (${wf.crossPendingCnt}人) →</button>` : ''}
-            <button type="button" class="tw-ghost-btn" onclick="setPaperSubTab('history')">查看登账留痕</button>
+            ${!hasToday ? `<button type="button" class="btn btn-dark btn-sm" onclick="goEntryTodayForStep1()">去「记笔」录新餐 →</button>` : ''}
+            ${wf.crossPendingCnt > 0 ? `<button type="button" class="btn ${hasToday ? 'btn-dark' : 'btn-outline'} btn-sm" onclick="setPaperSubTab('cross')">去处理清账待划 (${wf.crossPendingCnt}人) →</button>` : ''}
+            <button type="button" class="tw-ghost-btn" onclick="setPaperSubTab('lookup')">按日查账</button>
           </div>
         </div>
       </div>
@@ -16244,87 +16330,15 @@ function renderPaperDailyWorkspace() {
 
   const active = curStep || wf.recommendedStep || 1;
   if (active === 1) {
-    bodyEl.innerHTML = buildPaperStep1HTML(wf);
+    bodyEl.innerHTML = unlockTipHtml + buildPaperStep1CopyHTML(wf);
   } else if (active === 2) {
-    bodyEl.innerHTML = buildPaperStep2HTML(wf);
-  } else if (active === 3) {
-    bodyEl.innerHTML = buildPaperStep3HTML(wf);
+    bodyEl.innerHTML = unlockTipHtml + buildPaperStep2CardHTML(wf);
   } else {
-    bodyEl.innerHTML = buildPaperStep4HTML(wf);
+    bodyEl.innerHTML = unlockTipHtml + buildPaperStep3SheetHTML(wf);
   }
 }
 
-/* ---------- 步骤 1：程序登记 ---------- */
-function buildPaperStep1HTML(wf) {
-  const boxes = [
-    {
-      name: '早餐',
-      qty: `${wf.bfQty} 份`,
-      ok: wf.bfConf,
-      tag: wf.bfConf ? '已确认 ✓' : (wf.bfQty > 0 ? '已录待确认' : '暂未录入')
-    },
-    {
-      name: '午餐',
-      qty: `${wf.lnQty} 份`,
-      ok: wf.lnConf,
-      tag: wf.lnConf ? '已确认 ✓' : (wf.lnQty > 0 ? '已录待确认' : '暂未录入')
-    }
-  ];
-  if (wf.todayHtxRecs.length > 0) {
-    boxes.push({
-      name: '黑土巷 · 午餐',
-      qty: `${wf.htxQty} 份`,
-      ok: wf.htxConf,
-      tag: wf.htxConf ? '已确认 ✓' : '已录待确认'
-    });
-  }
-
-  const prevPendingRecs = wf.copyPending.filter(r => r.date && r.date < wf.td);
-  const prevDates = Array.from(new Set(prevPendingRecs.map(r => r.date))).sort();
-  const prevTipHtml = prevPendingRecs.length > 0
-    ? `<div class="pw-backlog-tip num">
-        <span>另有往日未上账本记录（${prevDates.map(fmtPaperDateCN).join('、')} · 共 ${prevPendingRecs.length} 笔），系统已按天分好，可直接去第 2 步逐天补抄</span>
-        <button type="button" class="tw-act-btn is-primary" onclick="selectPaperStep(2)">去抄账本 →</button>
-      </div>`
-    : '';
-
-  const nextHintBtn = wf.step2Pending
-    ? `<button type="button" class="tw-ghost-btn" onclick="selectPaperStep(2)">去第 2 步：抄上账本 →</button>`
-    : (wf.step3Pending
-      ? `<button type="button" class="tw-ghost-btn" onclick="selectPaperStep(3)">去第 3 步：刷有卡 →</button>`
-      : (wf.step4Pending ? `<button type="button" class="tw-ghost-btn" onclick="selectPaperStep(4)">去第 4 步：登账表 →</button>` : ''));
-
-  return `
-    <div class="pw-work-card">
-      <div class="pw-work-head">
-        <div class="pw-work-title-group">
-          <span class="pw-work-title">第 1 步 · 程序登记</span>
-          <span class="pw-work-sub num">${fmtPaperDateCN(wf.td)} 群里订饭登记状态</span>
-        </div>
-      </div>
-      <div class="pw-work-body">
-        <div class="pw-meal-grid num">
-          ${boxes.map(b => `
-            <div class="pw-meal-box ${b.ok ? 'is-ok' : ''}">
-              <div>
-                <div style="font-size:13.5px; font-weight:700; color:#0f172a;">${b.name}</div>
-                <div style="font-size:12px; color:var(--ink-3); margin-top:2px;">${b.qty}</div>
-              </div>
-              <span style="font-size:12px; font-weight:600; color:${b.ok ? '#15803d' : '#64748b'};">${b.tag}</span>
-            </div>
-          `).join('')}
-        </div>
-        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-          <button type="button" class="btn btn-dark btn-sm" onclick="goEntryTodayForStep1()">${wf.step1Done ? '回「记笔」查看今日名单' : '去「记笔」登记 / 确认 →'}</button>
-          ${nextHintBtn}
-        </div>
-        ${prevTipHtml}
-      </div>
-    </div>
-  `;
-}
-
-/* ---------- 步骤 2：抄上账本（多日按天切页 + 早餐/午餐左右双列 + 姓名金额紧贴） ---------- */
+/* ---------- 步骤 1：抄上账本（多日按天切页 + 早餐/午餐左右双列 + 姓名金额紧贴） ---------- */
 function selectPaperCopyDate(dt) {
   paperCopySelectedDate = dt || '';
   notebookCopyBulkArmed = false;
@@ -16343,15 +16357,15 @@ function getActivePaperCopyDate(allRecs) {
   return paperCopySelectedDate;
 }
 
-function buildPaperStep2HTML(wf) {
+function buildPaperStep1CopyHTML(wf) {
   const allRecs = getNotebookCopyDisplayRecords();
   if (!allRecs.length) {
     return `
       <div class="pw-work-card">
         <div class="pw-empty-done">
-          <div class="pw-empty-icon">1</div>
-          <div class="pw-empty-title">今日暂未录入订餐人员</div>
-          <div class="pw-empty-sub">先去「记笔」把群里订饭人员录完，这里会自动按早/午分列生成账本抄写单</div>
+          <div class="pw-empty-icon">✓</div>
+          <div class="pw-empty-title">暂无待抄账本记录</div>
+          <div class="pw-empty-sub">在「记笔」把群里订饭人员登记好后，这里会自动按早/午分列生成抄写单</div>
           <button type="button" class="btn btn-dark btn-sm" onclick="goEntryTodayForStep1()">去「记笔」登记 →</button>
         </div>
       </div>
@@ -16373,7 +16387,6 @@ function buildPaperStep2HTML(wf) {
   const otherPendingDates = dates.filter(d => d !== activeDate && allRecs.some(r => r.date === d && r.notebookCopied !== true));
   const nextDateToCopy = otherPendingDates.length ? otherPendingDates[0] : '';
 
-  // 多日积压时显示日期切换胶囊（一天一页，绝不混抄）；单日只显示简洁日期标题
   let dateCtrlHtml = '';
   if (dates.length > 1) {
     dateCtrlHtml = `
@@ -16392,10 +16405,10 @@ function buildPaperStep2HTML(wf) {
       </div>
     `;
   } else {
-    dateCtrlHtml = `<strong style="font-size:14px; color:#0f172a;" class="num">${fmtPaperDateCN(activeDate)} 抄上账本</strong>`;
+    const singleTag = activeDate === td ? '' : (activeDate === yd ? '（昨日）' : '（补抄）');
+    dateCtrlHtml = `<strong style="font-size:14px; color:#0f172a;" class="num">${fmtPaperDateCN(activeDate)}${singleTag} 抄上账本</strong>`;
   }
 
-  // 构造单行：勾选圆圈 + 序号 + [姓名 + 金额紧贴] + 低调标注
   const renderCopyRow = (r, idx) => {
     const m = getMember(r.memberId) || { name: '未知', cardHeld: false };
     const isHtx = isHeituxiangMember(m);
@@ -16459,19 +16472,18 @@ function buildPaperStep2HTML(wf) {
     shopList.length ? buildMealCard('其他记账', shopList, '', true) : ''
   ].join('');
 
-  // 本日抄完后的右上角紧凑接力按钮（彻底去掉独立绿条）
   let nextBtnText = '✓ 完成今日登账';
   let nextBtnOnclick = 'selectPaperStep(0)';
   if (nextDateToCopy) {
     const nextRem = allRecs.filter(r => r.date === nextDateToCopy && r.notebookCopied !== true).length;
     nextBtnText = `下一天：${fmtPaperDateCN(nextDateToCopy)} (${nextRem}) ›`;
     nextBtnOnclick = `selectPaperCopyDate('${nextDateToCopy}')`;
-  } else if (wf.step3Pending) {
+  } else if (wf.step2Pending) {
     nextBtnText = `下一步：刷有卡 (${wf.cardPeople}人) ›`;
-    nextBtnOnclick = 'selectPaperStep(3)';
-  } else if (wf.step4Pending) {
+    nextBtnOnclick = 'selectPaperStep(2)';
+  } else if (wf.step3Pending) {
     nextBtnText = `下一步：登账表 (${wf.logPeople}人) ›`;
-    nextBtnOnclick = 'selectPaperStep(4)';
+    nextBtnOnclick = 'selectPaperStep(3)';
   }
 
   return `
@@ -16494,13 +16506,13 @@ function buildPaperStep2HTML(wf) {
   `;
 }
 
-/* ---------- 步骤 3：刷手头有卡（紧凑双列人名卡，按人汇总多日待刷） ---------- */
-function buildPaperStep3HTML(wf) {
+/* ---------- 步骤 2：刷手头有卡（紧凑双列人名卡，按人汇总多日待刷） ---------- */
+function buildPaperStep2CardHTML(wf) {
   const recs = wf.cardPending;
   if (!recs.length) {
-    const nextBtn = wf.step4Pending
-      ? `<button type="button" class="btn btn-dark btn-sm" onclick="selectPaperStep(4)">进入第 4 步：登欠款账表 (${wf.logPeople}人) →</button>`
-      : `<button type="button" class="tw-ghost-btn" onclick="selectPaperStep(0)">查看今日进度</button>`;
+    const nextBtn = wf.step3Pending
+      ? `<button type="button" class="btn btn-dark btn-sm" onclick="selectPaperStep(3)">进入第 3 步：登欠款账表 (${wf.logPeople}人) →</button>`
+      : `<button type="button" class="tw-ghost-btn" onclick="selectPaperStep(0)">返回今日状态</button>`;
     return `
       <div class="pw-work-card">
         <div class="pw-empty-done">
@@ -16533,7 +16545,7 @@ function buildPaperStep3HTML(wf) {
     <div id="pwInlineCardSwipeBox">
       <div class="pw-toolbar">
         <div class="pw-toolbar-left">
-          <strong style="font-size:14px; color:#0f172a;">第 3 步 · 刷手头有卡</strong>
+          <strong style="font-size:14px; color:#0f172a;">第 2 步 · 刷手头有卡</strong>
           <span class="pw-work-sub num">待刷 ${rows.length} 人 · 合计 ¥${totalAmt}</span>
         </div>
         <div class="pw-work-tools">
@@ -16605,9 +16617,9 @@ function executeInlineCardSwipe() {
 
   saveDB();
   const wfNext = getPaperWorkflowState();
-  if (!wfNext.step3Pending) {
-    paperActiveStep = wfNext.step4Pending ? 4 : wfNext.recommendedStep;
-    if (paperActiveStep === 4) {
+  if (!wfNext.step2Pending) {
+    paperActiveStep = wfNext.step3Pending ? 3 : wfNext.recommendedStep;
+    if (paperActiveStep === 3) {
       paperLogSessionIds = getPendingPaperLogRecords().map(r => r.id);
     }
   }
@@ -16615,8 +16627,8 @@ function executeInlineCardSwipe() {
   showToast(`已确认 ${donePeople} 人刷卡完成（合计 ¥${doneAmt}）`);
 }
 
-/* ---------- 步骤 4：登欠款账表（按人合并多日积压 + 紧凑双列卡片 + 续写核对） ---------- */
-function buildPaperStep4HTML(wf) {
+/* ---------- 步骤 3：登欠款账表（按人合并多日积压 + 紧凑双列卡片 + 续写核对） ---------- */
+function buildPaperStep3SheetHTML(wf) {
   const curPending = getPendingPaperLogRecords();
   const curIdSet = new Set(curPending.map(r => r.id));
   const mergedIdSet = new Set([...paperLogSessionIds, ...curIdSet]);
@@ -16636,7 +16648,6 @@ function buildPaperStep4HTML(wf) {
     `;
   }
 
-  // 按人分组：如果某人昨天和今天都有未登账表记录，合并在一张卡里一次找人一次抄完
   const byMember = new Map();
   sessionRecs.forEach(r => {
     if (!byMember.has(r.memberId)) byMember.set(r.memberId, []);
@@ -16716,7 +16727,7 @@ function buildPaperStep4HTML(wf) {
   return `
     <div class="pw-toolbar">
       <div class="pw-toolbar-left">
-        <strong style="font-size:14px; color:#0f172a;">第 4 步 · 登欠款账表</strong>
+        <strong style="font-size:14px; color:#0f172a;">第 3 步 · 登欠款账表</strong>
         <span class="pw-work-sub num" id="plProgressTxt" style="${allDone ? 'display:none;' : ''}">共 ${totalPeople}人 · ¥${totalAmt} · 已登 ${donePeople}/${totalPeople} · 剩 ${remPeople} 人</span>
         <span class="pw-done-chip num" id="plDoneChip" style="${allDone ? '' : 'display:none;'}">✓ 已全部登完</span>
       </div>
@@ -16728,7 +16739,6 @@ function buildPaperStep4HTML(wf) {
     <div class="pw-two-col-grid">${cardsHtml}</div>
   `;
 }
-
 
 /* ==========================================================================
    v211 子区 3：按日查账（选任意日期，一眼看清当日全部登记与划销状态）
@@ -16750,15 +16760,8 @@ function setPaperLookupFilter(onlyInc) {
 
 function jumpToFixDateFromLookup(stepNum, dt) {
   if (stepNum === 1) {
-    currentDate = dt;
-    selectedMeal = restoreSmartMealForDate(dt);
-    leftPanelOverviewMode = false;
-    switchTab('entry');
-    return;
-  }
-  if (stepNum === 2) {
     paperCopySelectedDate = dt;
-    selectPaperStep(2);
+    selectPaperStep(1);
     return;
   }
   selectPaperStep(stepNum);
@@ -17012,11 +17015,11 @@ function renderPaperLookupView() {
   // 顶部快捷补登提示条（如果查到的这天还有未抄本 / 未登表，方便一键跳去补做）
   let quickFixHtml = '';
   if (uncopiedCnt > 0) {
-    quickFixHtml = `<button type="button" class="tw-act-btn is-primary" style="height:28px; padding:0 10px;" onclick="jumpToFixDateFromLookup(2, '${dt}')">去抄这天账本 →</button>`;
+    quickFixHtml = `<button type="button" class="tw-act-btn is-primary" style="height:28px; padding:0 10px;" onclick="jumpToFixDateFromLookup(1, '${dt}')">去抄这天账本 →</button>`;
   } else if (cardPendingPeople > 0) {
-    quickFixHtml = `<button type="button" class="tw-act-btn is-primary" style="height:28px; padding:0 10px;" onclick="jumpToFixDateFromLookup(3, '${dt}')">去刷有卡 →</button>`;
+    quickFixHtml = `<button type="button" class="tw-act-btn is-primary" style="height:28px; padding:0 10px;" onclick="jumpToFixDateFromLookup(2, '${dt}')">去刷有卡 →</button>`;
   } else if (sheetPendingPeople > 0) {
-    quickFixHtml = `<button type="button" class="tw-act-btn is-primary" style="height:28px; padding:0 10px;" onclick="jumpToFixDateFromLookup(4, '${dt}')">去登账表 →</button>`;
+    quickFixHtml = `<button type="button" class="tw-act-btn is-primary" style="height:28px; padding:0 10px;" onclick="jumpToFixDateFromLookup(3, '${dt}')">去登账表 →</button>`;
   }
 
   const statCell = (lbl, val, statusType, statusTxt) => `
@@ -17263,12 +17266,12 @@ function refreshNotebookCopyProgressUI() {
         const nRem = allRecs.filter(r => r.date === nd && r.notebookCopied !== true).length;
         nextBtn.textContent = `下一天：${fmtPaperDateCN(nd)} (${nRem}) ›`;
         nextBtn.setAttribute('onclick', `selectPaperCopyDate('${nd}')`);
-      } else if (wfNow.step3Pending) {
+      } else if (wfNow.step2Pending) {
         nextBtn.textContent = `下一步：刷有卡 (${wfNow.cardPeople}人) ›`;
-        nextBtn.setAttribute('onclick', 'selectPaperStep(3)');
-      } else if (wfNow.step4Pending) {
+        nextBtn.setAttribute('onclick', 'selectPaperStep(2)');
+      } else if (wfNow.step3Pending) {
         nextBtn.textContent = `下一步：登账表 (${wfNow.logPeople}人) ›`;
-        nextBtn.setAttribute('onclick', 'selectPaperStep(4)');
+        nextBtn.setAttribute('onclick', 'selectPaperStep(3)');
       } else {
         nextBtn.textContent = '✓ 完成今日登账';
         nextBtn.setAttribute('onclick', 'selectPaperStep(0)');
@@ -17276,18 +17279,18 @@ function refreshNotebookCopyProgressUI() {
     }
   }
   updateTallyNavBadge();
-  // 如果本日全部抄完或有多日胶囊，刷新一下顶部日期胶囊和 4 步进度数字
   const wf = getPaperWorkflowState();
   const stepperEl = document.getElementById('pwStepperMount');
   if (stepperEl && activeTab === 'paper' && paperSubTab === 'daily') {
-    const s2Tab = stepperEl.querySelectorAll('.pw-step-tab')[1];
-    if (s2Tab) {
-      const s2MetaEl = s2Tab.querySelector('.pw-step-meta');
-      if (s2MetaEl) s2MetaEl.textContent = wf.step2Pending ? `待抄 ${wf.copyPendingPeople}人` : (wf.todayPeople > 0 ? '已抄完' : '暂无');
-      const s2Dot = s2Tab.querySelector('.pw-step-dot');
-      if (s2Dot) {
-        s2Dot.className = `pw-step-dot ${wf.recommendedStep === 2 ? 'is-now' : (wf.step2Done ? 'is-done' : 'is-wait')} num`;
-        s2Dot.textContent = wf.step2Done ? '✓' : '2';
+    const s1Tab = stepperEl.querySelectorAll('.pw-step-tab')[0];
+    if (s1Tab) {
+      s1Tab.classList.toggle('is-done', wf.step1Done);
+      const s1MetaEl = s1Tab.querySelector('.pw-step-meta');
+      if (s1MetaEl) s1MetaEl.textContent = getPaperStep1MetaText(wf);
+      const s1Dot = s1Tab.querySelector('.pw-step-dot');
+      if (s1Dot) {
+        s1Dot.className = `pw-step-dot ${wf.recommendedStep === 1 ? 'is-now' : (wf.step1Done ? 'is-done' : 'is-wait')} num`;
+        s1Dot.textContent = wf.step1Done ? '✓' : '1';
       }
     }
   }
@@ -17409,14 +17412,15 @@ function refreshPaperLogProgressUI() {
   const wf = getPaperWorkflowState();
   const stepperEl = document.getElementById('pwStepperMount');
   if (stepperEl && activeTab === 'paper' && paperSubTab === 'daily') {
-    const s4Tab = stepperEl.querySelectorAll('.pw-step-tab')[3];
-    if (s4Tab) {
-      const s4MetaEl = s4Tab.querySelector('.pw-step-meta');
-      if (s4MetaEl) s4MetaEl.textContent = wf.step4Pending ? `待登 ${wf.logPeople}人 · ¥${wf.logAmt}` : '已登完';
-      const s4Dot = s4Tab.querySelector('.pw-step-dot');
-      if (s4Dot) {
-        s4Dot.className = `pw-step-dot ${wf.recommendedStep === 4 ? 'is-now' : (wf.step4Done ? 'is-done' : 'is-wait')} num`;
-        s4Dot.textContent = wf.step4Done ? '✓' : '4';
+    const s3Tab = stepperEl.querySelectorAll('.pw-step-tab')[2];
+    if (s3Tab) {
+      s3Tab.classList.toggle('is-done', wf.step3Done);
+      const s3MetaEl = s3Tab.querySelector('.pw-step-meta');
+      if (s3MetaEl) s3MetaEl.textContent = wf.step3Pending ? `待登 ${wf.logPeople}人 · ¥${wf.logAmt}` : '已登完';
+      const s3Dot = s3Tab.querySelector('.pw-step-dot');
+      if (s3Dot) {
+        s3Dot.className = `pw-step-dot ${wf.recommendedStep === 3 ? 'is-now' : (wf.step3Done ? 'is-done' : 'is-wait')} num`;
+        s3Dot.textContent = wf.step3Done ? '✓' : '3';
       }
     }
   }
@@ -17492,7 +17496,7 @@ function openNotebookCopyModal() {
   activeTab = 'paper';
   document.querySelectorAll('.rail-btn, .bottom-nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === 'paper'));
   document.querySelectorAll('.tab-pane').forEach(p => p.classList.toggle('active', p.id === 'pane-paper'));
-  selectPaperStep(2);
+  selectPaperStep(1);
 }
 
 function openPaperLogModal() {
@@ -17500,7 +17504,7 @@ function openPaperLogModal() {
   activeTab = 'paper';
   document.querySelectorAll('.rail-btn, .bottom-nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === 'paper'));
   document.querySelectorAll('.tab-pane').forEach(p => p.classList.toggle('active', p.id === 'pane-paper'));
-  selectPaperStep(4);
+  selectPaperStep(3);
 }
 
 </script>
