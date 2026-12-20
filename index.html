@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="apple-touch-icon-precomposed" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=49" />
-  <title>职工订饭本 v206</title>
+  <title>职工订饭本 v207</title>
   <style>
     /* ==========================================================================
        1. 严格遵循 iPhone Duo (iOS PWA) 防下沉与视口适配规范
@@ -7262,6 +7262,501 @@
         gap: 6px !important;
       }
     }
+
+    /* ==========================================================================
+       v207 一目了然 · 总账工作台（极简白底、单主色引导、账本/账表分离划销）
+       ========================================================================== */
+    .tw-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 13px 16px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      margin-bottom: 12px;
+    }
+    .tw-top-left {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+    .tw-debt-line {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .tw-debt-lbl {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-3);
+    }
+    .tw-debt-val {
+      font-size: 25px;
+      font-weight: 800;
+      color: var(--debt);
+      letter-spacing: -0.5px;
+      line-height: 1.05;
+    }
+    .tw-meta-line {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 5px 10px;
+      font-size: 12px;
+      color: var(--ink-3);
+    }
+    .tw-meta-line strong {
+      color: var(--ink-2);
+      font-weight: 600;
+    }
+    .tw-meta-link {
+      border: none;
+      background: transparent;
+      padding: 0;
+      color: var(--green);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .tw-top-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .tw-ghost-btn {
+      height: 32px;
+      padding: 0 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--ink-1);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      white-space: nowrap;
+      transition: background 0.14s ease, border-color 0.14s ease;
+    }
+    .tw-ghost-btn:hover {
+      background: #f8fafc;
+      border-color: #cbd5e1;
+    }
+
+    /* 区块通用外壳 */
+    .tw-block {
+      margin-bottom: 12px;
+    }
+    .tw-sec-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+    .tw-sec-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 15px;
+      background: #fafbfc;
+      border-bottom: 1px solid var(--border);
+    }
+    .tw-sec-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+    .tw-sec-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+    .tw-sec-sub {
+      font-size: 12px;
+      color: var(--ink-3);
+    }
+    .tw-cnt-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 19px;
+      padding: 0 7px;
+      border-radius: 999px;
+      background: #0f172a;
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .tw-cnt-pill.is-warm {
+      background: #faf6f0;
+      color: #8a5a2b;
+      border: 1px solid #e6d6bf;
+    }
+
+    /* 今日登账 4 步进度卡 */
+    .tw-all-done-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 15px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      cursor: pointer;
+    }
+    .tw-all-done-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #15803d;
+    }
+    .tw-all-done-meta {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-3);
+    }
+    .tw-step-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 13px 15px;
+      border-bottom: 1px solid #f1f5f9;
+      cursor: pointer;
+      transition: background 0.14s ease;
+    }
+    .tw-step-row:last-child { border-bottom: none; }
+    .tw-step-row:hover { background: #fafbfc; }
+    .tw-step-row.is-active {
+      background: #f8fafc;
+    }
+    .tw-step-row.is-done {
+      background: #ffffff;
+    }
+    .tw-step-dot {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .tw-step-dot.is-active {
+      background: #0f172a;
+      color: #ffffff;
+    }
+    .tw-step-dot.is-wait {
+      background: #f1f5f9;
+      color: #64748b;
+      border: 1px solid #dbe2ea;
+    }
+    .tw-step-dot.is-done {
+      background: #f0fdf4;
+      color: #15803d;
+      border: 1px solid #bbf7d0;
+    }
+    .tw-step-body {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+    .tw-step-top {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+    .tw-step-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: #0f172a;
+      line-height: 1.3;
+    }
+    .tw-step-row.is-done .tw-step-title {
+      color: #64748b;
+      font-weight: 600;
+    }
+    .tw-now-tag {
+      display: inline-flex;
+      align-items: center;
+      height: 18px;
+      padding: 0 7px;
+      border-radius: 5px;
+      background: #0f172a;
+      color: #ffffff;
+      font-size: 10.5px;
+      font-weight: 600;
+    }
+    .tw-step-sub {
+      font-size: 12px;
+      color: var(--ink-3);
+      margin-top: 2px;
+    }
+    .tw-step-row.is-active .tw-step-sub {
+      color: #334155;
+      font-weight: 500;
+    }
+    .tw-step-acts {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .tw-act-btn {
+      height: 31px;
+      padding: 0 13px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      white-space: nowrap;
+      transition: all 0.14s ease;
+    }
+    .tw-act-btn:active { transform: scale(0.97); }
+    .tw-act-btn.is-primary {
+      background: #0f172a;
+      color: #ffffff;
+      border: 1px solid #0f172a;
+    }
+    .tw-act-btn.is-outline {
+      background: #ffffff;
+      color: var(--ink-2);
+      border: 1px solid var(--border-strong);
+    }
+    .tw-act-btn.is-done-pill {
+      background: #f4f7f5;
+      color: #3d5a47;
+      border: 1px solid #d7e2da;
+      font-weight: 600;
+    }
+    .tw-done-lbl {
+      font-size: 12px;
+      font-weight: 600;
+      color: #15803d;
+      padding: 0 4px;
+    }
+
+    /* 清账待划区（账本 / 账表分离两步按钮） */
+    .tw-cross-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 15px;
+      border-bottom: 1px solid #f1f5f9;
+    }
+    .tw-cross-row:last-child { border-bottom: none; }
+    .tw-cross-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+    .tw-cross-info {
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+    .tw-cross-name-line {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .tw-cross-name {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+    .tw-cross-amt {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--green);
+    }
+    .tw-cross-sub {
+      font-size: 11.5px;
+      color: var(--ink-3);
+      margin-top: 2px;
+    }
+    .tw-cross-steps {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .tw-step-arrow {
+      font-size: 11px;
+      color: #cbd5e1;
+      user-select: none;
+    }
+
+    /* 欠款名单区块小标题 */
+    .tw-list-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 2px 4px 7px;
+    }
+    .tw-list-head-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink-2);
+    }
+
+    /* 历史流水独立页顶栏 */
+    .tw-hist-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 10px 14px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      margin-bottom: 10px;
+    }
+    .tw-back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      height: 31px;
+      padding: 0 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      color: #0f172a;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .tw-back-btn:hover { background: #f8fafc; }
+
+    /* 清账划销弹窗顶部 2 步条 */
+    .pc-two-steps {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .pc-step-chip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-2);
+    }
+    .pc-step-chip.is-cur {
+      border-color: #0f172a;
+      background: #ffffff;
+      color: #0f172a;
+    }
+    .pc-step-chip.is-ok {
+      border-color: #bbf7d0;
+      background: #f0fdf4;
+      color: #15803d;
+    }
+
+    /* iPhone Duo 宽屏 / 分屏 / 外屏 精准适配 & 右上角安全区避让 */
+    @media (min-width: 721px) {
+      #pane-tally .tw-top-bar,
+      #pane-tally .tw-hist-bar {
+        padding-right: 94px !important;
+        border-right: none !important;
+        border-top-right-radius: 0 !important;
+        border-bottom-right-radius: 0 !important;
+      }
+      #pane-tally .tw-sec-card,
+      #pane-tally .tw-all-done-bar,
+      #pane-tally .tally-command-card,
+      #pane-tally .tally-ledger-list,
+      #pane-tally .lh-day-card {
+        border-right: none !important;
+        border-top-right-radius: 0 !important;
+        border-bottom-right-radius: 0 !important;
+      }
+    }
+    @media (max-width: 720px) {
+      #pane-tally .tw-top-bar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 9px;
+        padding: 11px 76px 11px 12px !important;
+        border-left: none !important;
+        border-right: none !important;
+        border-radius: 0 !important;
+        margin-bottom: 8px;
+      }
+      #pane-tally .tw-top-actions {
+        width: 100%;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+      }
+      #pane-tally .tw-ghost-btn {
+        width: 100%;
+        justify-content: center;
+      }
+      #pane-tally .tw-hist-bar {
+        padding: 9px 76px 9px 10px !important;
+        border-left: none !important;
+        border-right: none !important;
+        border-radius: 0 !important;
+      }
+      #pane-tally .tw-sec-card,
+      #pane-tally .tw-all-done-bar,
+      #pane-tally .tally-command-card,
+      #pane-tally .tally-ledger-list,
+      #pane-tally .lh-day-card {
+        border-left: none !important;
+        border-right: none !important;
+        border-radius: 0 !important;
+      }
+      #pane-tally .tw-step-row {
+        padding: 11px 12px;
+        gap: 9px;
+      }
+      #pane-tally .tw-cross-row {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 9px;
+        padding: 11px 12px;
+      }
+      #pane-tally .tw-cross-steps {
+        width: 100%;
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+      }
+      #pane-tally .tw-cross-steps .tw-act-btn {
+        width: 100%;
+        justify-content: center;
+      }
+      #pane-tally .tw-list-head {
+        padding: 2px 12px 6px;
+      }
+      #pane-tally .log-hist-filter-row {
+        padding: 0 10px;
+      }
+    }
+
 </style>
 </head>
 <body>
@@ -7276,7 +7771,7 @@
             <text x="32" y="43" text-anchor="middle" fill="#ffffff" font-size="32" font-weight="700" font-family="PingFang SC, Helvetica Neue, Microsoft YaHei, sans-serif">饭</text>
           </svg>
         </div>
-        <button type="button" class="ver-reset-btn" onclick="handleVersionBtnTap()" title="单击归位界面 · 双击强制拉取新版">v206</button>
+        <button type="button" class="ver-reset-btn" onclick="handleVersionBtnTap()" title="单击归位界面 · 双击强制拉取新版">v207</button>
       </div>
 
       <nav class="rail-nav">
@@ -7314,7 +7809,7 @@
   <header class="mobile-top-bar">
     <div style="display:flex; align-items:center; gap:8px;">
       <strong style="font-size:15px;">职工订饭本</strong>
-      <button type="button" class="ver-reset-btn" onclick="handleVersionBtnTap()" title="单击归位界面 · 双击强制拉取新版">v206</button>
+      <button type="button" class="ver-reset-btn" onclick="handleVersionBtnTap()" title="单击归位界面 · 双击强制拉取新版">v207</button>
     </div>
     <div style="display:flex; align-items:center; gap:6px;">
       <button type="button" class="rail-status-btn" style="padding:3px 8px;" id="mobBfBtn" onclick="jumpToMeal('bf')"><span class="status-dot"></span><span>早</span></button>
@@ -7401,127 +7896,120 @@
       </div>
     </section>
 
-    <!-- TAB 2: 全新升级「总账统计」 -->
+    <!-- TAB 2: v207 一目了然 · 总账工作台 -->
     <section id="pane-tally" class="tab-pane">
       <div class="page-scroll scroll-y">
         <div class="page-inner">
-          <!-- 一体化高级财务总览条 -->
-          <div class="tally-overview-strip">
-            <div class="tos-hero">
-              <div>
-                <div class="tos-hero-lbl">累计实欠总额</div>
-                <div class="tos-hero-val num" id="kpiUnpaidAmt">¥0</div>
+
+          <!-- 主视图：总账工作台（打开一眼看清当前该做哪一步） -->
+          <div id="tallyWorkspacePane">
+            <!-- 顶部一行轻概览条 -->
+            <div class="tw-top-bar">
+              <div class="tw-top-left">
+                <div class="tw-debt-line">
+                  <span class="tw-debt-lbl">累计实欠</span>
+                  <strong class="tw-debt-val num" id="kpiUnpaidAmt">¥0</strong>
+                </div>
+                <div class="tw-meta-line num">
+                  <span>欠款 <strong id="kpiUnpaidPeople">0 人</strong></span>
+                  <span>·</span>
+                  <span>有卡 <strong id="kpiCardHolders">0 人</strong></span>
+                  <span>·</span>
+                  <button type="button" class="tw-meta-link" onclick="openTallyHistoryView('vouchers')">已核销 <span id="kpiVoucherPaid">¥0</span> ›</button>
+                </div>
               </div>
-              <button type="button" class="tos-hero-btn" onclick="openDebtBillExportModal()">现欠款总账单</button>
-            </div>
-            <div class="tos-metric">
-              <div class="tos-metric-lbl">欠款人数</div>
-              <div class="tos-metric-val num" id="kpiUnpaidPeople">0 人</div>
-            </div>
-            <div class="tos-metric">
-              <div class="tos-metric-lbl">手头有卡</div>
-              <div class="tos-metric-val num" style="color:var(--sky);" id="kpiCardHolders">0 人</div>
-            </div>
-            <div class="tos-metric" style="cursor:pointer;" onclick="setTallySubView('vouchers')">
-              <div class="tos-metric-lbl">累计已核销实刷</div>
-              <div class="tos-metric-val num" style="color:var(--green);" id="kpiVoucherPaid">¥0</div>
-            </div>
-          </div>
-
-          <!-- v206 统一单行顶栏：左侧两大标题（登账 | 清账），右侧对应子菜单，彻底告别多层叠罗汉 -->
-          <div class="tally-master-bar">
-            <div class="tally-big-tabs">
-              <button type="button" class="tally-big-tab" id="tallyBigTabLog" onclick="setTallyMainTab('log')">
-                <span>登账</span>
-                <span class="wf-cnt-badge num" id="tallyBigLogBadge" style="display:none;"></span>
-              </button>
-              <button type="button" class="tally-big-tab active" id="tallyBigTabSettle" onclick="setTallyMainTab('settle')">
-                <span>清账</span>
-                <span class="wf-cnt-badge num" id="tallyBigSettleBadge" style="display:none;"></span>
-              </button>
+              <div class="tw-top-actions">
+                <button type="button" class="tw-ghost-btn" onclick="openDebtBillExportModal()">总账单</button>
+                <button type="button" class="tw-ghost-btn" onclick="openTallyHistoryView('vouchers')">历史流水</button>
+              </div>
             </div>
 
-            <div class="tally-sub-bar" id="tallyLogSubNav" style="display:none;"></div>
-            <div class="tally-sub-bar" id="tallySettleSubNav">
-              <button type="button" class="tally-sub-btn active" id="subBtnPeople" onclick="setTallySubView('people')">欠款名单</button>
-              <button type="button" class="tally-sub-btn" id="subBtnPendingCross" onclick="setTallySubView('pending_cross')" style="display:none;">待划销</button>
-              <button type="button" class="tally-sub-btn" id="subBtnVouchers" onclick="setTallySubView('vouchers')">清账流水</button>
-            </div>
-          </div>
+            <!-- 第 1 块：今日登账 4 步进度卡（自动亮当前唯一一步，做完自动折叠） -->
+            <div class="tw-block" id="twDailyMount"></div>
 
-          <!-- 大标题一：登账内容区 -->
-          <div id="tallyLogPane" style="display:none;">
-            <div id="tallyLogContent"></div>
-          </div>
+            <!-- 第 2 块：清账待划区（结清后自动浮现，账本 / 账表分开划，划完自动消失） -->
+            <div class="tw-block" id="twPendingCrossMount" style="display:none;"></div>
 
-          <!-- 大标题二：清账内容区 -->
-          <div id="tallySettlePane">
-
-            <!-- 清账子页 A: 欠款名单 -->
+            <!-- 第 3 块：欠款名单（随时查人结账） -->
             <div id="tallyPeoplePane">
-            <div class="tally-command-card" id="tallyCommandCard">
-              <div class="tally-main-row">
-                <div class="pill-row tally-scope-pills">
-                  <button type="button" class="filter-pill active" id="tfPillUnpaid" data-tf="unpaid" onclick="setTallyFilter('unpaid')">欠款待结</button>
-                  <button type="button" class="filter-pill" id="tfPillCard" data-tf="card" onclick="setTallyFilter('card')">手头有卡</button>
-                  <button type="button" class="filter-pill" id="tfPillAll" data-tf="all" onclick="setTallyFilter('all')">全部人员</button>
-                </div>
-                <div class="tally-alpha-search-group">
-                  <div class="tally-alpha-inline-wrap">
-                    <div class="alpha-strip" id="tallyAlphaStrip"></div>
+              <div class="tw-list-head">
+                <span class="tw-list-head-title">欠款名单</span>
+              </div>
+              <div class="tally-command-card" id="tallyCommandCard">
+                <div class="tally-main-row">
+                  <div class="pill-row tally-scope-pills">
+                    <button type="button" class="filter-pill active" id="tfPillUnpaid" data-tf="unpaid" onclick="setTallyFilter('unpaid')">欠款待结</button>
+                    <button type="button" class="filter-pill" id="tfPillCard" data-tf="card" onclick="setTallyFilter('card')">手头有卡</button>
+                    <button type="button" class="filter-pill" id="tfPillAll" data-tf="all" onclick="setTallyFilter('all')">全部人员</button>
                   </div>
-                  <button type="button" class="tally-search-toggle-btn" id="btnTallySearchToggle" onclick="toggleTallySearchBox()" title="搜姓名/拼音" aria-label="搜姓名/拼音">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-                  </button>
+                  <div class="tally-alpha-search-group">
+                    <div class="tally-alpha-inline-wrap">
+                      <div class="alpha-strip" id="tallyAlphaStrip"></div>
+                    </div>
+                    <button type="button" class="tally-search-toggle-btn" id="btnTallySearchToggle" onclick="toggleTallySearchBox()" title="搜姓名/拼音" aria-label="搜姓名/拼音">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                    </button>
+                  </div>
+                </div>
+                <div class="tally-search-drawer" id="tallySearchDrawer">
+                  <div class="tally-search-box-wrap">
+                    <span class="tally-search-icon" aria-hidden="true">🔍</span>
+                    <input type="text" id="tallySearch" class="input tally-search-main" placeholder="输姓名或首字母查账（全库可搜）…" oninput="onTallySearchInput()" autocomplete="off" />
+                    <button type="button" id="btnClearTallySearch" class="tally-search-clear" onclick="clearTallySearchOnly()" style="display:none;" title="清空搜索">×</button>
+                  </div>
+                  <button type="button" class="btn btn-subtle btn-xs tally-search-close-btn" onclick="toggleTallySearchBox(false)">收起</button>
                 </div>
               </div>
-              <div class="tally-search-drawer" id="tallySearchDrawer">
-                <div class="tally-search-box-wrap">
-                  <span class="tally-search-icon" aria-hidden="true">🔍</span>
-                  <input type="text" id="tallySearch" class="input tally-search-main" placeholder="输姓名或首字母查账（全库可搜）…" oninput="onTallySearchInput()" autocomplete="off" />
-                  <button type="button" id="btnClearTallySearch" class="tally-search-clear" onclick="clearTallySearchOnly()" style="display:none;" title="清空搜索">×</button>
-                </div>
-                <button type="button" class="btn btn-subtle btn-xs tally-search-close-btn" onclick="toggleTallySearchBox(false)">收起</button>
-              </div>
-            </div>
-            <div id="tallySearchBanner"></div>
-            <div id="tallyPeopleList"></div>
-          </div>
-
-            <!-- 清账子页 B: 待划销（做完清账自动出现，划完自动消失） -->
-            <div id="tallyPendingCrossPane" style="display:none;"></div>
-
-            <!-- 清账子页 C: 结账记录（纯历史流水） -->
-            <div id="tallyVouchersPane" style="display:none;">
-            <div class="voucher-unified-bar">
-              <div class="voucher-type-row">
-                <button type="button" class="filter-pill active" data-vt="all" onclick="setVoucherTypeFilter('all')">全部记录</button>
-                <button type="button" class="filter-pill" data-vt="card" onclick="setVoucherTypeFilter('card')">有卡刷卡</button>
-                <button type="button" class="filter-pill" data-vt="nocard" onclick="setVoucherTypeFilter('nocard')">无卡清账</button>
-              </div>
-              <div class="voucher-controls-row">
-                <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; flex:1 1 auto; min-width:0;">
-                  <button type="button" class="filter-pill active" id="vDateModeAll" onclick="setVoucherDateMode('all')">全部</button>
-                  <button type="button" class="filter-pill" id="vDateModeDay" onclick="setVoucherDateMode('day')">按日</button>
-                  <input type="date" id="voucherDateInput" class="input num" style="width:auto; padding:3px 8px; display:none; height:28px;" onchange="onVoucherDateChange(this.value)" />
-                  <input type="text" id="voucherSearchInput" class="input" style="width:118px; padding:3px 9px; height:28px;" placeholder="搜刷卡人/备注…" oninput="renderVouchersView()" />
-                  <span class="voucher-inline-stats num">
-                    <span><strong id="vKpiCount" style="color:var(--ink-1);">0笔</strong></span>
-                    <span>·</span>
-                    <span><strong id="vKpiMeals" style="color:var(--ink-1);">0份</strong></span>
-                    <span>·</span>
-                    <strong id="vKpiAmount" style="color:var(--green);">¥0</strong>
-                  </span>
-                </div>
-                <div style="display:flex; align-items:center; gap:5px; flex-shrink:0;">
-                  <button type="button" class="btn btn-outline btn-xs" id="btnToggleAllVouchers" onclick="toggleAllVouchersExpand()">全部展开</button>
-                  <button type="button" class="btn btn-dark btn-xs" onclick="openVoucherHandCopyModal()">流水图</button>
-                </div>
-              </div>
-            </div>
-            <div id="voucherListMount"></div>
+              <div id="tallySearchBanner"></div>
+              <div id="tallyPeopleList"></div>
             </div>
           </div>
+
+          <!-- 历史流水视图（平时收起不占主屏，点「历史流水」进入） -->
+          <div id="tallyHistoryPane" style="display:none;">
+            <div class="tw-hist-bar">
+              <button type="button" class="tw-back-btn" onclick="closeTallyHistoryView()">‹ 返回总账</button>
+              <div class="tally-sub-bar">
+                <button type="button" class="tally-sub-btn active" id="histBtnVouchers" onclick="setTallyHistoryTab('vouchers')">清账流水</button>
+                <button type="button" class="tally-sub-btn" id="histBtnLog" onclick="setTallyHistoryTab('log')">登账留痕</button>
+              </div>
+            </div>
+
+            <!-- 清账流水 -->
+            <div id="tallyVouchersPane">
+              <div class="voucher-unified-bar">
+                <div class="voucher-type-row">
+                  <button type="button" class="filter-pill active" data-vt="all" onclick="setVoucherTypeFilter('all')">全部记录</button>
+                  <button type="button" class="filter-pill" data-vt="card" onclick="setVoucherTypeFilter('card')">有卡刷卡</button>
+                  <button type="button" class="filter-pill" data-vt="nocard" onclick="setVoucherTypeFilter('nocard')">无卡清账</button>
+                </div>
+                <div class="voucher-controls-row">
+                  <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; flex:1 1 auto; min-width:0;">
+                    <button type="button" class="filter-pill active" id="vDateModeAll" onclick="setVoucherDateMode('all')">全部</button>
+                    <button type="button" class="filter-pill" id="vDateModeDay" onclick="setVoucherDateMode('day')">按日</button>
+                    <input type="date" id="voucherDateInput" class="input num" style="width:auto; padding:3px 8px; display:none; height:28px;" onchange="onVoucherDateChange(this.value)" />
+                    <input type="text" id="voucherSearchInput" class="input" style="width:118px; padding:3px 9px; height:28px;" placeholder="搜刷卡人/备注…" oninput="renderVouchersView()" />
+                    <span class="voucher-inline-stats num">
+                      <span><strong id="vKpiCount" style="color:var(--ink-1);">0笔</strong></span>
+                      <span>·</span>
+                      <span><strong id="vKpiMeals" style="color:var(--ink-1);">0份</strong></span>
+                      <span>·</span>
+                      <strong id="vKpiAmount" style="color:var(--green);">¥0</strong>
+                    </span>
+                  </div>
+                  <div style="display:flex; align-items:center; gap:5px; flex-shrink:0;">
+                    <button type="button" class="btn btn-outline btn-xs" id="btnToggleAllVouchers" onclick="toggleAllVouchersExpand()">全部展开</button>
+                    <button type="button" class="btn btn-dark btn-xs" onclick="openVoucherHandCopyModal()">流水图</button>
+                  </div>
+                </div>
+              </div>
+              <div id="voucherListMount"></div>
+            </div>
+
+            <!-- 登账留痕 -->
+            <div id="tallyLogHistoryPane" style="display:none;"></div>
+          </div>
+
         </div>
       </div>
     </section>
@@ -8092,7 +8580,7 @@ function isHeituxiangVoucher(v) {
   return HEITUXIANG_DEFAULT_NAMES.includes(cleanMemberName(v.memberName || ''));
 }
 function htxBadgeHtml(isHtx) {
-  return '';
+  return isHtx ? '<span class="htx-tag-pill">黑土巷</span>' : '';
 }
 function getRecordLockKey(rec) {
   if (!rec) return confirmMealKey(selectedMeal);
@@ -8379,11 +8867,11 @@ function toggleLeftPanelOverview(forceVal) {
   renderRightPanel();
 }
 
-let tallyMainTab = 'settle'; // 'log' (登账) | 'settle' (清账)
-let tallyLogSubTab = 'todo'; // 'todo' (今日登账) | 'history' (登账流水)
+let tallyViewMode = 'workspace'; // 'workspace' (总账工作台) | 'history' (历史流水)
+let tallyHistoryTab = 'vouchers'; // 'vouchers' (清账流水) | 'log' (登账留痕)
+let dailyCardForceExpand = false; // 4步全完自动折叠，点击可临时展开查看
 let logHistoryFilter = 'all'; // 'all' | 'book' | 'card' | 'sheet'
 let expandedLogHistDates = new Set();
-let tallySubView = 'people'; // 'people' | 'pending_cross' | 'vouchers'
 const BIG_COPY_MODE_KEY = 'zhigong_big_copy_mode_v1';
 let bigCopyMode = (() => { try { return localStorage.getItem(BIG_COPY_MODE_KEY) === '1'; } catch (e) { return false; } })();
 let tallyFilter = 'unpaid';
@@ -10034,23 +10522,31 @@ async function saveGeneratedImage(filename) {
 /* ==========================================================================
    7. TAB 2: 总账统计（现代财务风格 + 精致导出图）
    ========================================================================== */
-function setTallyMainTab(tab) {
-  tallyMainTab = tab === 'log' ? 'log' : 'settle';
-  if (tallyMainTab === 'log') {
-    tallyLogSubTab = 'todo';
-  }
+function openTallyHistoryView(tab = 'vouchers') {
+  tallyViewMode = 'history';
+  tallyHistoryTab = tab === 'log' ? 'log' : 'vouchers';
   renderTally();
 }
 
-function setTallyLogSubTab(sub) {
-  tallyLogSubTab = sub === 'history' ? 'history' : 'todo';
-  renderTallyLogPane();
+function closeTallyHistoryView() {
+  tallyViewMode = 'workspace';
+  renderTally();
+}
+
+function setTallyHistoryTab(tab) {
+  tallyHistoryTab = tab === 'log' ? 'log' : 'vouchers';
+  renderTally();
+}
+
+function toggleDailyCardExpand() {
+  dailyCardForceExpand = !dailyCardForceExpand;
+  renderTwDailyCard();
 }
 
 function setLogHistoryFilter(f) {
   const valid = ['all', 'book', 'card', 'sheet'];
   logHistoryFilter = valid.includes(f) ? f : 'all';
-  renderTallyLogPane();
+  renderTallyLogHistory();
 }
 
 function toggleLogHistDate(dKey) {
@@ -10062,12 +10558,11 @@ function toggleLogHistDate(dKey) {
 }
 
 function setTallySubView(v) {
-  tallyMainTab = 'settle';
-  if (v === 'pending_cross' && getPendingPaperVouchersCount() === 0) {
-    v = 'people';
+  if (v === 'vouchers') {
+    openTallyHistoryView('vouchers');
+  } else {
+    closeTallyHistoryView();
   }
-  tallySubView = v;
-  renderTally();
 }
 
 function toggleTallySearchBox(forceOpen) {
@@ -10447,7 +10942,7 @@ function openCardSwipeConfirmModal(scope) {
           <div style="display:flex; align-items:center; gap:10px; min-width:0; flex:1;">
             <input type="checkbox" class="cs-chk" value="${x.mid}" data-rec-ids="${x.recIds.join(',')}" checked />
             <div style="min-width:0; flex:1;">
-              <div style="font-size:14px; font-weight:700; color:var(--ink-1);">${esc(x.name)}</div>
+              <div style="font-size:14px; font-weight:700; color:var(--ink-1); display:flex; align-items:center; gap:5px;"><span>${esc(x.name)}</span>${htxBadgeHtml(isHeituxiangMember(getMember(x.mid)))}</div>
               <div style="font-size:11.5px; color:var(--ink-3); margin-top:2px; word-break:break-all;">${esc(x.desc)}</div>
             </div>
           </div>
@@ -10461,11 +10956,11 @@ function openCardSwipeConfirmModal(scope) {
   `;
 
   const paperJumpBtn = scope === 'all'
-    ? `<button type="button" class="btn btn-outline btn-sm" onclick="closeModal(); openPendingCardPaperModal();">先看整单划本子</button>`
+    ? `<button type="button" class="btn btn-outline btn-sm" onclick="closeModal(); openPendingCardPaperModal();">先看划本清单</button>`
     : '';
   const hasNextSheet = scope === 'all' && getPendingPaperLogRecords().length > 0;
-  const confirmLbl = hasNextSheet ? '✓ 确认已刷卡，去登明细表 →' : '✓ 确认已刷卡';
-  openModal('2. 刷手头有卡', body,
+  const confirmLbl = hasNextSheet ? '✓ 确认已刷卡，去第4步登账表 →' : '✓ 确认已刷卡';
+  openModal('3. 刷手头有卡', body,
     `${paperJumpBtn}
      <button type="button" class="btn btn-green btn-sm" onclick="executeCardSwipeConfirm('${scope}')">${confirmLbl}</button>`,
     { extraClass: 'pl-modal focus-modal' });
@@ -10523,7 +11018,7 @@ function executeCardSwipeConfirm(scope = 'all') {
   tallyAlpha = 'ALL';
   saveDB();
   closeModal();
-  const shouldChainToSheet = scope === 'all' && tallyMainTab === 'log'
+  const shouldChainToSheet = scope === 'all' && activeTab === 'tally'
     && getPendingCardRecords('all').length === 0
     && getPendingPaperLogRecords().length > 0;
   syncAllViews();
@@ -10862,50 +11357,34 @@ function renderTally() {
   document.getElementById('kpiCardHolders').textContent = `${cardHolders} 人`;
   document.getElementById('kpiVoucherPaid').textContent = `¥${totalVoucherPaid}`;
 
-  const pendingCrossCnt = getPendingPaperVouchersCount();
-  if (tallySubView === 'pending_cross' && pendingCrossCnt === 0) {
-    tallySubView = 'people';
-  }
-
-  const tabLog = document.getElementById('tallyBigTabLog');
-  const tabSettle = document.getElementById('tallyBigTabSettle');
-  const logPane = document.getElementById('tallyLogPane');
-  const settlePane = document.getElementById('tallySettlePane');
-
-  const logSubNav = document.getElementById('tallyLogSubNav');
-  const settleSubNav = document.getElementById('tallySettleSubNav');
-  if (tabLog) tabLog.classList.toggle('active', tallyMainTab === 'log');
-  if (tabSettle) tabSettle.classList.toggle('active', tallyMainTab === 'settle');
-  if (logSubNav) logSubNav.style.display = tallyMainTab === 'log' ? 'inline-flex' : 'none';
-  if (settleSubNav) settleSubNav.style.display = tallyMainTab === 'settle' ? 'inline-flex' : 'none';
-  if (logPane) logPane.style.display = tallyMainTab === 'log' ? 'block' : 'none';
-  if (settlePane) settlePane.style.display = tallyMainTab === 'settle' ? 'block' : 'none';
+  const wsPane = document.getElementById('tallyWorkspacePane');
+  const histPane = document.getElementById('tallyHistoryPane');
+  const isHist = tallyViewMode === 'history';
+  if (wsPane) wsPane.style.display = isHist ? 'none' : 'block';
+  if (histPane) histPane.style.display = isHist ? 'block' : 'none';
 
   updateTallyNavBadge();
 
-  if (tallyMainTab === 'log') {
-    renderTallyLogPane();
-  } else {
-    const subPeopleBtn = document.getElementById('subBtnPeople');
-    const subPendingBtn = document.getElementById('subBtnPendingCross');
-    const subVouchersBtn = document.getElementById('subBtnVouchers');
-    if (subPeopleBtn) subPeopleBtn.classList.toggle('active', tallySubView === 'people');
-    if (subVouchersBtn) subVouchersBtn.classList.toggle('active', tallySubView === 'vouchers');
-    if (subPendingBtn) {
-      subPendingBtn.style.display = pendingCrossCnt > 0 ? 'inline-flex' : 'none';
-      subPendingBtn.classList.toggle('active', tallySubView === 'pending_cross');
-      subPendingBtn.innerHTML = pendingCrossCnt > 0
-        ? `待划销 <span class="wf-cnt-badge num">${pendingCrossCnt}</span>`
-        : '待划销';
+  if (isHist) {
+    const bV = document.getElementById('histBtnVouchers');
+    const bL = document.getElementById('histBtnLog');
+    if (bV) bV.classList.toggle('active', tallyHistoryTab === 'vouchers');
+    if (bL) bL.classList.toggle('active', tallyHistoryTab === 'log');
+    const vPane = document.getElementById('tallyVouchersPane');
+    const lPane = document.getElementById('tallyLogHistoryPane');
+    if (vPane) vPane.style.display = tallyHistoryTab === 'vouchers' ? 'block' : 'none';
+    if (lPane) lPane.style.display = tallyHistoryTab === 'log' ? 'block' : 'none';
+    if (tallyHistoryTab === 'vouchers') {
+      const vdi = document.getElementById('voucherDateInput');
+      if (vdi) vdi.value = voucherDate;
+      renderVouchersView();
+    } else {
+      renderTallyLogHistory();
     }
-
-    document.getElementById('tallyPeoplePane').style.display = tallySubView === 'people' ? 'block' : 'none';
-    document.getElementById('tallyPendingCrossPane').style.display = tallySubView === 'pending_cross' ? 'block' : 'none';
-    document.getElementById('tallyVouchersPane').style.display = tallySubView === 'vouchers' ? 'block' : 'none';
-
-    if (tallySubView === 'people') renderTallyPeople();
-    else if (tallySubView === 'pending_cross') renderTallyPendingCrossPane();
-    else { document.getElementById('voucherDateInput').value = voucherDate; renderVouchersView(); }
+  } else {
+    renderTwDailyCard();
+    renderTwPendingCrossBlock();
+    renderTallyPeople();
   }
 }
 
@@ -11096,9 +11575,9 @@ function renderCollapsibleVoucherItemHTML(v, showName = false, isOpen = false) {
     const step1 = `<span class="step-settled-pill">已清账</span>`;
     const step2 = paperPending
       ? (bookDone
-          ? `<span class="paper-pending-pill">待划明细表</span>`
-          : `<span class="paper-pending-pill num">待划纸本 ${paperRemCnt}/${items.length}</span>`)
-      : (v.paperCleared === true && items.length > 0 ? `<span class="paper-done-pill">纸本明细已划</span>` : '');
+          ? `<span class="paper-pending-pill">待划账表</span>`
+          : `<span class="paper-pending-pill num">待划账本 ${paperRemCnt}/${items.length}</span>`)
+      : (v.paperCleared === true && items.length > 0 ? `<span class="paper-done-pill">账本账表已划</span>` : '');
     stepPillsHtml = `${step1}${step2}`;
   }
 
@@ -11130,7 +11609,7 @@ function renderCollapsibleVoucherItemHTML(v, showName = false, isOpen = false) {
       <div class="v-acc-summary" onclick="toggleVoucherItem('${v.id}', this)">
         <div class="v-acc-left">${leftContent}</div>
         <div class="v-acc-right num">
-          ${paperPending ? `<button type="button" class="btn-paper-go" onclick="event.stopPropagation(); openPaperCrossModal('${v.id}')">${bookDone ? '划明细表' : '继续划销'}</button>` : ''}
+          ${paperPending ? `<button type="button" class="btn-paper-go" onclick="event.stopPropagation(); openPaperCrossModal('${v.id}')">${bookDone ? '去划账表' : '继续划账本'}</button>` : ''}
           <span class="v-acc-amt">¥${v.actualPaid}</span>
           <span class="v-acc-chevron">▼</span>
         </div>
@@ -11352,8 +11831,8 @@ function isVoucherSheetCleared(v) {
   return v.paperCleared === true || v.paperSheetCleared === true;
 }
 
-function renderTallyPendingCrossPane() {
-  const mount = document.getElementById('tallyPendingCrossPane');
+function renderTwPendingCrossBlock() {
+  const mount = document.getElementById('twPendingCrossMount');
   if (!mount) return;
 
   const pendingVouchers = state.vouchers
@@ -11362,42 +11841,73 @@ function renderTallyPendingCrossPane() {
     .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')) || String(b.time || '').localeCompare(String(a.time || '')));
 
   if (!pendingVouchers.length) {
-    tallySubView = 'people';
-    renderTally();
+    mount.style.display = 'none';
+    mount.innerHTML = '';
     return;
   }
 
   const rowsHtml = pendingVouchers.map(v => {
     const m = getMember(v.memberId);
+    const isHtx = isHeituxiangVoucher(v);
     const items = v.itemsSnapshot || [];
     const crossedCnt = getVoucherPaperCrossSet(v).size;
     const remCnt = Math.max(0, items.length - crossedCnt);
     const bookDone = items.length > 0 && remCnt === 0;
-    const statusTxt = bookDone ? '待划明细表' : `纸本剩 ${remCnt}/${items.length} 笔`;
-    const btnLbl = bookDone ? '划明细表' : (crossedCnt > 0 ? '继续划销' : '去划销');
+
+    const step1Btn = bookDone
+      ? `<button type="button" class="tw-act-btn is-done-pill" onclick="openPaperCrossModal('${v.id}')">✓ 账本已划</button>`
+      : `<button type="button" class="tw-act-btn is-primary num" onclick="openPaperCrossModal('${v.id}')">① 划账本 (${remCnt}/${items.length})</button>`;
+
+    const step2Btn = bookDone
+      ? `<button type="button" class="tw-act-btn is-primary" onclick="confirmPaperSheetCleared('${v.id}')">② 账表已划 ✓</button>`
+      : `<button type="button" class="tw-act-btn is-outline" onclick="handleEarlySheetCrossClick('${v.id}')">② 划账表</button>`;
+
     return `
-      <div class="v-acc-item" style="cursor:pointer;" onclick="openPaperCrossModal('${v.id}')">
-        <div class="v-acc-summary">
-          <div class="v-acc-left">
-            ${m ? renderAvatarHTML(m) : ''}
-            <div class="v-acc-meta">
-              <div class="v-acc-title-line">
-                <span class="v-acc-name">${esc(v.memberName)}</span>
-                <span class="paper-pending-pill num">${statusTxt}</span>
-              </div>
-              <div class="v-acc-sub num">${padDotDate(v.date)} ${v.time || ''} 清账 · 共 ${items.length} 笔</div>
+      <div class="tw-cross-row">
+        <div class="tw-cross-left">
+          ${m ? renderAvatarHTML(m) : ''}
+          <div class="tw-cross-info">
+            <div class="tw-cross-name-line">
+              <span class="tw-cross-name">${esc(v.memberName)}</span>
+              ${htxBadgeHtml(isHtx)}
+              <span class="tw-cross-amt num">¥${v.actualPaid}</span>
             </div>
+            <div class="tw-cross-sub num">${padDotDate(v.date)} ${v.time || ''} 已结清 · 共 ${items.length} 笔</div>
           </div>
-          <div class="v-acc-right num">
-            <span class="btn-paper-go">${btnLbl}</span>
-            <span class="v-acc-amt">¥${v.actualPaid}</span>
-          </div>
+        </div>
+        <div class="tw-cross-steps">
+          ${step1Btn}
+          <span class="tw-step-arrow" aria-hidden="true">→</span>
+          ${step2Btn}
         </div>
       </div>
     `;
   }).join('');
 
-  mount.innerHTML = `<div class="voucher-accordion-list">${rowsHtml}</div>`;
+  mount.style.display = 'block';
+  mount.innerHTML = `
+    <div class="tw-sec-card">
+      <div class="tw-sec-head">
+        <div class="tw-sec-title-wrap">
+          <span class="tw-sec-title">清账待划</span>
+          <span class="tw-cnt-pill is-warm num">${pendingVouchers.length} 人</span>
+        </div>
+        <span class="tw-sec-sub">先划账本，再划账表</span>
+      </div>
+      <div>${rowsHtml}</div>
+    </div>
+  `;
+}
+
+function handleEarlySheetCrossClick(voucherId) {
+  const v = state.vouchers.find(x => x.id === voucherId && !x.revoked);
+  if (!v) return;
+  showToast('请先按日期划完「① 账本」，再划账表');
+  openPaperCrossModal(voucherId);
+}
+
+function renderTallyPendingCrossPane() {
+  renderTwPendingCrossBlock();
 }
 
 function openPaperCrossModal(voucherId) {
@@ -11415,6 +11925,7 @@ function openPaperCrossModal(voucherId) {
   const pct = total > 0 ? Math.round((doneCnt / total) * 100) : 100;
   const bookDone = total > 0 && remCnt === 0;
   const sheetDone = isVoucherSheetCleared(v);
+  const isHtx = isHeituxiangVoucher(v);
 
   const months = new Set(sorted.map(x => String(x.item.date || '').slice(0, 7)).filter(Boolean));
   const showMonthHeaders = months.size > 1;
@@ -11441,7 +11952,7 @@ function openPaperCrossModal(voucherId) {
     const linkedRecId = Array.isArray(v.recordIds) ? v.recordIds[origIdx] : null;
     const linkedRec = linkedRecId ? state.records.find(x => x.id === linkedRecId) : null;
     const needPaperBacklog = !!(linkedRec && linkedRec.paperLogged !== true && linkedRec.paperNeedBacklog === true);
-    const backlogTag = needPaperBacklog ? `<span class="paper-pending-pill">未登明细表</span>` : '';
+    const backlogTag = needPaperBacklog ? `<span class="paper-pending-pill">未登账表</span>` : '';
 
     return `
       ${monthHeaderHtml}
@@ -11465,23 +11976,36 @@ function openPaperCrossModal(voucherId) {
   }).join('');
 
   const progTxtHtml = sheetDone
-    ? `<span class="pc-all-done-tag">✓ 纸本与明细表已划</span>`
+    ? `<span class="pc-all-done-tag">✓ 账本与账表已划</span>`
     : (bookDone
-      ? `<span class="pc-all-done-tag">纸本已划 · 待划明细表</span>`
-      : `已划 <strong>${doneCnt}</strong>/${total} · 剩 <strong style="color:var(--debt);">${remCnt}</strong>`);
+      ? `<span class="pc-all-done-tag">账本已划 · 待划账表</span>`
+      : `账本已划 <strong>${doneCnt}</strong>/${total} · 剩 <strong style="color:var(--debt);">${remCnt}</strong>`);
+
+  const s1Cls = bookDone ? 'is-ok' : 'is-cur';
+  const s2Cls = sheetDone ? 'is-ok' : (bookDone ? 'is-cur' : '');
 
   const bodyHtml = `
     <div class="pc-wrap">
       <div class="pc-head-card">
         <div class="pc-head-top">
           <div>
-            <div class="pc-person">${esc(v.memberName)} <span class="pc-total-amt num">¥${v.actualPaid}</span></div>
-            <div class="pc-sub num">${v.date} ${v.time} 清账 · 共 ${total} 笔</div>
+            <div class="pc-person">${esc(v.memberName)} ${htxBadgeHtml(isHtx)} <span class="pc-total-amt num">¥${v.actualPaid}</span></div>
+            <div class="pc-sub num">${v.date} ${v.time} 结清 · 共 ${total} 笔</div>
           </div>
           <div class="pc-progress-txt num" id="pcProgressTxt">${progTxtHtml}</div>
         </div>
         <div class="pc-bar-track">
           <div class="pc-bar-fill ${bookDone ? 'complete' : ''}" id="pcBarFill" style="width:${pct}%;"></div>
+        </div>
+        <div class="pc-two-steps">
+          <div class="pc-step-chip ${s1Cls}" id="pcStepChip1">
+            <span>① 划账本（按日期）</span>
+            <span class="num">${bookDone ? '✓' : `${doneCnt}/${total}`}</span>
+          </div>
+          <div class="pc-step-chip ${s2Cls}" id="pcStepChip2">
+            <span>② 划账表（按人名）</span>
+            <span>${sheetDone ? '✓' : (bookDone ? '下一步' : '等待')}</span>
+          </div>
         </div>
       </div>
 
@@ -11494,8 +12018,8 @@ function openPaperCrossModal(voucherId) {
   const footBtnHtml = sheetDone
     ? `<button type="button" class="btn btn-outline btn-sm" id="pcBulkBtn" onclick="resetPaperCrossAll('${v.id}')">重新核对</button>`
     : (bookDone
-      ? `<button type="button" class="btn btn-green btn-sm" id="pcBulkBtn" onclick="confirmPaperSheetCleared('${v.id}')">✓ 明细表已划销 · 完成</button>`
-      : `<button type="button" class="btn btn-outline btn-sm" id="pcBulkBtn" onclick="armOrConfirmPaperCrossAll('${v.id}')">全部标为已划</button>`);
+      ? `<button type="button" class="btn btn-green btn-sm" id="pcBulkBtn" onclick="confirmPaperSheetCleared('${v.id}')">✓ ② 账表已划完 · 归档</button>`
+      : `<button type="button" class="btn btn-outline btn-sm" id="pcBulkBtn" onclick="armOrConfirmPaperCrossAll('${v.id}')">账本全部标为已划</button>`);
 
   openModal(`清账划销 · ${v.memberName}`, bodyHtml, footBtnHtml, { extraClass: 'pl-modal focus-modal' });
 }
@@ -11513,15 +12037,25 @@ function syncPaperCrossModalStatus(v) {
   const txtEl = document.getElementById('pcProgressTxt');
   if (txtEl) {
     txtEl.innerHTML = sheetDone
-      ? `<span class="pc-all-done-tag">✓ 纸本与明细表已划</span>`
+      ? `<span class="pc-all-done-tag">✓ 账本与账表已划</span>`
       : (bookDone
-        ? `<span class="pc-all-done-tag">纸本已划 · 待划明细表</span>`
-        : `已划 <strong>${doneCnt}</strong>/${total} · 剩 <strong style="color:var(--debt);">${remCnt}</strong>`);
+        ? `<span class="pc-all-done-tag">账本已划 · 待划账表</span>`
+        : `账本已划 <strong>${doneCnt}</strong>/${total} · 剩 <strong style="color:var(--debt);">${remCnt}</strong>`);
   }
   const barEl = document.getElementById('pcBarFill');
   if (barEl) {
     barEl.style.width = `${pct}%`;
     barEl.classList.toggle('complete', bookDone);
+  }
+  const c1 = document.getElementById('pcStepChip1');
+  if (c1) {
+    c1.className = `pc-step-chip ${bookDone ? 'is-ok' : 'is-cur'}`;
+    c1.innerHTML = `<span>① 划账本（按日期）</span><span class="num">${bookDone ? '✓' : `${doneCnt}/${total}`}</span>`;
+  }
+  const c2 = document.getElementById('pcStepChip2');
+  if (c2) {
+    c2.className = `pc-step-chip ${sheetDone ? 'is-ok' : (bookDone ? 'is-cur' : '')}`;
+    c2.innerHTML = `<span>② 划账表（按人名）</span><span>${sheetDone ? '✓' : (bookDone ? '下一步' : '等待')}</span>`;
   }
 
   const bulkBtn = document.getElementById('pcBulkBtn');
@@ -11535,11 +12069,11 @@ function syncPaperCrossModalStatus(v) {
       bulkBtn.setAttribute('onclick', `resetPaperCrossAll('${v.id}')`);
     } else if (bookDone) {
       bulkBtn.className = 'btn btn-green btn-sm';
-      bulkBtn.textContent = '✓ 明细表已划销 · 完成';
+      bulkBtn.textContent = '✓ ② 账表已划完 · 归档';
       bulkBtn.setAttribute('onclick', `confirmPaperSheetCleared('${v.id}')`);
     } else {
       bulkBtn.className = 'btn btn-outline btn-sm';
-      bulkBtn.textContent = '全部标为已划';
+      bulkBtn.textContent = '账本全部标为已划';
       bulkBtn.setAttribute('onclick', `armOrConfirmPaperCrossAll('${v.id}')`);
     }
   }
@@ -11578,8 +12112,8 @@ function togglePaperCrossItem(voucherId, origIdx) {
   }
   syncPaperCrossModalStatus(v);
   updatePaperPendingBadges();
-  if (tallyMainTab === 'settle' && tallySubView === 'pending_cross') renderTallyPendingCrossPane();
-  if (tallyMainTab === 'settle' && tallySubView === 'vouchers') renderVouchersView();
+  renderTwPendingCrossBlock();
+  if (tallyViewMode === 'history' && tallyHistoryTab === 'vouchers') renderVouchersView();
 }
 
 function confirmPaperSheetCleared(voucherId) {
@@ -11588,7 +12122,7 @@ function confirmPaperSheetCleared(voucherId) {
   const total = (v.itemsSnapshot || []).length;
   const doneCnt = getVoucherPaperCrossSet(v).size;
   if (total > 0 && doneCnt < total) {
-    showToast(`请先划完上方纸本日期（剩 ${total - doneCnt} 笔）`);
+    showToast(`请先划完上方账本日期（剩 ${total - doneCnt} 笔）`);
     return;
   }
   v.paperSheetCleared = true;
@@ -11599,7 +12133,7 @@ function confirmPaperSheetCleared(voucherId) {
     closeModal();
   }
   renderTally();
-  showToast(`${v.memberName} 纸本与明细表已划销 ✓`);
+  showToast(`${v.memberName} 账本与账表已全部划清 ✓`);
 }
 
 function armOrConfirmPaperCrossAll(voucherId) {
@@ -11616,7 +12150,7 @@ function armOrConfirmPaperCrossAll(voucherId) {
       const b = document.getElementById('pcBulkBtn');
       if (b && b.classList.contains('pc-bulk-armed')) {
         b.classList.remove('pc-bulk-armed');
-        b.textContent = '全部标为已划';
+        b.textContent = '账本全部标为已划';
       }
     }, 4000);
     return;
@@ -11639,8 +12173,8 @@ function armOrConfirmPaperCrossAll(voucherId) {
   }
   syncPaperCrossModalStatus(v);
   updatePaperPendingBadges();
-  if (tallyMainTab === 'settle' && tallySubView === 'pending_cross') renderTallyPendingCrossPane();
-  if (tallyMainTab === 'settle' && tallySubView === 'vouchers') renderVouchersView();
+  renderTwPendingCrossBlock();
+  if (tallyViewMode === 'history' && tallyHistoryTab === 'vouchers') renderVouchersView();
 }
 
 function resetPaperCrossAll(voucherId) {
@@ -11661,8 +12195,8 @@ function resetPaperCrossAll(voucherId) {
   }
   syncPaperCrossModalStatus(v);
   updatePaperPendingBadges();
-  if (tallyMainTab === 'settle' && tallySubView === 'pending_cross') renderTallyPendingCrossPane();
-  if (tallyMainTab === 'settle' && tallySubView === 'vouchers') renderVouchersView();
+  renderTwPendingCrossBlock();
+  if (tallyViewMode === 'history' && tallyHistoryTab === 'vouchers') renderVouchersView();
 }
 
 function openSingleVoucherImageModal(voucherId) {
@@ -11961,7 +12495,7 @@ function requestConfirmFullSettlement(memberId) {
         + (unlogged.length > 3 ? ` 等${unlogged.length}笔` : '');
       paperNoticeHtml = `
         <div class="wf-settle-alert num">
-          含 ${unlogged.length} 笔（${esc(sampleTxt)}）尚未登明细表，清账后保留在「登账 → 3.上欠款明细表」待补登
+          含 ${unlogged.length} 笔（${esc(sampleTxt)}）尚未登账表，结清后会自动保留在「今日登账 → 4. 登欠款账表」里待补登
         </div>`;
     }
   }
@@ -12030,11 +12564,10 @@ function submitFullSettlement(memberId) {
     closeModal();
     showToast(`已确认 ${m.name} 刷卡 ¥${mealTotal}（已记入流水）`);
   } else {
-    tallyMainTab = 'settle';
-    tallySubView = 'pending_cross';
+    tallyViewMode = 'workspace';
     renderTally();
     openPaperCrossModal(voucherId);
-    showToast(`已结清 ¥${mealTotal}，请依次划纸本与明细表`);
+    showToast(`已结清 ¥${mealTotal}，请依次划账本与账表`);
   }
 }
 
@@ -14447,7 +14980,7 @@ if (document.readyState === 'loading') {
   initApp();
 }
 
-/* ===== v205 登账（今日登账三步清单 + 统一折叠登账流水 + 居中集中弹窗）===== */
+/* ===== v207 一目了然 · 总账工作台（4步自动引导 + 历史登账留痕 + 抄账本/登账表弹窗）===== */
 let notebookCopyBulkArmed = false;
 let notebookCopyBulkTimer = null;
 
@@ -14490,35 +15023,6 @@ function updateTallyNavBadge() {
   const total = dailyStepsPending + pendingVouchers;
   const label = total > 99 ? '99+' : String(total);
 
-  const logBadge = document.getElementById('tallyBigLogBadge');
-  if (logBadge) {
-    if (dailyStepsPending > 0) {
-      logBadge.textContent = String(dailyStepsPending);
-      logBadge.style.display = 'inline-flex';
-    } else {
-      logBadge.textContent = '';
-      logBadge.style.display = 'none';
-    }
-  }
-  const settleBadge = document.getElementById('tallyBigSettleBadge');
-  if (settleBadge) {
-    if (pendingVouchers > 0) {
-      settleBadge.textContent = String(pendingVouchers);
-      settleBadge.style.display = 'inline-flex';
-    } else {
-      settleBadge.textContent = '';
-      settleBadge.style.display = 'none';
-    }
-  }
-
-  const subPendingBtn = document.getElementById('subBtnPendingCross');
-  if (subPendingBtn) {
-    subPendingBtn.style.display = pendingVouchers > 0 ? 'inline-flex' : 'none';
-    if (pendingVouchers > 0) {
-      subPendingBtn.innerHTML = `待划销 <span class="wf-cnt-badge num">${pendingVouchers}</span>`;
-    }
-  }
-
   ['railTallyBadge', 'mobTallyBadge'].forEach(id => {
     const el = document.getElementById(id);
     if (!el) return;
@@ -14532,142 +15036,204 @@ function updateTallyNavBadge() {
   });
 }
 
-function renderTallyLogSubNav() {
-  const nav = document.getElementById('tallyLogSubNav');
-  if (!nav) return;
-
-  nav.innerHTML = `
-    <button type="button" class="tally-sub-btn ${tallyLogSubTab === 'todo' ? 'active' : ''}" onclick="setTallyLogSubTab('todo')">今日登账</button>
-    <button type="button" class="tally-sub-btn ${tallyLogSubTab === 'history' ? 'active' : ''}" onclick="setTallyLogSubTab('history')">登账流水</button>
-  `;
+function renderTallyLogHistory() {
+  const mount = document.getElementById('tallyLogHistoryPane');
+  if (!mount) return;
+  mount.innerHTML = buildUnifiedLogHistoryHTML();
 }
 
 function renderTallyLogPane() {
-  const mount = document.getElementById('tallyLogContent');
-  if (!mount) return;
-
-  renderTallyLogSubNav();
-
-  if (tallyLogSubTab === 'history') {
-    mount.innerHTML = buildUnifiedLogHistoryHTML();
-  } else {
-    mount.innerHTML = buildDailyChecklistCardHTML();
+  renderTwDailyCard();
+  if (tallyViewMode === 'history' && tallyHistoryTab === 'log') {
+    renderTallyLogHistory();
   }
 }
 
 /* ==========================================================================
-   子页 1：今日登账（极简 3 行顺序清单卡，只亮当前最靠前的那一个橙色按钮）
+   第 1 块：今日登账 4 步进度卡（自动亮当前唯一一步，全完自动折叠成一行绿条）
    ========================================================================== */
+function renderTwDailyCard() {
+  const mount = document.getElementById('twDailyMount');
+  if (!mount) return;
+  mount.innerHTML = buildDailyChecklistCardHTML();
+}
+
+function goEntryTodayForStep1() {
+  currentDate = todayStr();
+  const bfConf = !!getConfirmTime(currentDate, 'bf');
+  const lnConf = !!getConfirmTime(currentDate, 'ln');
+  const hasHtxToday = state.records.some(r => r && r.date === currentDate && isHeituxiangMember(getMember(r.memberId)));
+  const htxConf = !hasHtxToday || !!getConfirmTime(currentDate, 'htx_ln');
+
+  if (!bfConf) {
+    activeArea = 'jianbei';
+    selectedMeal = 'bf';
+    saveLastMealChoice('bf', currentDate);
+  } else if (!lnConf) {
+    activeArea = 'jianbei';
+    selectedMeal = 'ln';
+    saveLastMealChoice('ln', currentDate);
+  } else if (!htxConf) {
+    activeArea = 'heituxiang';
+    selectedMeal = 'ln';
+  }
+  leftPanelOverviewMode = false;
+  switchTab('entry');
+}
+
 function buildDailyChecklistCardHTML() {
   const td = todayStr();
+  const todayRecs = state.records.filter(r => r && r.date === td && !!getMember(r.memberId));
+  const todayJbRecs = todayRecs.filter(r => !isHeituxiangMember(getMember(r.memberId)));
+  const todayHtxRecs = todayRecs.filter(r => isHeituxiangMember(getMember(r.memberId)));
+
+  const bfRecs = todayJbRecs.filter(r => r.meal === 'bf' || r.meal === 'dbf');
+  const lnRecs = todayJbRecs.filter(r => r.meal === 'ln');
+  const bfQty = bfRecs.reduce((s, r) => s + (Number(r.qty) || 1), 0);
+  const lnQty = lnRecs.reduce((s, r) => s + (Number(r.qty) || 1), 0);
+  const htxQty = todayHtxRecs.reduce((s, r) => s + (Number(r.qty) || 1), 0);
+
+  const bfConf = !!getConfirmTime(td, 'bf');
+  const lnConf = !!getConfirmTime(td, 'ln');
+  const htxConf = todayHtxRecs.length === 0 || !!getConfirmTime(td, 'htx_ln');
+
+  const step1Done = bfConf && lnConf && htxConf;
+  const hasUnlockedRecordedMeal = (bfRecs.length > 0 && !bfConf)
+    || (lnRecs.length > 0 && !lnConf)
+    || (todayHtxRecs.length > 0 && !htxConf);
+
   const copyPending = getPendingNotebookCopyRecords();
   const copyPendingPeople = new Set(copyPending.map(r => r.memberId)).size;
-  const todayRecs = state.records.filter(r => r && r.date === td && !!getMember(r.memberId));
+  const copyHtxPeople = new Set(copyPending.filter(r => isHeituxiangMember(getMember(r.memberId))).map(r => r.memberId)).size;
   const todayPeople = new Set(todayRecs.map(r => r.memberId)).size;
-  const step1Pending = copyPending.length > 0;
+  const step2Pending = copyPending.length > 0;
 
   const cardPending = getPendingCardRecords('all');
   const cardPeople = new Set(cardPending.map(r => r.memberId)).size;
   const cardAmt = roundMoney(cardPending.reduce((s, r) => s + recAmt(r), 0));
-  const step2Pending = cardPeople > 0;
+  const step3Pending = cardPeople > 0;
 
   const logPending = getPendingPaperLogRecords();
   const logPeople = new Set(logPending.map(r => r.memberId)).size;
+  const logHtxPeople = new Set(logPending.filter(r => isHeituxiangMember(getMember(r.memberId))).map(r => r.memberId)).size;
   const logAmt = roundMoney(logPending.reduce((s, r) => s + recAmt(r), 0));
   const backlogCnt = logPending.filter(r => r.status !== 'unpaid' && r.paperNeedBacklog === true).length;
-  const step3Pending = logPeople > 0;
+  const step4Pending = logPeople > 0;
 
-  const doneSteps = (step1Pending ? 0 : 1) + (step2Pending ? 0 : 1) + (step3Pending ? 0 : 1);
-  const remSteps = 3 - doneSteps;
-  const activeStep = step1Pending ? 1 : (step2Pending ? 2 : (step3Pending ? 3 : 0));
+  const all4Done = step1Done && !step2Pending && !step3Pending && !step4Pending;
 
-  const headRight = remSteps === 0
-    ? `<span class="chk-head-done">✓ 今日已全部完成</span>`
-    : `<span class="chk-head-rem num">已完成 <strong>${doneSteps}</strong>/3 · 还差 <strong style="color:#b45309;">${remSteps}</strong> 步</span>`;
+  if (all4Done && !dailyCardForceExpand) {
+    const mealSummary = `早 ${bfQty}份 · 午 ${lnQty}份${htxQty > 0 ? ` · 黑土巷 ${htxQty}份` : ''}`;
+    return `
+      <div class="tw-all-done-bar" onclick="toggleDailyCardExpand()">
+        <div class="tw-all-done-left">
+          <span>✓ 今日账务已全部登完</span>
+          <span class="tw-all-done-meta num">${mealSummary}</span>
+        </div>
+        <button type="button" class="tw-act-btn is-outline" onclick="event.stopPropagation(); toggleDailyCardExpand();">查看 ▾</button>
+      </div>
+    `;
+  }
 
-  // 第 1 步：上今日大本
-  const s1Sub = step1Pending
-    ? `待上本 ${copyPendingPeople}人 · ${copyPending.length}笔`
-    : (todayPeople > 0 ? `今日 ${todayPeople}人 已上完` : '今日暂未录餐');
-  const s1Right = step1Pending
-    ? `<button type="button" class="chk-btn ${activeStep === 1 ? 'is-primary' : 'is-subtle'}" onclick="event.stopPropagation(); openNotebookCopyModal();">去上本</button>`
-    : (todayPeople > 0
-      ? `<button type="button" class="chk-btn is-subtle" onclick="event.stopPropagation(); openNotebookCopyModal();">查看</button>`
-      : `<span class="chk-done-txt">✓ 已完成</span>`);
-  const s1RowClick = (step1Pending || todayPeople > 0) ? `onclick="openNotebookCopyModal()"` : '';
+  let activeStep = 0;
+  if (todayRecs.length === 0 || hasUnlockedRecordedMeal) {
+    activeStep = 1;
+  } else if (step2Pending) {
+    activeStep = 2;
+  } else if (step3Pending) {
+    activeStep = 3;
+  } else if (step4Pending) {
+    activeStep = 4;
+  } else if (!step1Done) {
+    activeStep = 1;
+  }
 
-  // 第 2 步：刷手头有卡
+  const doneCnt = (step1Done ? 1 : 0) + (!step2Pending ? 1 : 0) + (!step3Pending ? 1 : 0) + (!step4Pending ? 1 : 0);
+
+  const s1Parts = [];
+  s1Parts.push(bfConf ? `早 ${bfQty}份✓` : (bfQty > 0 ? `早 ${bfQty}份待确认` : '早未录'));
+  s1Parts.push(lnConf ? `午 ${lnQty}份✓` : (lnQty > 0 ? `午 ${lnQty}份待确认` : '午未录'));
+  if (todayHtxRecs.length > 0) {
+    s1Parts.push(htxConf ? `黑土巷 ${htxQty}份✓` : `黑土巷 ${htxQty}份待确认`);
+  }
+  const s1Sub = s1Parts.join(' · ');
+  const s1Right = step1Done
+    ? `<span class="tw-done-lbl">✓ 已锁</span>`
+    : `<button type="button" class="tw-act-btn ${activeStep === 1 ? 'is-primary' : 'is-outline'}" onclick="event.stopPropagation(); goEntryTodayForStep1();">去记笔</button>`;
+
   const s2Sub = step2Pending
+    ? `待抄 ${copyPendingPeople}人 · ${copyPending.length}笔${copyHtxPeople > 0 ? `（含黑土巷 ${copyHtxPeople}人）` : ''}`
+    : (todayPeople > 0 ? `今日 ${todayPeople}人 已抄完` : '今日暂未录餐');
+  const s2Right = step2Pending
+    ? `<button type="button" class="tw-act-btn ${activeStep === 2 ? 'is-primary' : 'is-outline'}" onclick="event.stopPropagation(); openNotebookCopyModal();">去抄账本</button>`
+    : (todayPeople > 0
+      ? `<button type="button" class="tw-act-btn is-outline" onclick="event.stopPropagation(); openNotebookCopyModal();">查看</button>`
+      : `<span class="tw-done-lbl">✓ 完成</span>`);
+
+  const s3Sub = step3Pending
     ? `待刷 ${cardPeople}人 · ¥${cardAmt}`
     : '暂无待刷卡人员';
-  const s2Right = step2Pending
-    ? `<button type="button" class="chk-btn is-subtle" onclick="event.stopPropagation(); openPendingCardPaperModal();">划本子</button>
-       <button type="button" class="chk-btn ${activeStep === 2 ? 'is-primary' : 'is-subtle'}" onclick="event.stopPropagation(); openCardSwipeConfirmModal('all');">去刷卡</button>`
-    : `<span class="chk-done-txt">✓ 已完成</span>`;
-  const s2RowClick = step2Pending ? `onclick="openCardSwipeConfirmModal('all')"` : '';
-
-  // 第 3 步：上欠款明细表
-  const s3Sub = step3Pending
-    ? `待登 ${logPeople}人 · ¥${logAmt}${backlogCnt > 0 ? `（含${backlogCnt}笔补登）` : ''}`
-    : '无卡欠款均已登表';
   const s3Right = step3Pending
-    ? `<button type="button" class="chk-btn ${activeStep === 3 ? 'is-primary' : 'is-subtle'}" onclick="event.stopPropagation(); openPaperLogModal();">去登表</button>`
-    : `<span class="chk-done-txt">✓ 已完成</span>`;
-  const s3RowClick = step3Pending ? `onclick="openPaperLogModal()"` : '';
+    ? `<button type="button" class="tw-act-btn is-outline" onclick="event.stopPropagation(); openPendingCardPaperModal();">划本清单</button>
+       <button type="button" class="tw-act-btn ${activeStep === 3 ? 'is-primary' : 'is-outline'}" onclick="event.stopPropagation(); openCardSwipeConfirmModal('all');">去刷卡</button>`
+    : `<span class="tw-done-lbl">✓ 完成</span>`;
+
+  const s4Extra = [
+    logHtxPeople > 0 ? `黑土巷 ${logHtxPeople}人` : '',
+    backlogCnt > 0 ? `${backlogCnt}笔补登` : ''
+  ].filter(Boolean).join('·');
+  const s4Sub = step4Pending
+    ? `待登 ${logPeople}人 · ¥${logAmt}${s4Extra ? `（含${s4Extra}）` : ''}`
+    : '无卡欠款均已登表';
+  const s4Right = step4Pending
+    ? `<button type="button" class="tw-act-btn ${activeStep === 4 ? 'is-primary' : 'is-outline'}" onclick="event.stopPropagation(); openPaperLogModal();">去登账表</button>`
+    : `<span class="tw-done-lbl">✓ 完成</span>`;
+
+  const headRight = all4Done
+    ? `<button type="button" class="tw-act-btn is-outline" style="height:26px; padding:0 10px; font-size:11.5px;" onclick="toggleDailyCardExpand()">收起 ▴</button>`
+    : `<span class="tw-sec-sub num">进度 <strong>${doneCnt}/4</strong></span>`;
+
+  const renderStepRow = (num, title, sub, isDone, isActive, rightHtml, rowClick) => {
+    const dotCls = isActive ? 'is-active' : (isDone ? 'is-done' : 'is-wait');
+    const rowCls = isActive ? 'is-active' : (isDone ? 'is-done' : '');
+    return `
+      <div class="tw-step-row ${rowCls}" ${rowClick ? `onclick="${rowClick}"` : ''}>
+        <span class="tw-step-dot ${dotCls} num">${isDone ? '✓' : num}</span>
+        <div class="tw-step-body">
+          <div class="tw-step-top">
+            <span class="tw-step-title">${title}</span>
+            ${isActive ? `<span class="tw-now-tag">当前步骤</span>` : ''}
+          </div>
+          <div class="tw-step-sub num">${sub}</div>
+        </div>
+        <div class="tw-step-acts">${rightHtml}</div>
+      </div>
+    `;
+  };
 
   return `
-    <div class="chk-card">
-      <div class="chk-card-head">
-        <span class="chk-head-title num">${fmtPaperDateCN(td)} · 每日登账顺序</span>
+    <div class="tw-sec-card">
+      <div class="tw-sec-head">
+        <div class="tw-sec-title-wrap">
+          <span class="tw-sec-title">今日登账</span>
+          <span class="tw-sec-sub num">${fmtPaperDateCN(td)}</span>
+        </div>
         ${headRight}
       </div>
-
-      <div class="chk-row ${activeStep === 1 ? 'is-active' : ''} ${!step1Pending ? 'is-done' : ''}" ${s1RowClick}>
-        <span class="chk-num ${activeStep === 1 ? 'is-active' : (!step1Pending ? 'is-done' : 'is-wait')}">${step1Pending ? '1' : '✓'}</span>
-        <div class="chk-info">
-          <div class="chk-title-line">
-            <span class="chk-title">上今日大本</span>
-            ${activeStep === 1 ? `<span class="chk-next-tag">下一步</span>` : ''}
-          </div>
-          <div class="chk-sub num">${s1Sub}</div>
-        </div>
-        <div class="chk-actions">${s1Right}</div>
-      </div>
-
-      <div class="chk-row ${activeStep === 2 ? 'is-active' : ''} ${!step2Pending ? 'is-done' : ''}" ${s2RowClick}>
-        <span class="chk-num ${activeStep === 2 ? 'is-active' : (!step2Pending ? 'is-done' : 'is-wait')}">${step2Pending ? '2' : '✓'}</span>
-        <div class="chk-info">
-          <div class="chk-title-line">
-            <span class="chk-title">刷手头有卡</span>
-            ${activeStep === 2 ? `<span class="chk-next-tag">下一步</span>` : ''}
-          </div>
-          <div class="chk-sub num">${s2Sub}</div>
-        </div>
-        <div class="chk-actions">${s2Right}</div>
-      </div>
-
-      <div class="chk-row ${activeStep === 3 ? 'is-active' : ''} ${!step3Pending ? 'is-done' : ''}" ${s3RowClick}>
-        <span class="chk-num ${activeStep === 3 ? 'is-active' : (!step3Pending ? 'is-done' : 'is-wait')}">${step3Pending ? '3' : '✓'}</span>
-        <div class="chk-info">
-          <div class="chk-title-line">
-            <span class="chk-title">上欠款明细表</span>
-            ${activeStep === 3 ? `<span class="chk-next-tag">下一步</span>` : ''}
-          </div>
-          <div class="chk-sub num">${s3Sub}</div>
-        </div>
-        <div class="chk-actions">${s3Right}</div>
-      </div>
+      ${renderStepRow(1, '程序登记', s1Sub, step1Done, activeStep === 1, s1Right, 'goEntryTodayForStep1()')}
+      ${renderStepRow(2, '抄上账本', s2Sub, !step2Pending && todayPeople > 0, activeStep === 2, s2Right, (step2Pending || todayPeople > 0) ? 'openNotebookCopyModal()' : '')}
+      ${renderStepRow(3, '刷手头有卡', s3Sub, !step3Pending, activeStep === 3, s3Right, step3Pending ? "openCardSwipeConfirmModal('all')" : '')}
+      ${renderStepRow(4, '登欠款账表', s4Sub, !step4Pending, activeStep === 4, s4Right, step4Pending ? 'openPaperLogModal()' : '')}
     </div>
   `;
 }
 
 /* ==========================================================================
-   子页 2：登账流水（统一收纳三步留痕 · 默认按日折叠，点开哪天看哪天）
+   历史流水 -> 登账留痕（按日折叠，不铺满屏）
    ========================================================================== */
 function buildUnifiedLogHistoryHTML() {
   const entries = [];
 
-  // 1. 上大本记录
   state.records.forEach(r => {
     if (!r || r.notebookCopied !== true || !r.notebookCopiedAt) return;
     const m = getMember(r.memberId);
@@ -14679,7 +15245,7 @@ function buildUnifiedLogHistoryHTML() {
       : `${mealName(mc)} · ${qty}份 (${padDotDate(r.date)})`;
     entries.push({
       type: 'book',
-      typeLabel: '上大本',
+      typeLabel: '抄账本',
       dateKey: r.notebookCopiedAt.slice(0, 10),
       timeStr: r.notebookCopiedAt.length >= 16 ? r.notebookCopiedAt.slice(11, 16) : '',
       sortKey: r.notebookCopiedAt,
@@ -14691,7 +15257,6 @@ function buildUnifiedLogHistoryHTML() {
     });
   });
 
-  // 2. 刷有卡记录
   state.vouchers.forEach(v => {
     if (!v || v.revoked || !isVoucherCardType(v)) return;
     const m = getMember(v.memberId);
@@ -14715,7 +15280,6 @@ function buildUnifiedLogHistoryHTML() {
     });
   });
 
-  // 3. 上明细表记录
   state.records.forEach(r => {
     if (!r || r.paperLogged !== true) return;
     const m = getMember(r.memberId);
@@ -14729,7 +15293,7 @@ function buildUnifiedLogHistoryHTML() {
       : `${mealName(mc)} · ${qty}份 (${padDotDate(r.date)})`;
     entries.push({
       type: 'sheet',
-      typeLabel: '上明细表',
+      typeLabel: '登账表',
       dateKey: dKey,
       timeStr: tStr,
       sortKey: r.paperLoggedAt || `${dKey} 00:00`,
@@ -14748,14 +15312,14 @@ function buildUnifiedLogHistoryHTML() {
   const filterBarHtml = `
     <div class="log-hist-filter-row">
       <button type="button" class="filter-pill ${logHistoryFilter === 'all' ? 'active' : ''}" onclick="setLogHistoryFilter('all')">全部</button>
-      <button type="button" class="filter-pill ${logHistoryFilter === 'book' ? 'active' : ''}" onclick="setLogHistoryFilter('book')">上大本</button>
+      <button type="button" class="filter-pill ${logHistoryFilter === 'book' ? 'active' : ''}" onclick="setLogHistoryFilter('book')">抄账本</button>
       <button type="button" class="filter-pill ${logHistoryFilter === 'card' ? 'active' : ''}" onclick="setLogHistoryFilter('card')">刷有卡</button>
-      <button type="button" class="filter-pill ${logHistoryFilter === 'sheet' ? 'active' : ''}" onclick="setLogHistoryFilter('sheet')">上明细表</button>
+      <button type="button" class="filter-pill ${logHistoryFilter === 'sheet' ? 'active' : ''}" onclick="setLogHistoryFilter('sheet')">登账表</button>
     </div>
   `;
 
   if (!filtered.length) {
-    return `${filterBarHtml}<div class="card empty-tip" style="padding:32px 14px;">暂无对应登账流水</div>`;
+    return `${filterBarHtml}<div class="card empty-tip" style="padding:32px 14px;">暂无对应登账留痕</div>`;
   }
 
   const byDate = new Map();
@@ -14778,7 +15342,7 @@ function buildUnifiedLogHistoryHTML() {
       : dKey;
 
     const statPieces = [];
-    if (bookCnt > 0) statPieces.push(`上本 ${bookCnt}`);
+    if (bookCnt > 0) statPieces.push(`抄本 ${bookCnt}`);
     if (cardCnt > 0) statPieces.push(`刷卡 ${cardCnt}`);
     if (sheetCnt > 0) statPieces.push(`登表 ${sheetCnt}`);
 
@@ -14793,6 +15357,7 @@ function buildUnifiedLogHistoryHTML() {
             <div class="v-acc-meta">
               <div class="v-acc-title-line">
                 <span class="v-acc-name">${esc(e.memberName)}</span>
+                ${htxBadgeHtml(isHeituxiangMember(e.member))}
                 <span class="lh-type-tag ${typeCls}">${e.typeLabel}</span>
                 ${e.statusLabel ? `<span class="step-done-pill">${e.statusLabel}</span>` : ''}
               </div>
@@ -14825,7 +15390,7 @@ function buildUnifiedLogHistoryHTML() {
 }
 
 /* ==========================================================================
-   步骤 1 弹窗：1. 上今日大本（居中聚焦 + 大字切换 + 自动接力下一步）
+   步骤 2 弹窗：2. 抄上账本（大字切换 + 黑土巷轻标 + 自动接力下一步）
    ========================================================================== */
 function toggleBigCopyMode() {
   bigCopyMode = !bigCopyMode;
@@ -14840,20 +15405,20 @@ function toggleBigCopyMode() {
 }
 
 function getNextStepAfterTodayMealsLabel() {
-  if (getPendingCardRecords('all').length > 0) return '✓ 上本完成，去第2步：刷手头有卡 →';
-  if (getPendingPaperLogRecords().length > 0) return '✓ 上本完成，去第3步：上欠款明细表 →';
+  if (getPendingCardRecords('all').length > 0) return '✓ 抄完，去第3步：刷手头有卡 →';
+  if (getPendingPaperLogRecords().length > 0) return '✓ 抄完，去第4步：登欠款账表 →';
   return '✓ 确认完成';
 }
 
 function goNextStepAfterTodayMeals() {
   closeModal();
-  if (tallyMainTab === 'log') renderTallyLogPane();
+  renderTwDailyCard();
   if (getPendingCardRecords('all').length > 0) {
     setTimeout(() => openCardSwipeConfirmModal('all'), 140);
   } else if (getPendingPaperLogRecords().length > 0) {
     setTimeout(() => openPaperLogModal(), 140);
   } else {
-    showToast('今日大本已全部上完 ✓');
+    showToast('今日账本已全部抄完 ✓');
   }
 }
 
@@ -14873,18 +15438,21 @@ function openNotebookCopyModal() {
 
   const renderRow = (r) => {
     const m = getMember(r.memberId) || { name: '未知', cardHeld: false };
+    const isHtx = isHeituxiangMember(m);
     const isCopied = r.notebookCopied === true;
     const isMulti = r.meal !== 'shop' && Number(r.qty) > 1;
     const amtTxt = isMulti ? `¥${r.price}×${r.qty}` : `¥${recAmt(r)}`;
     const mealSub = r.meal === 'dbf'
       ? `<span class="dbf-inline-tag">堂早</span>`
       : (r.meal === 'ddn' ? `<span class="ddn-inline-tag">堂晚</span>` : '');
+    const htxTag = htxBadgeHtml(isHtx);
     const cardTag = m.cardHeld ? `<span class="subtle-card-pill">有卡</span>` : '';
     const shopNote = (r.meal === 'shop' && r.note) ? `<span class="nc-shop-note">(${esc(r.note)})</span>` : '';
     return `
       <div class="nc-modal-row ${isCopied ? 'is-done' : ''}" id="ncRow_${r.id}" onclick="toggleNotebookCopyItem('${r.id}')">
         <span class="nc-chk-circle" aria-hidden="true">${isCopied ? '✓' : ''}</span>
         <span class="nc-row-name">${esc(m.name)}</span>
+        ${htxTag}
         ${mealSub}
         ${cardTag}
         ${shopNote}
@@ -14924,14 +15492,14 @@ function openNotebookCopyModal() {
     const shopList = jbRecs.filter(r => r.meal === 'shop');
 
     const blocks = [];
-    if (bfList.length) blocks.push(buildSection('建北 · 早餐', bfList));
-    if (lnList.length) blocks.push(buildSection('建北 · 午餐', lnList));
-    if (ddnList.length) blocks.push(buildSection('建北 · 堂食晚餐', ddnList));
+    if (bfList.length) blocks.push(buildSection('早餐', bfList));
+    if (lnList.length) blocks.push(buildSection('午餐', lnList));
+    if (ddnList.length) blocks.push(buildSection('堂食晚餐', ddnList));
     if (htxRecs.length) blocks.push(buildSection('黑土巷 · 午餐', htxRecs));
     if (shopList.length) blocks.push(buildSection('其他记账', shopList, true));
 
     const bannerHtml = showDateBanner
-      ? `<div class="nc-date-banner num">${fmtPaperDateCN(dt)}${dt === td ? ' · 今日' : ' · 补登'}</div>`
+      ? `<div class="nc-date-banner num">${fmtPaperDateCN(dt)}${dt === td ? ' · 今日' : ' · 补抄'}</div>`
       : '';
     return `${bannerHtml}${blocks.join('')}`;
   }).join('');
@@ -14949,11 +15517,11 @@ function openNotebookCopyModal() {
       <div class="pc-head-card">
         <div class="pc-head-top">
           <div>
-            <div class="pc-person">${fmtPaperDateCN(td)} 订餐名单</div>
+            <div class="pc-person">${fmtPaperDateCN(td)} 抄上账本</div>
             <div class="pc-sub num">共 ${peopleCnt} 人 · ${total} 笔（${totalQty} 份）</div>
           </div>
           <div class="pc-progress-txt num" id="ncProgressTxt">
-            ${allDone ? `<span class="pc-all-done-tag">✓ 已全部上本</span>` : `已登 <strong>${doneCnt}</strong>/${total} · 剩 <strong style="color:var(--debt);">${remCnt}</strong>`}
+            ${allDone ? `<span class="pc-all-done-tag">✓ 已全部抄完</span>` : `已抄 <strong>${doneCnt}</strong>/${total} · 剩 <strong style="color:var(--debt);">${remCnt}</strong>`}
           </div>
         </div>
         <div class="pc-bar-track">
@@ -14966,10 +15534,10 @@ function openNotebookCopyModal() {
 
   const footBtnHtml = allDone
     ? `<button type="button" class="btn btn-green btn-sm" id="ncBulkBtn" onclick="goNextStepAfterTodayMeals()">${getNextStepAfterTodayMealsLabel()}</button>`
-    : `<button type="button" class="btn btn-outline btn-sm" id="ncBulkBtn" onclick="armOrConfirmNotebookCopyAll()">全部标为已登记</button>`;
+    : `<button type="button" class="btn btn-outline btn-sm" id="ncBulkBtn" onclick="armOrConfirmNotebookCopyAll()">全部标为已抄完</button>`;
 
   openModal(
-    '1. 上今日大本',
+    '2. 抄上账本',
     bodyHtml,
     footBtnHtml,
     {
@@ -14993,8 +15561,8 @@ function refreshNotebookCopyProgressUI() {
   const progEl = document.getElementById('ncProgressTxt');
   if (progEl) {
     progEl.innerHTML = allDone
-      ? `<span class="pc-all-done-tag">✓ 已全部上本</span>`
-      : `已登 <strong>${doneCnt}</strong>/${total} · 剩 <strong style="color:var(--debt);">${remCnt}</strong>`;
+      ? `<span class="pc-all-done-tag">✓ 已全部抄完</span>`
+      : `已抄 <strong>${doneCnt}</strong>/${total} · 剩 <strong style="color:var(--debt);">${remCnt}</strong>`;
   }
   const barEl = document.getElementById('ncBarFill');
   if (barEl) {
@@ -15012,11 +15580,11 @@ function refreshNotebookCopyProgressUI() {
       bulkBtn.setAttribute('onclick', 'goNextStepAfterTodayMeals()');
     } else {
       bulkBtn.className = 'btn btn-outline btn-sm';
-      bulkBtn.textContent = '全部标为已登记';
+      bulkBtn.textContent = '全部标为已抄完';
       bulkBtn.setAttribute('onclick', 'armOrConfirmNotebookCopyAll()');
     }
   }
-  if (tallyMainTab === 'log') renderTallyLogPane();
+  renderTwDailyCard();
   updateTallyNavBadge();
 }
 
@@ -15043,13 +15611,13 @@ function armOrConfirmNotebookCopyAll() {
   if (!notebookCopyBulkArmed) {
     notebookCopyBulkArmed = true;
     if (btn) {
-      btn.textContent = '再点一次确认全登';
+      btn.textContent = '再点一次确认全抄';
       btn.classList.add('btn-red-soft');
     }
     notebookCopyBulkTimer = setTimeout(() => {
       notebookCopyBulkArmed = false;
       if (btn) {
-        btn.textContent = '全部标为已登记';
+        btn.textContent = '全部标为已抄完';
         btn.classList.remove('btn-red-soft');
       }
     }, 3500);
@@ -15074,7 +15642,7 @@ function armOrConfirmNotebookCopyAll() {
 }
 
 /* ==========================================================================
-   步骤 3 弹窗：3. 上欠款明细表（居中聚焦 + 续写旧账展开）
+   步骤 4 弹窗：4. 登欠款账表（黑土巷统一入流轻标 + 续写旧账展开）
    ========================================================================== */
 function togglePaperLogPrior(recId) {
   const drawer = document.getElementById(`plPrior_${recId}`);
@@ -15094,7 +15662,7 @@ function openPaperLogModal() {
   const sessionRecs = curPending.slice();
 
   if (!sessionRecs.length) {
-    showToast('当前无卡欠款均已登表 ✓');
+    showToast('当前无卡欠款均已登账表 ✓');
     return;
   }
 
@@ -15119,16 +15687,10 @@ function openPaperLogModal() {
   const backlogCnt = sessionRecs.filter(r => r.status !== 'unpaid' && r.paperNeedBacklog === true).length;
 
   const sessionIdSet = new Set(sessionRecs.map(r => r.id));
-  let htxHeaderShown = false;
 
   const rowsHtml = sessionRecs.map((r, idx) => {
     const m = getMember(r.memberId);
     const isHtx = m ? isHeituxiangMember(m) : false;
-    let secHead = '';
-    if (isHtx && !htxHeaderShown) {
-      htxHeaderShown = true;
-      secHead = `<div class="pc-month-divider">黑土巷</div>`;
-    }
     const isDone = r.paperLogged === true;
     const isSettledBacklog = r.status !== 'unpaid' && r.paperNeedBacklog === true;
     const mc = normalizeMeal(r.meal);
@@ -15149,12 +15711,12 @@ function openPaperLogModal() {
       : `<span class="pl-mode-tag is-new">新起</span>`;
 
     const backlogPill = isSettledBacklog
-      ? `<span class="paper-pending-pill">已清账·待补登</span>`
+      ? `<span class="paper-pending-pill">已结清·待补登</span>`
       : '';
 
     const priorTitle = isSettledBacklog
-      ? `同单已登纸表（共 ${priorRecs.length} 笔 · ¥${priorSum}）`
-      : `未刷旧账（共 ${priorRecs.length} 笔 · ¥${priorSum}）`;
+      ? `同单已登账表（共 ${priorRecs.length} 笔 · ¥${priorSum}）`
+      : `账表旧账（共 ${priorRecs.length} 笔 · ¥${priorSum}）`;
 
     const priorDrawerHtml = hasPriorRecs ? `
       <div class="pl-prior-drawer" id="plPrior_${r.id}">
@@ -15166,18 +15728,18 @@ function openPaperLogModal() {
     ` : '';
 
     return `
-      ${secHead}
       <div class="pc-row pl-v3-row ${isDone ? 'is-crossed' : ''}" id="plRow_${r.id}">
         <div class="pl-v3-top-line">
           <div class="pl-v3-left">
             <span class="pc-idx num">${String(idx + 1).padStart(2, '0')}</span>
             <strong class="pl-v2-name">${esc(m ? m.name : '未知')}</strong>
+            ${htxBadgeHtml(isHtx)}
             ${backlogPill}
             ${modeTag}
             <div class="pl-v3-tile-wrap">${renderCompactMealsHTML([r])}</div>
           </div>
           <button type="button" class="pl-reg-btn ${isDone ? 'done' : ''}" id="plBtn_${r.id}" onclick="togglePaperLogItem('${r.id}')">
-            ${isDone ? '✓ 已登记' : '登记'}
+            ${isDone ? '✓ 已登表' : '登表'}
           </button>
         </div>
         ${noteHtml}
@@ -15187,7 +15749,7 @@ function openPaperLogModal() {
   }).join('');
 
   const headSub = backlogCnt > 0
-    ? `共 ${peopleCnt} 人 · ${total} 笔（含 ${backlogCnt} 笔待补登）`
+    ? `共 ${peopleCnt} 人 · ${total} 笔（含 ${backlogCnt} 笔补登）`
     : `共 ${peopleCnt} 人 · ${total} 笔`;
 
   const bodyHtml = `
@@ -15195,11 +15757,11 @@ function openPaperLogModal() {
       <div class="pc-head-card">
         <div class="pc-head-top">
           <div>
-            <div class="pc-person">无卡欠款待登 <span class="pc-total-amt num">¥${totalAmt}</span></div>
+            <div class="pc-person">无卡欠款待登账表 <span class="pc-total-amt num">¥${totalAmt}</span></div>
             <div class="pc-sub num">${headSub}</div>
           </div>
           <div class="pc-progress-txt num" id="plProgressTxt">
-            ${allDone ? `<span class="pc-all-done-tag">✓ 已全部登记完</span>` : `已登记 <strong>${doneCnt}</strong>/${total} · 剩 <strong style="color:var(--debt);">${remCnt}</strong>`}
+            ${allDone ? `<span class="pc-all-done-tag">✓ 已全部登完</span>` : `已登 <strong>${doneCnt}</strong>/${total} · 剩 <strong style="color:var(--debt);">${remCnt}</strong>`}
           </div>
         </div>
         <div class="pc-bar-track">
@@ -15213,9 +15775,9 @@ function openPaperLogModal() {
 
   const footBtnHtml = allDone
     ? `<button type="button" class="btn btn-green btn-sm" id="plBulkBtn" onclick="closeModal()">✓ 确认完成</button>`
-    : `<button type="button" class="btn btn-outline btn-sm" id="plBulkBtn" onclick="armOrConfirmPaperLogAll()">全部标为已登记</button>`;
+    : `<button type="button" class="btn btn-outline btn-sm" id="plBulkBtn" onclick="armOrConfirmPaperLogAll()">全部标为已登表</button>`;
 
-  openModal('3. 上欠款明细表', bodyHtml, footBtnHtml, { extraClass: 'pl-modal focus-modal' });
+  openModal('4. 登欠款账表', bodyHtml, footBtnHtml, { extraClass: 'pl-modal focus-modal' });
 }
 
 function refreshPaperLogProgressUI() {
@@ -15230,8 +15792,8 @@ function refreshPaperLogProgressUI() {
   const progEl = document.getElementById('plProgressTxt');
   if (progEl) {
     progEl.innerHTML = allDone
-      ? `<span class="pc-all-done-tag">✓ 已全部登记完</span>`
-      : `已登记 <strong>${doneCnt}</strong>/${total} · 剩 <strong style="color:var(--debt);">${remCnt}</strong>`;
+      ? `<span class="pc-all-done-tag">✓ 已全部登完</span>`
+      : `已登 <strong>${doneCnt}</strong>/${total} · 剩 <strong style="color:var(--debt);">${remCnt}</strong>`;
   }
   const barEl = document.getElementById('plBarFill');
   if (barEl) {
@@ -15249,11 +15811,11 @@ function refreshPaperLogProgressUI() {
       bulkBtn.setAttribute('onclick', 'closeModal()');
     } else {
       bulkBtn.className = 'btn btn-outline btn-sm';
-      bulkBtn.textContent = '全部标为已登记';
+      bulkBtn.textContent = '全部标为已登表';
       bulkBtn.setAttribute('onclick', 'armOrConfirmPaperLogAll()');
     }
   }
-  if (tallyMainTab === 'log') renderTallyLogPane();
+  renderTwDailyCard();
   updateTallyNavBadge();
 }
 
@@ -15271,7 +15833,7 @@ function togglePaperLogItem(recId) {
   if (rowEl) rowEl.classList.toggle('is-crossed', nowDone);
   if (btnEl) {
     btnEl.classList.toggle('done', nowDone);
-    btnEl.textContent = nowDone ? '✓ 已登记' : '登记';
+    btnEl.textContent = nowDone ? '✓ 已登表' : '登表';
   }
   refreshPaperLogProgressUI();
 }
@@ -15281,13 +15843,13 @@ function armOrConfirmPaperLogAll() {
   if (!paperLogBulkArmed) {
     paperLogBulkArmed = true;
     if (btn) {
-      btn.textContent = '再点一次确认全部登记';
+      btn.textContent = '再点一次确认全登';
       btn.classList.add('btn-red-soft');
     }
     paperLogBulkTimer = setTimeout(() => {
       paperLogBulkArmed = false;
       if (btn) {
-        btn.textContent = '全部标为已登记';
+        btn.textContent = '全部标为已登表';
         btn.classList.remove('btn-red-soft');
       }
     }, 3500);
@@ -15304,7 +15866,7 @@ function armOrConfirmPaperLogAll() {
       const rowEl = document.getElementById(`plRow_${r.id}`);
       const btnEl = document.getElementById(`plBtn_${r.id}`);
       if (rowEl) rowEl.classList.add('is-crossed');
-      if (btnEl) { btnEl.classList.add('done'); btnEl.textContent = '✓ 已登记'; }
+      if (btnEl) { btnEl.classList.add('done'); btnEl.textContent = '✓ 已登表'; }
     }
   });
   saveDB();
