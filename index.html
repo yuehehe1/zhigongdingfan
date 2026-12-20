@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="apple-touch-icon-precomposed" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=49" />
-  <title>职工订饭本 v196</title>
+  <title>职工订饭本 v197</title>
   <style>
     /* ==========================================================================
        1. 严格遵循 iPhone Duo (iOS PWA) 防下沉与视口适配规范
@@ -6472,27 +6472,7 @@
       text-decoration: none !important;
     }
 
-    /* v183 待登纸表按钮与弹窗（极简财务风） */
-    .btn-paper-log {
-      background: #0f172a !important;
-      color: #ffffff !important;
-      border: 1px solid #0f172a !important;
-      gap: 4px;
-    }
-    .paper-log-cnt {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      min-width: 16px;
-      height: 16px;
-      padding: 0 4px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.22);
-      color: #ffffff;
-      font-size: 10.5px;
-      font-weight: 700;
-      line-height: 1;
-    }
+    /* v183 纸质明细表登记模式标签 */
     
     
     
@@ -6555,11 +6535,6 @@
     
 
     /* v186 纸质明细表登记：弹窗双标签（待登记 | 登记流水）+ 可点「续写」折叠旧账小方块 + 独立登记流水 */
-    .btn-paper-log-idle {
-      color: var(--ink-2) !important;
-      border-color: var(--border) !important;
-      background: #ffffff !important;
-    }
     .pl-modal-tabs {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -6960,6 +6935,64 @@
       padding: 0 4px;
       font-size: 9.5px;
     }
+
+    /* v197 统一总账页提醒配色（iOS 提示红 #ff3b30）+ 纸表登记并入顶部三标签栏 */
+    .tally-toolbar .seg-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+    .seg-btn.seg-btn-paper:hover {
+      color: var(--ink-1);
+      background: rgba(255, 255, 255, 0.65);
+    }
+    .paper-tab-badge {
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      height: 17px !important;
+      padding: 0 6px !important;
+      margin-left: 2px !important;
+      border-radius: 999px !important;
+      background: #ff3b30 !important;
+      color: #ffffff !important;
+      font-size: 10.5px !important;
+      font-weight: 700 !important;
+      line-height: 1 !important;
+      vertical-align: middle !important;
+      box-shadow: 0 1px 2px rgba(255, 59, 48, 0.28);
+    }
+    .paper-pill-cnt {
+      background: #ff3b30 !important;
+      color: #ffffff !important;
+    }
+    .filter-pill.active .paper-pill-cnt {
+      background: #ff3b30 !important;
+      color: #ffffff !important;
+    }
+    @media (max-width: 720px) {
+      .tally-toolbar .seg-bar {
+        display: flex !important;
+        flex-wrap: nowrap !important;
+        width: 100% !important;
+        gap: 2px !important;
+      }
+      .tally-toolbar .seg-btn {
+        flex: 1 1 auto !important;
+        width: auto !important;
+        min-width: 0 !important;
+        padding: 5px 6px !important;
+        font-size: 11.5px !important;
+        gap: 3px !important;
+      }
+      .tally-toolbar .paper-tab-badge {
+        height: 15px !important;
+        padding: 0 5px !important;
+        font-size: 9.5px !important;
+        margin-left: 1px !important;
+      }
+    }
 </style>
 </head>
 <body>
@@ -6974,7 +7007,7 @@
             <text x="32" y="43" text-anchor="middle" fill="#ffffff" font-size="32" font-weight="700" font-family="PingFang SC, Helvetica Neue, Microsoft YaHei, sans-serif">饭</text>
           </svg>
         </div>
-        <button type="button" class="ver-reset-btn" onclick="handleVersionBtnTap()" title="单击归位界面 · 双击强制拉取新版">v196</button>
+        <button type="button" class="ver-reset-btn" onclick="handleVersionBtnTap()" title="单击归位界面 · 双击强制拉取新版">v197</button>
       </div>
 
       <nav class="rail-nav">
@@ -7012,7 +7045,7 @@
   <header class="mobile-top-bar">
     <div style="display:flex; align-items:center; gap:8px;">
       <strong style="font-size:15px;">职工订饭本</strong>
-      <button type="button" class="ver-reset-btn" onclick="handleVersionBtnTap()" title="单击归位界面 · 双击强制拉取新版">v196</button>
+      <button type="button" class="ver-reset-btn" onclick="handleVersionBtnTap()" title="单击归位界面 · 双击强制拉取新版">v197</button>
     </div>
     <div style="display:flex; align-items:center; gap:6px;">
       <button type="button" class="rail-status-btn" style="padding:3px 8px;" id="mobBfBtn" onclick="jumpToMeal('bf')"><span class="status-dot"></span><span>早</span></button>
@@ -7131,6 +7164,7 @@
             <div class="seg-bar">
               <button type="button" class="seg-btn active" id="subBtnPeople" onclick="setTallySubView('people')">按人欠款总账</button>
               <button type="button" class="seg-btn" id="subBtnVouchers" onclick="setTallySubView('vouchers')">食堂卡刷卡流水</button>
+              <button type="button" class="seg-btn seg-btn-paper" id="btnTallyPaperLog" onclick="openPaperLogModal(false, 'history')">纸表登记</button>
             </div>
           </div>
 
@@ -7154,7 +7188,6 @@
                 <div class="tally-right-actions" id="tallyRightActions">
                   <button type="button" class="btn btn-card-pending btn-xs" id="btnTallyCardSwipe" onclick="openCardSwipeConfirmModal('all')" style="display:none;">有卡待刷确认</button>
                   <button type="button" class="btn btn-card-paper btn-xs" id="btnTallyCardPaper" onclick="openPendingCardPaperModal()" style="display:none;">有卡待划单</button>
-                  <button type="button" class="btn btn-paper-log btn-xs" id="btnTallyPaperLog" onclick="openPaperLogModal()" style="display:none;">待登纸表</button>
                 </div>
               </div>
               <div class="tally-search-drawer" id="tallySearchDrawer">
@@ -14228,14 +14261,12 @@ function updatePaperLogBadge() {
   const pendingRecs = getPendingPaperLogRecords();
   const memberIds = new Set(pendingRecs.map(r => r.memberId));
   const pCnt = memberIds.size;
-  btn.style.display = 'inline-flex';
+  btn.className = 'seg-btn seg-btn-paper';
   if (pCnt > 0) {
-    btn.className = 'btn btn-paper-log btn-xs';
-    btn.innerHTML = `待登记纸表 <span class="paper-log-cnt num">${pCnt}</span>`;
+    btn.innerHTML = `纸表登记 <span class="paper-tab-badge num">待登${pCnt}</span>`;
     btn.setAttribute('onclick', "openPaperLogModal(false, 'pending')");
   } else {
-    btn.className = 'btn btn-outline btn-xs btn-paper-log-idle';
-    btn.textContent = '纸表登记流水';
+    btn.textContent = '纸表登记';
     btn.setAttribute('onclick', "openPaperLogModal(false, 'history')");
   }
   updateTallyNavBadge();
