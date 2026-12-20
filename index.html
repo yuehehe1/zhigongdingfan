@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="apple-touch-icon-precomposed" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=49" />
-  <title>职工订饭本 v210</title>
+  <title>职工订饭本 v211</title>
   <style>
     /* ==========================================================================
        1. 严格遵循 iPhone Duo (iOS PWA) 防下沉与视口适配规范
@@ -8266,6 +8266,276 @@
       }
     }
 
+
+    /* ==========================================================================
+       v211 账本 -> 按日查账（日期直选 + 当日4步总览 + 左右双列每笔完整登记状态）
+       ========================================================================== */
+    .plk-date-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 9px 14px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 10px;
+    }
+    .plk-date-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .plk-date-btn {
+      height: 30px;
+      padding: 0 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      color: #0f172a;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.14s ease, border-color 0.14s ease;
+    }
+    .plk-date-btn:hover { background: #f8fafc; border-color: #cbd5e1; }
+    .plk-nav-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--ink-2);
+      font-size: 15px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .plk-nav-btn:hover { background: #f8fafc; color: #0f172a; }
+    .plk-filter-seg {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 2px;
+      background: #f1f5f9;
+      border: 1px solid #e2e8f0;
+      border-radius: 9px;
+    }
+    .plk-filter-btn {
+      border: none;
+      background: transparent;
+      color: var(--ink-2);
+      height: 25px;
+      padding: 0 10px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      white-space: nowrap;
+    }
+    .plk-filter-btn.active {
+      background: #ffffff;
+      color: #0f172a;
+      font-weight: 700;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+    }
+
+    /* 当日 4 项登记状态总览条 */
+    .plk-stat-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+    .plk-stat-cell {
+      padding: 9px 12px;
+      border-right: 1px solid #eef2f6;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+    .plk-stat-cell:last-child { border-right: none; }
+    .plk-stat-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .plk-stat-lbl {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--ink-3);
+      white-space: nowrap;
+    }
+    .plk-stat-badge {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 5px;
+      white-space: nowrap;
+    }
+    .plk-stat-badge.is-ok {
+      background: #f4f7f5;
+      color: #3d5a47;
+      border: 1px solid #d7e2da;
+    }
+    .plk-stat-badge.is-warn {
+      background: #faf6f0;
+      color: #8a5a2b;
+      border: 1px solid #e6d6bf;
+    }
+    .plk-stat-badge.is-none {
+      background: #f8fafc;
+      color: #94a3b8;
+      border: 1px solid #eef2f6;
+    }
+    .plk-stat-val {
+      font-size: 13px;
+      font-weight: 700;
+      color: #0f172a;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* 按日查账每笔明细行（左：序号+姓名+金额紧贴 | 右：账本/刷卡/账表状态小标） */
+    .plk-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 13px;
+      border-bottom: 1px solid #f1f5f9;
+      cursor: pointer;
+      transition: background 0.14s ease;
+    }
+    .plk-row:last-child { border-bottom: none; }
+    .plk-row:hover { background: #fafbfc; }
+    .plk-row-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+    .plk-row-statuses {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      flex-shrink: 0;
+    }
+    .plk-pill {
+      display: inline-flex;
+      align-items: center;
+      height: 19px;
+      padding: 0 6px;
+      border-radius: 5px;
+      font-size: 10.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      line-height: 1;
+    }
+    .plk-pill.is-ok {
+      background: #f4f7f5;
+      color: #3d5a47;
+      border: 1px solid #d7e2da;
+    }
+    .plk-pill.is-warn {
+      background: #faf6f0;
+      color: #8a5a2b;
+      border: 1px solid #e6d6bf;
+    }
+    .plk-pill.is-settled {
+      background: #ffffff;
+      color: #475569;
+      border: 1px solid #cbd5e1;
+    }
+
+    /* 当日清账收款小区块 */
+    .plk-settle-sec {
+      margin-top: 10px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .plk-settle-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .plk-settle-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 13px;
+      border-bottom: 1px solid #f1f5f9;
+      border-right: 1px solid #f1f5f9;
+      cursor: pointer;
+    }
+    .plk-settle-item:nth-child(2n) { border-right: none; }
+    .plk-settle-item:hover { background: #fafbfc; }
+
+    @media (min-width: 721px) {
+      #pane-paper .plk-date-bar,
+      #pane-paper .plk-stat-grid,
+      #pane-paper .plk-settle-sec {
+        border-right: none !important;
+        border-top-right-radius: 0 !important;
+        border-bottom-right-radius: 0 !important;
+      }
+      #pane-paper .plk-settle-sec {
+        margin-right: 12px;
+        border-right: 1px solid #e2e8f0 !important;
+        border-top-right-radius: 12px !important;
+        border-bottom-right-radius: 12px !important;
+      }
+    }
+    @media (max-width: 720px) {
+      #pane-paper .pw-tabs {
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+      }
+      #pane-paper .plk-date-bar,
+      #pane-paper .plk-stat-grid,
+      #pane-paper .plk-settle-sec {
+        border-left: none !important;
+        border-right: none !important;
+        border-radius: 0 !important;
+      }
+      #pane-paper .plk-date-bar {
+        padding: 9px 12px;
+      }
+      #pane-paper .plk-stat-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      #pane-paper .plk-stat-cell {
+        border-bottom: 1px solid #eef2f6;
+      }
+      #pane-paper .plk-stat-cell:nth-child(2n) { border-right: none; }
+      #pane-paper .plk-stat-cell:nth-child(n+3) { border-bottom: none; }
+      #pane-paper .plk-settle-grid {
+        grid-template-columns: 1fr;
+      }
+      #pane-paper .plk-settle-item {
+        border-right: none;
+      }
+    }
+
 </style>
 </head>
 <body>
@@ -8280,7 +8550,7 @@
             <text x="32" y="43" text-anchor="middle" fill="#ffffff" font-size="32" font-weight="700" font-family="PingFang SC, Helvetica Neue, Microsoft YaHei, sans-serif">饭</text>
           </svg>
         </div>
-        <button type="button" class="ver-reset-btn" onclick="handleVersionBtnTap()" title="单击归位界面 · 双击强制拉取新版">v210</button>
+        <button type="button" class="ver-reset-btn" onclick="handleVersionBtnTap()" title="单击归位界面 · 双击强制拉取新版">v211</button>
       </div>
 
       <nav class="rail-nav">
@@ -8322,7 +8592,7 @@
   <header class="mobile-top-bar">
     <div style="display:flex; align-items:center; gap:8px;">
       <strong style="font-size:15px;">职工订饭本</strong>
-      <button type="button" class="ver-reset-btn" onclick="handleVersionBtnTap()" title="单击归位界面 · 双击强制拉取新版">v210</button>
+      <button type="button" class="ver-reset-btn" onclick="handleVersionBtnTap()" title="单击归位界面 · 双击强制拉取新版">v211</button>
     </div>
     <div style="display:flex; align-items:center; gap:6px;">
       <button type="button" class="rail-status-btn" style="padding:3px 8px;" id="mobBfBtn" onclick="jumpToMeal('bf')"><span class="status-dot"></span><span>早</span></button>
@@ -8425,6 +8695,9 @@
                   <span>清账待划</span>
                   <span class="pw-badge num" id="pwBadgeCross" style="display:none;"></span>
                 </button>
+                <button type="button" class="pw-tab" id="pwTabLookup" onclick="setPaperSubTab('lookup')">
+                  <span>按日查账</span>
+                </button>
               </div>
               <button type="button" class="tw-ghost-btn" onclick="setPaperSubTab('history')">登账留痕</button>
             </div>
@@ -8438,6 +8711,11 @@
             <!-- 子区 2：清账待划（已结清人员，先划账本、再划账表） -->
             <div id="pwCrossSection" style="display:none;">
               <div id="pwCrossMount"></div>
+            </div>
+
+            <!-- 子区 3：按日查账（选任意日期，一眼看清当天全部登记与划销状态） -->
+            <div id="pwLookupSection" style="display:none;">
+              <div id="pwLookupMount"></div>
             </div>
           </div>
 
@@ -9415,6 +9693,9 @@ let tallyViewMode = 'list'; // 'list' (纯净欠款名单) | 'vouchers' (清账�
 let paperSubTab = 'daily'; // 'daily' (每日登账) | 'cross' (清账待划) | 'history' (登账留痕)
 let paperActiveStep = 0; // 1..4，0 表示自动定位到当前未完成步骤
 let paperCopySelectedDate = ''; // 抄上账本当前选中的日期（多日积压时一天一页单独抄，绝不混杂）
+let paperLookupDate = todayStr(); // 按日查账当前查询日期
+let paperLookupOnlyIncomplete = false; // 按日查账是否只看未完成项
+let _calPickerTarget = 'entry'; // 'entry' | 'paper_lookup'
 let logHistoryFilter = 'all'; // 'all' | 'book' | 'card' | 'sheet'
 let expandedLogHistDates = new Set();
 const BIG_COPY_MODE_KEY = 'zhigong_big_copy_mode_v1';
@@ -9786,6 +10067,7 @@ let _calViewYear = 2026;
 let _calViewMonth = 11;
 
 function openDatePickerModal(year, month) {
+  _calPickerTarget = 'entry';
   if (typeof year === 'number' && typeof month === 'number') {
     _calViewYear = year;
     _calViewMonth = month;
@@ -9797,6 +10079,15 @@ function openDatePickerModal(year, month) {
   renderDatePickerModal();
 }
 
+function openPaperLookupDatePicker() {
+  _calPickerTarget = 'paper_lookup';
+  const base = paperLookupDate || todayStr();
+  const [y, m] = base.split('-').map(Number);
+  _calViewYear = y;
+  _calViewMonth = m - 1;
+  renderDatePickerModal();
+}
+
 function shiftCalMonth(delta) {
   const dt = new Date(_calViewYear, _calViewMonth + delta, 1);
   _calViewYear = dt.getFullYear();
@@ -9805,6 +10096,12 @@ function shiftCalMonth(delta) {
 }
 
 function pickCalendarDate(dateStr) {
+  if (_calPickerTarget === 'paper_lookup') {
+    paperLookupDate = dateStr;
+    closeModal();
+    renderPaperLookupView();
+    return;
+  }
   currentDate = dateStr;
   selectedMeal = restoreSmartMealForDate(currentDate);
   leftPanelOverviewMode = false;
@@ -9822,7 +10119,11 @@ function renderDatePickerModal() {
   const prevMonthDays = new Date(y, m, 0).getDate();
   const today = todayStr();
 
+  const activeCalDate = _calPickerTarget === 'paper_lookup' ? (paperLookupDate || todayStr()) : currentDate;
   const recordedDates = new Set(state.records.map(r => r.date));
+  if (_calPickerTarget === 'paper_lookup') {
+    state.vouchers.forEach(v => { if (v && !v.revoked && v.date) recordedDates.add(v.date); });
+  }
   const fmt = (yy, mm, dd) => `${yy}-${String(mm + 1).padStart(2, '0')}-${String(dd).padStart(2, '0')}`;
 
   const cells = [];
@@ -9857,7 +10158,7 @@ function renderDatePickerModal() {
           'cal-cell',
           c.other ? 'other-month' : '',
           c.ds === today ? 'is-today' : '',
-          c.ds === currentDate ? 'is-selected' : ''
+          c.ds === activeCalDate ? 'is-selected' : ''
         ].filter(Boolean).join(' ');
         const dot = recordedDates.has(c.ds) ? '<span class="cal-dot"></span>' : '';
         return `<button type="button" class="${cls}" onclick="pickCalendarDate('${c.ds}')"><span>${c.d}</span>${dot}</button>`;
@@ -15666,13 +15967,16 @@ function autoFocusPaperTabOnEnter() {
 }
 
 function setPaperSubTab(sub) {
-  paperSubTab = ['daily', 'cross', 'history'].includes(sub) ? sub : 'daily';
+  paperSubTab = ['daily', 'cross', 'lookup', 'history'].includes(sub) ? sub : 'daily';
   if (paperSubTab === 'daily') {
     const wf = getPaperWorkflowState();
     paperActiveStep = wf.recommendedStep;
     if (paperActiveStep === 4) {
       paperLogSessionIds = getPendingPaperLogRecords().map(r => r.id);
     }
+  }
+  if (paperSubTab === 'lookup' && !paperLookupDate) {
+    paperLookupDate = todayStr();
   }
   renderPaperPage();
 }
@@ -15711,15 +16015,21 @@ function renderPaperPage() {
 
   const tabDaily = document.getElementById('pwTabDaily');
   const tabCross = document.getElementById('pwTabCross');
+  const tabLookup = document.getElementById('pwTabLookup');
   const secDaily = document.getElementById('pwDailySection');
   const secCross = document.getElementById('pwCrossSection');
+  const secLookup = document.getElementById('pwLookupSection');
   if (tabDaily) tabDaily.classList.toggle('active', paperSubTab === 'daily');
   if (tabCross) tabCross.classList.toggle('active', paperSubTab === 'cross');
+  if (tabLookup) tabLookup.classList.toggle('active', paperSubTab === 'lookup');
   if (secDaily) secDaily.style.display = paperSubTab === 'daily' ? 'block' : 'none';
   if (secCross) secCross.style.display = paperSubTab === 'cross' ? 'block' : 'none';
+  if (secLookup) secLookup.style.display = paperSubTab === 'lookup' ? 'block' : 'none';
 
   if (paperSubTab === 'cross') {
     renderTwPendingCrossBlock();
+  } else if (paperSubTab === 'lookup') {
+    renderPaperLookupView();
   } else {
     renderPaperDailyWorkspace();
   }
@@ -16289,6 +16599,309 @@ function buildPaperStep4HTML(wf) {
       <button type="button" class="btn btn-green btn-sm" onclick="selectPaperStep(0)">✓ 完成今日登账</button>
     </div>
     <div class="pw-two-col-grid">${cardsHtml}</div>
+  `;
+}
+
+
+/* ==========================================================================
+   v211 子区 3：按日查账（选任意日期，一眼看清当日全部登记与划销状态）
+   ========================================================================== */
+function shiftPaperLookupDate(delta) {
+  paperLookupDate = shiftDateStr(paperLookupDate || todayStr(), delta);
+  renderPaperLookupView();
+}
+
+function goPaperLookupToday() {
+  paperLookupDate = todayStr();
+  renderPaperLookupView();
+}
+
+function setPaperLookupFilter(onlyInc) {
+  paperLookupOnlyIncomplete = !!onlyInc;
+  renderPaperLookupView();
+}
+
+function jumpToFixDateFromLookup(stepNum, dt) {
+  if (stepNum === 1) {
+    currentDate = dt;
+    selectedMeal = restoreSmartMealForDate(dt);
+    leftPanelOverviewMode = false;
+    switchTab('entry');
+    return;
+  }
+  if (stepNum === 2) {
+    paperCopySelectedDate = dt;
+    selectPaperStep(2);
+    return;
+  }
+  selectPaperStep(stepNum);
+}
+
+function renderPaperLookupView() {
+  const mount = document.getElementById('pwLookupMount');
+  if (!mount) return;
+
+  const dt = paperLookupDate || todayStr();
+  const td = todayStr();
+  const wk = getWeekdayCN(dt).replace('星期', '周');
+  const [, mm, dd] = dt.split('-');
+  const dateTitleTxt = `${Number(mm)}月${Number(dd)}日 · ${wk}${dt === td ? '（今天）' : ''}`;
+
+  const dayRecs = state.records.filter(r => r && r.date === dt && !!getMember(r.memberId));
+  const dayVouchers = state.vouchers.filter(v => v && !v.revoked && v.date === dt);
+  const voucherMap = new Map();
+  state.vouchers.forEach(v => { if (v && !v.revoked) voucherMap.set(v.id, v); });
+
+  const jbRecs = dayRecs.filter(r => !isHeituxiangMember(getMember(r.memberId)));
+  const htxRecs = dayRecs.filter(r => isHeituxiangMember(getMember(r.memberId)));
+  const bfRecs = jbRecs.filter(r => r.meal === 'bf' || r.meal === 'dbf');
+  const lnRecs = jbRecs.filter(r => r.meal === 'ln');
+  const ddnRecs = jbRecs.filter(r => r.meal === 'ddn');
+  const shopRecs = jbRecs.filter(r => r.meal === 'shop');
+
+  const bfQty = bfRecs.reduce((s, r) => s + (Number(r.qty) || 1), 0);
+  const lnQty = lnRecs.reduce((s, r) => s + (Number(r.qty) || 1), 0);
+  const htxQty = htxRecs.reduce((s, r) => s + (Number(r.qty) || 1), 0);
+  const bfConf = !!getConfirmTime(dt, 'bf');
+  const lnConf = !!getConfirmTime(dt, 'ln');
+  const htxConf = htxRecs.length === 0 || !!getConfirmTime(dt, 'htx_ln');
+
+  // 4项统计
+  const step1AllOk = bfConf && lnConf && htxConf;
+  const step1Val = `早${bfQty}${bfConf ? '✓' : ''} · 午${lnQty}${lnConf ? '✓' : ''}${htxQty > 0 ? ` · 黑${htxQty}${htxConf ? '✓' : ''}` : ''}`;
+
+  const totalRecs = dayRecs.length;
+  const copiedCnt = dayRecs.filter(r => r.notebookCopied === true).length;
+  const uncopiedCnt = totalRecs - copiedCnt;
+
+  const cardRecs = dayRecs.filter(r => { const m = getMember(r.memberId); return m && m.cardHeld; });
+  const cardPeople = new Set(cardRecs.map(r => r.memberId)).size;
+  const cardPendingRecs = cardRecs.filter(r => !isRecordSettled(r));
+  const cardPendingPeople = new Set(cardPendingRecs.map(r => r.memberId)).size;
+
+  const noCardRecs = dayRecs.filter(r => { const m = getMember(r.memberId); return m && !m.cardHeld; });
+  const noCardPeople = new Set(noCardRecs.map(r => r.memberId)).size;
+  const sheetPendingRecs = noCardRecs.filter(r => isPaperLogEligibleRecord(r) && r.paperLogged !== true);
+  const sheetPendingPeople = new Set(sheetPendingRecs.map(r => r.memberId)).size;
+
+  const isRecIncomplete = (r) => {
+    const m = getMember(r.memberId);
+    if (!m) return false;
+    if (r.notebookCopied !== true) return true;
+    if (m.cardHeld) return !isRecordSettled(r);
+    if (isPaperLogEligibleRecord(r) && r.paperLogged !== true) return true;
+    if (isRecordSettled(r)) {
+      const v = r.voucherId ? voucherMap.get(r.voucherId) : null;
+      if (v && isVoucherPaperPending(v)) return true;
+    }
+    return false;
+  };
+
+  const incompleteCnt = dayRecs.filter(isRecIncomplete).length;
+
+  const renderLookupRow = (r, idx) => {
+    const m = getMember(r.memberId) || { name: '未知', cardHeld: false };
+    const isHtx = isHeituxiangMember(m);
+    const isMulti = r.meal !== 'shop' && Number(r.qty) > 1;
+    const amtTxt = isMulti ? `¥${r.price}×${r.qty}` : `¥${recAmt(r)}`;
+    const mealSub = r.meal === 'dbf'
+      ? `<span class="dbf-inline-tag">堂早</span>`
+      : (r.meal === 'ddn' ? `<span class="ddn-inline-tag">堂晚</span>` : '');
+    const shopNote = (r.meal === 'shop' && r.note) ? `<span class="pw-copy-note">(${esc(r.note)})</span>` : '';
+
+    // 清晰展示这笔单的「抄本」+「卡/账表/清账」完整链路状态
+    const pills = [];
+    if (r.notebookCopied === true) {
+      pills.push(`<span class="plk-pill is-ok">已抄本</span>`);
+    } else {
+      pills.push(`<span class="plk-pill is-warn">未抄本</span>`);
+    }
+
+    if (m.cardHeld) {
+      if (isRecordSettled(r)) {
+        const v = r.voucherId ? voucherMap.get(r.voucherId) : null;
+        pills.push(`<span class="plk-pill is-ok">有卡·已刷${v && v.date && v.date !== dt ? ` ${padDotDate(v.date)}` : ''}</span>`);
+      } else {
+        pills.push(`<span class="plk-pill is-warn">有卡·待刷</span>`);
+      }
+    } else {
+      if (isRecordSettled(r)) {
+        const v = r.voucherId ? voucherMap.get(r.voucherId) : null;
+        if (r.paperLogged !== true && r.paperNeedBacklog === true) {
+          pills.push(`<span class="plk-pill is-warn">待补登表</span>`);
+        }
+        if (v && isVoucherPaperPending(v)) {
+          const rem = Math.max(0, (v.itemsSnapshot || []).length - getVoucherPaperCrossSet(v).size);
+          pills.push(`<span class="plk-pill is-warn">${rem === 0 ? '已清·待划表' : '已清·待划本'}</span>`);
+        } else {
+          pills.push(`<span class="plk-pill is-settled">已清账${v && v.date ? ` ${padDotDate(v.date)}` : ''}</span>`);
+        }
+      } else {
+        if (r.paperLogged === true) {
+          pills.push(`<span class="plk-pill is-ok">已登表</span>`);
+        } else {
+          pills.push(`<span class="plk-pill is-warn">未登表</span>`);
+        }
+      }
+    }
+
+    return `
+      <div class="plk-row" onclick="openMemberAccountModal('${m.id}')" title="点击查看个人对账台">
+        <div class="plk-row-left">
+          <span class="pw-copy-idx num">${String(idx + 1).padStart(2, '0')}</span>
+          <span class="pw-copy-pair">
+            <span class="pw-copy-name">${esc(m.name)}</span>
+            <span class="pw-copy-amt num ${isMulti ? 'is-multi' : ''}">${amtTxt}</span>
+          </span>
+          <span class="pw-copy-tags">${htxBadgeHtml(isHtx)}${mealSub}${shopNote}</span>
+        </div>
+        <div class="plk-row-statuses num">${pills.join('')}</div>
+      </div>
+    `;
+  };
+
+  const buildLookupMealCard = (title, rawList, emptyTxt, isShop = false) => {
+    const showList = paperLookupOnlyIncomplete ? rawList.filter(isRecIncomplete) : rawList;
+    const qty = showList.reduce((s, r) => s + (Number(r.qty) || 1), 0);
+    const amt = roundMoney(showList.reduce((s, r) => s + recAmt(r), 0));
+    const cntTxt = showList.length
+      ? (isShop ? `${showList.length}笔 · ¥${amt}` : `${showList.length}人·${qty}份 · ¥${amt}`)
+      : (paperLookupOnlyIncomplete && rawList.length ? '全部完成 ✓' : '0份');
+    const body = showList.length
+      ? showList.slice().sort((a, b) => String(a.createdAt || '').localeCompare(String(b.createdAt || ''))).map((r, i) => renderLookupRow(r, i)).join('')
+      : `<div class="pw-meal-empty">${paperLookupOnlyIncomplete && rawList.length ? '✓ 本餐全部登记完成' : emptyTxt}</div>`;
+    return `
+      <div class="pw-meal-card ${!rawList.length ? 'is-empty-mob-hide' : ''}">
+        <div class="pw-meal-card-head num">
+          <strong>${title}</strong>
+          <span>${cntTxt}</span>
+        </div>
+        <div>${body}</div>
+      </div>
+    `;
+  };
+
+  // 当日订餐区域
+  let mealsGridHtml = '';
+  if (!dayRecs.length) {
+    mealsGridHtml = `
+      <div class="pw-work-card">
+        <div class="pw-empty-done">
+          <div class="pw-empty-title" style="color:var(--ink-2);">${fmtPaperDateCN(dt)} 暂无订餐登记</div>
+          <div class="pw-empty-sub">点上方日期按钮可打开日历，带圆点的日期表示有记录</div>
+        </div>
+      </div>
+    `;
+  } else {
+    const leftCards = [
+      buildLookupMealCard('早餐', bfRecs, '当日早餐无订餐'),
+      htxRecs.length ? buildLookupMealCard('黑土巷 · 午餐', htxRecs, '') : ''
+    ].join('');
+    const rightCards = [
+      buildLookupMealCard('午餐', lnRecs, '当日午餐无订餐'),
+      ddnRecs.length ? buildLookupMealCard('堂食晚餐', ddnRecs, '') : '',
+      shopRecs.length ? buildLookupMealCard('其他记账', shopRecs, '', true) : ''
+    ].join('');
+    mealsGridHtml = `
+      <div class="pw-copy-grid">
+        <div class="pw-copy-col">${leftCards}</div>
+        <div class="pw-copy-col">${rightCards}</div>
+      </div>
+    `;
+  }
+
+  // 当日发生的清账 / 刷卡收款小区块（仅当该日有收款/刷卡时展示）
+  let settleSecHtml = '';
+  if (dayVouchers.length) {
+    const vSum = roundMoney(dayVouchers.reduce((s, v) => s + Number(v.actualPaid || 0), 0));
+    const vItemsHtml = dayVouchers.slice().sort((a, b) => String(b.time || '').localeCompare(String(a.time || ''))).map(v => {
+      const isCardV = isVoucherCardType(v);
+      const pending = isVoucherPaperPending(v);
+      const items = v.itemsSnapshot || [];
+      const rem = Math.max(0, items.length - getVoucherPaperCrossSet(v).size);
+      let stPill = '';
+      if (isCardV) {
+        stPill = `<span class="plk-pill is-ok">有卡已刷</span>`;
+      } else if (pending) {
+        stPill = `<span class="plk-pill is-warn">${rem === 0 ? '待划账表' : `待划账本 ${rem}/${items.length}`}</span>`;
+      } else {
+        stPill = `<span class="plk-pill is-ok">账本账表已划</span>`;
+      }
+      const clickAct = pending ? `openPaperCrossModal('${v.id}')` : `openMemberAccountModal('${v.memberId}', 'vouchers')`;
+      return `
+        <div class="plk-settle-item" onclick="${clickAct}">
+          <div style="display:flex; align-items:baseline; gap:8px; min-width:0;">
+            <strong style="font-size:13.5px; color:#0f172a;">${esc(v.memberName)}</strong>
+            ${htxBadgeHtml(isHeituxiangVoucher(v))}
+            <strong class="num" style="font-size:13.5px; color:var(--green);">¥${v.actualPaid}</strong>
+            <span class="num" style="font-size:11px; color:var(--ink-3);">${v.time || ''} · ${items.length}笔</span>
+          </div>
+          ${stPill}
+        </div>
+      `;
+    }).join('');
+
+    settleSecHtml = `
+      <div class="plk-settle-sec">
+        <div class="pw-meal-card-head num">
+          <strong>当日清账 / 刷卡记录</strong>
+          <span>共 ${dayVouchers.length} 笔 · 合计 ¥${vSum}</span>
+        </div>
+        <div class="plk-settle-grid">${vItemsHtml}</div>
+      </div>
+    `;
+  }
+
+  // 顶部快捷补登提示条（如果查到的这天还有未抄本 / 未登表，方便一键跳去补做）
+  let quickFixHtml = '';
+  if (uncopiedCnt > 0) {
+    quickFixHtml = `<button type="button" class="tw-act-btn is-primary" style="height:28px; padding:0 10px;" onclick="jumpToFixDateFromLookup(2, '${dt}')">去抄这天账本 →</button>`;
+  } else if (cardPendingPeople > 0) {
+    quickFixHtml = `<button type="button" class="tw-act-btn is-primary" style="height:28px; padding:0 10px;" onclick="jumpToFixDateFromLookup(3, '${dt}')">去刷有卡 →</button>`;
+  } else if (sheetPendingPeople > 0) {
+    quickFixHtml = `<button type="button" class="tw-act-btn is-primary" style="height:28px; padding:0 10px;" onclick="jumpToFixDateFromLookup(4, '${dt}')">去登账表 →</button>`;
+  }
+
+  const statCell = (lbl, val, statusType, statusTxt) => `
+    <div class="plk-stat-cell">
+      <div class="plk-stat-top">
+        <span class="plk-stat-lbl">${lbl}</span>
+        <span class="plk-stat-badge ${statusType} num">${statusTxt}</span>
+      </div>
+      <div class="plk-stat-val num">${val}</div>
+    </div>
+  `;
+
+  const s1Cell = statCell('1 程序登记', step1Val, !totalRecs ? 'is-none' : (step1AllOk ? 'is-ok' : 'is-warn'), !totalRecs ? '无记录' : (step1AllOk ? '已锁' : '未锁'));
+  const s2Cell = statCell('2 抄上账本', totalRecs ? `已抄 ${copiedCnt}/${totalRecs} 笔` : '0 笔', !totalRecs ? 'is-none' : (uncopiedCnt === 0 ? 'is-ok' : 'is-warn'), !totalRecs ? '无' : (uncopiedCnt === 0 ? '已完成' : `剩${uncopiedCnt}`));
+  const s3Cell = statCell('3 刷有卡', cardPeople ? `有卡 ${cardPeople} 人` : '无有卡订餐', !cardPeople ? 'is-none' : (cardPendingPeople === 0 ? 'is-ok' : 'is-warn'), !cardPeople ? '无' : (cardPendingPeople === 0 ? '已刷完' : `待刷${cardPendingPeople}`));
+  const s4Cell = statCell('4 登欠款表', noCardPeople ? `挂账 ${noCardPeople} 人` : '无挂账订餐', !noCardPeople ? 'is-none' : (sheetPendingPeople === 0 ? 'is-ok' : 'is-warn'), !noCardPeople ? '无' : (sheetPendingPeople === 0 ? '已登完' : `未登${sheetPendingPeople}`));
+
+  mount.innerHTML = `
+    <div class="plk-date-bar">
+      <div class="plk-date-left">
+        <button type="button" class="plk-nav-btn" onclick="shiftPaperLookupDate(-1)" aria-label="前一天">‹</button>
+        <button type="button" class="plk-date-btn num" onclick="openPaperLookupDatePicker()" title="点击打开日历选日期">
+          <span>${dateTitleTxt}</span>
+          <span style="font-size:11px; color:var(--ink-3);">▾</span>
+        </button>
+        <button type="button" class="plk-nav-btn" onclick="shiftPaperLookupDate(1)" aria-label="后一天">›</button>
+        ${dt !== td ? `<button type="button" class="tw-ghost-btn" style="height:30px;" onclick="goPaperLookupToday()">今天</button>` : ''}
+      </div>
+      <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
+        ${quickFixHtml}
+        ${totalRecs > 0 ? `
+          <div class="plk-filter-seg num">
+            <button type="button" class="plk-filter-btn ${!paperLookupOnlyIncomplete ? 'active' : ''}" onclick="setPaperLookupFilter(false)">全部 (${totalRecs})</button>
+            <button type="button" class="plk-filter-btn ${paperLookupOnlyIncomplete ? 'active' : ''}" onclick="setPaperLookupFilter(true)">未完 (${incompleteCnt})</button>
+          </div>
+        ` : ''}
+      </div>
+    </div>
+
+    <div class="plk-stat-grid">${s1Cell}${s2Cell}${s3Cell}${s4Cell}</div>
+    ${mealsGridHtml}
+    ${settleSecHtml}
   `;
 }
 
