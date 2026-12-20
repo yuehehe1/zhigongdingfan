@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="apple-touch-icon-precomposed" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=49" />
-  <title>职工订饭本 v212</title>
+  <title>职工订饭本 v213</title>
   <style>
     /* ==========================================================================
        1. 严格遵循 iPhone Duo (iOS PWA) 防下沉与视口适配规范
@@ -8635,6 +8635,43 @@
       }
     }
 
+
+    /* ==========================================================================
+       v213 划账本弹窗去冗余两步框 + 划完账本底部温和提醒 & 稍后/立即双选
+       ========================================================================== */
+    .pc-sheet-remind {
+      margin-top: 10px;
+      padding: 8px 11px;
+      border-radius: 9px;
+      background: #faf6f0;
+      border: 1px solid #e6d6bf;
+      color: #8a5a2b;
+      font-size: 12.5px;
+      font-weight: 600;
+      line-height: 1.45;
+    }
+    .pw-cross-card-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-top: 8px;
+      border-top: 1px solid #f1f5f9;
+    }
+    .pw-cross-status-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+    .pw-cross-btn-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-left: auto;
+    }
+
 </style>
 </head>
 <body>
@@ -8649,7 +8686,7 @@
             <text x="32" y="43" text-anchor="middle" fill="#ffffff" font-size="32" font-weight="700" font-family="PingFang SC, Helvetica Neue, Microsoft YaHei, sans-serif">饭</text>
           </svg>
         </div>
-        <button type="button" class="ver-reset-btn" onclick="handleVersionBtnTap()" title="单击归位界面 · 双击强制拉取新版">v212</button>
+        <button type="button" class="ver-reset-btn" onclick="handleVersionBtnTap()" title="单击归位界面 · 双击强制拉取新版">v213</button>
       </div>
 
       <nav class="rail-nav">
@@ -8691,7 +8728,7 @@
   <header class="mobile-top-bar">
     <div style="display:flex; align-items:center; gap:8px;">
       <strong style="font-size:15px;">职工订饭本</strong>
-      <button type="button" class="ver-reset-btn" onclick="handleVersionBtnTap()" title="单击归位界面 · 双击强制拉取新版">v212</button>
+      <button type="button" class="ver-reset-btn" onclick="handleVersionBtnTap()" title="单击归位界面 · 双击强制拉取新版">v213</button>
     </div>
     <div style="display:flex; align-items:center; gap:6px;">
       <button type="button" class="rail-status-btn" style="padding:3px 8px;" id="mobBfBtn" onclick="jumpToMeal('bf')"><span class="status-dot"></span><span>早</span></button>
@@ -12787,13 +12824,32 @@ function renderTwPendingCrossBlock() {
     const remCnt = Math.max(0, items.length - crossedCnt);
     const bookDone = items.length > 0 && remCnt === 0;
 
-    const step1Btn = bookDone
-      ? `<button type="button" class="tw-act-btn is-done-pill" onclick="openPaperCrossModal('${v.id}')">✓ 账本已划</button>`
-      : `<button type="button" class="tw-act-btn is-primary num" onclick="openPaperCrossModal('${v.id}')">① 划账本 · 剩${remCnt}笔</button>`;
-
-    const step2Btn = bookDone
-      ? `<button type="button" class="tw-act-btn is-primary" onclick="confirmPaperSheetCleared('${v.id}')">② 账表已划 ✓</button>`
-      : `<button type="button" class="tw-act-btn is-outline" onclick="handleEarlySheetCrossClick('${v.id}')">② 划账表</button>`;
+    let footHtml = '';
+    if (!bookDone) {
+      footHtml = `
+        <div class="pw-cross-card-foot">
+          <div class="pw-cross-status-group num">
+            <span class="plk-pill is-warn">待划账本 · 剩${remCnt}/${items.length}笔</span>
+          </div>
+          <div class="pw-cross-btn-group">
+            <button type="button" class="tw-act-btn is-primary" onclick="openPaperCrossModal('${v.id}')">去划账本 ›</button>
+          </div>
+        </div>
+      `;
+    } else {
+      footHtml = `
+        <div class="pw-cross-card-foot">
+          <div class="pw-cross-status-group">
+            <span class="plk-pill is-ok">✓ 账本已划</span>
+            <span class="plk-pill is-warn">待划账表</span>
+          </div>
+          <div class="pw-cross-btn-group">
+            <button type="button" class="tw-act-btn is-outline" onclick="openPaperCrossModal('${v.id}')">看账本</button>
+            <button type="button" class="tw-act-btn is-primary" onclick="confirmPaperSheetCleared('${v.id}')">账表已划 ✓</button>
+          </div>
+        </div>
+      `;
+    }
 
     return `
       <div class="pw-person-card">
@@ -12806,11 +12862,7 @@ function renderTwPendingCrossBlock() {
           </div>
           <span class="tw-cross-sub num">${padDotDate(v.date)} ${v.time || ''} · ${items.length}笔</span>
         </div>
-        <div class="pw-cross-card-actions">
-          ${step1Btn}
-          <span class="tw-step-arrow" aria-hidden="true">→</span>
-          ${step2Btn}
-        </div>
+        ${footHtml}
       </div>
     `;
   }).join('');
@@ -12819,7 +12871,7 @@ function renderTwPendingCrossBlock() {
     <div class="pw-toolbar">
       <div class="pw-toolbar-left">
         <strong style="font-size:14px; color:#0f172a;">清账待划</strong>
-        <span class="pw-work-sub num">共 ${pendingVouchers.length} 人 · 先按日期划账本，再划账表</span>
+        <span class="pw-work-sub num">共 ${pendingVouchers.length} 人 · 先按日期划账本，划完顺手划账表</span>
       </div>
     </div>
     <div class="pw-two-col-grid">${cardsHtml}</div>
@@ -12829,12 +12881,25 @@ function renderTwPendingCrossBlock() {
 function handleEarlySheetCrossClick(voucherId) {
   const v = state.vouchers.find(x => x.id === voucherId && !x.revoked);
   if (!v) return;
-  showToast('请先按日期划完「① 账本」，再划账表');
+  showToast('请先按日期划完账本，再划账表');
   openPaperCrossModal(voucherId);
 }
 
 function renderTallyPendingCrossPane() {
   renderTwPendingCrossBlock();
+}
+
+function buildPaperCrossFootHTML(v, bookDone, sheetDone) {
+  if (sheetDone) {
+    return `<button type="button" class="btn btn-outline btn-sm" id="pcBulkBtn" onclick="resetPaperCrossAll('${v.id}')">重新核对</button>`;
+  }
+  if (bookDone) {
+    return `
+      <button type="button" class="btn btn-outline btn-sm" onclick="closeModal()">稍后划账表</button>
+      <button type="button" class="btn btn-dark btn-sm" onclick="confirmPaperSheetCleared('${v.id}')">✓ 账表已划 · 完成</button>
+    `;
+  }
+  return `<button type="button" class="btn btn-outline btn-sm" id="pcBulkBtn" onclick="armOrConfirmPaperCrossAll('${v.id}')">账本全部标为已划</button>`;
 }
 
 function openPaperCrossModal(voucherId) {
@@ -12905,11 +12970,10 @@ function openPaperCrossModal(voucherId) {
   const progTxtHtml = sheetDone
     ? `<span class="pc-all-done-tag">✓ 账本与账表已划</span>`
     : (bookDone
-      ? `<span class="pc-all-done-tag">账本已划 · 待划账表</span>`
-      : `账本已划 <strong>${doneCnt}</strong>/${total} · 剩 <strong style="color:var(--debt);">${remCnt}</strong>`);
+      ? `<span class="pc-all-done-tag">账本已划完 · 待划账表</span>`
+      : `已划 <strong>${doneCnt}</strong>/${total} · 剩 <strong style="color:var(--debt);">${remCnt}</strong>`);
 
-  const s1Cls = bookDone ? 'is-ok' : 'is-cur';
-  const s2Cls = sheetDone ? 'is-ok' : (bookDone ? 'is-cur' : '');
+  const remindStyle = (bookDone && !sheetDone) ? '' : 'display:none;';
 
   const bodyHtml = `
     <div class="pc-wrap">
@@ -12924,15 +12988,8 @@ function openPaperCrossModal(voucherId) {
         <div class="pc-bar-track">
           <div class="pc-bar-fill ${bookDone ? 'complete' : ''}" id="pcBarFill" style="width:${pct}%;"></div>
         </div>
-        <div class="pc-two-steps">
-          <div class="pc-step-chip ${s1Cls}" id="pcStepChip1">
-            <span>① 划账本（按日期）</span>
-            <span class="num">${bookDone ? '✓' : `${doneCnt}/${total}`}</span>
-          </div>
-          <div class="pc-step-chip ${s2Cls}" id="pcStepChip2">
-            <span>② 划账表（按人名）</span>
-            <span>${sheetDone ? '✓' : (bookDone ? '下一步' : '等待')}</span>
-          </div>
+        <div class="pc-sheet-remind" id="pcSheetRemind" style="${remindStyle}">
+          账本已全部划完，别忘了划掉欠款账表上的「<strong>${esc(v.memberName)}</strong>」；若现在没空可点「稍后划账表」留在待划里。
         </div>
       </div>
 
@@ -12942,13 +12999,8 @@ function openPaperCrossModal(voucherId) {
     </div>
   `;
 
-  const footBtnHtml = sheetDone
-    ? `<button type="button" class="btn btn-outline btn-sm" id="pcBulkBtn" onclick="resetPaperCrossAll('${v.id}')">重新核对</button>`
-    : (bookDone
-      ? `<button type="button" class="btn btn-green btn-sm" id="pcBulkBtn" onclick="confirmPaperSheetCleared('${v.id}')">✓ ② 账表已划完 · 归档</button>`
-      : `<button type="button" class="btn btn-outline btn-sm" id="pcBulkBtn" onclick="armOrConfirmPaperCrossAll('${v.id}')">账本全部标为已划</button>`);
-
-  openModal(`清账划销 · ${v.memberName}`, bodyHtml, footBtnHtml, { extraClass: 'pl-modal focus-modal' });
+  const footBtnHtml = buildPaperCrossFootHTML(v, bookDone, sheetDone);
+  openModal(`划账本 · ${v.memberName}`, bodyHtml, footBtnHtml, { extraClass: 'pl-modal focus-modal' });
 }
 
 function syncPaperCrossModalStatus(v) {
@@ -12966,43 +13018,25 @@ function syncPaperCrossModalStatus(v) {
     txtEl.innerHTML = sheetDone
       ? `<span class="pc-all-done-tag">✓ 账本与账表已划</span>`
       : (bookDone
-        ? `<span class="pc-all-done-tag">账本已划 · 待划账表</span>`
-        : `账本已划 <strong>${doneCnt}</strong>/${total} · 剩 <strong style="color:var(--debt);">${remCnt}</strong>`);
+        ? `<span class="pc-all-done-tag">账本已划完 · 待划账表</span>`
+        : `已划 <strong>${doneCnt}</strong>/${total} · 剩 <strong style="color:var(--debt);">${remCnt}</strong>`);
   }
   const barEl = document.getElementById('pcBarFill');
   if (barEl) {
     barEl.style.width = `${pct}%`;
     barEl.classList.toggle('complete', bookDone);
   }
-  const c1 = document.getElementById('pcStepChip1');
-  if (c1) {
-    c1.className = `pc-step-chip ${bookDone ? 'is-ok' : 'is-cur'}`;
-    c1.innerHTML = `<span>① 划账本（按日期）</span><span class="num">${bookDone ? '✓' : `${doneCnt}/${total}`}</span>`;
-  }
-  const c2 = document.getElementById('pcStepChip2');
-  if (c2) {
-    c2.className = `pc-step-chip ${sheetDone ? 'is-ok' : (bookDone ? 'is-cur' : '')}`;
-    c2.innerHTML = `<span>② 划账表（按人名）</span><span>${sheetDone ? '✓' : (bookDone ? '下一步' : '等待')}</span>`;
+  const remindEl = document.getElementById('pcSheetRemind');
+  if (remindEl) {
+    remindEl.style.display = (bookDone && !sheetDone) ? 'block' : 'none';
   }
 
-  const bulkBtn = document.getElementById('pcBulkBtn');
-  if (bulkBtn) {
-    paperBulkConfirmArmed = false;
-    if (paperBulkConfirmTimer) { clearTimeout(paperBulkConfirmTimer); paperBulkConfirmTimer = null; }
-    bulkBtn.classList.remove('pc-bulk-armed');
-    if (sheetDone) {
-      bulkBtn.className = 'btn btn-outline btn-sm';
-      bulkBtn.textContent = '重新核对';
-      bulkBtn.setAttribute('onclick', `resetPaperCrossAll('${v.id}')`);
-    } else if (bookDone) {
-      bulkBtn.className = 'btn btn-green btn-sm';
-      bulkBtn.textContent = '✓ ② 账表已划完 · 归档';
-      bulkBtn.setAttribute('onclick', `confirmPaperSheetCleared('${v.id}')`);
-    } else {
-      bulkBtn.className = 'btn btn-outline btn-sm';
-      bulkBtn.textContent = '账本全部标为已划';
-      bulkBtn.setAttribute('onclick', `armOrConfirmPaperCrossAll('${v.id}')`);
-    }
+  paperBulkConfirmArmed = false;
+  if (paperBulkConfirmTimer) { clearTimeout(paperBulkConfirmTimer); paperBulkConfirmTimer = null; }
+  const footEl = document.getElementById('modalFoot');
+  if (footEl) {
+    footEl.innerHTML = buildPaperCrossFootHTML(v, bookDone, sheetDone);
+    footEl.style.display = 'flex';
   }
 }
 
