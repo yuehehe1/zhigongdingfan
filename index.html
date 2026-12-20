@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="apple-touch-icon-precomposed" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=49" />
-  <title>职工订饭本 v204</title>
+  <title>职工订饭本 v205</title>
   <style>
     /* ==========================================================================
        1. 严格遵循 iPhone Duo (iOS PWA) 防下沉与视口适配规范
@@ -6726,7 +6726,7 @@
       font-size: 9.5px;
     }
 
-    /* v204 总账页双大标题（登账 | 清账）+ 3步实物子菜单（弹窗集中登记 + 每步专属流水） */
+    /* v205 总账页双大标题（登账 | 清账）+ 极简三步清单卡 + 按日折叠统一登账流水 */
     .tally-big-tabs {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -6766,14 +6766,14 @@
       background: var(--bg-subtle);
       border: 1px solid var(--border);
       border-radius: 10px;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
     }
     .tally-sub-btn {
       border: none;
       background: transparent;
       color: var(--ink-2);
       height: 29px;
-      padding: 0 13px;
+      padding: 0 14px;
       border-radius: 7px;
       font-size: 12.5px;
       font-weight: 600;
@@ -6807,58 +6807,86 @@
       line-height: 1;
       flex-shrink: 0;
     }
-    .sub-done-check {
-      color: var(--green);
-      font-size: 11px;
-      font-weight: 800;
-      margin-left: 1px;
-    }
 
-    /* 登账各步骤顶部简洁操作条 + 专属流水标题 */
-    .log-action-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
+    /* 今日登账：单张极简 3 行顺序清单卡 */
+    .chk-card {
       background: #ffffff;
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 14px;
-      margin-bottom: 10px;
+      border-radius: 14px;
+      overflow: hidden;
+      max-width: 680px;
+      box-shadow: var(--shadow-card);
     }
-    .log-action-bar.is-pending {
-      background: #fffdf9;
-      border-color: #f0d4ad;
-    }
-    .log-action-left {
+    .chk-row {
       display: flex;
-      align-items: baseline;
-      flex-wrap: wrap;
-      gap: 6px 10px;
+      align-items: center;
+      gap: 12px;
+      padding: 15px 16px;
+      border-bottom: 1px solid #f1f5f9;
+      cursor: pointer;
+      transition: background-color 0.14s ease;
+    }
+    .chk-row:last-child { border-bottom: none; }
+    .chk-row:active { background: #f8fafc; }
+    .chk-row.is-active {
+      background: #fffdf9;
+    }
+    .chk-num {
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .chk-num.is-active {
+      background: #e67700;
+      color: #ffffff;
+    }
+    .chk-num.is-wait {
+      background: #fff3e0;
+      color: #b45309;
+      border: 1px solid #f5c98a;
+    }
+    .chk-num.is-done {
+      background: #f0fdf4;
+      color: #15803d;
+      border: 1px solid #bbf7d0;
+    }
+    .chk-info {
+      flex: 1 1 auto;
       min-width: 0;
     }
-    .log-action-title {
-      font-size: 14px;
+    .chk-title {
+      font-size: 15px;
       font-weight: 700;
       color: #0f172a;
+      line-height: 1.3;
     }
-    .log-action-stat {
-      font-size: 12.5px;
+    .chk-row.is-done .chk-title {
       color: var(--ink-2);
     }
-    .log-action-right {
+    .chk-sub {
+      font-size: 12.5px;
+      color: var(--ink-3);
+      margin-top: 2px;
+    }
+    .chk-row.is-active .chk-sub {
+      color: #9a4d00;
+      font-weight: 600;
+    }
+    .chk-actions {
       display: flex;
       align-items: center;
       gap: 6px;
       flex-shrink: 0;
     }
-    .btn-log-go {
-      border: 1px solid #e67700;
-      background: #e67700;
-      color: #ffffff;
-      height: 31px;
-      padding: 0 13px;
+    .chk-btn {
+      height: 32px;
+      padding: 0 14px;
       border-radius: 8px;
       font-size: 12.5px;
       font-weight: 700;
@@ -6867,12 +6895,154 @@
       white-space: nowrap;
       transition: all 0.14s ease;
     }
-    .btn-log-go:active { transform: scale(0.97); background: #cc6900; }
-    .log-hist-label {
-      font-size: 12px;
+    .chk-btn:active { transform: scale(0.97); }
+    .chk-btn.is-primary {
+      border: 1px solid #e67700;
+      background: #e67700;
+      color: #ffffff;
+    }
+    .chk-btn.is-pending {
+      border: 1px solid #f0c283;
+      background: #fff8ee;
+      color: #9a4d00;
+    }
+    .chk-btn.is-subtle {
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--ink-2);
+      font-weight: 600;
+    }
+    .chk-done-txt {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--green);
+      padding: 0 4px;
+    }
+    .chk-all-done {
+      padding: 10px 16px;
+      background: #f6faf8;
+      border-top: 1px solid #e2ece6;
+      color: var(--green);
+      font-size: 12.5px;
       font-weight: 700;
+      text-align: center;
+    }
+
+    /* 登账流水：顶部小筛选 + 按日折叠卡片（默认收起，不铺满屏） */
+    .log-hist-filter-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .lh-day-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: 760px;
+    }
+    .lh-day-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .lh-day-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 14px;
+      cursor: pointer;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .lh-day-head:active { background: #f8fafc; }
+    .lh-day-left {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px 10px;
+      min-width: 0;
+    }
+    .lh-day-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+    .lh-day-pills {
+      font-size: 12px;
+      color: var(--ink-2);
+    }
+    .lh-day-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .lh-day-total {
+      font-size: 12px;
+      font-weight: 600;
       color: var(--ink-3);
-      margin: 4px 0 4px 2px;
+    }
+    .lh-day-chev {
+      font-size: 10px;
+      color: var(--ink-3);
+      transition: transform 0.16s ease;
+    }
+    .lh-day-card.open .lh-day-chev {
+      transform: rotate(180deg);
+    }
+    .lh-day-body {
+      display: none;
+      border-top: 1px solid #f1f5f9;
+    }
+    .lh-day-card.open .lh-day-body {
+      display: block;
+    }
+    .lh-item-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 14px;
+      border-bottom: 1px solid #f4f6f9;
+    }
+    .lh-item-row:last-child { border-bottom: none; }
+    .lh-item-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+    .lh-item-amt {
+      font-size: 14px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .lh-type-tag {
+      display: inline-flex;
+      align-items: center;
+      height: 18px;
+      padding: 0 6px;
+      border-radius: 5px;
+      font-size: 10.5px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .lh-type-tag.is-book {
+      background: #eef2f7;
+      color: #3b506b;
+    }
+    .lh-type-tag.is-card {
+      background: #eff7f3;
+      color: #386b56;
+    }
+    .lh-type-tag.is-sheet {
+      background: #faf6f0;
+      color: #8a5a2b;
     }
 
     /* 集中弹窗宽度收敛（内屏 540px 居中聚焦，目光不必左右扫视） */
@@ -7050,16 +7220,17 @@
       }
       .tally-sub-btn {
         flex: 1 1 0;
-        padding: 0 4px;
-        font-size: 11.5px;
-        gap: 3px;
+        padding: 0 6px;
+        font-size: 12px;
       }
-      .log-action-bar {
-        padding: 9px 11px;
+      .chk-row {
+        padding: 13px 12px;
+        gap: 10px;
       }
-      .log-action-right {
-        width: 100%;
-        justify-content: flex-end;
+      .chk-btn {
+        height: 30px;
+        padding: 0 11px;
+        font-size: 12px;
       }
       .modal-box.pl-modal #modalHeadRight {
         gap: 6px !important;
@@ -7079,7 +7250,7 @@
             <text x="32" y="43" text-anchor="middle" fill="#ffffff" font-size="32" font-weight="700" font-family="PingFang SC, Helvetica Neue, Microsoft YaHei, sans-serif">饭</text>
           </svg>
         </div>
-        <button type="button" class="ver-reset-btn" onclick="handleVersionBtnTap()" title="单击归位界面 · 双击强制拉取新版">v204</button>
+        <button type="button" class="ver-reset-btn" onclick="handleVersionBtnTap()" title="单击归位界面 · 双击强制拉取新版">v205</button>
       </div>
 
       <nav class="rail-nav">
@@ -7117,7 +7288,7 @@
   <header class="mobile-top-bar">
     <div style="display:flex; align-items:center; gap:8px;">
       <strong style="font-size:15px;">职工订饭本</strong>
-      <button type="button" class="ver-reset-btn" onclick="handleVersionBtnTap()" title="单击归位界面 · 双击强制拉取新版">v204</button>
+      <button type="button" class="ver-reset-btn" onclick="handleVersionBtnTap()" title="单击归位界面 · 双击强制拉取新版">v205</button>
     </div>
     <div style="display:flex; align-items:center; gap:6px;">
       <button type="button" class="rail-status-btn" style="padding:3px 8px;" id="mobBfBtn" onclick="jumpToMeal('bf')"><span class="status-dot"></span><span>早</span></button>
@@ -7249,12 +7420,12 @@
             <div id="tallyLogContent"></div>
           </div>
 
-          <!-- 大标题二：清账（子菜单：欠款名单 / 待划销 / 结账记录） -->
+          <!-- 大标题二：清账（子菜单：欠款名单 / 待划销 / 清账流水） -->
           <div id="tallySettlePane">
             <div class="tally-sub-bar" id="tallySettleSubNav">
               <button type="button" class="tally-sub-btn active" id="subBtnPeople" onclick="setTallySubView('people')">欠款名单</button>
               <button type="button" class="tally-sub-btn" id="subBtnPendingCross" onclick="setTallySubView('pending_cross')" style="display:none;">待划销</button>
-              <button type="button" class="tally-sub-btn" id="subBtnVouchers" onclick="setTallySubView('vouchers')">结账记录</button>
+              <button type="button" class="tally-sub-btn" id="subBtnVouchers" onclick="setTallySubView('vouchers')">清账流水</button>
             </div>
 
             <!-- 清账子页 A: 欠款名单 -->
@@ -8180,7 +8351,9 @@ function toggleLeftPanelOverview(forceVal) {
 }
 
 let tallyMainTab = 'settle'; // 'log' (登账) | 'settle' (清账)
-let tallyLogSubTab = 'copy'; // 'copy' (1.上今日大本) | 'card' (2.刷手头有卡) | 'sheet' (3.上欠款明细表)
+let tallyLogSubTab = 'todo'; // 'todo' (今日登账) | 'history' (登账流水)
+let logHistoryFilter = 'all'; // 'all' | 'book' | 'card' | 'sheet'
+let expandedLogHistDates = new Set();
 let tallySubView = 'people'; // 'people' | 'pending_cross' | 'vouchers'
 const BIG_COPY_MODE_KEY = 'zhigong_big_copy_mode_v1';
 let bigCopyMode = (() => { try { return localStorage.getItem(BIG_COPY_MODE_KEY) === '1'; } catch (e) { return false; } })();
@@ -9832,25 +10005,31 @@ async function saveGeneratedImage(filename) {
 /* ==========================================================================
    7. TAB 2: 总账统计（现代财务风格 + 精致导出图）
    ========================================================================== */
-function pickDefaultLogSubTab() {
-  if (getPendingNotebookCopyRecords().length > 0) return 'copy';
-  if (getPendingCardRecords('all').length > 0) return 'card';
-  if (getPendingPaperLogRecords().length > 0) return 'sheet';
-  return 'copy';
-}
-
 function setTallyMainTab(tab) {
   tallyMainTab = tab === 'log' ? 'log' : 'settle';
   if (tallyMainTab === 'log') {
-    tallyLogSubTab = pickDefaultLogSubTab();
+    tallyLogSubTab = 'todo';
   }
   renderTally();
 }
 
 function setTallyLogSubTab(sub) {
-  const valid = ['copy', 'card', 'sheet'];
-  tallyLogSubTab = valid.includes(sub) ? sub : 'copy';
+  tallyLogSubTab = sub === 'history' ? 'history' : 'todo';
   renderTallyLogPane();
+}
+
+function setLogHistoryFilter(f) {
+  const valid = ['all', 'book', 'card', 'sheet'];
+  logHistoryFilter = valid.includes(f) ? f : 'all';
+  renderTallyLogPane();
+}
+
+function toggleLogHistDate(dKey) {
+  if (!dKey) return;
+  if (expandedLogHistDates.has(dKey)) expandedLogHistDates.delete(dKey);
+  else expandedLogHistDates.add(dKey);
+  const el = document.getElementById(`logHistDay_${dKey}`);
+  if (el) el.classList.toggle('open', expandedLogHistDates.has(dKey));
 }
 
 function setTallySubView(v) {
@@ -10318,11 +10497,8 @@ function executeCardSwipeConfirm(scope = 'all') {
   const shouldChainToSheet = scope === 'all' && tallyMainTab === 'log'
     && getPendingCardRecords('all').length === 0
     && getPendingPaperLogRecords().length > 0;
-  if (shouldChainToSheet) {
-    tallyLogSubTab = 'sheet';
-  }
   syncAllViews();
-  showToast(`已确认 ${donePeople} 人刷卡完成（合计 ¥${doneAmt}，已记入刷卡流水）`);
+  showToast(`已确认 ${donePeople} 人刷卡完成（合计 ¥${doneAmt}）`);
   if (shouldChainToSheet) {
     setTimeout(() => openPaperLogModal(), 160);
   }
@@ -14238,7 +14414,7 @@ if (document.readyState === 'loading') {
   initApp();
 }
 
-/* ===== v204 登账（3步实物子菜单：每步弹窗集中登记 + 每步专属流水）===== */
+/* ===== v205 登账（今日登账三步清单 + 统一折叠登账流水 + 居中集中弹窗）===== */
 let notebookCopyBulkArmed = false;
 let notebookCopyBulkTimer = null;
 
@@ -14327,25 +14503,14 @@ function renderTallyLogSubNav() {
   const nav = document.getElementById('tallyLogSubNav');
   if (!nav) return;
 
-  const copyPeople = new Set(getPendingNotebookCopyRecords().map(r => r.memberId)).size;
-  const todayHasRecs = state.records.some(r => r && r.date === todayStr() && !!getMember(r.memberId));
+  const hasCopyPending = getPendingNotebookCopyRecords().length > 0;
   const cardPeople = new Set(getPendingCardRecords('all').map(r => r.memberId)).size;
   const logPeople = new Set(getPendingPaperLogRecords().map(r => r.memberId)).size;
-
-  const s1Tag = copyPeople > 0
-    ? ` <span class="wf-cnt-badge num">${copyPeople}</span>`
-    : (todayHasRecs ? ` <span class="sub-done-check">✓</span>` : '');
-  const s2Tag = cardPeople > 0
-    ? ` <span class="wf-cnt-badge num">${cardPeople}</span>`
-    : ` <span class="sub-done-check">✓</span>`;
-  const s3Tag = logPeople > 0
-    ? ` <span class="wf-cnt-badge num">${logPeople}</span>`
-    : ` <span class="sub-done-check">✓</span>`;
+  const stepsPending = (hasCopyPending ? 1 : 0) + (cardPeople > 0 ? 1 : 0) + (logPeople > 0 ? 1 : 0);
 
   nav.innerHTML = `
-    <button type="button" class="tally-sub-btn ${tallyLogSubTab === 'copy' ? 'active' : ''}" onclick="setTallyLogSubTab('copy')">1.上今日大本${s1Tag}</button>
-    <button type="button" class="tally-sub-btn ${tallyLogSubTab === 'card' ? 'active' : ''}" onclick="setTallyLogSubTab('card')">2.刷手头有卡${s2Tag}</button>
-    <button type="button" class="tally-sub-btn ${tallyLogSubTab === 'sheet' ? 'active' : ''}" onclick="setTallyLogSubTab('sheet')">3.上欠款明细表${s3Tag}</button>
+    <button type="button" class="tally-sub-btn ${tallyLogSubTab === 'todo' ? 'active' : ''}" onclick="setTallyLogSubTab('todo')">今日登账${stepsPending > 0 ? ` <span class="wf-cnt-badge num">${stepsPending}</span>` : ''}</button>
+    <button type="button" class="tally-sub-btn ${tallyLogSubTab === 'history' ? 'active' : ''}" onclick="setTallyLogSubTab('history')">登账流水</button>
   `;
 }
 
@@ -14355,120 +14520,271 @@ function renderTallyLogPane() {
 
   renderTallyLogSubNav();
 
-  if (tallyLogSubTab === 'copy') {
-    mount.innerHTML = buildLogStep1PageHTML();
-  } else if (tallyLogSubTab === 'card') {
-    mount.innerHTML = buildLogStep2PageHTML();
+  if (tallyLogSubTab === 'history') {
+    mount.innerHTML = buildUnifiedLogHistoryHTML();
   } else {
-    mount.innerHTML = buildLogStep3PageHTML();
+    mount.innerHTML = buildDailyChecklistCardHTML();
   }
 }
 
 /* ==========================================================================
-   步骤 1：上今日大本（页面：状态栏 + 上本流水；操作：居中集中弹窗 + 大字模式）
+   子页 1：今日登账（极简 3 行顺序清单卡，只亮当前最靠前的那一个橙色按钮）
    ========================================================================== */
-function buildLogStep1PageHTML() {
-  const pendingRecs = getPendingNotebookCopyRecords();
-  const pendingPeople = new Set(pendingRecs.map(r => r.memberId)).size;
-  const todayRecs = state.records.filter(r => r && r.date === todayStr() && !!getMember(r.memberId));
+function buildDailyChecklistCardHTML() {
+  const td = todayStr();
+  const copyPending = getPendingNotebookCopyRecords();
+  const copyPendingPeople = new Set(copyPending.map(r => r.memberId)).size;
+  const todayRecs = state.records.filter(r => r && r.date === td && !!getMember(r.memberId));
   const todayPeople = new Set(todayRecs.map(r => r.memberId)).size;
+  const step1Pending = copyPending.length > 0;
 
-  const hasPending = pendingRecs.length > 0;
-  const statusHtml = hasPending
-    ? `待上本 <strong style="color:#b45309;">${pendingPeople}人 · ${pendingRecs.length}笔</strong>`
-    : (todayPeople > 0
-      ? `<span style="color:var(--green); font-weight:700;">今日 ${todayPeople}人 已全部上本 ✓</span>`
-      : `<span style="color:var(--ink-3);">今日暂未录入订餐</span>`);
+  const cardPending = getPendingCardRecords('all');
+  const cardPeople = new Set(cardPending.map(r => r.memberId)).size;
+  const cardAmt = roundMoney(cardPending.reduce((s, r) => s + recAmt(r), 0));
+  const step2Pending = cardPeople > 0;
 
-  const actionBtn = hasPending
-    ? `<button type="button" class="btn-log-go" onclick="openNotebookCopyModal()">打开上本清单 →</button>`
+  const logPending = getPendingPaperLogRecords();
+  const logPeople = new Set(logPending.map(r => r.memberId)).size;
+  const logAmt = roundMoney(logPending.reduce((s, r) => s + recAmt(r), 0));
+  const backlogCnt = logPending.filter(r => r.status !== 'unpaid' && r.paperNeedBacklog === true).length;
+  const step3Pending = logPeople > 0;
+
+  // 决定唯一一个主高亮按钮（1 -> 2 -> 3 严格顺位）
+  const activeStep = step1Pending ? 1 : (step2Pending ? 2 : (step3Pending ? 3 : 0));
+
+  // 第 1 行：上今日大本
+  const s1Sub = step1Pending
+    ? `待上本 ${copyPendingPeople}人 · ${copyPending.length}笔`
+    : (todayPeople > 0 ? `今日 ${todayPeople}人 已上完` : '今日暂未录餐');
+  const s1Right = step1Pending
+    ? `<button type="button" class="chk-btn ${activeStep === 1 ? 'is-primary' : 'is-pending'}" onclick="event.stopPropagation(); openNotebookCopyModal();">去登记</button>`
     : (todayPeople > 0
-      ? `<button type="button" class="btn btn-outline btn-xs" onclick="openNotebookCopyModal()">查看今日名单</button>`
-      : '');
+      ? `<button type="button" class="chk-btn is-subtle" onclick="event.stopPropagation(); openNotebookCopyModal();">查看</button>`
+      : `<span class="chk-done-txt">已清</span>`);
+  const s1RowClick = (step1Pending || todayPeople > 0) ? `onclick="openNotebookCopyModal()"` : '';
+
+  // 第 2 行：刷手头有卡
+  const s2Sub = step2Pending
+    ? `待刷 ${cardPeople}人 · ¥${cardAmt}`
+    : '暂无待刷卡人员';
+  const s2Right = step2Pending
+    ? `<button type="button" class="chk-btn is-subtle" onclick="event.stopPropagation(); openPendingCardPaperModal();">划本子</button>
+       <button type="button" class="chk-btn ${activeStep === 2 ? 'is-primary' : 'is-pending'}" onclick="event.stopPropagation(); openCardSwipeConfirmModal('all');">去刷卡</button>`
+    : `<span class="chk-done-txt">已清</span>`;
+  const s2RowClick = step2Pending ? `onclick="openCardSwipeConfirmModal('all')"` : '';
+
+  // 第 3 行：上欠款明细表
+  const s3Sub = step3Pending
+    ? `待登 ${logPeople}人 · ¥${logAmt}${backlogCnt > 0 ? `（含${backlogCnt}笔补登）` : ''}`
+    : '无卡欠款均已登表';
+  const s3Right = step3Pending
+    ? `<button type="button" class="chk-btn ${activeStep === 3 ? 'is-primary' : 'is-pending'}" onclick="event.stopPropagation(); openPaperLogModal();">去登记</button>`
+    : `<span class="chk-done-txt">已清</span>`;
+  const s3RowClick = step3Pending ? `onclick="openPaperLogModal()"` : '';
+
+  const allDoneFoot = activeStep === 0
+    ? `<div class="chk-all-done">今日登账已全部完成 ✓</div>`
+    : '';
 
   return `
-    <div class="log-action-bar ${hasPending ? 'is-pending' : ''}">
-      <div class="log-action-left num">
-        <strong class="log-action-title">1. 上今日大本</strong>
-        <span class="log-action-stat">${statusHtml}</span>
+    <div class="chk-card">
+      <div class="chk-row ${activeStep === 1 ? 'is-active' : ''} ${!step1Pending ? 'is-done' : ''}" ${s1RowClick}>
+        <span class="chk-num ${activeStep === 1 ? 'is-active' : (!step1Pending ? 'is-done' : 'is-wait')}">${step1Pending ? '1' : '✓'}</span>
+        <div class="chk-info">
+          <div class="chk-title">上今日大本</div>
+          <div class="chk-sub num">${s1Sub}</div>
+        </div>
+        <div class="chk-actions">${s1Right}</div>
       </div>
-      <div class="log-action-right">${actionBtn}</div>
+
+      <div class="chk-row ${activeStep === 2 ? 'is-active' : ''} ${!step2Pending ? 'is-done' : ''}" ${s2RowClick}>
+        <span class="chk-num ${activeStep === 2 ? 'is-active' : (!step2Pending ? 'is-done' : 'is-wait')}">${step2Pending ? '2' : '✓'}</span>
+        <div class="chk-info">
+          <div class="chk-title">刷手头有卡</div>
+          <div class="chk-sub num">${s2Sub}</div>
+        </div>
+        <div class="chk-actions">${s2Right}</div>
+      </div>
+
+      <div class="chk-row ${activeStep === 3 ? 'is-active' : ''} ${!step3Pending ? 'is-done' : ''}" ${s3RowClick}>
+        <span class="chk-num ${activeStep === 3 ? 'is-active' : (!step3Pending ? 'is-done' : 'is-wait')}">${step3Pending ? '3' : '✓'}</span>
+        <div class="chk-info">
+          <div class="chk-title">上欠款明细表</div>
+          <div class="chk-sub num">${s3Sub}</div>
+        </div>
+        <div class="chk-actions">${s3Right}</div>
+      </div>
+      ${allDoneFoot}
     </div>
-    <div class="log-hist-label">上本流水</div>
-    ${buildNotebookCopyHistoryHTML()}
   `;
 }
 
-function buildNotebookCopyHistoryHTML() {
-  const copiedRecs = state.records.filter(r => r && r.notebookCopied === true && !!r.notebookCopiedAt && !!getMember(r.memberId));
-  copiedRecs.sort((a, b) => {
-    const ta = String(a.notebookCopiedAt || '');
-    const tb = String(b.notebookCopiedAt || '');
-    if (tb !== ta) return tb.localeCompare(ta);
-    return String(b.createdAt || '').localeCompare(String(a.createdAt || ''));
+/* ==========================================================================
+   子页 2：登账流水（统一收纳三步留痕 · 默认按日折叠，点开哪天看哪天）
+   ========================================================================== */
+function buildUnifiedLogHistoryHTML() {
+  const entries = [];
+
+  // 1. 上大本记录
+  state.records.forEach(r => {
+    if (!r || r.notebookCopied !== true || !r.notebookCopiedAt) return;
+    const m = getMember(r.memberId);
+    if (!m) return;
+    const mc = normalizeMeal(r.meal);
+    const qty = Number(r.qty) || 1;
+    const mealDesc = mc === 'shop'
+      ? `其他${r.note ? `（${r.note}）` : ''} (${padDotDate(r.date)})`
+      : `${mealName(mc)} · ${qty}份 (${padDotDate(r.date)})`;
+    entries.push({
+      type: 'book',
+      typeLabel: '上大本',
+      dateKey: r.notebookCopiedAt.slice(0, 10),
+      timeStr: r.notebookCopiedAt.length >= 16 ? r.notebookCopiedAt.slice(11, 16) : '',
+      sortKey: r.notebookCopiedAt,
+      member: m,
+      memberName: m.name,
+      subDesc: mealDesc,
+      amt: recAmt(r),
+      statusLabel: ''
+    });
   });
 
-  if (!copiedRecs.length) {
-    return `<div class="card empty-tip" style="padding:30px 14px;">暂无上本流水（完成一次上本登记后自动记入）</div>`;
+  // 2. 刷有卡记录
+  state.vouchers.forEach(v => {
+    if (!v || v.revoked || !isVoucherCardType(v)) return;
+    const m = getMember(v.memberId);
+    const items = v.itemsSnapshot || [];
+    const totalQty = items.reduce((s, it) => s + (Number(it.qty) || 1), 0);
+    const dates = items.map(it => it.date).filter(Boolean).sort();
+    const span = dates.length
+      ? (dates[0] === dates[dates.length - 1] ? padDotDate(dates[0]) : `${padDotDate(dates[0])}～${padDotDate(dates[dates.length - 1])}`)
+      : '';
+    entries.push({
+      type: 'card',
+      typeLabel: '刷有卡',
+      dateKey: v.date || '未知日期',
+      timeStr: v.time || '',
+      sortKey: `${v.date || ''} ${v.time || ''}`,
+      member: m,
+      memberName: v.memberName || (m ? m.name : '未知'),
+      subDesc: `共 ${totalQty}份${span ? ` (${span})` : ''}`,
+      amt: Number(v.actualPaid || 0),
+      statusLabel: '已刷'
+    });
+  });
+
+  // 3. 上明细表记录
+  state.records.forEach(r => {
+    if (!r || r.paperLogged !== true) return;
+    const m = getMember(r.memberId);
+    if (!m || m.cardHeld) return;
+    const dKey = (r.paperLoggedAt && r.paperLoggedAt.length >= 10) ? r.paperLoggedAt.slice(0, 10) : (r.date || '未知日期');
+    const tStr = (r.paperLoggedAt && r.paperLoggedAt.length >= 16) ? r.paperLoggedAt.slice(11, 16) : '';
+    const mc = normalizeMeal(r.meal);
+    const qty = Number(r.qty) || 1;
+    const mealDesc = mc === 'shop'
+      ? `其他${r.note ? `（${r.note}）` : ''} (${padDotDate(r.date)})`
+      : `${mealName(mc)} · ${qty}份 (${padDotDate(r.date)})`;
+    entries.push({
+      type: 'sheet',
+      typeLabel: '上明细表',
+      dateKey: dKey,
+      timeStr: tStr,
+      sortKey: r.paperLoggedAt || `${dKey} 00:00`,
+      member: m,
+      memberName: m.name,
+      subDesc: mealDesc,
+      amt: recAmt(r),
+      statusLabel: r.status !== 'unpaid' ? '已结清' : ''
+    });
+  });
+
+  const filtered = logHistoryFilter === 'all'
+    ? entries
+    : entries.filter(e => e.type === logHistoryFilter);
+
+  const filterBarHtml = `
+    <div class="log-hist-filter-row">
+      <button type="button" class="filter-pill ${logHistoryFilter === 'all' ? 'active' : ''}" onclick="setLogHistoryFilter('all')">全部</button>
+      <button type="button" class="filter-pill ${logHistoryFilter === 'book' ? 'active' : ''}" onclick="setLogHistoryFilter('book')">上大本</button>
+      <button type="button" class="filter-pill ${logHistoryFilter === 'card' ? 'active' : ''}" onclick="setLogHistoryFilter('card')">刷有卡</button>
+      <button type="button" class="filter-pill ${logHistoryFilter === 'sheet' ? 'active' : ''}" onclick="setLogHistoryFilter('sheet')">上明细表</button>
+    </div>
+  `;
+
+  if (!filtered.length) {
+    return `${filterBarHtml}<div class="card empty-tip" style="padding:32px 14px;">暂无对应登账流水</div>`;
   }
 
   const byDate = new Map();
-  copiedRecs.forEach(r => {
-    const dKey = r.notebookCopiedAt.slice(0, 10);
-    if (!byDate.has(dKey)) byDate.set(dKey, []);
-    byDate.get(dKey).push(r);
+  filtered.forEach(e => {
+    if (!byDate.has(e.dateKey)) byDate.set(e.dateKey, []);
+    byDate.get(e.dateKey).push(e);
   });
 
-  const listHtml = Array.from(byDate.entries()).map(([dKey, dRecs]) => {
-    const dAmt = roundMoney(dRecs.reduce((s, r) => s + recAmt(r), 0));
+  const sortedDates = Array.from(byDate.keys()).sort((a, b) => b.localeCompare(a));
+
+  const groupsHtml = sortedDates.map(dKey => {
+    const arr = byDate.get(dKey).slice().sort((a, b) => String(b.sortKey || '').localeCompare(String(a.sortKey || '')));
+    const bookCnt = arr.filter(x => x.type === 'book').length;
+    const cardCnt = arr.filter(x => x.type === 'card').length;
+    const sheetCnt = arr.filter(x => x.type === 'sheet').length;
+
     const parts = dKey.includes('-') ? dKey.split('-') : null;
     const dateTitle = parts && parts.length === 3
-      ? `${parts[0]}年${parts[1]}月${parts[2]}日 · ${getWeekdayCN(dKey)}`
+      ? `${parts[0]}年${Number(parts[1])}月${Number(parts[2])}日 · ${getWeekdayCN(dKey)}`
       : dKey;
-    const itemsHtml = dRecs.map(r => {
-      const m = getMember(r.memberId);
-      const mc = normalizeMeal(r.meal);
-      const qty = Number(r.qty) || 1;
-      const timeStr = r.notebookCopiedAt.length >= 16 ? r.notebookCopiedAt.slice(11, 16) : '';
-      const mealDesc = mc === 'shop'
-        ? `其他${r.note ? `（${esc(r.note)}）` : ''} (${padDotDate(r.date)})`
-        : `${mealName(mc)} · 共 ${qty} 份 (${padDotDate(r.date)})`;
-      const subLine = timeStr ? `${timeStr} · ${mealDesc}` : mealDesc;
+
+    const statPieces = [];
+    if (bookCnt > 0) statPieces.push(`上本 ${bookCnt}`);
+    if (cardCnt > 0) statPieces.push(`刷卡 ${cardCnt}`);
+    if (sheetCnt > 0) statPieces.push(`登表 ${sheetCnt}`);
+
+    const isOpen = expandedLogHistDates.has(dKey);
+    const rowsHtml = arr.map(e => {
+      const subLine = e.timeStr ? `${e.timeStr} · ${e.subDesc}` : e.subDesc;
+      const typeCls = e.type === 'book' ? 'is-book' : (e.type === 'card' ? 'is-card' : 'is-sheet');
       return `
-        <div class="v-acc-item">
-          <div class="v-acc-summary" style="cursor:default;">
-            <div class="v-acc-left">
-              ${m ? renderAvatarHTML(m) : ''}
-              <div class="v-acc-meta">
-                <div class="v-acc-title-line">
-                  <span class="v-acc-name">${esc(m ? m.name : '未知')}</span>
-                  ${m && m.cardHeld ? `<span class="subtle-card-pill">有卡</span>` : ''}
-                  <span class="step-done-pill">已上本</span>
-                </div>
-                <div class="v-acc-sub num">${subLine}</div>
+        <div class="lh-item-row">
+          <div class="lh-item-left">
+            ${e.member ? renderAvatarHTML(e.member) : ''}
+            <div class="v-acc-meta">
+              <div class="v-acc-title-line">
+                <span class="v-acc-name">${esc(e.memberName)}</span>
+                <span class="lh-type-tag ${typeCls}">${e.typeLabel}</span>
+                ${e.statusLabel ? `<span class="step-done-pill">${e.statusLabel}</span>` : ''}
               </div>
-            </div>
-            <div class="v-acc-right num">
-              <span class="v-acc-amt" style="color:var(--ink-1);">¥${recAmt(r)}</span>
+              <div class="v-acc-sub num">${esc(subLine)}</div>
             </div>
           </div>
+          <span class="lh-item-amt num" style="color:${e.type === 'card' ? 'var(--green)' : 'var(--ink-1)'};">¥${e.amt}</span>
         </div>
       `;
     }).join('');
+
     return `
-      <div class="pl-hist-group">
-        <div class="date-group-header num">
-          <span>${dateTitle}</span>
-          <span style="color:var(--green);">${dRecs.length} 笔 · ¥${dAmt}</span>
+      <div class="lh-day-card ${isOpen ? 'open' : ''}" id="logHistDay_${dKey}">
+        <div class="lh-day-head" onclick="toggleLogHistDate('${dKey}')">
+          <div class="lh-day-left">
+            <strong class="lh-day-title num">${dateTitle}</strong>
+            <span class="lh-day-pills num">${statPieces.join(' · ')}</span>
+          </div>
+          <div class="lh-day-right num">
+            <span class="lh-day-total">共 ${arr.length} 笔</span>
+            <span class="lh-day-chev">▼</span>
+          </div>
         </div>
-        <div class="voucher-accordion-list">${itemsHtml}</div>
+        <div class="lh-day-body">${rowsHtml}</div>
       </div>
     `;
   }).join('');
 
-  return `<div class="pl-hist-wrap">${listHtml}</div>`;
+  return `${filterBarHtml}<div class="lh-day-list">${groupsHtml}</div>`;
 }
 
+/* ==========================================================================
+   步骤 1 弹窗：1. 上今日大本（居中聚焦 + 大字切换 + 自动接力下一步）
+   ========================================================================== */
 function toggleBigCopyMode() {
   bigCopyMode = !bigCopyMode;
   try { localStorage.setItem(BIG_COPY_MODE_KEY, bigCopyMode ? '1' : '0'); } catch (e) {}
@@ -14489,16 +14805,12 @@ function getNextStepAfterTodayMealsLabel() {
 
 function goNextStepAfterTodayMeals() {
   closeModal();
+  if (tallyMainTab === 'log') renderTallyLogPane();
   if (getPendingCardRecords('all').length > 0) {
-    tallyLogSubTab = 'card';
-    renderTallyLogPane();
     setTimeout(() => openCardSwipeConfirmModal('all'), 140);
   } else if (getPendingPaperLogRecords().length > 0) {
-    tallyLogSubTab = 'sheet';
-    renderTallyLogPane();
     setTimeout(() => openPaperLogModal(), 140);
   } else {
-    renderTallyLogPane();
     showToast('今日大本已全部上完 ✓');
   }
 }
@@ -14662,8 +14974,7 @@ function refreshNotebookCopyProgressUI() {
       bulkBtn.setAttribute('onclick', 'armOrConfirmNotebookCopyAll()');
     }
   }
-  if (tallyMainTab === 'log' && tallyLogSubTab === 'copy') renderTallyLogPane();
-  else renderTallyLogSubNav();
+  if (tallyMainTab === 'log') renderTallyLogPane();
   updateTallyNavBadge();
 }
 
@@ -14721,104 +15032,8 @@ function armOrConfirmNotebookCopyAll() {
 }
 
 /* ==========================================================================
-   步骤 2：刷手头有卡（页面：状态栏 + 刷卡流水；操作：居中集中弹窗）
+   步骤 3 弹窗：3. 上欠款明细表（居中聚焦 + 续写旧账展开）
    ========================================================================== */
-function buildLogStep2PageHTML() {
-  const pendingRecs = getPendingCardRecords('all');
-  const pendingPeople = new Set(pendingRecs.map(r => r.memberId)).size;
-  const pendingAmt = roundMoney(pendingRecs.reduce((s, r) => s + recAmt(r), 0));
-  const hasPending = pendingPeople > 0;
-
-  const statusHtml = hasPending
-    ? `待刷 <strong style="color:#b45309;">${pendingPeople}人 · ¥${pendingAmt}</strong>`
-    : `<span style="color:var(--green); font-weight:700;">暂无待刷卡人员 ✓</span>`;
-
-  const actionBtns = hasPending
-    ? `<button type="button" class="btn btn-outline btn-xs" onclick="openPendingCardPaperModal()">整单划本子</button>
-       <button type="button" class="btn-log-go" onclick="openCardSwipeConfirmModal('all')">去刷卡确认 →</button>`
-    : '';
-
-  return `
-    <div class="log-action-bar ${hasPending ? 'is-pending' : ''}">
-      <div class="log-action-left num">
-        <strong class="log-action-title">2. 刷手头有卡</strong>
-        <span class="log-action-stat">${statusHtml}</span>
-      </div>
-      <div class="log-action-right">${actionBtns}</div>
-    </div>
-    <div class="log-hist-label">刷卡流水</div>
-    ${buildCardSwipeHistoryHTML()}
-  `;
-}
-
-function buildCardSwipeHistoryHTML() {
-  const cardVouchers = state.vouchers.filter(v => v && !v.revoked && isVoucherCardType(v));
-  if (!cardVouchers.length) {
-    return `<div class="card empty-tip" style="padding:30px 14px;">暂无有卡刷卡流水记录</div>`;
-  }
-
-  const byDate = {};
-  cardVouchers.slice().reverse().forEach(v => {
-    const dt = v.date || '未知日期';
-    if (!byDate[dt]) byDate[dt] = [];
-    byDate[dt].push(v);
-  });
-
-  const listHtml = Object.keys(byDate).sort((a, b) => b.localeCompare(a)).map(dt => {
-    const arr = byDate[dt];
-    const dSum = roundMoney(arr.reduce((s, v) => s + Number(v.actualPaid || 0), 0));
-    const parts = dt.includes('-') ? dt.split('-') : null;
-    const dateTitle = parts && parts.length === 3
-      ? `${parts[0]}年${parts[1]}月${parts[2]}日 · ${getWeekdayCN(dt)}`
-      : dt;
-    arr.sort((a, b) => String(b.time || '').localeCompare(String(a.time || '')));
-    return `
-      <div class="pl-hist-group">
-        <div class="date-group-header num">
-          <span>${dateTitle}</span>
-          <span style="color:var(--green);">${arr.length} 笔 · ¥${dSum}</span>
-        </div>
-        <div class="voucher-accordion-list">
-          ${arr.map(v => renderCollapsibleVoucherItemHTML(v, true, expandedVoucherIds.has(v.id))).join('')}
-        </div>
-      </div>
-    `;
-  }).join('');
-
-  return `<div class="pl-hist-wrap">${listHtml}</div>`;
-}
-
-/* ==========================================================================
-   步骤 3：上欠款明细表（页面：状态栏 + 登表流水；操作：居中集中弹窗）
-   ========================================================================== */
-function buildLogStep3PageHTML() {
-  const pendingRecs = getPendingPaperLogRecords();
-  const pendingPeople = new Set(pendingRecs.map(r => r.memberId)).size;
-  const pendingAmt = roundMoney(pendingRecs.reduce((s, r) => s + recAmt(r), 0));
-  const backlogCnt = pendingRecs.filter(r => r.status !== 'unpaid' && r.paperNeedBacklog === true).length;
-  const hasPending = pendingPeople > 0;
-
-  const statusHtml = hasPending
-    ? `待登 <strong style="color:#b45309;">${pendingPeople}人 · ¥${pendingAmt}</strong>${backlogCnt > 0 ? `（含${backlogCnt}笔待补登）` : ''}`
-    : `<span style="color:var(--green); font-weight:700;">无卡欠款均已登表 ✓</span>`;
-
-  const actionBtn = hasPending
-    ? `<button type="button" class="btn-log-go" onclick="openPaperLogModal()">去登明细表 →</button>`
-    : '';
-
-  return `
-    <div class="log-action-bar ${hasPending ? 'is-pending' : ''}">
-      <div class="log-action-left num">
-        <strong class="log-action-title">3. 上欠款明细表</strong>
-        <span class="log-action-stat">${statusHtml}</span>
-      </div>
-      <div class="log-action-right">${actionBtn}</div>
-    </div>
-    <div class="log-hist-label">登表流水</div>
-    ${buildPaperLogHistoryHTML()}
-  `;
-}
-
 function togglePaperLogPrior(recId) {
   const drawer = document.getElementById(`plPrior_${recId}`);
   const btn = document.getElementById(`plPriorBtn_${recId}`);
@@ -14996,8 +15211,7 @@ function refreshPaperLogProgressUI() {
       bulkBtn.setAttribute('onclick', 'armOrConfirmPaperLogAll()');
     }
   }
-  if (tallyMainTab === 'log' && tallyLogSubTab === 'sheet') renderTallyLogPane();
-  else renderTallyLogSubNav();
+  if (tallyMainTab === 'log') renderTallyLogPane();
   updateTallyNavBadge();
 }
 
@@ -15053,85 +15267,6 @@ function armOrConfirmPaperLogAll() {
   });
   saveDB();
   refreshPaperLogProgressUI();
-}
-
-function buildPaperLogHistoryHTML() {
-  const loggedRecs = state.records.filter(r => {
-    if (!r || r.paperLogged !== true) return false;
-    const m = getMember(r.memberId);
-    if (!m || m.cardHeld) return false;
-    return true;
-  });
-
-  loggedRecs.sort((a, b) => {
-    const ta = String(a.paperLoggedAt || a.date || '');
-    const tb = String(b.paperLoggedAt || b.date || '');
-    if (tb !== ta) return tb.localeCompare(ta);
-    return String(b.createdAt || '').localeCompare(String(a.createdAt || ''));
-  });
-
-  if (!loggedRecs.length) {
-    return `<div class="card empty-tip" style="padding:30px 14px;">暂无登表流水记录</div>`;
-  }
-
-  const byDate = new Map();
-  loggedRecs.forEach(r => {
-    const dKey = (r.paperLoggedAt && r.paperLoggedAt.length >= 10) ? r.paperLoggedAt.slice(0, 10) : (r.date || '未知日期');
-    if (!byDate.has(dKey)) byDate.set(dKey, []);
-    byDate.get(dKey).push(r);
-  });
-
-  const listHtml = Array.from(byDate.entries()).map(([dKey, dRecs]) => {
-    const dAmt = roundMoney(dRecs.reduce((s, r) => s + recAmt(r), 0));
-    const parts = dKey.includes('-') ? dKey.split('-') : null;
-    const dateTitle = parts && parts.length === 3
-      ? `${parts[0]}年${parts[1]}月${parts[2]}日 · ${getWeekdayCN(dKey)}`
-      : dKey;
-    const itemsHtml = dRecs.map(r => {
-      const m = getMember(r.memberId);
-      const mc = normalizeMeal(r.meal);
-      const qty = Number(r.qty) || 1;
-      const timeStr = (r.paperLoggedAt && r.paperLoggedAt.length >= 16) ? r.paperLoggedAt.slice(11, 16) : '';
-      const mealDesc = mc === 'shop'
-        ? `其他${r.note ? `（${esc(r.note)}）` : ''} (${padDotDate(r.date)})`
-        : `${mealName(mc)} · 共 ${qty} 份 (${padDotDate(r.date)})`;
-      const subLine = timeStr ? `${timeStr} · ${mealDesc}` : mealDesc;
-      const isPaid = r.status !== 'unpaid';
-      const statusTag = isPaid
-        ? `<span class="step-done-pill">已结清</span>`
-        : `<span class="step-settled-pill">已登记</span>`;
-      return `
-        <div class="v-acc-item">
-          <div class="v-acc-summary" style="cursor:default;">
-            <div class="v-acc-left">
-              ${m ? renderAvatarHTML(m) : ''}
-              <div class="v-acc-meta">
-                <div class="v-acc-title-line">
-                  <span class="v-acc-name">${esc(m ? m.name : '未知')}</span>
-                  ${statusTag}
-                </div>
-                <div class="v-acc-sub num">${subLine}</div>
-              </div>
-            </div>
-            <div class="v-acc-right num">
-              <span class="v-acc-amt" style="color:${isPaid ? 'var(--green)' : 'var(--ink-1)'};">¥${recAmt(r)}</span>
-            </div>
-          </div>
-        </div>
-      `;
-    }).join('');
-    return `
-      <div class="pl-hist-group">
-        <div class="date-group-header num">
-          <span>${dateTitle}</span>
-          <span style="color:var(--green);">${dRecs.length} 笔 · ¥${dAmt}</span>
-        </div>
-        <div class="voucher-accordion-list">${itemsHtml}</div>
-      </div>
-    `;
-  }).join('');
-
-  return `<div class="pl-hist-wrap">${listHtml}</div>`;
 }
 
 </script>
