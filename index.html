@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="apple-touch-icon-precomposed" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=49" />
-  <title>职工订饭本 v202</title>
+  <title>职工订饭本 v203</title>
   <style>
     /* ==========================================================================
        1. 严格遵循 iPhone Duo (iOS PWA) 防下沉与视口适配规范
@@ -6829,55 +6829,169 @@
       line-height: 1.5;
     }
 
-    /* 抄纸本大字清单行 */
-    .nc-row {
+    /* v203 登账子菜单完成勾 + 原版双列「登记今日订餐」&「大字登记」护眼排版 */
+    .sub-done-check {
+      color: var(--green);
+      font-size: 11px;
+      font-weight: 800;
+      margin-left: 1px;
+    }
+    .nc-toolbar {
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      padding: 10px 12px !important;
+      flex-wrap: wrap;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 12px;
+      margin-bottom: 10px;
     }
-    .nc-row-left {
+    .nc-toolbar-left {
       display: flex;
       align-items: center;
-      gap: 8px;
-      min-width: 0;
-      flex: 1 1 auto;
+      flex-wrap: wrap;
+      gap: 6px 10px;
+      font-size: 13px;
     }
-    .nc-name {
-      font-size: 16.5px;
+    .nc-toolbar-meta {
+      font-size: 12px;
+      color: var(--ink-2);
+    }
+    .nc-toolbar-prog {
+      font-size: 12px;
+      color: var(--ink-2);
+    }
+    .nc-toolbar-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .nc-big-toggle {
+      height: 28px;
+      padding: 0 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--ink-1);
+      font-size: 12px;
       font-weight: 700;
-      color: #0f172a;
-      letter-spacing: 0.2px;
+      cursor: pointer;
+      font-family: inherit;
+      white-space: nowrap;
+      transition: all 0.15s ease;
     }
-    .nc-amt {
-      margin-left: auto;
-      padding-right: 6px;
-      font-size: 16px;
+    .nc-big-toggle.active {
+      background: var(--ink-1);
+      color: #ffffff;
+      border-color: var(--ink-1);
+    }
+    .nc-date-banner {
+      font-size: 12.5px;
       font-weight: 700;
-      color: #334155;
+      color: var(--ink-2);
+      padding: 6px 2px 4px;
     }
-    .nc-amt.is-multi {
-      color: #dc2626;
-      font-weight: 800;
+    .nc-sheet .nc-grid {
+      padding: 0 !important;
+      gap: 10px !important;
     }
-    .nc-row.is-crossed {
-      background: #f8fafc !important;
+    .nc-single-col {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
     }
-    .nc-row.is-crossed .nc-row-left {
-      opacity: 0.42 !important;
+    .nc-sheet .ro-meal-card-head strong {
+      font-size: 13.5px;
+      color: var(--ink-1);
     }
-    .nc-row.is-crossed .nc-name {
-      text-decoration: line-through !important;
-      text-decoration-color: rgba(100, 116, 139, 0.7) !important;
+    .nc-sheet .ro-meal-card-head > span {
+      font-size: 12px;
+      color: var(--ink-2);
+      font-weight: 600;
     }
-    .nc-row .pc-note {
-      flex-basis: 100%;
-      padding-left: 26px;
+    .nc-sheet .ro-meal-card-body .clean-row {
+      padding: 9px 14px !important;
+      border-bottom: 1px solid #eef2f6 !important;
+    }
+    .nc-sheet .ro-meal-card-body .clean-row:last-child {
+      border-bottom: none !important;
+    }
+    .nc-sheet .ro-amt-txt.is-multi {
+      color: #dc2626 !important;
+      font-weight: 700 !important;
+    }
+    .nc-shop-note {
+      font-size: 11px;
+      color: var(--ink-3);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
-    /* 外屏（<= 720px）双大标题与子菜单撑满 */
+    /* 原版「大字登记」护眼纯白排版（复刻经典抄账大字，点人名永久变灰打勾） */
+    .nc-sheet.nc-big-mode .nc-grid {
+      gap: 12px !important;
+    }
+    .nc-sheet.nc-big-mode .ro-meal-card {
+      background: #ffffff !important;
+      border: 1px solid #e2e8f0 !important;
+      box-shadow: none !important;
+    }
+    .nc-sheet.nc-big-mode .ro-meal-card-head {
+      padding: 9px 16px !important;
+      background: #f8fafc !important;
+      border-bottom: 1px solid #e2e8f0 !important;
+    }
+    .nc-sheet.nc-big-mode .ro-meal-card-head strong {
+      font-size: 14px !important;
+      font-weight: 700 !important;
+      color: #475569 !important;
+    }
+    .nc-sheet.nc-big-mode .ro-meal-card-head > span,
+    .nc-sheet.nc-big-mode .row-index,
+    .nc-sheet.nc-big-mode .day-ov-badge {
+      display: none !important;
+    }
+    .nc-sheet.nc-big-mode .ro-meal-card-body .clean-row {
+      padding: 12px 16px !important;
+      background: #ffffff !important;
+      border-bottom: 1px solid #eef2f6 !important;
+    }
+    .nc-sheet.nc-big-mode .clean-row-left {
+      width: 100% !important;
+      align-items: baseline !important;
+      gap: 8px !important;
+    }
+    .nc-sheet.nc-big-mode .row-name {
+      font-size: 17.5px !important;
+      font-weight: 700 !important;
+      letter-spacing: 0.3px;
+      color: #1e293b !important;
+      flex: 0 1 auto;
+    }
+    .nc-sheet.nc-big-mode .dbf-inline-tag,
+    .nc-sheet.nc-big-mode .ddn-inline-tag {
+      display: inline-flex !important;
+    }
+    .nc-sheet.nc-big-mode .ro-amt-txt {
+      margin-left: auto !important;
+      font-size: 17px !important;
+      font-weight: 700 !important;
+      color: #334155 !important;
+      background: transparent !important;
+      border: none !important;
+      padding: 0 !important;
+      min-width: 0 !important;
+      text-align: right;
+    }
+    .nc-sheet.nc-big-mode .copy-mark-check {
+      font-size: 15px !important;
+    }
+
+    /* 外屏（<= 720px）双大标题与 4 子菜单清晰排布 */
     @media (max-width: 720px) {
       .tally-big-tabs {
         max-width: none;
@@ -6888,15 +7002,34 @@
         height: 34px;
         font-size: 14px;
       }
-      .tally-sub-bar {
+      #tallySettleSubNav {
         display: flex;
         width: 100%;
         margin-bottom: 8px;
       }
-      .tally-sub-btn {
+      #tallySettleSubNav .tally-sub-btn {
         flex: 1 1 0;
         padding: 0 6px;
         font-size: 12px;
+      }
+      #tallyLogSubNav {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        width: 100%;
+        gap: 3px;
+        margin-bottom: 8px;
+      }
+      #tallyLogSubNav .tally-sub-btn {
+        width: 100%;
+        padding: 0 6px;
+        font-size: 11.5px;
+      }
+      .nc-toolbar {
+        padding: 8px 10px;
+      }
+      .nc-toolbar-right {
+        width: 100%;
+        justify-content: space-between;
       }
       .tally-inline-foot {
         justify-content: stretch;
@@ -6920,7 +7053,7 @@
             <text x="32" y="43" text-anchor="middle" fill="#ffffff" font-size="32" font-weight="700" font-family="PingFang SC, Helvetica Neue, Microsoft YaHei, sans-serif">饭</text>
           </svg>
         </div>
-        <button type="button" class="ver-reset-btn" onclick="handleVersionBtnTap()" title="单击归位界面 · 双击强制拉取新版">v202</button>
+        <button type="button" class="ver-reset-btn" onclick="handleVersionBtnTap()" title="单击归位界面 · 双击强制拉取新版">v203</button>
       </div>
 
       <nav class="rail-nav">
@@ -6958,7 +7091,7 @@
   <header class="mobile-top-bar">
     <div style="display:flex; align-items:center; gap:8px;">
       <strong style="font-size:15px;">职工订饭本</strong>
-      <button type="button" class="ver-reset-btn" onclick="handleVersionBtnTap()" title="单击归位界面 · 双击强制拉取新版">v202</button>
+      <button type="button" class="ver-reset-btn" onclick="handleVersionBtnTap()" title="单击归位界面 · 双击强制拉取新版">v203</button>
     </div>
     <div style="display:flex; align-items:center; gap:6px;">
       <button type="button" class="rail-status-btn" style="padding:3px 8px;" id="mobBfBtn" onclick="jumpToMeal('bf')"><span class="status-dot"></span><span>早</span></button>
@@ -8021,10 +8154,11 @@ function toggleLeftPanelOverview(forceVal) {
 }
 
 let tallyMainTab = 'settle'; // 'log' (登账) | 'settle' (清账)
-let tallyLogSubTab = 'step'; // 'step' (当前步骤) | 'history' (登记流水)
+let tallyLogSubTab = 'copy'; // 'copy' (1.登记今日订餐) | 'card' (2.刷有卡人员) | 'sheet' (3.登记欠款名单) | 'history' (登记流水)
 let tallySubView = 'people'; // 'people' | 'pending_cross' | 'vouchers'
 let activePaperCrossVoucherId = null;
-let logViewingTodayCopied = false;
+const BIG_COPY_MODE_KEY = 'zhigong_big_copy_mode_v1';
+let bigCopyMode = (() => { try { return localStorage.getItem(BIG_COPY_MODE_KEY) === '1'; } catch (e) { return false; } })();
 let tallyFilter = 'unpaid';
 let tallyAlpha = 'ALL';
 let voucherDateMode = 'all';
@@ -9673,17 +9807,24 @@ async function saveGeneratedImage(filename) {
 /* ==========================================================================
    7. TAB 2: 总账统计（现代财务风格 + 精致导出图）
    ========================================================================== */
+function pickDefaultLogSubTab() {
+  if (getPendingNotebookCopyRecords().length > 0) return 'copy';
+  if (getPendingCardRecords('all').length > 0) return 'card';
+  if (getPendingPaperLogRecords().length > 0) return 'sheet';
+  return 'copy';
+}
+
 function setTallyMainTab(tab) {
   tallyMainTab = tab === 'log' ? 'log' : 'settle';
   if (tallyMainTab === 'log') {
-    logViewingTodayCopied = false;
+    tallyLogSubTab = pickDefaultLogSubTab();
   }
   renderTally();
 }
 
 function setTallyLogSubTab(sub) {
-  tallyLogSubTab = sub === 'history' ? 'history' : 'step';
-  if (tallyLogSubTab === 'step') logViewingTodayCopied = false;
+  const valid = ['copy', 'card', 'sheet', 'history'];
+  tallyLogSubTab = valid.includes(sub) ? sub : 'copy';
   renderTallyLogPane();
 }
 
@@ -10160,6 +10301,11 @@ function executeCardSwipeConfirm(fromInline = false) {
   tallyAlpha = 'ALL';
   saveDB();
   closeModal();
+  if (fromInline && tallyMainTab === 'log') {
+    if (getPendingCardRecords('all').length === 0 && getPendingPaperLogRecords().length > 0) {
+      tallyLogSubTab = 'sheet';
+    }
+  }
   syncAllViews();
   showToast(`已确认 ${donePeople} 人刷卡完成（合计 ¥${doneAmt}，已记入流水）`);
 }
@@ -10384,7 +10530,7 @@ function openPendingCardPaperModal() {
   const footHtml = `
     <button type="button" class="btn btn-subtle btn-sm" onclick="closeModal()">关闭</button>
     ${bulkBtnHtml}
-    <button type="button" class="btn btn-dark btn-sm" onclick="closeModal(); setTallyMainTab('log');">去确认刷卡 →</button>
+    <button type="button" class="btn btn-dark btn-sm" onclick="closeModal(); tallyMainTab='log'; tallyLogSubTab='card'; renderTally();">去确认刷卡 →</button>
   `;
 
   openModal('有卡待划整单 · 核对本子', bodyHtml, footHtml, { compact: true });
@@ -11617,7 +11763,7 @@ function requestConfirmFullSettlement(memberId) {
         + (unlogged.length > 3 ? ` 等${unlogged.length}笔` : '');
       paperNoticeHtml = `
         <div class="wf-settle-alert num">
-          含 ${unlogged.length} 笔（${esc(sampleTxt)}）尚未登明细表，清账后保留在「登账 → 登明细表」待补登
+          含 ${unlogged.length} 笔（${esc(sampleTxt)}）尚未登明细表，清账后保留在「登账 → 3.登记欠款名单」待补登
         </div>`;
     }
   }
@@ -14100,8 +14246,7 @@ if (document.readyState === 'loading') {
   initApp();
 }
 
-/* ===== v202 登账（顺序任务：登记纸本 → 刷有卡 → 登明细表 + 登记流水）& 角标联动 ===== */
-let notebookCopySessionIds = [];
+/* ===== v203 登账（1.登记今日订餐[原版双列+大字登记] → 2.刷有卡人员 → 3.登记欠款名单 | 登记流水）===== */
 let notebookCopyBulkArmed = false;
 let notebookCopyBulkTimer = null;
 
@@ -14125,6 +14270,13 @@ function getPendingNotebookCopyRecords() {
 
 function getPendingPaperLogRecords() {
   return state.records.filter(r => isPaperLogEligibleRecord(r) && r.paperLogged !== true);
+}
+
+function getNotebookCopyDisplayRecords() {
+  const td = todayStr();
+  const pendingDates = new Set(getPendingNotebookCopyRecords().map(r => r.date).filter(Boolean));
+  pendingDates.add(td);
+  return state.records.filter(r => r && pendingDates.has(r.date) && !!getMember(r.memberId));
 }
 
 function updateTallyNavBadge() {
@@ -14179,37 +14331,31 @@ function updateTallyNavBadge() {
   });
 }
 
-function getCurrentDailyStep() {
-  if (logViewingTodayCopied) return 'copy_review';
-  const hasCopySession = notebookCopySessionIds.length > 0 && state.records.some(r => r && notebookCopySessionIds.includes(r.id) && !!getMember(r.memberId));
-  if (getPendingNotebookCopyRecords().length > 0 || hasCopySession) return 'copy';
-  if (getPendingCardRecords('all').length > 0) return 'card';
-  const hasLogSession = paperLogSessionIds.length > 0 && state.records.some(r => r && paperLogSessionIds.includes(r.id) && isPaperLogEligibleRecord(r));
-  if (getPendingPaperLogRecords().length > 0 || hasLogSession) return 'sheet';
-  return 'done';
-}
-
 function renderTallyLogSubNav() {
   const nav = document.getElementById('tallyLogSubNav');
   if (!nav) return;
 
-  const step = getCurrentDailyStep();
-  const copyPeople = new Set(getPendingNotebookCopyRecords().map(r => r.memberId)).size;
+  const copyPending = getPendingNotebookCopyRecords();
+  const copyPeople = new Set(copyPending.map(r => r.memberId)).size;
+  const todayHasRecs = state.records.some(r => r && r.date === todayStr() && !!getMember(r.memberId));
   const cardPeople = new Set(getPendingCardRecords('all').map(r => r.memberId)).size;
   const logPeople = new Set(getPendingPaperLogRecords().map(r => r.memberId)).size;
 
-  let stepLabel = '今日已登完 ✓';
-  if (step === 'copy' || step === 'copy_review') {
-    stepLabel = copyPeople > 0 ? `登记纸本 <span class="wf-cnt-badge num">${copyPeople}</span>` : '登记纸本';
-  } else if (step === 'card') {
-    stepLabel = cardPeople > 0 ? `刷有卡 <span class="wf-cnt-badge num">${cardPeople}</span>` : '刷有卡';
-  } else if (step === 'sheet') {
-    stepLabel = logPeople > 0 ? `登明细表 <span class="wf-cnt-badge num">${logPeople}</span>` : '登明细表';
-  }
+  const s1Tag = copyPeople > 0
+    ? ` <span class="wf-cnt-badge num">${copyPeople}</span>`
+    : (todayHasRecs ? ` <span class="sub-done-check">✓</span>` : '');
+  const s2Tag = cardPeople > 0
+    ? ` <span class="wf-cnt-badge num">${cardPeople}</span>`
+    : ` <span class="sub-done-check">✓</span>`;
+  const s3Tag = logPeople > 0
+    ? ` <span class="wf-cnt-badge num">${logPeople}</span>`
+    : ` <span class="sub-done-check">✓</span>`;
 
   nav.innerHTML = `
-    <button type="button" class="tally-sub-btn ${tallyLogSubTab === 'step' ? 'active' : ''}" id="logSubStepBtn" onclick="setTallyLogSubTab('step')">${stepLabel}</button>
-    <button type="button" class="tally-sub-btn ${tallyLogSubTab === 'history' ? 'active' : ''}" id="logSubHistBtn" onclick="setTallyLogSubTab('history')">登记流水</button>
+    <button type="button" class="tally-sub-btn ${tallyLogSubTab === 'copy' ? 'active' : ''}" onclick="setTallyLogSubTab('copy')">1.登记今日订餐${s1Tag}</button>
+    <button type="button" class="tally-sub-btn ${tallyLogSubTab === 'card' ? 'active' : ''}" onclick="setTallyLogSubTab('card')">2.刷有卡人员${s2Tag}</button>
+    <button type="button" class="tally-sub-btn ${tallyLogSubTab === 'sheet' ? 'active' : ''}" onclick="setTallyLogSubTab('sheet')">3.登记欠款名单${s3Tag}</button>
+    <button type="button" class="tally-sub-btn ${tallyLogSubTab === 'history' ? 'active' : ''}" onclick="setTallyLogSubTab('history')">登记流水</button>
   `;
 }
 
@@ -14219,192 +14365,201 @@ function renderTallyLogPane() {
 
   renderTallyLogSubNav();
 
-  if (tallyLogSubTab === 'history') {
-    mount.innerHTML = buildPaperLogHistoryHTML();
-    return;
-  }
-
-  const step = getCurrentDailyStep();
-  if (step === 'copy' || step === 'copy_review') {
-    mount.innerHTML = buildInlineNotebookCopyHTML(step === 'copy_review');
-  } else if (step === 'card') {
+  if (tallyLogSubTab === 'copy') {
+    mount.innerHTML = buildInlineTodayMealsRegisterHTML();
+  } else if (tallyLogSubTab === 'card') {
     mount.innerHTML = buildInlineCardSwipeHTML();
-  } else if (step === 'sheet') {
+  } else if (tallyLogSubTab === 'sheet') {
     mount.innerHTML = buildInlinePaperLogHTML();
   } else {
-    const todayCnt = state.records.filter(r => r && r.date === todayStr() && !!getMember(r.memberId)).length;
-    mount.innerHTML = `
-      <div class="card empty-tip" style="padding:36px 16px;">
-        <div style="font-size:15px; font-weight:700; color:var(--green); margin-bottom:6px;">今日登账已全部完成 ✓</div>
-        ${todayCnt > 0 ? `<button type="button" class="btn btn-outline btn-xs" style="margin-top:8px;" onclick="logViewingTodayCopied=true; renderTallyLogPane();">查看今日已登名单</button>` : ''}
-      </div>
-    `;
+    mount.innerHTML = buildPaperLogHistoryHTML();
   }
 }
 
-/* --- 登账步骤 1：登记纸本 --- */
-function getNextStepAfterCopyLabel() {
-  if (getPendingCardRecords('all').length > 0) return '✓ 纸本已登记完，下一步：刷有卡 →';
-  if (getPendingPaperLogRecords().length > 0) return '✓ 纸本已登记完，下一步：登明细表 →';
-  return '✓ 确认完成';
+/* --- 登账步骤 1：登记今日订餐（完整调出原版双列分餐卡片 + 大字登记开关，点人名永久保存）--- */
+function toggleBigCopyMode() {
+  bigCopyMode = !bigCopyMode;
+  try { localStorage.setItem(BIG_COPY_MODE_KEY, bigCopyMode ? '1' : '0'); } catch (e) {}
+  const sheet = document.getElementById('tallyCopySheet');
+  if (sheet) sheet.classList.toggle('nc-big-mode', bigCopyMode);
+  const btn = document.getElementById('btnBigCopyMode');
+  if (btn) {
+    btn.classList.toggle('active', bigCopyMode);
+    btn.textContent = bigCopyMode ? '大字登记 ✓' : '大字登记';
+  }
 }
 
-function buildInlineNotebookCopyHTML(reviewToday = false) {
+function getNextStepAfterTodayMealsLabel() {
+  if (getPendingCardRecords('all').length > 0) return '下一步：2. 刷有卡人员 →';
+  if (getPendingPaperLogRecords().length > 0) return '下一步：3. 登记欠款名单 →';
+  return '✓ 今日订餐已全部登记';
+}
+
+function goNextStepAfterTodayMeals() {
+  if (getPendingCardRecords('all').length > 0) {
+    setTallyLogSubTab('card');
+  } else if (getPendingPaperLogRecords().length > 0) {
+    setTallyLogSubTab('sheet');
+  } else {
+    showToast('今日登账步骤已全部完成 ✓');
+  }
+}
+
+function buildInlineTodayMealsRegisterHTML() {
   notebookCopyBulkArmed = false;
   if (notebookCopyBulkTimer) { clearTimeout(notebookCopyBulkTimer); notebookCopyBulkTimer = null; }
 
-  const curPending = getPendingNotebookCopyRecords();
-  let sessionRecs = [];
-  if (reviewToday) {
-    const td = todayStr();
-    sessionRecs = state.records.filter(r => r && r.date === td && !!getMember(r.memberId));
-    notebookCopySessionIds = sessionRecs.map(r => r.id);
-  } else if (notebookCopySessionIds.length) {
-    const idSet = new Set(notebookCopySessionIds);
-    curPending.forEach(r => idSet.add(r.id));
-    sessionRecs = state.records.filter(r => r && idSet.has(r.id) && !!getMember(r.memberId));
-    notebookCopySessionIds = sessionRecs.map(r => r.id);
-  } else {
-    sessionRecs = curPending.slice();
-    notebookCopySessionIds = sessionRecs.map(r => r.id);
+  const allRecs = getNotebookCopyDisplayRecords();
+  if (!allRecs.length) {
+    return `<div class="card empty-tip" style="padding:36px 14px;">今日暂未在「记笔」录入订餐人员</div>`;
   }
 
-  if (!sessionRecs.length) {
-    notebookCopySessionIds = [];
-    return `<div class="card empty-tip" style="padding:32px 14px;">今日暂无报餐记录</div>`;
-  }
+  const voucherMap = new Map();
+  state.vouchers.forEach(v => { if (!v.revoked) voucherMap.set(v.id, v); });
+  const fmtWhen = (v) => v ? `${padDotDate(v.date)} ${v.time || ''}`.trim() : '';
 
-  const mealRank = (r, isHtx) => {
-    if (isHtx) return 90;
-    const mc = normalizeMeal(r.meal);
-    if (mc === 'bf' || mc === 'dbf') return 10;
-    if (mc === 'ln') return 20;
-    if (mc === 'ddn') return 30;
-    return 40;
-  };
-  const secLabel = (r, isHtx) => {
-    if (isHtx) return '黑土巷 · 午餐';
-    const mc = normalizeMeal(r.meal);
-    if (mc === 'bf' || mc === 'dbf') return '建北 · 早餐';
-    if (mc === 'ln') return '建北 · 午餐';
-    if (mc === 'ddn') return '建北 · 堂食晚餐';
-    return '建北 · 其他';
-  };
-
-  sessionRecs.sort((a, b) => {
-    const dc = String(a.date || '').localeCompare(String(b.date || ''));
-    if (dc !== 0) return dc;
-    const ma = getMember(a.memberId);
-    const mb = getMember(b.memberId);
-    const ha = ma ? isHeituxiangMember(ma) : false;
-    const hb = mb ? isHeituxiangMember(mb) : false;
-    const mr = mealRank(a, ha) - mealRank(b, hb);
-    if (mr !== 0) return mr;
-    return String(a.createdAt || '').localeCompare(String(b.createdAt || ''));
-  });
-
-  const datesSet = new Set(sessionRecs.map(r => r.date));
-  const multiDates = datesSet.size > 1 || !datesSet.has(todayStr());
-
-  const total = sessionRecs.length;
-  const doneCnt = sessionRecs.filter(r => r.notebookCopied === true).length;
-  const remCnt = Math.max(0, total - doneCnt);
-  const pct = total > 0 ? Math.round((doneCnt / total) * 100) : 100;
-  const allDone = total > 0 && remCnt === 0;
-  const peopleCnt = new Set(sessionRecs.map(r => r.memberId)).size;
-  const totalQty = sessionRecs.reduce((s, r) => s + (Number(r.qty) || 1), 0);
-
-  let lastGroupKey = '';
-  let seqInGroup = 0;
-
-  const rowsHtml = sessionRecs.map(r => {
-    const m = getMember(r.memberId);
-    const isHtx = m ? isHeituxiangMember(m) : false;
-    const sLbl = secLabel(r, isHtx);
-    const gKey = `${r.date || ''}|${sLbl}`;
-    let dividerHtml = '';
-    if (gKey !== lastGroupKey) {
-      lastGroupKey = gKey;
-      seqInGroup = 0;
-      const titleTxt = multiDates && r.date ? `${fmtPaperDateCN(r.date)} · ${sLbl}` : sLbl;
-      dividerHtml = `<div class="pc-month-divider">${titleTxt}</div>`;
+  const renderCopyRow = (r, idx) => {
+    const m = getMember(r.memberId) || { name: '未知', cardHeld: false };
+    let badge = '';
+    if (isRecordSettled(r)) {
+      const v = r.voucherId ? voucherMap.get(r.voucherId) : null;
+      const when = fmtWhen(v);
+      const settledAsCard = v ? isVoucherCardType(v) : !!m.cardHeld;
+      badge = settledAsCard
+        ? `<span class="day-ov-badge paid-card">已刷卡${when ? ` ${when}` : ''}</span>`
+        : `<span class="day-ov-badge paid-linked">已清${when ? ` ${when}` : ''}</span>`;
+    } else {
+      badge = m.cardHeld
+        ? `<span class="day-ov-badge pending-card">有卡待刷</span>`
+        : `<span class="day-ov-badge unpaid">未结</span>`;
     }
-    seqInGroup++;
-
-    const isDone = r.notebookCopied === true;
-    const mc = normalizeMeal(r.meal);
-    const isMulti = mc !== 'shop' && Number(r.qty) > 1;
+    const isCopied = r.notebookCopied === true;
+    const isMulti = r.meal !== 'shop' && Number(r.qty) > 1;
     const amtTxt = isMulti ? `¥${r.price}×${r.qty}` : `¥${recAmt(r)}`;
-    const subTag = mc === 'dbf'
-      ? `<span class="dbf-inline-tag">堂早</span>`
-      : (mc === 'ddn' ? `<span class="ddn-inline-tag">堂晚</span>` : '');
-    const cardTag = m && m.cardHeld ? `<span class="subtle-card-pill">有卡</span>` : '';
-    const noteHtml = mc === 'shop' && r.note ? `<div class="pc-note">备注：${esc(r.note)}</div>` : '';
-
+    const shopNoteTag = (r.meal === 'shop' && r.note)
+      ? `<span class="nc-shop-note">(${esc(r.note)})</span>`
+      : '';
     return `
-      ${dividerHtml}
-      <div class="pc-row nc-row ${isDone ? 'is-crossed' : ''}" id="ncRow_${r.id}">
-        <div class="nc-row-left">
-          <span class="pc-idx num">${String(seqInGroup).padStart(2, '0')}</span>
-          <strong class="nc-name">${esc(m ? m.name : '未知')}</strong>
-          ${subTag}
-          ${cardTag}
-          <span class="nc-amt num ${isMulti ? 'is-multi' : ''}">${amtTxt}</span>
+      <div class="clean-row copy-mark-row ${isCopied ? 'copy-marked' : ''}" id="ncRow_${r.id}" onclick="toggleNotebookCopyItem('${r.id}')">
+        <div class="clean-row-left">
+          <span class="copy-mark-check" aria-hidden="true">✓</span>
+          <span class="row-index num">${idx + 1}.</span>
+          <span class="row-name" title="${esc(m.name)}">${esc(m.name)}</span>
+          ${r.meal === 'dbf' ? `<span class="dbf-inline-tag">堂早</span>` : (r.meal === 'ddn' ? `<span class="ddn-inline-tag">堂晚</span>` : '')}
+          ${shopNoteTag}
+          <span class="ro-amt-txt num ${isMulti ? 'is-multi' : ''}">${amtTxt}</span>
         </div>
-        <button type="button" class="pl-reg-btn ${isDone ? 'done' : ''}" id="ncBtn_${r.id}" onclick="toggleNotebookCopyItem('${r.id}')">
-          ${isDone ? '✓ 已登记' : '登记'}
-        </button>
-        ${noteHtml}
+        ${badge}
       </div>
     `;
+  };
+
+  // 按日期分组（一般只有今日；若有跨天未登旧日则一并显示在前面，绝不漏登）
+  const dates = Array.from(new Set(allRecs.map(r => r.date).filter(Boolean))).sort();
+  const td = todayStr();
+  const showDateBanner = dates.length > 1 || (dates.length === 1 && dates[0] !== td);
+
+  const buildCard = (title, list, isShop = false) => {
+    const qty = list.reduce((s, r) => s + (Number(r.qty) || 1), 0);
+    const amt = roundMoney(list.reduce((s, r) => s + recAmt(r), 0));
+    const cntTxt = isShop ? `${list.length}笔 · ¥${amt}` : `${list.length}人·${qty}份 · ¥${amt}`;
+    const rowsHtml = list
+      .slice()
+      .sort((a, b) => String(a.createdAt || '').localeCompare(String(b.createdAt || '')))
+      .map((r, i) => renderCopyRow(r, i))
+      .join('');
+    return `
+      <div class="ro-meal-card">
+        <div class="ro-meal-card-head num">
+          <strong>${title}</strong>
+          <span>${cntTxt}</span>
+        </div>
+        <div class="ro-meal-card-body">${rowsHtml}</div>
+      </div>
+    `;
+  };
+
+  const sectionsHtml = dates.map(dt => {
+    const dayRecs = allRecs.filter(r => r.date === dt);
+    const jbRecs = dayRecs.filter(r => !isHeituxiangMember(getMember(r.memberId)));
+    const htxRecs = dayRecs.filter(r => isHeituxiangMember(getMember(r.memberId)));
+
+    const bfList = jbRecs.filter(r => r.meal === 'bf' || r.meal === 'dbf');
+    const lnList = jbRecs.filter(r => r.meal === 'ln');
+    const ddnList = jbRecs.filter(r => r.meal === 'ddn');
+    const shopList = jbRecs.filter(r => r.meal === 'shop');
+
+    const leftCards = [];
+    const rightCards = [];
+    if (bfList.length) leftCards.push(buildCard('早餐', bfList));
+    if (htxRecs.length) leftCards.push(buildCard('黑土巷 · 午餐', htxRecs));
+    if (lnList.length) rightCards.push(buildCard('午餐', lnList));
+    if (ddnList.length) rightCards.push(buildCard('堂食晚餐', ddnList));
+    if (shopList.length) rightCards.push(buildCard('其他记账', shopList, true));
+
+    let gridHtml = '';
+    if (leftCards.length && rightCards.length) {
+      gridHtml = `
+        <div class="ro-ledger-grid nc-grid">
+          <div class="ro-ledger-col">${leftCards.join('')}</div>
+          <div class="ro-ledger-col">${rightCards.join('')}</div>
+        </div>
+      `;
+    } else {
+      const onlyCards = leftCards.concat(rightCards);
+      gridHtml = `<div class="nc-single-col">${onlyCards.join('')}</div>`;
+    }
+
+    const bannerHtml = showDateBanner
+      ? `<div class="nc-date-banner num">${fmtPaperDateCN(dt)}${dt === td ? ' · 今日' : ' · 补登'}</div>`
+      : '';
+    return `${bannerHtml}${gridHtml}`;
   }).join('');
 
-  const footBtnHtml = allDone
-    ? `<button type="button" class="btn btn-green btn-sm" id="ncBulkBtn" onclick="advanceAfterNotebookCopy()">${getNextStepAfterCopyLabel()}</button>`
-    : `<button type="button" class="btn btn-outline btn-sm" id="ncBulkBtn" onclick="armOrConfirmNotebookCopyAll()">全部标为已登记</button>`;
+  const total = allRecs.length;
+  const doneCnt = allRecs.filter(r => r.notebookCopied === true).length;
+  const remCnt = Math.max(0, total - doneCnt);
+  const allDone = total > 0 && remCnt === 0;
+  const peopleCnt = new Set(allRecs.map(r => r.memberId)).size;
+  const totalQty = allRecs.reduce((s, r) => s + (Number(r.qty) || 1), 0);
+  const totalAmt = roundMoney(allRecs.reduce((s, r) => s + recAmt(r), 0));
+
+  const actionBtnHtml = allDone
+    ? `<button type="button" class="btn btn-green btn-xs" id="ncBulkBtn" onclick="goNextStepAfterTodayMeals()">${getNextStepAfterTodayMealsLabel()}</button>`
+    : `<button type="button" class="btn btn-outline btn-xs" id="ncBulkBtn" onclick="armOrConfirmNotebookCopyAll()">全部标为已登记</button>`;
 
   return `
-    <div class="pc-wrap">
-      <div class="pc-head-card">
-        <div class="pc-head-top">
-          <div>
-            <div class="pc-person">登记纸本</div>
-            <div class="pc-sub num">共 ${peopleCnt} 人 · ${total} 笔（${totalQty} 份）</div>
-          </div>
-          <div class="pc-progress-txt num" id="ncProgressTxt">
-            ${allDone ? `<span class="pc-all-done-tag">✓ 已全部登记完</span>` : `已登记 <strong>${doneCnt}</strong>/${total} · 剩 <strong style="color:var(--debt);">${remCnt}</strong>`}
-          </div>
+    <div class="nc-sheet ${bigCopyMode ? 'nc-big-mode' : ''}" id="tallyCopySheet">
+      <div class="nc-toolbar">
+        <div class="nc-toolbar-left num">
+          <strong style="color:var(--ink-1);">${fmtPaperDateCN(td)} 订餐</strong>
+          <span class="nc-toolbar-meta">${peopleCnt}人·${totalQty}份 · ¥${totalAmt}</span>
+          <span class="nc-toolbar-prog" id="ncProgressTxt">
+            ${allDone ? `<span class="pc-all-done-tag">✓ 已全登</span>` : `已登 <strong>${doneCnt}</strong>/${total} · 剩 <strong style="color:var(--debt);">${remCnt}</strong>`}
+          </span>
         </div>
-        <div class="pc-bar-track">
-          <div class="pc-bar-fill ${allDone ? 'complete' : ''}" id="ncBarFill" style="width:${pct}%;"></div>
+        <div class="nc-toolbar-right">
+          <button type="button" class="nc-big-toggle ${bigCopyMode ? 'active' : ''}" id="btnBigCopyMode" onclick="toggleBigCopyMode()">${bigCopyMode ? '大字登记 ✓' : '大字登记'}</button>
+          ${actionBtnHtml}
         </div>
       </div>
-
-      <div class="pc-list-card">${rowsHtml}</div>
+      ${sectionsHtml}
     </div>
-    <div class="tally-inline-foot">${footBtnHtml}</div>
   `;
 }
 
 function refreshNotebookCopyProgressUI() {
-  const idSet = new Set(notebookCopySessionIds);
-  const sessionRecs = state.records.filter(r => r && idSet.has(r.id) && !!getMember(r.memberId));
-  const total = sessionRecs.length;
-  const doneCnt = sessionRecs.filter(r => r.notebookCopied === true).length;
+  const allRecs = getNotebookCopyDisplayRecords();
+  const total = allRecs.length;
+  const doneCnt = allRecs.filter(r => r.notebookCopied === true).length;
   const remCnt = Math.max(0, total - doneCnt);
-  const pct = total > 0 ? Math.round((doneCnt / total) * 100) : 100;
   const allDone = total > 0 && remCnt === 0;
 
   const progEl = document.getElementById('ncProgressTxt');
   if (progEl) {
     progEl.innerHTML = allDone
-      ? `<span class="pc-all-done-tag">✓ 已全部登记完</span>`
-      : `已登记 <strong>${doneCnt}</strong>/${total} · 剩 <strong style="color:var(--debt);">${remCnt}</strong>`;
-  }
-  const barEl = document.getElementById('ncBarFill');
-  if (barEl) {
-    barEl.style.width = `${pct}%`;
-    barEl.classList.toggle('complete', allDone);
+      ? `<span class="pc-all-done-tag">✓ 已全登</span>`
+      : `已登 <strong>${doneCnt}</strong>/${total} · 剩 <strong style="color:var(--debt);">${remCnt}</strong>`;
   }
   const bulkBtn = document.getElementById('ncBulkBtn');
   if (bulkBtn) {
@@ -14412,11 +14567,11 @@ function refreshNotebookCopyProgressUI() {
     if (notebookCopyBulkTimer) { clearTimeout(notebookCopyBulkTimer); notebookCopyBulkTimer = null; }
     bulkBtn.classList.remove('btn-red-soft');
     if (allDone) {
-      bulkBtn.className = 'btn btn-green btn-sm';
-      bulkBtn.textContent = getNextStepAfterCopyLabel();
-      bulkBtn.setAttribute('onclick', 'advanceAfterNotebookCopy()');
+      bulkBtn.className = 'btn btn-green btn-xs';
+      bulkBtn.textContent = getNextStepAfterTodayMealsLabel();
+      bulkBtn.setAttribute('onclick', 'goNextStepAfterTodayMeals()');
     } else {
-      bulkBtn.className = 'btn btn-outline btn-sm';
+      bulkBtn.className = 'btn btn-outline btn-xs';
       bulkBtn.textContent = '全部标为已登记';
       bulkBtn.setAttribute('onclick', 'armOrConfirmNotebookCopyAll()');
     }
@@ -14435,12 +14590,7 @@ function toggleNotebookCopyItem(recId) {
   saveDB();
 
   const rowEl = document.getElementById(`ncRow_${recId}`);
-  const btnEl = document.getElementById(`ncBtn_${recId}`);
-  if (rowEl) rowEl.classList.toggle('is-crossed', nowDone);
-  if (btnEl) {
-    btnEl.classList.toggle('done', nowDone);
-    btnEl.textContent = nowDone ? '✓ 已登记' : '登记';
-  }
+  if (rowEl) rowEl.classList.toggle('copy-marked', nowDone);
   refreshNotebookCopyProgressUI();
 }
 
@@ -14449,7 +14599,7 @@ function armOrConfirmNotebookCopyAll() {
   if (!notebookCopyBulkArmed) {
     notebookCopyBulkArmed = true;
     if (btn) {
-      btn.textContent = '再点一次确认全部登记';
+      btn.textContent = '再点一次确认全登';
       btn.classList.add('btn-red-soft');
     }
     notebookCopyBulkTimer = setTimeout(() => {
@@ -14463,33 +14613,30 @@ function armOrConfirmNotebookCopyAll() {
   }
   notebookCopyBulkArmed = false;
   if (notebookCopyBulkTimer) { clearTimeout(notebookCopyBulkTimer); notebookCopyBulkTimer = null; }
-  const idSet = new Set(notebookCopySessionIds);
+  const allRecs = getNotebookCopyDisplayRecords();
   const ts = nowDateTimeStr();
-  state.records.forEach(r => {
-    if (r && idSet.has(r.id)) {
-      r.notebookCopied = true;
-      if (!r.notebookCopiedAt) r.notebookCopiedAt = ts;
-      const rowEl = document.getElementById(`ncRow_${r.id}`);
-      const btnEl = document.getElementById(`ncBtn_${r.id}`);
-      if (rowEl) rowEl.classList.add('is-crossed');
-      if (btnEl) { btnEl.classList.add('done'); btnEl.textContent = '✓ 已登记'; }
-    }
+  allRecs.forEach(r => {
+    r.notebookCopied = true;
+    if (!r.notebookCopiedAt) r.notebookCopiedAt = ts;
+    const rowEl = document.getElementById(`ncRow_${r.id}`);
+    if (rowEl) rowEl.classList.add('copy-marked');
   });
   saveDB();
   refreshNotebookCopyProgressUI();
 }
 
-function advanceAfterNotebookCopy() {
-  notebookCopySessionIds = [];
-  logViewingTodayCopied = false;
-  renderTallyLogPane();
-  updateTallyNavBadge();
-}
-
-/* --- 登账步骤 2：刷有卡 --- */
+/* --- 登账步骤 2：刷有卡人员 --- */
 function buildInlineCardSwipeHTML() {
   const recs = getPendingCardRecords('all');
-  if (!recs.length) return '';
+  if (!recs.length) {
+    const logCnt = new Set(getPendingPaperLogRecords().map(r => r.memberId)).size;
+    return `
+      <div class="card empty-tip" style="padding:36px 16px;">
+        <div style="font-size:14.5px; font-weight:700; color:var(--green);">当前暂无待刷卡的有卡人员 ✓</div>
+        ${logCnt > 0 ? `<button type="button" class="btn btn-green btn-sm" style="margin-top:12px;" onclick="setTallyLogSubTab('sheet')">下一步：3. 登记欠款名单 (${logCnt}人) →</button>` : ''}
+      </div>
+    `;
+  }
 
   const byMember = new Map();
   recs.forEach(r => {
@@ -14508,14 +14655,14 @@ function buildInlineCardSwipeHTML() {
 
   const totalAmt = roundMoney(rows.reduce((s, x) => s + x.amt, 0));
   const nextHasLog = getPendingPaperLogRecords().length > 0;
-  const confirmTxt = nextHasLog ? '✓ 确认已刷卡，下一步：登明细表 →' : '✓ 确认已刷卡';
+  const confirmTxt = nextHasLog ? '✓ 确认已刷卡，下一步：登记欠款名单 →' : '✓ 确认已刷卡';
 
   return `
     <div class="pc-wrap">
       <div class="pc-head-card">
         <div class="pc-head-top">
           <div>
-            <div class="pc-person">刷有卡 <span class="pc-total-amt num">¥${totalAmt}</span></div>
+            <div class="pc-person">刷有卡人员 <span class="pc-total-amt num">¥${totalAmt}</span></div>
             <div class="pc-sub num">待刷 ${rows.length} 人 · 勾选已刷完的人员确认</div>
           </div>
         </div>
@@ -14546,7 +14693,7 @@ function buildInlineCardSwipeHTML() {
   `;
 }
 
-/* --- 登账步骤 3：登明细表 --- */
+/* --- 登账步骤 3：登记欠款名单 --- */
 function togglePaperLogPrior(recId) {
   const drawer = document.getElementById(`plPrior_${recId}`);
   const btn = document.getElementById(`plPriorBtn_${recId}`);
@@ -14574,7 +14721,7 @@ function buildInlinePaperLogHTML() {
 
   if (!sessionRecs.length) {
     paperLogSessionIds = [];
-    return `<div class="card empty-tip" style="padding:32px 14px;">无卡欠款已全部登完 ✓</div>`;
+    return `<div class="card empty-tip" style="padding:36px 14px; font-size:14.5px; font-weight:700; color:var(--green);">当前无卡欠款均已登记 ✓</div>`;
   }
 
   sessionRecs.sort((a, b) => {
@@ -14678,7 +14825,7 @@ function buildInlinePaperLogHTML() {
       <div class="pc-head-card">
         <div class="pc-head-top">
           <div>
-            <div class="pc-person">登明细表 <span class="pc-total-amt num">¥${totalAmt}</span></div>
+            <div class="pc-person">登记欠款名单 <span class="pc-total-amt num">¥${totalAmt}</span></div>
             <div class="pc-sub num">${headSub}</div>
           </div>
           <div class="pc-progress-txt num" id="plProgressTxt">
@@ -14793,9 +14940,10 @@ function advanceAfterPaperLog() {
   paperLogSessionIds = [];
   renderTallyLogPane();
   updateTallyNavBadge();
+  showToast('欠款名单已全部登记 ✓');
 }
 
-/* --- 登账子页 2：登记流水 --- */
+/* --- 登账子页 4：登记流水 --- */
 function buildPaperLogHistoryHTML() {
   const loggedRecs = state.records.filter(r => {
     if (!r || r.paperLogged !== true) return false;
