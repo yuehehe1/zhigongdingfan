@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="apple-touch-icon-precomposed" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=49" />
-  <title>职工订饭本 v201</title>
+  <title>职工订饭本 v202</title>
   <style>
     /* ==========================================================================
        1. 严格遵循 iPhone Duo (iOS PWA) 防下沉与视口适配规范
@@ -6521,34 +6521,36 @@
     
     
 
-    /* v187 非胶囊方角「登记」按钮 + 点完强对比变灰盖章态 */
+    /* v202 清晰状态区分「登记」按钮：未登为白底浅灰边，点完变为浅绿底绿字打勾 */
     .pl-reg-btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      min-width: 66px;
+      min-width: 68px;
       height: 32px;
       padding: 0 12px;
       border-radius: 8px;
-      border: 1px solid #0f172a;
-      background: #0f172a;
-      color: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      background: #ffffff;
+      color: #334155;
       font-size: 12.5px;
-      font-weight: 700;
+      font-weight: 600;
       cursor: pointer;
       font-family: inherit;
       white-space: nowrap;
       flex-shrink: 0;
       transition: all 0.15s ease;
+      -webkit-tap-highlight-color: transparent;
     }
     .pl-reg-btn:active {
       transform: scale(0.96);
+      background: #f8fafc;
     }
     .pl-reg-btn.done {
-      background: #f4f7f5;
-      border-color: #d7e2da;
-      color: #3d5a47;
-      font-weight: 600;
+      background: #f0fdf4;
+      border-color: #bbf7d0;
+      color: #15803d;
+      font-weight: 700;
     }
     .pl-v3-row.is-crossed {
       background: #f8fafc !important;
@@ -6918,7 +6920,7 @@
             <text x="32" y="43" text-anchor="middle" fill="#ffffff" font-size="32" font-weight="700" font-family="PingFang SC, Helvetica Neue, Microsoft YaHei, sans-serif">饭</text>
           </svg>
         </div>
-        <button type="button" class="ver-reset-btn" onclick="handleVersionBtnTap()" title="单击归位界面 · 双击强制拉取新版">v201</button>
+        <button type="button" class="ver-reset-btn" onclick="handleVersionBtnTap()" title="单击归位界面 · 双击强制拉取新版">v202</button>
       </div>
 
       <nav class="rail-nav">
@@ -6956,7 +6958,7 @@
   <header class="mobile-top-bar">
     <div style="display:flex; align-items:center; gap:8px;">
       <strong style="font-size:15px;">职工订饭本</strong>
-      <button type="button" class="ver-reset-btn" onclick="handleVersionBtnTap()" title="单击归位界面 · 双击强制拉取新版">v201</button>
+      <button type="button" class="ver-reset-btn" onclick="handleVersionBtnTap()" title="单击归位界面 · 双击强制拉取新版">v202</button>
     </div>
     <div style="display:flex; align-items:center; gap:6px;">
       <button type="button" class="rail-status-btn" style="padding:3px 8px;" id="mobBfBtn" onclick="jumpToMeal('bf')"><span class="status-dot"></span><span>早</span></button>
@@ -14098,7 +14100,7 @@ if (document.readyState === 'loading') {
   initApp();
 }
 
-/* ===== v201 登账（顺序任务：抄纸本 → 刷有卡 → 登明细表 + 登记流水）& 角标联动 ===== */
+/* ===== v202 登账（顺序任务：登记纸本 → 刷有卡 → 登明细表 + 登记流水）& 角标联动 ===== */
 let notebookCopySessionIds = [];
 let notebookCopyBulkArmed = false;
 let notebookCopyBulkTimer = null;
@@ -14198,7 +14200,7 @@ function renderTallyLogSubNav() {
 
   let stepLabel = '今日已登完 ✓';
   if (step === 'copy' || step === 'copy_review') {
-    stepLabel = copyPeople > 0 ? `抄纸本 <span class="wf-cnt-badge num">${copyPeople}</span>` : '抄纸本';
+    stepLabel = copyPeople > 0 ? `登记纸本 <span class="wf-cnt-badge num">${copyPeople}</span>` : '登记纸本';
   } else if (step === 'card') {
     stepLabel = cardPeople > 0 ? `刷有卡 <span class="wf-cnt-badge num">${cardPeople}</span>` : '刷有卡';
   } else if (step === 'sheet') {
@@ -14234,16 +14236,16 @@ function renderTallyLogPane() {
     mount.innerHTML = `
       <div class="card empty-tip" style="padding:36px 16px;">
         <div style="font-size:15px; font-weight:700; color:var(--green); margin-bottom:6px;">今日登账已全部完成 ✓</div>
-        ${todayCnt > 0 ? `<button type="button" class="btn btn-outline btn-xs" style="margin-top:8px;" onclick="logViewingTodayCopied=true; renderTallyLogPane();">查看今日已抄名单</button>` : ''}
+        ${todayCnt > 0 ? `<button type="button" class="btn btn-outline btn-xs" style="margin-top:8px;" onclick="logViewingTodayCopied=true; renderTallyLogPane();">查看今日已登名单</button>` : ''}
       </div>
     `;
   }
 }
 
-/* --- 登账步骤 1：抄纸本 --- */
+/* --- 登账步骤 1：登记纸本 --- */
 function getNextStepAfterCopyLabel() {
-  if (getPendingCardRecords('all').length > 0) return '✓ 抄完了，下一步：刷有卡 →';
-  if (getPendingPaperLogRecords().length > 0) return '✓ 抄完了，下一步：登明细表 →';
+  if (getPendingCardRecords('all').length > 0) return '✓ 纸本已登记完，下一步：刷有卡 →';
+  if (getPendingPaperLogRecords().length > 0) return '✓ 纸本已登记完，下一步：登明细表 →';
   return '✓ 确认完成';
 }
 
@@ -14350,7 +14352,7 @@ function buildInlineNotebookCopyHTML(reviewToday = false) {
           <span class="nc-amt num ${isMulti ? 'is-multi' : ''}">${amtTxt}</span>
         </div>
         <button type="button" class="pl-reg-btn ${isDone ? 'done' : ''}" id="ncBtn_${r.id}" onclick="toggleNotebookCopyItem('${r.id}')">
-          ${isDone ? '✓ 已抄' : '已抄'}
+          ${isDone ? '✓ 已登记' : '登记'}
         </button>
         ${noteHtml}
       </div>
@@ -14359,18 +14361,18 @@ function buildInlineNotebookCopyHTML(reviewToday = false) {
 
   const footBtnHtml = allDone
     ? `<button type="button" class="btn btn-green btn-sm" id="ncBulkBtn" onclick="advanceAfterNotebookCopy()">${getNextStepAfterCopyLabel()}</button>`
-    : `<button type="button" class="btn btn-outline btn-sm" id="ncBulkBtn" onclick="armOrConfirmNotebookCopyAll()">全部标为已抄完</button>`;
+    : `<button type="button" class="btn btn-outline btn-sm" id="ncBulkBtn" onclick="armOrConfirmNotebookCopyAll()">全部标为已登记</button>`;
 
   return `
     <div class="pc-wrap">
       <div class="pc-head-card">
         <div class="pc-head-top">
           <div>
-            <div class="pc-person">抄纸本</div>
+            <div class="pc-person">登记纸本</div>
             <div class="pc-sub num">共 ${peopleCnt} 人 · ${total} 笔（${totalQty} 份）</div>
           </div>
           <div class="pc-progress-txt num" id="ncProgressTxt">
-            ${allDone ? `<span class="pc-all-done-tag">✓ 已全部抄完</span>` : `已抄 <strong>${doneCnt}</strong>/${total} · 剩 <strong style="color:var(--debt);">${remCnt}</strong>`}
+            ${allDone ? `<span class="pc-all-done-tag">✓ 已全部登记完</span>` : `已登记 <strong>${doneCnt}</strong>/${total} · 剩 <strong style="color:var(--debt);">${remCnt}</strong>`}
           </div>
         </div>
         <div class="pc-bar-track">
@@ -14396,8 +14398,8 @@ function refreshNotebookCopyProgressUI() {
   const progEl = document.getElementById('ncProgressTxt');
   if (progEl) {
     progEl.innerHTML = allDone
-      ? `<span class="pc-all-done-tag">✓ 已全部抄完</span>`
-      : `已抄 <strong>${doneCnt}</strong>/${total} · 剩 <strong style="color:var(--debt);">${remCnt}</strong>`;
+      ? `<span class="pc-all-done-tag">✓ 已全部登记完</span>`
+      : `已登记 <strong>${doneCnt}</strong>/${total} · 剩 <strong style="color:var(--debt);">${remCnt}</strong>`;
   }
   const barEl = document.getElementById('ncBarFill');
   if (barEl) {
@@ -14415,7 +14417,7 @@ function refreshNotebookCopyProgressUI() {
       bulkBtn.setAttribute('onclick', 'advanceAfterNotebookCopy()');
     } else {
       bulkBtn.className = 'btn btn-outline btn-sm';
-      bulkBtn.textContent = '全部标为已抄完';
+      bulkBtn.textContent = '全部标为已登记';
       bulkBtn.setAttribute('onclick', 'armOrConfirmNotebookCopyAll()');
     }
   }
@@ -14437,7 +14439,7 @@ function toggleNotebookCopyItem(recId) {
   if (rowEl) rowEl.classList.toggle('is-crossed', nowDone);
   if (btnEl) {
     btnEl.classList.toggle('done', nowDone);
-    btnEl.textContent = nowDone ? '✓ 已抄' : '已抄';
+    btnEl.textContent = nowDone ? '✓ 已登记' : '登记';
   }
   refreshNotebookCopyProgressUI();
 }
@@ -14447,13 +14449,13 @@ function armOrConfirmNotebookCopyAll() {
   if (!notebookCopyBulkArmed) {
     notebookCopyBulkArmed = true;
     if (btn) {
-      btn.textContent = '再点一次确认全部已抄';
+      btn.textContent = '再点一次确认全部登记';
       btn.classList.add('btn-red-soft');
     }
     notebookCopyBulkTimer = setTimeout(() => {
       notebookCopyBulkArmed = false;
       if (btn) {
-        btn.textContent = '全部标为已抄完';
+        btn.textContent = '全部标为已登记';
         btn.classList.remove('btn-red-soft');
       }
     }, 3500);
@@ -14470,7 +14472,7 @@ function armOrConfirmNotebookCopyAll() {
       const rowEl = document.getElementById(`ncRow_${r.id}`);
       const btnEl = document.getElementById(`ncBtn_${r.id}`);
       if (rowEl) rowEl.classList.add('is-crossed');
-      if (btnEl) { btnEl.classList.add('done'); btnEl.textContent = '✓ 已抄'; }
+      if (btnEl) { btnEl.classList.add('done'); btnEl.textContent = '✓ 已登记'; }
     }
   });
   saveDB();
