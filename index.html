@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="apple-touch-icon-precomposed" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=49" />
-  <title>职工订饭本 v195</title>
+  <title>职工订饭本 v196</title>
   <style>
     /* ==========================================================================
        1. 严格遵循 iPhone Duo (iOS PWA) 防下沉与视口适配规范
@@ -6921,6 +6921,45 @@
         padding: 4px 10px !important;
       }
     }
+
+    /* v196 左侧导航栏 & 外屏底部导航「总账」iOS 风格红点数字角标（待划账 + 待登记纸表合并提醒） */
+    .bnav-icon-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+    .nav-ios-badge {
+      position: absolute;
+      top: 1px;
+      right: 1px;
+      min-width: 17px;
+      height: 17px;
+      padding: 0 4.5px;
+      border-radius: 999px;
+      background: #ff3b30;
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 700;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1.5px solid #ffffff;
+      box-shadow: 0 1px 3px rgba(255, 59, 48, 0.36);
+      box-sizing: border-box;
+      pointer-events: none;
+      z-index: 2;
+    }
+    .nav-ios-badge.is-bnav {
+      top: -5px;
+      right: -9px;
+      min-width: 16px;
+      height: 16px;
+      padding: 0 4px;
+      font-size: 9.5px;
+    }
 </style>
 </head>
 <body>
@@ -6935,7 +6974,7 @@
             <text x="32" y="43" text-anchor="middle" fill="#ffffff" font-size="32" font-weight="700" font-family="PingFang SC, Helvetica Neue, Microsoft YaHei, sans-serif">饭</text>
           </svg>
         </div>
-        <button type="button" class="ver-reset-btn" onclick="handleVersionBtnTap()" title="单击归位界面 · 双击强制拉取新版">v195</button>
+        <button type="button" class="ver-reset-btn" onclick="handleVersionBtnTap()" title="单击归位界面 · 双击强制拉取新版">v196</button>
       </div>
 
       <nav class="rail-nav">
@@ -6946,6 +6985,7 @@
         <button type="button" class="rail-btn" data-tab="tally" onclick="switchTab('tally')">
           <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
           <span>总账</span>
+          <span class="nav-ios-badge num" id="railTallyBadge" style="display:none;"></span>
         </button>
         <button type="button" class="rail-btn" data-tab="members" onclick="switchTab('members')">
           <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
@@ -6972,7 +7012,7 @@
   <header class="mobile-top-bar">
     <div style="display:flex; align-items:center; gap:8px;">
       <strong style="font-size:15px;">职工订饭本</strong>
-      <button type="button" class="ver-reset-btn" onclick="handleVersionBtnTap()" title="单击归位界面 · 双击强制拉取新版">v195</button>
+      <button type="button" class="ver-reset-btn" onclick="handleVersionBtnTap()" title="单击归位界面 · 双击强制拉取新版">v196</button>
     </div>
     <div style="display:flex; align-items:center; gap:6px;">
       <button type="button" class="rail-status-btn" style="padding:3px 8px;" id="mobBfBtn" onclick="jumpToMeal('bf')"><span class="status-dot"></span><span>早</span></button>
@@ -7327,7 +7367,10 @@
       <span>记笔</span>
     </button>
     <button type="button" class="bottom-nav-btn" data-tab="tally" onclick="switchTab('tally')">
-      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+      <span class="bnav-icon-wrap">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+        <span class="nav-ios-badge is-bnav num" id="mobTallyBadge" style="display:none;"></span>
+      </span>
       <span>总账</span>
     </button>
     <button type="button" class="bottom-nav-btn" data-tab="members" onclick="switchTab('members')">
@@ -7970,6 +8013,7 @@ function loadStateSafe() {
 
 function saveDB() {
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+  if (typeof updateTallyNavBadge === 'function') updateTallyNavBadge();
   if (typeof scheduleCloudAutoSync === 'function') scheduleCloudAutoSync();
 }
 
@@ -11153,6 +11197,7 @@ function updatePaperPendingBadges() {
       ? `待划本子 <span class="paper-pill-cnt num">${cnt}</span>`
       : `待划本子`;
   }
+  if (typeof updateTallyNavBadge === 'function') updateTallyNavBadge();
 }
 
 function fmtPaperDateCN(iso) {
@@ -14115,6 +14160,7 @@ function initApp() {
       }
     }
     renderEntry();
+    updateTallyNavBadge();
     setupPwaHotUpdate();
   } catch (err) {
     console.error('Init error:', err);
@@ -14192,6 +14238,34 @@ function updatePaperLogBadge() {
     btn.textContent = '纸表登记流水';
     btn.setAttribute('onclick', "openPaperLogModal(false, 'history')");
   }
+  updateTallyNavBadge();
+}
+
+function updateTallyNavBadge() {
+  const pendingCrossCnt = getPendingPaperVouchersCount();
+  const pendingLogCnt = new Set(getPendingPaperLogRecords().map(r => r.memberId)).size;
+  const total = pendingCrossCnt + pendingLogCnt;
+  const label = total > 99 ? '99+' : String(total);
+
+  const tips = [];
+  if (pendingCrossCnt > 0) tips.push(`待划账 ${pendingCrossCnt}`);
+  if (pendingLogCnt > 0) tips.push(`待登记纸表 ${pendingLogCnt}`);
+  const tipText = tips.join(' · ');
+
+  ['railTallyBadge', 'mobTallyBadge'].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const btn = el.closest('button');
+    if (total > 0) {
+      el.textContent = label;
+      el.style.display = 'inline-flex';
+      if (btn) btn.title = tipText;
+    } else {
+      el.textContent = '';
+      el.style.display = 'none';
+      if (btn) btn.removeAttribute('title');
+    }
+  });
 }
 
 function switchPaperLogTab(tab) {
