@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="apple-touch-icon-precomposed" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=49" />
-  <title>职工订饭本 v211</title>
+  <title>职工订饭本 v212</title>
   <style>
     /* ==========================================================================
        1. 严格遵循 iPhone Duo (iOS PWA) 防下沉与视口适配规范
@@ -8536,6 +8536,105 @@
       }
     }
 
+
+    /* ==========================================================================
+       v212 精修：去绿条条（工具栏原地接力按钮 + 素雅完成标）+ 查账清账/刷卡双卡分离 + 右上避让
+       ========================================================================== */
+    .pw-done-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      height: 22px;
+      padding: 0 8px;
+      border-radius: 6px;
+      background: #f4f7f5;
+      color: #3d5a47;
+      border: 1px solid #d7e2da;
+      font-size: 11.5px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .pw-next-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      height: 30px;
+      padding: 0 13px;
+      border-radius: 8px;
+      border: 1px solid #0f172a;
+      background: #0f172a;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      white-space: nowrap;
+      transition: background 0.14s ease, transform 0.1s ease;
+    }
+    .pw-next-btn:hover { background: #1e293b; }
+    .pw-next-btn:active { transform: scale(0.97); }
+
+    /* 按日查账下方「无卡清账 | 有卡已刷」双卡分离 */
+    .plk-settle-split {
+      margin-top: 10px;
+    }
+    .plk-v-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 13px;
+      border-bottom: 1px solid #f1f5f9;
+      cursor: pointer;
+      transition: background 0.14s ease;
+    }
+    .plk-v-row:last-child { border-bottom: none; }
+    .plk-v-row:hover { background: #fafbfc; }
+    .plk-v-left {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 4px 8px;
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+    .plk-v-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: #0f172a;
+      min-width: 56px;
+    }
+    .plk-v-amt {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--green);
+      white-space: nowrap;
+    }
+    .plk-v-meta {
+      font-size: 11.5px;
+      color: var(--ink-3);
+      white-space: nowrap;
+    }
+
+    /* 查账页顶栏与统计格右上角避让电量/时间浮窗（防滚动时遮挡「未完」和「已登完」） */
+    @media (min-width: 721px) {
+      #pane-paper .plk-date-bar {
+        padding-right: 94px !important;
+      }
+      #pane-paper .plk-stat-cell:last-child {
+        padding-right: 94px !important;
+      }
+    }
+    @media (max-width: 720px) {
+      #pane-paper .plk-date-bar {
+        padding-right: 76px !important;
+      }
+      #pane-paper .plk-stat-cell:nth-child(2) {
+        padding-right: 76px !important;
+      }
+    }
+
 </style>
 </head>
 <body>
@@ -8550,7 +8649,7 @@
             <text x="32" y="43" text-anchor="middle" fill="#ffffff" font-size="32" font-weight="700" font-family="PingFang SC, Helvetica Neue, Microsoft YaHei, sans-serif">饭</text>
           </svg>
         </div>
-        <button type="button" class="ver-reset-btn" onclick="handleVersionBtnTap()" title="单击归位界面 · 双击强制拉取新版">v211</button>
+        <button type="button" class="ver-reset-btn" onclick="handleVersionBtnTap()" title="单击归位界面 · 双击强制拉取新版">v212</button>
       </div>
 
       <nav class="rail-nav">
@@ -8592,7 +8691,7 @@
   <header class="mobile-top-bar">
     <div style="display:flex; align-items:center; gap:8px;">
       <strong style="font-size:15px;">职工订饭本</strong>
-      <button type="button" class="ver-reset-btn" onclick="handleVersionBtnTap()" title="单击归位界面 · 双击强制拉取新版">v211</button>
+      <button type="button" class="ver-reset-btn" onclick="handleVersionBtnTap()" title="单击归位界面 · 双击强制拉取新版">v212</button>
     </div>
     <div style="display:flex; align-items:center; gap:6px;">
       <button type="button" class="rail-status-btn" style="padding:3px 8px;" id="mobBfBtn" onclick="jumpToMeal('bf')"><span class="status-dot"></span><span>早</span></button>
@@ -16326,37 +16425,33 @@ function buildPaperStep2HTML(wf) {
     shopList.length ? buildMealCard('其他记账', shopList, '', true) : ''
   ].join('');
 
-  // 本日抄完后的下一步引导条
-  let nextActionBtn = '';
+  // 本日抄完后的右上角紧凑接力按钮（彻底去掉独立绿条）
+  let nextBtnText = '✓ 完成今日登账';
+  let nextBtnOnclick = 'selectPaperStep(0)';
   if (nextDateToCopy) {
     const nextRem = allRecs.filter(r => r.date === nextDateToCopy && r.notebookCopied !== true).length;
-    nextActionBtn = `<button type="button" class="btn btn-green btn-sm" onclick="selectPaperCopyDate('${nextDateToCopy}')">去抄下一天：${fmtPaperDateCN(nextDateToCopy)} (剩${nextRem}笔) →</button>`;
+    nextBtnText = `下一天：${fmtPaperDateCN(nextDateToCopy)} (${nextRem}) ›`;
+    nextBtnOnclick = `selectPaperCopyDate('${nextDateToCopy}')`;
   } else if (wf.step3Pending) {
-    nextActionBtn = `<button type="button" class="btn btn-green btn-sm" onclick="selectPaperStep(3)">下一步：刷手头有卡 (${wf.cardPeople}人) →</button>`;
+    nextBtnText = `下一步：刷有卡 (${wf.cardPeople}人) ›`;
+    nextBtnOnclick = 'selectPaperStep(3)';
   } else if (wf.step4Pending) {
-    nextActionBtn = `<button type="button" class="btn btn-green btn-sm" onclick="selectPaperStep(4)">下一步：登欠款账表 (${wf.logPeople}人) →</button>`;
-  } else {
-    nextActionBtn = `<button type="button" class="btn btn-green btn-sm" onclick="selectPaperStep(0)">✓ 今日登账完成</button>`;
+    nextBtnText = `下一步：登账表 (${wf.logPeople}人) ›`;
+    nextBtnOnclick = 'selectPaperStep(4)';
   }
-
-  const doneBannerTxt = nextDateToCopy
-    ? `✓ ${fmtPaperDateCN(activeDate)} 账本已抄完`
-    : '✓ 全部日期账本已抄完';
 
   return `
     <div class="pw-toolbar">
       <div class="pw-toolbar-left">
         ${dateCtrlHtml}
-        <span class="pw-work-sub num" id="ncProgressTxt">${dayAllDone ? `${fmtPaperDateCN(activeDate)} 已抄完 ✓` : `共 ${dayPeopleCnt}人 · 已抄 ${dayDoneCnt}/${dayTotal} · 剩 ${dayRemCnt} 笔`}</span>
+        <span class="pw-work-sub num" id="ncProgressTxt" style="${dayAllDone ? 'display:none;' : ''}">共 ${dayPeopleCnt}人 · 已抄 ${dayDoneCnt}/${dayTotal} · 剩 ${dayRemCnt} 笔</span>
+        <span class="pw-done-chip num" id="ncDoneChip" style="${dayAllDone ? '' : 'display:none;'}">✓ ${dates.length > 1 ? `${fmtPaperDateCN(activeDate)}已抄完` : '已全部抄完'}</span>
       </div>
       <div class="pw-work-tools">
         <button type="button" class="nc-big-toggle ${bigCopyMode ? 'active' : ''}" id="btnBigCopyMode" onclick="toggleBigCopyMode()">${bigCopyMode ? '大字 ✓' : '大字'}</button>
-        ${!dayAllDone ? `<button type="button" class="tw-ghost-btn" id="ncBulkBtn" onclick="armOrConfirmNotebookCopyAll()">${dates.length > 1 ? '本日已抄' : '全部已抄'}</button>` : ''}
+        <button type="button" class="tw-ghost-btn" id="ncBulkBtn" style="${dayAllDone ? 'display:none;' : ''}" onclick="armOrConfirmNotebookCopyAll()">${dates.length > 1 ? '本日已抄' : '全部已抄'}</button>
+        <button type="button" class="pw-next-btn num" id="ncNextBtn" style="${dayAllDone ? '' : 'display:none;'}" onclick="${nextBtnOnclick}">${nextBtnText}</button>
       </div>
-    </div>
-    <div class="pw-done-banner" id="pwCopyDoneBanner" style="${dayAllDone ? '' : 'display:none;'}">
-      <span>${doneBannerTxt}</span>
-      ${nextActionBtn}
     </div>
     <div class="pw-copy-grid nc-sheet ${bigCopyMode ? 'nc-big-mode' : ''}" id="tallyCopySheet">
       <div class="pw-copy-col">${leftColCards}</div>
@@ -16588,15 +16683,13 @@ function buildPaperStep4HTML(wf) {
     <div class="pw-toolbar">
       <div class="pw-toolbar-left">
         <strong style="font-size:14px; color:#0f172a;">第 4 步 · 登欠款账表</strong>
-        <span class="pw-work-sub num" id="plProgressTxt">${allDone ? '已全部登完 ✓' : `共 ${totalPeople}人 · ¥${totalAmt} · 已登 ${donePeople}/${totalPeople} · 剩 ${remPeople} 人`}</span>
+        <span class="pw-work-sub num" id="plProgressTxt" style="${allDone ? 'display:none;' : ''}">共 ${totalPeople}人 · ¥${totalAmt} · 已登 ${donePeople}/${totalPeople} · 剩 ${remPeople} 人</span>
+        <span class="pw-done-chip num" id="plDoneChip" style="${allDone ? '' : 'display:none;'}">✓ 已全部登完</span>
       </div>
       <div class="pw-work-tools">
-        ${!allDone ? `<button type="button" class="tw-ghost-btn" id="plBulkBtn" onclick="armOrConfirmPaperLogAll()">全部已登表</button>` : ''}
+        <button type="button" class="tw-ghost-btn" id="plBulkBtn" style="${allDone ? 'display:none;' : ''}" onclick="armOrConfirmPaperLogAll()">全部已登表</button>
+        <button type="button" class="pw-next-btn" id="plNextBtn" style="${allDone ? '' : 'display:none;'}" onclick="selectPaperStep(0)">完成今日登账 ›</button>
       </div>
-    </div>
-    <div class="pw-done-banner" id="pwLogDoneBanner" style="${allDone ? '' : 'display:none;'}">
-      <span>✓ 无卡欠款已全部登完账表</span>
-      <button type="button" class="btn btn-green btn-sm" onclick="selectPaperStep(0)">✓ 完成今日登账</button>
     </div>
     <div class="pw-two-col-grid">${cardsHtml}</div>
   `;
@@ -16810,18 +16903,27 @@ function renderPaperLookupView() {
     `;
   }
 
-  // 当日发生的清账 / 刷卡收款小区块（仅当该日有收款/刷卡时展示）
+  // 当日清账与刷卡分卡展示：左卡「无卡清账」 | 右卡「有卡已刷」，绝不混在一起
   let settleSecHtml = '';
   if (dayVouchers.length) {
-    const vSum = roundMoney(dayVouchers.reduce((s, v) => s + Number(v.actualPaid || 0), 0));
-    const vItemsHtml = dayVouchers.slice().sort((a, b) => String(b.time || '').localeCompare(String(a.time || ''))).map(v => {
-      const isCardV = isVoucherCardType(v);
-      const pending = isVoucherPaperPending(v);
+    const noCardV = dayVouchers
+      .filter(v => !isVoucherCardType(v))
+      .sort((a, b) => String(b.time || '').localeCompare(String(a.time || '')));
+    const cardV = dayVouchers
+      .filter(v => isVoucherCardType(v))
+      .sort((a, b) => String(b.time || '').localeCompare(String(a.time || '')));
+
+    const noCardSum = roundMoney(noCardV.reduce((s, v) => s + Number(v.actualPaid || 0), 0));
+    const cardSum = roundMoney(cardV.reduce((s, v) => s + Number(v.actualPaid || 0), 0));
+
+    const renderVoucherRow = (v, isCardV) => {
+      const pending = !isCardV && isVoucherPaperPending(v);
       const items = v.itemsSnapshot || [];
       const rem = Math.max(0, items.length - getVoucherPaperCrossSet(v).size);
       let stPill = '';
       if (isCardV) {
-        stPill = `<span class="plk-pill is-ok">有卡已刷</span>`;
+        const isProxy = v.swipeType === 'proxy' || (v.voucherNo && String(v.voucherNo).startsWith('C'));
+        stPill = `<span class="plk-pill is-ok">${isProxy ? '已代刷' : '已刷卡'}</span>`;
       } else if (pending) {
         stPill = `<span class="plk-pill is-warn">${rem === 0 ? '待划账表' : `待划账本 ${rem}/${items.length}`}</span>`;
       } else {
@@ -16829,25 +16931,46 @@ function renderPaperLookupView() {
       }
       const clickAct = pending ? `openPaperCrossModal('${v.id}')` : `openMemberAccountModal('${v.memberId}', 'vouchers')`;
       return `
-        <div class="plk-settle-item" onclick="${clickAct}">
-          <div style="display:flex; align-items:baseline; gap:8px; min-width:0;">
-            <strong style="font-size:13.5px; color:#0f172a;">${esc(v.memberName)}</strong>
+        <div class="plk-v-row" onclick="${clickAct}">
+          <div class="plk-v-left">
+            <span class="plk-v-name">${esc(v.memberName)}</span>
+            <span class="plk-v-amt num">¥${v.actualPaid}</span>
             ${htxBadgeHtml(isHeituxiangVoucher(v))}
-            <strong class="num" style="font-size:13.5px; color:var(--green);">¥${v.actualPaid}</strong>
-            <span class="num" style="font-size:11px; color:var(--ink-3);">${v.time || ''} · ${items.length}笔</span>
+            <span class="plk-v-meta num">${v.time || ''} · ${items.length}笔</span>
           </div>
           ${stPill}
         </div>
       `;
-    }).join('');
+    };
+
+    const noCardCardHtml = `
+      <div class="pw-meal-card ${!noCardV.length ? 'is-empty-mob-hide' : ''}">
+        <div class="pw-meal-card-head num">
+          <strong>当日无卡清账</strong>
+          <span>${noCardV.length ? `${noCardV.length}人 · ¥${noCardSum}` : '0人'}</span>
+        </div>
+        <div>
+          ${noCardV.length ? noCardV.map(v => renderVoucherRow(v, false)).join('') : '<div class="pw-meal-empty">当日无无卡清账记录</div>'}
+        </div>
+      </div>
+    `;
+
+    const cardCardHtml = `
+      <div class="pw-meal-card ${!cardV.length ? 'is-empty-mob-hide' : ''}">
+        <div class="pw-meal-card-head num">
+          <strong>当日有卡已刷</strong>
+          <span>${cardV.length ? `${cardV.length}人 · ¥${cardSum}` : '0人'}</span>
+        </div>
+        <div>
+          ${cardV.length ? cardV.map(v => renderVoucherRow(v, true)).join('') : '<div class="pw-meal-empty">当日无有卡刷卡记录</div>'}
+        </div>
+      </div>
+    `;
 
     settleSecHtml = `
-      <div class="plk-settle-sec">
-        <div class="pw-meal-card-head num">
-          <strong>当日清账 / 刷卡记录</strong>
-          <span>共 ${dayVouchers.length} 笔 · 合计 ¥${vSum}</span>
-        </div>
-        <div class="plk-settle-grid">${vItemsHtml}</div>
+      <div class="pw-copy-grid plk-settle-split">
+        <div class="pw-copy-col">${noCardCardHtml}</div>
+        <div class="pw-copy-col">${cardCardHtml}</div>
       </div>
     `;
   }
@@ -17080,13 +17203,12 @@ function refreshNotebookCopyProgressUI() {
 
   const progEl = document.getElementById('ncProgressTxt');
   if (progEl) {
-    progEl.textContent = dayAllDone
-      ? `${fmtPaperDateCN(activeDate)} 已抄完 ✓`
-      : `共 ${dayPeopleCnt}人 · 已抄 ${dayDoneCnt}/${dayTotal} · 剩 ${dayRemCnt} 笔`;
+    progEl.style.display = dayAllDone ? 'none' : '';
+    progEl.textContent = `共 ${dayPeopleCnt}人 · 已抄 ${dayDoneCnt}/${dayTotal} · 剩 ${dayRemCnt} 笔`;
   }
-  const doneBanner = document.getElementById('pwCopyDoneBanner');
-  if (doneBanner) {
-    doneBanner.style.display = dayAllDone ? 'flex' : 'none';
+  const doneChip = document.getElementById('ncDoneChip');
+  if (doneChip) {
+    doneChip.style.display = dayAllDone ? 'inline-flex' : 'none';
   }
   const bulkBtn = document.getElementById('ncBulkBtn');
   if (bulkBtn) {
@@ -17094,6 +17216,30 @@ function refreshNotebookCopyProgressUI() {
     if (notebookCopyBulkTimer) { clearTimeout(notebookCopyBulkTimer); notebookCopyBulkTimer = null; }
     bulkBtn.classList.remove('btn-red-soft');
     bulkBtn.style.display = dayAllDone ? 'none' : 'inline-flex';
+  }
+  const nextBtn = document.getElementById('ncNextBtn');
+  if (nextBtn) {
+    nextBtn.style.display = dayAllDone ? 'inline-flex' : 'none';
+    if (dayAllDone) {
+      const wfNow = getPaperWorkflowState();
+      const datesAll = Array.from(new Set(allRecs.map(r => r.date).filter(Boolean))).sort();
+      const otherPending = datesAll.filter(d => d !== activeDate && allRecs.some(r => r.date === d && r.notebookCopied !== true));
+      if (otherPending.length) {
+        const nd = otherPending[0];
+        const nRem = allRecs.filter(r => r.date === nd && r.notebookCopied !== true).length;
+        nextBtn.textContent = `下一天：${fmtPaperDateCN(nd)} (${nRem}) ›`;
+        nextBtn.setAttribute('onclick', `selectPaperCopyDate('${nd}')`);
+      } else if (wfNow.step3Pending) {
+        nextBtn.textContent = `下一步：刷有卡 (${wfNow.cardPeople}人) ›`;
+        nextBtn.setAttribute('onclick', 'selectPaperStep(3)');
+      } else if (wfNow.step4Pending) {
+        nextBtn.textContent = `下一步：登账表 (${wfNow.logPeople}人) ›`;
+        nextBtn.setAttribute('onclick', 'selectPaperStep(4)');
+      } else {
+        nextBtn.textContent = '✓ 完成今日登账';
+        nextBtn.setAttribute('onclick', 'selectPaperStep(0)');
+      }
+    }
   }
   updateTallyNavBadge();
   // 如果本日全部抄完或有多日胶囊，刷新一下顶部日期胶囊和 4 步进度数字
@@ -17206,13 +17352,12 @@ function refreshPaperLogProgressUI() {
 
   const progEl = document.getElementById('plProgressTxt');
   if (progEl) {
-    progEl.textContent = allDone
-      ? '已全部登完 ✓'
-      : `共 ${totalPeople}人 · ¥${totalAmt} · 已登 ${donePeople}/${totalPeople} · 剩 ${remPeople} 人`;
+    progEl.style.display = allDone ? 'none' : '';
+    progEl.textContent = `共 ${totalPeople}人 · ¥${totalAmt} · 已登 ${donePeople}/${totalPeople} · 剩 ${remPeople} 人`;
   }
-  const doneBanner = document.getElementById('pwLogDoneBanner');
-  if (doneBanner) {
-    doneBanner.style.display = allDone ? 'flex' : 'none';
+  const doneChip = document.getElementById('plDoneChip');
+  if (doneChip) {
+    doneChip.style.display = allDone ? 'inline-flex' : 'none';
   }
   const bulkBtn = document.getElementById('plBulkBtn');
   if (bulkBtn) {
@@ -17221,6 +17366,10 @@ function refreshPaperLogProgressUI() {
     bulkBtn.classList.remove('btn-red-soft');
     bulkBtn.style.display = allDone ? 'none' : 'inline-flex';
     bulkBtn.textContent = '全部已登表';
+  }
+  const nextBtn = document.getElementById('plNextBtn');
+  if (nextBtn) {
+    nextBtn.style.display = allDone ? 'inline-flex' : 'none';
   }
   updateTallyNavBadge();
   const wf = getPaperWorkflowState();
