@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="apple-touch-icon-precomposed" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=49" />
-  <title>职工订饭本 v216</title>
+  <title>职工订饭本 v218</title>
   <style>
     /* ==========================================================================
        1. 严格遵循 iPhone Duo (iOS PWA) 防下沉与视口适配规范
@@ -8824,6 +8824,238 @@
       white-space: nowrap;
     }
 
+
+    /* ==========================================================================
+       v217 统一进度条 + 划账式清爽列表（去格格选框，点一下划掉进度条实时推进）
+       ========================================================================== */
+    .pw-prog-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 14px 12px;
+      margin-bottom: 10px;
+    }
+    .pw-prog-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .pw-prog-left {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 4px 10px;
+      min-width: 0;
+    }
+    .pw-prog-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+    .pw-prog-amt {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--green);
+    }
+    .pw-prog-amt.is-debt {
+      color: var(--debt);
+    }
+    .pw-prog-stat {
+      font-size: 12.5px;
+      color: var(--ink-2);
+    }
+    .pw-prog-stat strong {
+      color: #0f172a;
+    }
+    .pw-prog-bar-track {
+      height: 6px;
+      background: #eef1f5;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 9px;
+    }
+    .pw-prog-bar-fill {
+      height: 100%;
+      background: #0f172a;
+      border-radius: 999px;
+      transition: width 0.22s ease, background-color 0.22s ease;
+    }
+    .pw-prog-bar-fill.complete {
+      background: #15803d;
+    }
+
+    /* 统一清爽整卡列表（告别格格小方框与复选框；宽屏自动双列细线分隔，每列紧凑不拉长） */
+    .pw-clean-list {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .pw-clean-list-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .pw-clean-list-grid.is-single {
+      grid-template-columns: 1fr;
+    }
+    .pw-list-row {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 11px 14px;
+      background: #ffffff;
+      border-bottom: 1px solid #eef1f5;
+      border-right: 1px solid #eef1f5;
+      cursor: pointer;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      transition: background-color 0.14s ease;
+      min-width: 0;
+    }
+    .pw-clean-list-grid:not(.is-single) .pw-list-row:nth-child(2n) {
+      border-right: none;
+    }
+    .pw-clean-list-grid.is-single .pw-list-row {
+      border-right: none;
+    }
+    .pw-list-row:hover {
+      background: #fafbfc;
+    }
+    .pw-list-row.is-done {
+      background: #fafbfc;
+    }
+    .pw-list-row-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      width: 100%;
+      min-width: 0;
+    }
+    .pw-list-row-main {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 4px 8px;
+      min-width: 0;
+      flex: 1 1 auto;
+      transition: opacity 0.16s ease;
+    }
+    .pw-list-row.is-done .pw-list-row-main {
+      opacity: 0.38;
+    }
+    .pw-list-row.is-done .pw-lr-name,
+    .pw-list-row.is-done .pw-lr-amt {
+      text-decoration: line-through;
+      text-decoration-color: rgba(100, 116, 139, 0.7);
+    }
+    .pw-lr-idx {
+      font-size: 12px;
+      color: #94a3b8;
+      font-weight: 600;
+      min-width: 18px;
+      flex-shrink: 0;
+    }
+    .pw-lr-name {
+      font-size: 15px;
+      font-weight: 700;
+      color: #0f172a;
+      letter-spacing: 0.2px;
+      white-space: nowrap;
+    }
+    .pw-lr-amt {
+      font-size: 15px;
+      font-weight: 700;
+      color: #0f172a;
+      white-space: nowrap;
+    }
+    .pw-lr-amt.is-green { color: var(--green); }
+    .pw-lr-amt.is-debt { color: var(--debt); }
+    .pw-lr-detail {
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px;
+      font-size: 12px;
+      color: var(--ink-2);
+    }
+    .pw-lr-meal-chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 6px;
+      border-radius: 5px;
+      background: #f3f5f8;
+      color: #475569;
+      font-size: 11.5px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .pw-lr-meal-chip.is-multi {
+      color: #dc2626;
+      background: #fef2f2;
+    }
+    .pw-lr-pill-btn {
+      flex-shrink: 0;
+      min-width: 64px;
+      height: 31px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1.5px solid #cbd5e1;
+      background: #ffffff;
+      color: #0f172a;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      white-space: nowrap;
+      transition: all 0.14s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .pw-lr-pill-btn:active { transform: scale(0.96); }
+    .pw-lr-pill-btn.done {
+      background: #f0fdf4;
+      color: #15803d;
+      border-color: #bbf7d0;
+    }
+    .pw-lr-prior-wrap {
+      margin-top: 8px;
+      width: 100%;
+    }
+    .pw-lr-note {
+      font-size: 11.5px;
+      color: var(--ink-3);
+      margin-top: 4px;
+      padding-left: 26px;
+    }
+
+    @media (min-width: 721px) {
+      #pane-paper .pw-prog-card {
+        border-right: none !important;
+        border-top-right-radius: 0 !important;
+        border-bottom-right-radius: 0 !important;
+      }
+      #pane-paper .pw-clean-list {
+        margin-right: 12px;
+      }
+    }
+    @media (max-width: 720px) {
+      #pane-paper .pw-prog-card,
+      #pane-paper .pw-clean-list {
+        border-left: none !important;
+        border-right: none !important;
+        border-radius: 0 !important;
+      }
+      .pw-clean-list-grid {
+        grid-template-columns: 1fr !important;
+      }
+      .pw-list-row {
+        border-right: none !important;
+        padding: 11px 12px;
+      }
+    }
+
 </style>
 </head>
 <body>
@@ -8838,7 +9070,7 @@
             <text x="32" y="43" text-anchor="middle" fill="#ffffff" font-size="32" font-weight="700" font-family="PingFang SC, Helvetica Neue, Microsoft YaHei, sans-serif">饭</text>
           </svg>
         </div>
-        <button type="button" class="ver-reset-btn" onclick="handleVersionBtnTap()" title="单击归位界面 · 双击强制拉取新版">v216</button>
+        <button type="button" class="ver-reset-btn" onclick="handleVersionBtnTap()" title="单击归位界面 · 双击强制拉取新版">v218</button>
       </div>
 
       <nav class="rail-nav">
@@ -8880,7 +9112,7 @@
   <header class="mobile-top-bar">
     <div style="display:flex; align-items:center; gap:8px;">
       <strong style="font-size:15px;">职工订饭本</strong>
-      <button type="button" class="ver-reset-btn" onclick="handleVersionBtnTap()" title="单击归位界面 · 双击强制拉取新版">v216</button>
+      <button type="button" class="ver-reset-btn" onclick="handleVersionBtnTap()" title="单击归位界面 · 双击强制拉取新版">v218</button>
     </div>
     <div style="display:flex; align-items:center; gap:6px;">
       <button type="button" class="rail-status-btn" style="padding:3px 8px;" id="mobBfBtn" onclick="jumpToMeal('bf')"><span class="status-dot"></span><span>早</span></button>
@@ -9935,9 +10167,17 @@ function loadStateSafe() {
         return;
       }
     }
-  } catch (e) {}
-  state = createDemoDB();
-  saveDB();
+  } catch (e) {
+    console.error('loadStateSafe error:', e);
+    if (localStorage.getItem(STORAGE_KEY)) {
+      // 本地已有存储数据时严禁覆盖为演示数据
+      return;
+    }
+  }
+  if (!localStorage.getItem(STORAGE_KEY)) {
+    state = createDemoDB();
+    saveDB();
+  }
 }
 
 function saveDB() {
@@ -16054,9 +16294,8 @@ function initApp() {
     setupPwaHotUpdate();
   } catch (err) {
     console.error('Init error:', err);
-    state = createDemoDB();
-    saveDB();
-    renderEntry();
+    // 严禁在初始化异常时用演示数据覆盖用户本地账本
+    try { renderEntry(); } catch (e2) {}
   }
 }
 
@@ -16089,11 +16328,7 @@ function setupPwaHotUpdate() {
   });
 }
 
-if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', initApp);
-} else {
-  initApp();
-}
+// initApp 移至脚本末尾执行，确保所有状态变量已完成初始化
 
 /* ===== v209 独立「账本」页（每日登账 4 步直出 + 清账待划 + 登账留痕）===== */
 let notebookCopyBulkArmed = false;
@@ -16736,18 +16971,24 @@ function buildPaperStep2HTML(wf, sum) {
     ? `<button type="button" class="tw-ghost-btn num" id="ncAlsoCopyBtn" style="${dayAllDone ? '' : 'display:none;'}" onclick="selectPaperDailyDate('${otherCopyDate.dt}', 2)">顺手抄 ${fmtPaperDateCN(otherCopyDate.dt)} (${otherCopyDate.copyPending.length})</button>`
     : '';
 
+  const copyPct = dayTotal > 0 ? Math.round((dayDoneCnt / dayTotal) * 100) : 100;
   return `
-    <div class="pw-toolbar">
-      <div class="pw-toolbar-left">
-        <strong style="font-size:14px; color:#0f172a;" class="num">${formatDateTagLabel(wf.dt)} · 抄上账本</strong>
-        <span class="pw-work-sub num" id="ncProgressTxt" style="${dayAllDone ? 'display:none;' : ''}">共 ${wf.dayPeople}人 · 已抄 ${dayDoneCnt}/${dayTotal} · 剩 ${dayRemCnt} 笔</span>
-        <span class="pw-done-chip num" id="ncDoneChip" style="${dayAllDone ? '' : 'display:none;'}">✓ 本日已抄完</span>
+    <div class="pw-prog-card">
+      <div class="pw-prog-top">
+        <div class="pw-prog-left">
+          <span class="pw-prog-title num">${formatDateTagLabel(wf.dt)} · 抄上账本</span>
+          <span class="pw-prog-stat num" id="ncProgressTxt" style="${dayAllDone ? 'display:none;' : ''}">已抄 <strong>${dayDoneCnt}</strong>/${dayTotal} · 剩 <strong style="color:var(--debt);">${dayRemCnt}</strong></span>
+          <span class="pw-done-chip num" id="ncDoneChip" style="${dayAllDone ? '' : 'display:none;'}">✓ 本日已抄完</span>
+        </div>
+        <div class="pw-work-tools">
+          <button type="button" class="nc-big-toggle ${bigCopyMode ? 'active' : ''}" id="btnBigCopyMode" onclick="toggleBigCopyMode()">${bigCopyMode ? '大字 ✓' : '大字'}</button>
+          <button type="button" class="tw-ghost-btn" id="ncBulkBtn" style="${dayAllDone ? 'display:none;' : ''}" onclick="armOrConfirmNotebookCopyAll()">本日已抄</button>
+          ${alsoCopyBtnHtml}
+          <button type="button" class="pw-next-btn num" id="ncNextBtn" style="${dayAllDone ? '' : 'display:none;'}" onclick="${nextSpec.onclick}">${nextSpec.text}</button>
+        </div>
       </div>
-      <div class="pw-work-tools">
-        <button type="button" class="nc-big-toggle ${bigCopyMode ? 'active' : ''}" id="btnBigCopyMode" onclick="toggleBigCopyMode()">${bigCopyMode ? '大字 ✓' : '大字'}</button>
-        <button type="button" class="tw-ghost-btn" id="ncBulkBtn" style="${dayAllDone ? 'display:none;' : ''}" onclick="armOrConfirmNotebookCopyAll()">本日已抄</button>
-        ${alsoCopyBtnHtml}
-        <button type="button" class="pw-next-btn num" id="ncNextBtn" style="${dayAllDone ? '' : 'display:none;'}" onclick="${nextSpec.onclick}">${nextSpec.text}</button>
+      <div class="pw-prog-bar-track">
+        <div class="pw-prog-bar-fill ${dayAllDone ? 'complete' : ''}" id="ncBarFill" style="width:${copyPct}%;"></div>
       </div>
     </div>
     <div class="pw-copy-grid nc-sheet ${bigCopyMode ? 'nc-big-mode' : ''}" id="tallyCopySheet">
@@ -16782,7 +17023,7 @@ function getStep2NextActionSpec(wf) {
   return { text: '✓ 本日登账完成', onclick: 'selectPaperStep(0)' };
 }
 
-/* ---------- 步骤 3：刷手头有卡（默认全未勾，刷一个点一个变灰打勾 + 按人刷卡 / 按餐次划本） ---------- */
+/* ---------- 步骤 3：刷手头有卡（进度条 + 点一下划掉，告别格格选框） ---------- */
 const PW_CARD_MARK_KEY = 'zhigong_pw_card_marked_v216';
 let pwStep3ViewMode = 'person'; // 'person' (按人刷卡) | 'meal' (按餐次划本)
 
@@ -16813,14 +17054,29 @@ function setPwStep3ViewMode(mode) {
   renderPaperDailyWorkspace();
 }
 
-function getPwStep3SelectionStats(recs, markedSet) {
+function getPwStep3Stats(recs, markedSet) {
   const markedRecs = recs.filter(r => markedSet.has(String(r.id)));
-  const markedPeople = new Set(markedRecs.map(r => r.memberId)).size;
-  const markedAmt = roundMoney(markedRecs.reduce((s, r) => s + recAmt(r), 0));
-  const totalPeople = new Set(recs.map(r => r.memberId)).size;
   const totalRecs = recs.length;
-  const allMarked = totalRecs > 0 && markedRecs.length === totalRecs;
-  return { markedRecs, markedPeople, markedAmt, totalPeople, totalRecs, allMarked };
+  const doneRecs = markedRecs.length;
+  const remRecs = Math.max(0, totalRecs - doneRecs);
+  const byMem = new Map();
+  recs.forEach(r => {
+    if (!byMem.has(r.memberId)) byMem.set(r.memberId, []);
+    byMem.get(r.memberId).push(r);
+  });
+  const totalPeople = byMem.size;
+  let fullDonePeople = 0;
+  byMem.forEach(list => { if (list.every(r => markedSet.has(String(r.id)))) fullDonePeople++; });
+  const selectedPeople = new Set(markedRecs.map(r => r.memberId)).size;
+  const remPeople = Math.max(0, totalPeople - fullDonePeople);
+  const totalAmt = roundMoney(recs.reduce((s, r) => s + recAmt(r), 0));
+  const markedAmt = roundMoney(markedRecs.reduce((s, r) => s + recAmt(r), 0));
+  const pct = totalRecs > 0 ? Math.round((doneRecs / totalRecs) * 100) : 100;
+  const allDone = totalRecs > 0 && remRecs === 0;
+  return {
+    totalRecs, doneRecs, remRecs, totalPeople, fullDonePeople, selectedPeople, remPeople,
+    totalAmt, markedAmt, pct, allDone
+  };
 }
 
 function refreshPwStep3UI() {
@@ -16828,51 +17084,55 @@ function refreshPwStep3UI() {
   const wf = getDatePaperWorkflow(dt);
   const recs = wf.cardPending;
   const markedSet = getPwCardMarkedSet(recs);
-  const st = getPwStep3SelectionStats(recs, markedSet);
+  const st = getPwStep3Stats(recs, markedSet);
 
   const progEl = document.getElementById('pwCardProgTxt');
   if (progEl) {
-    progEl.style.display = st.allMarked ? 'none' : '';
-    progEl.textContent = st.markedRecs.length > 0
-      ? `已选 ${st.markedPeople}/${st.totalPeople}人 · ¥${st.markedAmt}（剩 ${Math.max(0, st.totalRecs - st.markedRecs.length)} 笔）`
-      : `待刷 ${st.totalPeople} 人 · 合计 ¥${wf.cardAmt}（刷完一个点一个）`;
+    progEl.style.display = st.allDone ? 'none' : '';
+    progEl.innerHTML = pwStep3ViewMode === 'meal'
+      ? `已划 <strong>${st.doneRecs}</strong>/${st.totalRecs} 笔 · 剩 <strong style="color:var(--debt);">${st.remRecs}</strong>`
+      : `已刷 <strong>${st.fullDonePeople}</strong>/${st.totalPeople} 人 · 剩 <strong style="color:var(--debt);">${st.remPeople}</strong>`;
   }
   const doneChip = document.getElementById('pwCardDoneChip');
   if (doneChip) {
-    doneChip.style.display = st.allMarked ? 'inline-flex' : 'none';
+    doneChip.style.display = st.allDone ? 'inline-flex' : 'none';
+  }
+  const barEl = document.getElementById('pwCardBarFill');
+  if (barEl) {
+    barEl.style.width = `${st.pct}%`;
+    barEl.classList.toggle('complete', st.allDone);
   }
   const toggleAllBtn = document.getElementById('pwCardToggleAllBtn');
   if (toggleAllBtn) {
-    toggleAllBtn.textContent = st.allMarked ? '取消全选' : '全部已刷';
+    toggleAllBtn.textContent = st.allDone ? '重置' : '全部已刷';
   }
   const footHint = document.getElementById('pwCardFootHint');
   if (footHint) {
-    footHint.textContent = st.markedRecs.length === 0
-      ? '刷完谁就点谁，确认后写入流水（没刷到的会留在待刷里）'
-      : (st.allMarked
-        ? '全部人员均已标为刷完并划本，点击右侧按钮正式入账并进入下一步'
-        : `已标 ${st.markedPeople} 人（${st.markedRecs.length}笔），可继续点选或先确认这 ${st.markedPeople} 人入账`);
+    footHint.textContent = st.doneRecs === 0
+      ? '刷完一个点一个「已刷」，最后点右侧按钮正式写入流水'
+      : (st.allDone ? '全部有卡人员均已刷完，点击右侧按钮入账并进入第 4 步' : `已点 ${st.selectedPeople} 人（${st.doneRecs}笔），未刷到的可先留着`);
   }
   const confirmBtn = document.getElementById('pwCardConfirmBtn');
   if (confirmBtn) {
-    confirmBtn.disabled = st.markedRecs.length === 0;
-    confirmBtn.className = st.markedRecs.length === 0
+    confirmBtn.disabled = st.doneRecs === 0;
+    confirmBtn.className = st.doneRecs === 0
       ? 'btn btn-subtle btn-sm num'
-      : (st.allMarked ? 'btn btn-green btn-sm num' : 'btn btn-dark btn-sm num');
-    confirmBtn.textContent = st.markedRecs.length === 0
-      ? '请先点选已刷卡人员'
-      : (st.allMarked
-        ? `✓ 确认全部已刷入账（${st.markedPeople}人 · ¥${st.markedAmt}）`
-        : `✓ 确认已刷入账（${st.markedPeople}人 · ¥${st.markedAmt}）`);
+      : (st.allDone ? 'btn btn-green btn-sm num' : 'btn btn-dark btn-sm num');
+    confirmBtn.textContent = st.doneRecs === 0
+      ? '请先点「已刷」标记'
+      : (st.allDone
+        ? `✓ 确认全部入账（${st.selectedPeople}人 · ¥${st.markedAmt}）`
+        : `✓ 确认已刷入账（${st.selectedPeople}人 · ¥${st.markedAmt}）`);
   }
 }
 
 function togglePwCardMember(memberId) {
   const dt = paperDailyDate || todayStr();
   const wf = getDatePaperWorkflow(dt);
-  const mRecs = wf.cardPending.filter(r => r.memberId === memberId);
+  const recs = wf.cardPending;
+  const mRecs = recs.filter(r => r.memberId === memberId);
   if (!mRecs.length) return;
-  const markedSet = getPwCardMarkedSet(wf.cardPending);
+  const markedSet = getPwCardMarkedSet(recs);
   const allMarked = mRecs.every(r => markedSet.has(String(r.id)));
   const nowDone = !allMarked;
   mRecs.forEach(r => {
@@ -16881,10 +17141,10 @@ function togglePwCardMember(memberId) {
   });
   savePwCardMarkedSet(markedSet);
 
-  const cardEl = document.getElementById(`pwCsCard_${memberId}`);
+  const rowEl = document.getElementById(`pwCsRow_${memberId}`);
   const btnEl = document.getElementById(`pwCsBtn_${memberId}`);
   const partEl = document.getElementById(`pwCsPart_${memberId}`);
-  if (cardEl) cardEl.classList.toggle('is-done', nowDone);
+  if (rowEl) rowEl.classList.toggle('is-done', nowDone);
   if (btnEl) {
     btnEl.classList.toggle('done', nowDone);
     btnEl.textContent = nowDone ? '✓ 已刷' : '已刷';
@@ -16896,7 +17156,8 @@ function togglePwCardMember(memberId) {
 function togglePwCardMealRec(recId) {
   const dt = paperDailyDate || todayStr();
   const wf = getDatePaperWorkflow(dt);
-  const markedSet = getPwCardMarkedSet(wf.cardPending);
+  const recs = wf.cardPending;
+  const markedSet = getPwCardMarkedSet(recs);
   const key = String(recId);
   const nowDone = !markedSet.has(key);
   if (nowDone) markedSet.add(key);
@@ -16904,10 +17165,11 @@ function togglePwCardMealRec(recId) {
   savePwCardMarkedSet(markedSet);
 
   const rowEl = document.getElementById(`pwCsMealRow_${key}`);
-  if (rowEl) {
-    rowEl.classList.toggle('is-done', nowDone);
-    const chk = rowEl.querySelector('.nc-chk-circle');
-    if (chk) chk.textContent = nowDone ? '✓' : '';
+  const btnEl = document.getElementById(`pwCsMealBtn_${key}`);
+  if (rowEl) rowEl.classList.toggle('is-done', nowDone);
+  if (btnEl) {
+    btnEl.classList.toggle('done', nowDone);
+    btnEl.textContent = nowDone ? '✓ 已划' : '划掉';
   }
   refreshPwStep3UI();
 }
@@ -16926,6 +17188,16 @@ function togglePwCardAll() {
   });
   savePwCardMarkedSet(markedSet);
   renderPaperDailyWorkspace();
+}
+
+function renderInlineMealChipsHTML(recs) {
+  return recs.map(r => {
+    const isMulti = r.meal !== 'shop' && Number(r.qty) > 1;
+    const label = isMulti
+      ? `${mealShort(r.meal)}¥${r.price}×${r.qty}`
+      : `${mealShort(r.meal)}¥${recAmt(r)}`;
+    return `<span class="pw-lr-meal-chip ${isMulti ? 'is-multi' : ''} num">${label}</span>`;
+  }).join('');
 }
 
 function buildPaperStep3HTML(wf, sum) {
@@ -16963,12 +17235,11 @@ function buildPaperStep3HTML(wf, sum) {
   }
 
   const markedSet = getPwCardMarkedSet(recs);
-  const st = getPwStep3SelectionStats(recs, markedSet);
+  const st = getPwStep3Stats(recs, markedSet);
 
   let mainContentHtml = '';
   if (pwStep3ViewMode === 'meal') {
-    // 按餐次划本：与第 2 步完全一致的左右双列（左：早餐+黑土巷 | 右：午餐+堂晚/其他）
-    const renderCardMealRow = (r, idx) => {
+    const renderMealRow = (r, idx) => {
       const m = getMember(r.memberId) || { name: '未知' };
       const isHtx = isHeituxiangMember(m);
       const isMarked = markedSet.has(String(r.id));
@@ -16979,26 +17250,30 @@ function buildPaperStep3HTML(wf, sum) {
         : (r.meal === 'ddn' ? `<span class="ddn-inline-tag">堂晚</span>` : '');
       const shopNote = (r.meal === 'shop' && r.note) ? `<span class="pw-copy-note">(${esc(r.note)})</span>` : '';
       return `
-        <div class="pw-copy-row ${isMarked ? 'is-done' : ''}" id="pwCsMealRow_${r.id}" onclick="togglePwCardMealRec('${r.id}')">
-          <span class="nc-chk-circle" aria-hidden="true">${isMarked ? '✓' : ''}</span>
-          <span class="pw-copy-idx num">${String(idx + 1).padStart(2, '0')}</span>
-          <span class="pw-copy-pair">
-            <span class="pw-copy-name">${esc(m.name)}</span>
-            <span class="pw-copy-amt num ${isMulti ? 'is-multi' : ''}">${amtTxt}</span>
-          </span>
-          <span class="pw-copy-tags">${htxBadgeHtml(isHtx)}${mealSub}${shopNote}</span>
+        <div class="pw-list-row ${isMarked ? 'is-done' : ''}" id="pwCsMealRow_${r.id}" onclick="togglePwCardMealRec('${r.id}')" style="border-right:none;">
+          <div class="pw-list-row-line">
+            <div class="pw-list-row-main">
+              <span class="pw-lr-idx num">${String(idx + 1).padStart(2, '0')}</span>
+              <span class="pw-lr-name">${esc(m.name)}</span>
+              <span class="pw-lr-amt num ${isMulti ? 'is-debt' : ''}">${amtTxt}</span>
+              ${htxBadgeHtml(isHtx)}${mealSub}${shopNote}
+            </div>
+            <button type="button" class="pw-lr-pill-btn ${isMarked ? 'done' : ''}" id="pwCsMealBtn_${r.id}" onclick="event.stopPropagation(); togglePwCardMealRec('${r.id}')">
+              ${isMarked ? '✓ 已划' : '划掉'}
+            </button>
+          </div>
         </div>
       `;
     };
 
-    const buildCardMealBox = (title, list, emptyTxt, isShop = false) => {
+    const buildMealBox = (title, list, emptyTxt, isShop = false) => {
       const qty = list.reduce((s, r) => s + (Number(r.qty) || 1), 0);
       const amt = roundMoney(list.reduce((s, r) => s + recAmt(r), 0));
       const cntTxt = list.length
         ? (isShop ? `${list.length}笔 · ¥${amt}` : `${list.length}人·${qty}份 · ¥${amt}`)
         : '0份';
       const rowsHtml = list.length
-        ? list.slice().sort((a, b) => String(a.createdAt || '').localeCompare(String(b.createdAt || ''))).map((r, i) => renderCardMealRow(r, i)).join('')
+        ? list.slice().sort((a, b) => String(a.createdAt || '').localeCompare(String(b.createdAt || ''))).map((r, i) => renderMealRow(r, i)).join('')
         : `<div class="pw-meal-empty">${emptyTxt}</div>`;
       return `
         <div class="pw-meal-card ${!list.length ? 'is-empty-mob-hide' : ''}">
@@ -17019,13 +17294,13 @@ function buildPaperStep3HTML(wf, sum) {
     const shopList = jbRecs.filter(r => r.meal === 'shop');
 
     const leftCol = [
-      buildCardMealBox('早餐 · 有卡待划', bfList, '当日早餐无有卡人员'),
-      htxRecs.length ? buildCardMealBox('黑土巷 · 午餐有卡', htxRecs, '') : ''
+      buildMealBox('早餐 · 有卡待划', bfList, '当日早餐无有卡人员'),
+      htxRecs.length ? buildMealBox('黑土巷 · 午餐有卡', htxRecs, '') : ''
     ].join('');
     const rightCol = [
-      buildCardMealBox('午餐 · 有卡待划', lnList, '当日午餐无有卡人员'),
-      ddnList.length ? buildCardMealBox('堂食晚餐 · 有卡', ddnList, '') : '',
-      shopList.length ? buildCardMealBox('其他记账 · 有卡', shopList, '', true) : ''
+      buildMealBox('午餐 · 有卡待划', lnList, '当日午餐无有卡人员'),
+      ddnList.length ? buildMealBox('堂食晚餐 · 有卡', ddnList, '') : '',
+      shopList.length ? buildMealBox('其他记账 · 有卡', shopList, '', true) : ''
     ].join('');
 
     mainContentHtml = `
@@ -17035,7 +17310,6 @@ function buildPaperStep3HTML(wf, sum) {
       </div>
     `;
   } else {
-    // 按人刷卡：默认全未勾，点击卡片或「已刷」按钮原地变灰打勾，与第4步完全一致
     const byMember = new Map();
     recs.forEach(r => {
       if (!byMember.has(r.memberId)) byMember.set(r.memberId, []);
@@ -17046,87 +17320,96 @@ function buildPaperStep3HTML(wf, sum) {
       const m = getMember(mid);
       const sorted = list.slice().sort((a, b) => a.date.localeCompare(b.date) || (PAPER_MEAL_ORDER[normalizeMeal(a.meal)] ?? 9) - (PAPER_MEAL_ORDER[normalizeMeal(b.meal)] ?? 9));
       const amt = roundMoney(sorted.reduce((s, r) => s + recAmt(r), 0));
-      const qty = sorted.reduce((s, r) => s + r.qty, 0);
       const markedCnt = sorted.filter(r => markedSet.has(String(r.id))).length;
       const allDone = markedCnt === sorted.length;
       const partial = markedCnt > 0 && !allDone;
-      return { mid, name: m ? m.name : '未知', isHtx: isHeituxiangMember(m), amt, qty, sorted, markedCnt, allDone, partial };
+      return {
+        mid, name: m ? m.name : '未知',
+        isHtx: isHeituxiangMember(m),
+        amt, sorted, markedCnt, allDone, partial
+      };
     }).sort((a, b) => a.name.localeCompare(b.name, 'zh-CN'));
 
+    const isSingle = rows.length <= 1;
     mainContentHtml = `
-      <div class="pw-two-col-grid">
-        ${rows.map(x => `
-          <div class="pw-person-card pw-card-click ${x.allDone ? 'is-done' : ''}" id="pwCsCard_${x.mid}" onclick="togglePwCardMember('${x.mid}')">
-            <div class="pw-pc-head">
-              <div class="pw-pc-left pw-pc-content">
-                <span class="pw-pc-name">${esc(x.name)}</span>
-                <span class="pw-pc-amt is-green num">¥${x.amt}</span>
-                <span class="pw-work-sub num">${x.qty}份</span>
-                ${htxBadgeHtml(x.isHtx)}
-                <span class="pw-partial-pill num" id="pwCsPart_${x.mid}" style="${x.partial ? '' : 'display:none;'}">已划 ${x.markedCnt}/${x.sorted.length}</span>
+      <div class="pw-clean-list">
+        <div class="pw-clean-list-grid ${isSingle ? 'is-single' : ''}">
+          ${rows.map((x, idx) => `
+            <div class="pw-list-row ${x.allDone ? 'is-done' : ''}" id="pwCsRow_${x.mid}" onclick="togglePwCardMember('${x.mid}')">
+              <div class="pw-list-row-line">
+                <div class="pw-list-row-main">
+                  <span class="pw-lr-idx num">${String(idx + 1).padStart(2, '0')}</span>
+                  <span class="pw-lr-name">${esc(x.name)}</span>
+                  <span class="pw-lr-amt is-green num">¥${x.amt}</span>
+                  <span class="pw-lr-detail">${renderInlineMealChipsHTML(x.sorted)}</span>
+                  ${htxBadgeHtml(x.isHtx)}
+                  <span class="pw-partial-pill num" id="pwCsPart_${x.mid}" style="${x.partial ? '' : 'display:none;'}">已划 ${x.markedCnt}/${x.sorted.length}</span>
+                </div>
+                <button type="button" class="pw-lr-pill-btn ${x.allDone ? 'done' : ''}" id="pwCsBtn_${x.mid}" onclick="event.stopPropagation(); togglePwCardMember('${x.mid}')">
+                  ${x.allDone ? '✓ 已刷' : '已刷'}
+                </button>
               </div>
-              <button type="button" class="pl-reg-btn ${x.allDone ? 'done' : ''}" id="pwCsBtn_${x.mid}" onclick="event.stopPropagation(); togglePwCardMember('${x.mid}')">
-                ${x.allDone ? '✓ 已刷' : '已刷'}
-              </button>
             </div>
-            <div class="pw-pc-tiles pw-pc-content">
-              ${renderCompactMealsHTML(x.sorted)}
-            </div>
-          </div>
-        `).join('')}
+          `).join('')}
+        </div>
       </div>
     `;
   }
 
-  const progText = st.markedRecs.length > 0
-    ? `已选 ${st.markedPeople}/${st.totalPeople}人 · ¥${st.markedAmt}（剩 ${Math.max(0, st.totalRecs - st.markedRecs.length)} 笔）`
-    : `待刷 ${st.totalPeople} 人 · 合计 ¥${wf.cardAmt}（刷完一个点一个）`;
+  const progHtml = pwStep3ViewMode === 'meal'
+    ? `已划 <strong>${st.doneRecs}</strong>/${st.totalRecs} 笔 · 剩 <strong style="color:var(--debt);">${st.remRecs}</strong>`
+    : `已刷 <strong>${st.fullDonePeople}</strong>/${st.totalPeople} 人 · 剩 <strong style="color:var(--debt);">${st.remPeople}</strong>`;
 
-  const confirmBtnCls = st.markedRecs.length === 0
+  const confirmBtnCls = st.doneRecs === 0
     ? 'btn btn-subtle btn-sm num'
-    : (st.allMarked ? 'btn btn-green btn-sm num' : 'btn btn-dark btn-sm num');
-  const confirmBtnTxt = st.markedRecs.length === 0
-    ? '请先点选已刷卡人员'
-    : (st.allMarked
-      ? `✓ 确认全部已刷入账（${st.markedPeople}人 · ¥${st.markedAmt}）`
-      : `✓ 确认已刷入账（${st.markedPeople}人 · ¥${st.markedAmt}）`);
-  const footHintTxt = st.markedRecs.length === 0
-    ? '刷完谁就点谁，确认后写入流水（没刷到的会留在待刷里）'
-    : (st.allMarked
-      ? '全部人员均已标为刷完并划本，点击右侧按钮正式入账并进入下一步'
-      : `已标 ${st.markedPeople} 人（${st.markedRecs.length}笔），可继续点选或先确认这 ${st.markedPeople} 人入账`);
+    : (st.allDone ? 'btn btn-green btn-sm num' : 'btn btn-dark btn-sm num');
+  const confirmBtnTxt = st.doneRecs === 0
+    ? '请先点「已刷」标记'
+    : (st.allDone
+      ? `✓ 确认全部入账（${st.selectedPeople}人 · ¥${st.markedAmt}）`
+      : `✓ 确认已刷入账（${st.selectedPeople}人 · ¥${st.markedAmt}）`);
+  const footHintTxt = st.doneRecs === 0
+    ? '刷完一个点一个「已刷」，最后点右侧按钮正式写入流水'
+    : (st.allDone ? '全部有卡人员均已刷完，点击右侧按钮入账并进入第 4 步' : `已点 ${st.selectedPeople} 人（${st.doneRecs}笔），未刷到的可先留着`);
 
   return `
     <div id="pwInlineCardSwipeBox">
-      <div class="pw-toolbar">
-        <div class="pw-toolbar-left">
-          <strong style="font-size:14px; color:#0f172a;" class="num">${formatDateTagLabel(wf.dt)} · 刷手头有卡</strong>
-          <span class="pw-work-sub num" id="pwCardProgTxt" style="${st.allMarked ? 'display:none;' : ''}">${progText}</span>
-          <span class="pw-done-chip num" id="pwCardDoneChip" style="${st.allMarked ? '' : 'display:none;'}">✓ 全部已刷并划本</span>
-        </div>
-        <div class="pw-work-tools">
-          <div class="pw-mode-seg">
-            <button type="button" class="pw-mode-btn ${pwStep3ViewMode === 'person' ? 'active' : ''}" onclick="setPwStep3ViewMode('person')">按人刷卡</button>
-            <button type="button" class="pw-mode-btn ${pwStep3ViewMode === 'meal' ? 'active' : ''}" onclick="setPwStep3ViewMode('meal')">按餐次划本</button>
+      <div class="pw-prog-card">
+        <div class="pw-prog-top">
+          <div class="pw-prog-left">
+            <span class="pw-prog-title num">${formatDateTagLabel(wf.dt)} · 刷手头有卡</span>
+            <span class="pw-prog-amt num">¥${st.totalAmt}</span>
+            <span class="pw-prog-stat num" id="pwCardProgTxt" style="${st.allDone ? 'display:none;' : ''}">${progHtml}</span>
+            <span class="pw-done-chip num" id="pwCardDoneChip" style="${st.allDone ? '' : 'display:none;'}">✓ 全部已刷</span>
           </div>
-          <button type="button" class="tw-ghost-btn" id="pwCardToggleAllBtn" onclick="togglePwCardAll()">${st.allMarked ? '取消全选' : '全部已刷'}</button>
+          <div class="pw-work-tools">
+            <div class="pw-mode-seg">
+              <button type="button" class="pw-mode-btn ${pwStep3ViewMode === 'person' ? 'active' : ''}" onclick="setPwStep3ViewMode('person')">按人刷卡</button>
+              <button type="button" class="pw-mode-btn ${pwStep3ViewMode === 'meal' ? 'active' : ''}" onclick="setPwStep3ViewMode('meal')">按餐次划本</button>
+            </div>
+            <button type="button" class="tw-ghost-btn" id="pwCardToggleAllBtn" onclick="togglePwCardAll()">${st.allDone ? '重置' : '全部已刷'}</button>
+          </div>
+        </div>
+        <div class="pw-prog-bar-track">
+          <div class="pw-prog-bar-fill ${st.allDone ? 'complete' : ''}" id="pwCardBarFill" style="width:${st.pct}%;"></div>
         </div>
       </div>
       ${mainContentHtml}
       <div class="pw-step3-foot">
         <span class="pw-work-sub" id="pwCardFootHint">${footHintTxt}</span>
-        <button type="button" class="${confirmBtnCls}" id="pwCardConfirmBtn" ${st.markedRecs.length === 0 ? 'disabled' : ''} onclick="executeInlineCardSwipe()">${confirmBtnTxt}</button>
+        <button type="button" class="${confirmBtnCls}" id="pwCardConfirmBtn" ${st.doneRecs === 0 ? 'disabled' : ''} onclick="executeInlineCardSwipe()">${confirmBtnTxt}</button>
       </div>
     </div>
   `;
 }
 
 function executeInlineCardSwipe() {
-  const curDt = paperDailyDate || todayStr();
-  const wf = getDatePaperWorkflow(curDt);
-  const markedSet = getPwCardMarkedSet(wf.cardPending);
-  const selectedRecs = wf.cardPending.filter(r => markedSet.has(String(r.id)));
-  if (!selectedRecs.length) { showToast('请先点选已刷完卡的人员'); return; }
+  const dt = paperDailyDate || todayStr();
+  const wf = getDatePaperWorkflow(dt);
+  const recs = wf.cardPending;
+  const markedSet = getPwCardMarkedSet(recs);
+  const selectedRecs = recs.filter(r => markedSet.has(String(r.id)));
+  if (!selectedRecs.length) { showToast('请先点「已刷」标记刷完卡的人员'); return; }
 
   const byMember = new Map();
   selectedRecs.forEach(r => {
@@ -17170,7 +17453,7 @@ function executeInlineCardSwipe() {
 
   savePwCardMarkedSet(markedSet);
   saveDB();
-  const wfNext = getDatePaperWorkflow(curDt);
+  const wfNext = getDatePaperWorkflow(dt);
   if (!wfNext.step3Pending) {
     paperActiveStep = wfNext.step4Pending ? 4 : wfNext.recommendedStep;
     if (paperActiveStep === 4) {
@@ -17181,7 +17464,7 @@ function executeInlineCardSwipe() {
   showToast(`已确认 ${donePeople} 人刷卡入账（合计 ¥${doneAmt}）`);
 }
 
-/* ---------- 步骤 4：登欠款账表（仅当前日期，紧凑双列卡片 + 续写核对 + 顺势接力往日） ---------- */
+/* ---------- 步骤 4：登欠款账表（进度条 + 清爽列表行 + 续写核对，不再格格分块） ---------- */
 function getStep4NextActionSpec(dt) {
   const nextOther = getNextUnfinishedDateAfter(dt);
   if (nextOther) {
@@ -17256,10 +17539,11 @@ function buildPaperStep4HTML(wf, sum) {
   const donePeople = groups.filter(g => g.allDone).length;
   const remPeople = Math.max(0, totalPeople - donePeople);
   const allDone = totalPeople > 0 && remPeople === 0;
+  const logPct = totalPeople > 0 ? Math.round((donePeople / totalPeople) * 100) : 100;
   const totalAmt = roundMoney(sessionRecs.reduce((s, r) => s + recAmt(r), 0));
   const sessionIdSet = new Set(sessionRecs.map(r => r.id));
 
-  const cardsHtml = groups.map(g => {
+  const rowsHtml = groups.map((g, idx) => {
     const voucherIds = new Set(g.sorted.map(r => r.voucherId).filter(Boolean));
     const priorRecs = state.records
       .filter(x => {
@@ -17272,58 +17556,66 @@ function buildPaperStep4HTML(wf, sum) {
     const priorSum = hasPrior ? roundMoney(priorRecs.reduce((s, x) => s + recAmt(x), 0)) : 0;
 
     const modeTag = hasPrior
-      ? `<button type="button" class="pl-mode-tag is-cont is-clickable" id="plPriorBtn_${g.mid}" onclick="togglePaperLogPrior('${g.mid}')" title="点击展开核对账表旧账">续写·${priorRecs.length}笔 <span class="pl-caret">▾</span></button>`
+      ? `<button type="button" class="pl-mode-tag is-cont is-clickable" id="plPriorBtn_${g.mid}" onclick="event.stopPropagation(); togglePaperLogPrior('${g.mid}')" title="点击展开核对账表旧账">续写·${priorRecs.length}笔 <span class="pl-caret">▾</span></button>`
       : `<span class="pl-mode-tag is-new">新起</span>`;
 
     const backlogPill = g.hasBacklog ? `<span class="paper-pending-pill">已结清·补登</span>` : '';
     const shopNotes = g.sorted.filter(r => r.meal === 'shop' && r.note).map(r => `${padDotDate(r.date)} ${r.note}`);
-    const noteHtml = shopNotes.length ? `<div style="font-size:11.5px; color:var(--ink-3);">备注：${esc(shopNotes.join('；'))}</div>` : '';
+    const noteHtml = shopNotes.length ? `<div class="pw-lr-note">备注：${esc(shopNotes.join('；'))}</div>` : '';
 
     const priorDrawerHtml = hasPrior ? `
-      <div class="pw-pc-prior" id="plPrior_${g.mid}">
+      <div class="pw-pc-prior pw-lr-prior-wrap" id="plPrior_${g.mid}" onclick="event.stopPropagation()">
         <div class="pl-prior-drawer-head num"><span>账表旧账（共 ${priorRecs.length} 笔 · ¥${priorSum}）</span></div>
         ${renderCompactMealsHTML(priorRecs)}
       </div>
     ` : '';
 
     return `
-      <div class="pw-person-card ${g.allDone ? 'is-done' : ''}" id="plMemCard_${g.mid}">
-        <div class="pw-pc-head">
-          <div class="pw-pc-left pw-pc-content">
-            <span class="pw-pc-name">${esc(g.name)}</span>
-            <span class="pw-pc-amt num">¥${g.amt}</span>
+      <div class="pw-list-row ${g.allDone ? 'is-done' : ''}" id="plMemCard_${g.mid}" onclick="togglePaperLogMember('${g.mid}')">
+        <div class="pw-list-row-line">
+          <div class="pw-list-row-main">
+            <span class="pw-lr-idx num">${String(idx + 1).padStart(2, '0')}</span>
+            <span class="pw-lr-name">${esc(g.name)}</span>
+            <span class="pw-lr-amt is-debt num">¥${g.amt}</span>
+            <span class="pw-lr-detail">${renderInlineMealChipsHTML(g.sorted)}</span>
             ${htxBadgeHtml(g.isHtx)}
             ${backlogPill}
             ${modeTag}
           </div>
-          <button type="button" class="pl-reg-btn ${g.allDone ? 'done' : ''}" id="plMemBtn_${g.mid}" onclick="togglePaperLogMember('${g.mid}')">
-            ${g.allDone ? '✓ 已登表' : '登表'}
+          <button type="button" class="pw-lr-pill-btn ${g.allDone ? 'done' : ''}" id="plMemBtn_${g.mid}" onclick="event.stopPropagation(); togglePaperLogMember('${g.mid}')">
+            ${g.allDone ? '✓ 已登' : '登表'}
           </button>
         </div>
-        <div class="pw-pc-tiles pw-pc-content">
-          ${renderCompactMealsHTML(g.sorted)}
-          ${noteHtml}
-        </div>
+        ${noteHtml}
         ${priorDrawerHtml}
       </div>
     `;
   }).join('');
 
   const nextSpec = getStep4NextActionSpec(wf.dt);
+  const isSingle = groups.length <= 1;
 
   return `
-    <div class="pw-toolbar">
-      <div class="pw-toolbar-left">
-        <strong style="font-size:14px; color:#0f172a;" class="num">${formatDateTagLabel(wf.dt)} · 登欠款账表</strong>
-        <span class="pw-work-sub num" id="plProgressTxt" style="${allDone ? 'display:none;' : ''}">共 ${totalPeople}人 · ¥${totalAmt} · 已登 ${donePeople}/${totalPeople} · 剩 ${remPeople} 人</span>
-        <span class="pw-done-chip num" id="plDoneChip" style="${allDone ? '' : 'display:none;'}">✓ 本日已登完</span>
+    <div class="pw-prog-card">
+      <div class="pw-prog-top">
+        <div class="pw-prog-left">
+          <span class="pw-prog-title num">${formatDateTagLabel(wf.dt)} · 登欠款账表</span>
+          <span class="pw-prog-amt is-debt num">¥${totalAmt}</span>
+          <span class="pw-prog-stat num" id="plProgressTxt" style="${allDone ? 'display:none;' : ''}">已登 <strong>${donePeople}</strong>/${totalPeople} 人 · 剩 <strong style="color:var(--debt);">${remPeople}</strong></span>
+          <span class="pw-done-chip num" id="plDoneChip" style="${allDone ? '' : 'display:none;'}">✓ 本日已登完</span>
+        </div>
+        <div class="pw-work-tools">
+          <button type="button" class="tw-ghost-btn" id="plBulkBtn" style="${allDone ? 'display:none;' : ''}" onclick="armOrConfirmPaperLogAll()">全部已登表</button>
+          <button type="button" class="pw-next-btn num" id="plNextBtn" style="${allDone ? '' : 'display:none;'}" onclick="${nextSpec.onclick}">${nextSpec.text}</button>
+        </div>
       </div>
-      <div class="pw-work-tools">
-        <button type="button" class="tw-ghost-btn" id="plBulkBtn" style="${allDone ? 'display:none;' : ''}" onclick="armOrConfirmPaperLogAll()">全部已登表</button>
-        <button type="button" class="pw-next-btn num" id="plNextBtn" style="${allDone ? '' : 'display:none;'}" onclick="${nextSpec.onclick}">${nextSpec.text}</button>
+      <div class="pw-prog-bar-track">
+        <div class="pw-prog-bar-fill ${allDone ? 'complete' : ''}" id="plBarFill" style="width:${logPct}%;"></div>
       </div>
     </div>
-    <div class="pw-two-col-grid">${cardsHtml}</div>
+    <div class="pw-clean-list">
+      <div class="pw-clean-list-grid ${isSingle ? 'is-single' : ''}">${rowsHtml}</div>
+    </div>
   `;
 }
 
@@ -17823,10 +18115,16 @@ function refreshNotebookCopyProgressUI() {
   const dayRemCnt = Math.max(0, dayTotal - dayDoneCnt);
   const dayAllDone = dayTotal > 0 && dayRemCnt === 0;
 
+  const copyPct = dayTotal > 0 ? Math.round((dayDoneCnt / dayTotal) * 100) : 100;
   const progEl = document.getElementById('ncProgressTxt');
   if (progEl) {
     progEl.style.display = dayAllDone ? 'none' : '';
-    progEl.textContent = `共 ${wf.dayPeople}人 · 已抄 ${dayDoneCnt}/${dayTotal} · 剩 ${dayRemCnt} 笔`;
+    progEl.innerHTML = `已抄 <strong>${dayDoneCnt}</strong>/${dayTotal} · 剩 <strong style="color:var(--debt);">${dayRemCnt}</strong>`;
+  }
+  const ncBarEl = document.getElementById('ncBarFill');
+  if (ncBarEl) {
+    ncBarEl.style.width = `${copyPct}%`;
+    ncBarEl.classList.toggle('complete', dayAllDone);
   }
   const doneChip = document.getElementById('ncDoneChip');
   if (doneChip) {
@@ -17959,10 +18257,16 @@ function refreshPaperLogProgressUI() {
   const allDone = totalPeople > 0 && remPeople === 0;
   const totalAmt = roundMoney(sessionRecs.reduce((s, r) => s + recAmt(r), 0));
 
+  const logPct = totalPeople > 0 ? Math.round((donePeople / totalPeople) * 100) : 100;
   const progEl = document.getElementById('plProgressTxt');
   if (progEl) {
     progEl.style.display = allDone ? 'none' : '';
-    progEl.textContent = `共 ${totalPeople}人 · ¥${totalAmt} · 已登 ${donePeople}/${totalPeople} · 剩 ${remPeople} 人`;
+    progEl.innerHTML = `已登 <strong>${donePeople}</strong>/${totalPeople} 人 · 剩 <strong style="color:var(--debt);">${remPeople}</strong>`;
+  }
+  const plBarEl = document.getElementById('plBarFill');
+  if (plBarEl) {
+    plBarEl.style.width = `${logPct}%`;
+    plBarEl.classList.toggle('complete', allDone);
   }
   const doneChip = document.getElementById('plDoneChip');
   if (doneChip) {
@@ -18027,7 +18331,7 @@ function togglePaperLogMember(memberId) {
   if (cardEl) cardEl.classList.toggle('is-done', nowDone);
   if (btnEl) {
     btnEl.classList.toggle('done', nowDone);
-    btnEl.textContent = nowDone ? '✓ 已登表' : '登表';
+    btnEl.textContent = nowDone ? '✓ 已登' : '登表';
   }
   refreshPaperLogProgressUI();
 }
@@ -18066,7 +18370,7 @@ function armOrConfirmPaperLogAll() {
     const cardEl = document.getElementById(`plMemCard_${mid}`);
     const btnEl = document.getElementById(`plMemBtn_${mid}`);
     if (cardEl) cardEl.classList.add('is-done');
-    if (btnEl) { btnEl.classList.add('done'); btnEl.textContent = '✓ 已登表'; }
+    if (btnEl) { btnEl.classList.add('done'); btnEl.textContent = '✓ 已登'; }
   });
   saveDB();
   refreshPaperLogProgressUI();
@@ -18092,6 +18396,12 @@ function openPaperLogModal() {
   selectPaperDailyDate(pending.length ? pending[0] : todayStr(), 4);
 }
 
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initApp);
+} else {
+  initApp();
+}
 </script>
 </body>
 </html>
