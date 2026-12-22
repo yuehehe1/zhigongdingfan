@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="apple-touch-icon-precomposed" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=49" />
-  <title>职工订饭本 v219</title>
+  <title>职工订饭本 v221</title>
   <style>
     /* ==========================================================================
        1. 严格遵循 iPhone Duo (iOS PWA) 防下沉与视口适配规范
@@ -9056,6 +9056,123 @@
       }
     }
 
+
+    /* ==========================================================================
+       v220 刷有卡 & 登账表 按早午餐分类规整 + 「早+午」双餐醒目标注
+       ========================================================================== */
+    .pw-both-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 19px;
+      padding: 0 6px;
+      border-radius: 5px;
+      background: #fff7ed;
+      color: #c2410c;
+      border: 1px solid #fed7aa;
+      font-size: 10.5px;
+      font-weight: 700;
+      line-height: 1;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .pw-both-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-left: 3px solid #d97706;
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+    .pw-both-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 13px;
+      background: #fffbf5;
+      border-bottom: 1px solid #f3e6d6;
+      font-size: 12.5px;
+    }
+    .pw-both-card-head strong {
+      color: #9a3412;
+      font-size: 13.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .pw-both-card-head span {
+      color: #9a5b25;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .pw-meal-card .pw-list-row {
+      border-right: none !important;
+      padding: 10px 13px;
+    }
+    .pw-meal-card .pw-list-row:last-child {
+      border-bottom: none;
+    }
+    @media (min-width: 721px) {
+      #pane-paper .pw-both-card {
+        margin-right: 12px;
+      }
+    }
+    @media (max-width: 720px) {
+      #pane-paper .pw-both-card {
+        border-right: none !important;
+        border-radius: 0 !important;
+        margin-right: 0 !important;
+      }
+    }
+
+
+    /* ==========================================================================
+       v221 清账查账页：当日（最新日期）克制微标，仅查账显示，导总账单完全不带
+       ========================================================================== */
+    .meal-tile.is-today,
+    .meal-tile.multi.is-today {
+      background: #f4f7fc !important;
+      border-color: #bccce0 !important;
+    }
+    .meal-tile.is-today .meal-tile-date {
+      color: #3b506b !important;
+      font-weight: 600 !important;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+    }
+    .today-date-dot {
+      display: inline-block;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: #3b506b;
+      flex-shrink: 0;
+    }
+    .acct-grid-cell.is-today,
+    .acct-grid-cell.multi.is-today,
+    .acct-mini-chip.is-today,
+    .acct-mini-chip.multi.is-today {
+      background: #f4f7fc !important;
+      border: 1px solid #bccce0 !important;
+    }
+    .acct-grid-cell.is-today .acct-gc-date,
+    .acct-mini-chip.is-today .acct-chip-date {
+      color: #3b506b !important;
+      font-weight: 700 !important;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+    @media (min-width: 721px) {
+      #pane-tally .tally-command-card {
+        padding-right: 94px !important;
+      }
+    }
+
 </style>
 </head>
 <body>
@@ -9070,7 +9187,7 @@
             <text x="32" y="43" text-anchor="middle" fill="#ffffff" font-size="32" font-weight="700" font-family="PingFang SC, Helvetica Neue, Microsoft YaHei, sans-serif">饭</text>
           </svg>
         </div>
-        <button type="button" class="ver-reset-btn" onclick="handleVersionBtnTap()" title="单击归位界面 · 双击强制拉取新版">v219</button>
+        <button type="button" class="ver-reset-btn" onclick="handleVersionBtnTap()" title="单击归位界面 · 双击强制拉取新版">v221</button>
       </div>
 
       <nav class="rail-nav">
@@ -9112,7 +9229,7 @@
   <header class="mobile-top-bar">
     <div style="display:flex; align-items:center; gap:8px;">
       <strong style="font-size:15px;">职工订饭本</strong>
-      <button type="button" class="ver-reset-btn" onclick="handleVersionBtnTap()" title="单击归位界面 · 双击强制拉取新版">v219</button>
+      <button type="button" class="ver-reset-btn" onclick="handleVersionBtnTap()" title="单击归位界面 · 双击强制拉取新版">v221</button>
     </div>
     <div style="display:flex; align-items:center; gap:6px;">
       <button type="button" class="rail-status-btn" style="padding:3px 8px;" id="mobBfBtn" onclick="jumpToMeal('bf')"><span class="status-dot"></span><span>早</span></button>
@@ -12068,17 +12185,23 @@ function showShopNoteTip(e, recId) {
   showToast(`${padDotDate(r.date)} 其他 ¥${recAmt(r)} · 备注：${noteTxt}`);
 }
 
-function renderCompactMealsHTML(recs) {
+function renderCompactMealsHTML(recs, opts = {}) {
+  const highlightToday = !!(opts && opts.highlightToday);
+  const td = highlightToday ? todayStr() : '';
   return `<div class="compact-meal-grid">
     ${recs.map(r => {
       const amtLabel = r.qty > 1 ? `${r.price}×${r.qty}` : `${r.price}`;
       const cls = r.qty > 1 ? 'multi' : r.meal;
       const isShop = r.meal === 'shop';
+      const isTodayRec = highlightToday && r.date === td;
       const tip = isShop && r.note ? ` title="其他：${esc(r.note)}"` : '';
       const tapAttr = isShop ? ` onclick="showShopNoteTip(event, '${r.id}')"` : '';
       const tileCls = r.qty > 1 ? 'multi' : `meal-${r.meal}`;
-      return `<span class="meal-tile ${tileCls} ${isShop ? 'has-note' : ''} num"${tip}${tapAttr}>
-        <span class="meal-tile-date">${padDotDate(r.date)}</span>
+      const dateHtml = isTodayRec
+        ? `<span class="today-date-dot" aria-hidden="true"></span>${padDotDate(r.date)}`
+        : padDotDate(r.date);
+      return `<span class="meal-tile ${tileCls} ${isTodayRec ? 'is-today' : ''} ${isShop ? 'has-note' : ''} num"${tip}${tapAttr}>
+        <span class="meal-tile-date">${dateHtml}</span>
         <span class="meal-tile-val ${cls}">${mealShort(r.meal)}${amtLabel}</span>
       </span>`;
     }).join('')}
@@ -12866,7 +12989,7 @@ function renderTallyPeople() {
             </div>
           </div>
           <div class="tlr-mid">
-            ${x.uRecs.length ? renderCompactMealsHTML(x.uRecs) : `<span style="font-size:12px; color:var(--ink-3);">暂无未结餐费</span>`}
+            ${x.uRecs.length ? renderCompactMealsHTML(x.uRecs, { highlightToday: true }) : `<span style="font-size:12px; color:var(--ink-3);">暂无未结餐费</span>`}
           </div>
           <div class="tlr-right num">
             ${x.uAmt > 0 ? `<span class="tlr-amt">¥${x.uAmt}</span>` : `<span style="font-size:13px; color:var(--green); font-weight:700;">已清</span>`}
@@ -13706,16 +13829,21 @@ function renderMemberAccountModal() {
     if (!unpaid.length) {
       listHtml = `<div class="empty-tip" style="padding:24px 10px;">当前没有未结餐费</div>`;
     } else if (detailGroupMode === 'date') {
+      const tdToday = todayStr();
       listHtml = `
         <div class="acct-date-grid num">
           ${unpaid.map(r => {
+            const isTd = r.date === tdToday;
+            const dateDisp = isTd
+              ? `<span class="today-date-dot" aria-hidden="true"></span>${padDotDate(r.date)}`
+              : padDotDate(r.date);
             if (r.meal === 'shop') {
               const noteTxt = (r.note || '').trim();
               return `
-                <div class="acct-grid-cell shop-full">
+                <div class="acct-grid-cell shop-full ${isTd ? 'is-today' : ''}">
                   <div class="acct-shop-top">
                     <div class="acct-gc-left">
-                      <span class="acct-gc-date">${padDotDate(r.date)}</span>
+                      <span class="acct-gc-date">${dateDisp}</span>
                       <span class="acct-gc-meal" style="color:var(--ink-1); font-weight:700;">其他</span>
                     </div>
                     <span class="acct-gc-amt">¥${recAmt(r)}</span>
@@ -13725,9 +13853,9 @@ function renderMemberAccountModal() {
               `;
             }
             return `
-              <div class="acct-grid-cell ${r.qty > 1 ? 'multi' : ''}">
+              <div class="acct-grid-cell ${r.qty > 1 ? 'multi' : ''} ${isTd ? 'is-today' : ''}">
                 <div class="acct-gc-left">
-                  <span class="acct-gc-date">${padDotDate(r.date)}</span>
+                  <span class="acct-gc-date">${dateDisp}</span>
                   <span class="acct-gc-meal">${mealShort(r.meal)}${r.qty > 1 ? `<span class="acct-gc-x">×${r.qty}</span>` : ''}</span>
                 </div>
                 <span class="acct-gc-amt">¥${recAmt(r)}</span>
@@ -13755,12 +13883,16 @@ function renderMemberAccountModal() {
             </div>
             <div class="acct-chip-flow">
               ${recs.map(r => {
+                const isTd = r.date === todayStr();
+                const dateDisp = isTd
+                  ? `<span class="today-date-dot" aria-hidden="true"></span>${padDotDate(r.date)}`
+                  : padDotDate(r.date);
                 if (type === 'shop') {
                   const noteTxt = (r.note || '').trim();
                   return `
-                    <div class="acct-mini-chip shop-chip num">
+                    <div class="acct-mini-chip shop-chip num ${isTd ? 'is-today' : ''}">
                       <div class="shop-chip-left">
-                        <span style="color:var(--ink-2); font-weight:600;">${padDotDate(r.date)}</span>
+                        <span class="acct-chip-date" style="color:var(--ink-2); font-weight:600;">${dateDisp}</span>
                         <span style="color:${noteTxt ? 'var(--ink-1)' : 'var(--ink-3)'}; font-size:12px;">备注：${noteTxt ? esc(noteTxt) : '未填备注'}</span>
                       </div>
                       <strong style="color:var(--ink-1); flex-shrink:0;">¥${recAmt(r)}</strong>
@@ -13768,8 +13900,8 @@ function renderMemberAccountModal() {
                   `;
                 }
                 return `
-                  <span class="acct-mini-chip num ${r.qty > 1 ? 'multi' : ''}">
-                    <span style="color:var(--ink-2);">${padDotDate(r.date)}</span>
+                  <span class="acct-mini-chip num ${r.qty > 1 ? 'multi' : ''} ${isTd ? 'is-today' : ''}">
+                    <span class="acct-chip-date" style="color:var(--ink-2);">${dateDisp}</span>
                     ${r.qty > 1
                       ? `<strong style="color:var(--red);">¥${roundMoney(recAmt(r) / r.qty)}×${r.qty}</strong>`
                       : `<strong style="color:var(--ink-1);">¥${recAmt(r)}</strong>`}
@@ -16922,6 +17054,8 @@ function buildPaperStep2HTML(wf, sum) {
   const dayRemCnt = Math.max(0, dayTotal - dayDoneCnt);
   const dayAllDone = dayTotal > 0 && dayRemCnt === 0;
 
+  const bothMealsMapS2 = buildBothMealsInfoMap(dayRecs);
+
   const renderCopyRow = (r, idx) => {
     const m = getMember(r.memberId) || { name: '未知', cardHeld: false };
     const isHtx = isHeituxiangMember(m);
@@ -16932,6 +17066,8 @@ function buildPaperStep2HTML(wf, sum) {
       ? `<span class="dbf-inline-tag">堂早</span>`
       : (r.meal === 'ddn' ? `<span class="ddn-inline-tag">堂晚</span>` : '');
     const htxTag = htxBadgeHtml(isHtx);
+    const bothInfo = !isHtx ? bothMealsMapS2.get(r.memberId) : null;
+    const bothTag = bothInfo ? `<span class="pw-both-pill num">早+午</span>` : '';
     const cardTag = m.cardHeld ? `<span class="subtle-card-pill">有卡</span>` : '';
     const shopNote = (r.meal === 'shop' && r.note) ? `<span class="pw-copy-note">(${esc(r.note)})</span>` : '';
     return `
@@ -16942,7 +17078,7 @@ function buildPaperStep2HTML(wf, sum) {
           <span class="pw-copy-name">${esc(m.name)}</span>
           <span class="pw-copy-amt num ${isMulti ? 'is-multi' : ''}">${amtTxt}</span>
         </span>
-        <span class="pw-copy-tags">${htxTag}${mealSub}${cardTag}${shopNote}</span>
+        <span class="pw-copy-tags">${bothTag}${htxTag}${mealSub}${cardTag}${shopNote}</span>
       </div>
     `;
   };
@@ -17213,6 +17349,79 @@ function renderInlineMealChipsHTML(recs) {
   }).join('');
 }
 
+/* 辅助：识别当日同时吃了早餐（早/堂早）和午餐的人员，返回 memberId -> { totalAmt, bfAmt, lnAmt } */
+function buildBothMealsInfoMap(recs) {
+  const byMem = new Map();
+  (recs || []).forEach(r => {
+    if (!r || !r.memberId) return;
+    if (!byMem.has(r.memberId)) byMem.set(r.memberId, []);
+    byMem.get(r.memberId).push(r);
+  });
+  const res = new Map();
+  byMem.forEach((list, mid) => {
+    const hasBf = list.some(r => r.meal === 'bf' || r.meal === 'dbf');
+    const hasLn = list.some(r => r.meal === 'ln');
+    if (hasBf && hasLn) {
+      const totalAmt = roundMoney(list.reduce((s, r) => s + recAmt(r), 0));
+      const bfAmt = roundMoney(list.filter(r => r.meal === 'bf' || r.meal === 'dbf').reduce((s, r) => s + recAmt(r), 0));
+      const lnAmt = roundMoney(list.filter(r => r.meal === 'ln').reduce((s, r) => s + recAmt(r), 0));
+      res.set(mid, { totalAmt, bfAmt, lnAmt });
+    }
+  });
+  return res;
+}
+
+/* 辅助：按餐次把人员分组为 { both, bf, ln, htx, ddn, shop }，早餐内普通早(¥5)排在堂早(¥10)前 */
+function bucketMemberGroupsByMeal(groups) {
+  const both = [];
+  const bf = [];
+  const ln = [];
+  const htx = [];
+  const ddn = [];
+  const shop = [];
+
+  groups.forEach(g => {
+    const recs = g.sorted || [];
+    const hasBf = recs.some(r => r.meal === 'bf' || r.meal === 'dbf');
+    const hasLn = recs.some(r => r.meal === 'ln');
+    const hasDdn = recs.some(r => r.meal === 'ddn');
+    const hasShop = recs.some(r => r.meal === 'shop');
+
+    if (g.isHtx) {
+      htx.push(g);
+    } else if (hasBf && hasLn) {
+      both.push(g);
+    } else if (hasBf) {
+      bf.push(g);
+    } else if (hasLn) {
+      ln.push(g);
+    } else if (hasDdn) {
+      ddn.push(g);
+    } else if (hasShop) {
+      shop.push(g);
+    } else {
+      ln.push(g);
+    }
+  });
+
+  const bfSortRank = (g) => {
+    const recs = g.sorted || [];
+    const onlyNormalBf = recs.every(r => r.meal === 'bf');
+    if (onlyNormalBf) return 0;
+    const hasNormalBf = recs.some(r => r.meal === 'bf');
+    return hasNormalBf ? 1 : 2;
+  };
+
+  both.sort((a, b) => a.name.localeCompare(b.name, 'zh-CN'));
+  bf.sort((a, b) => bfSortRank(a) - bfSortRank(b) || a.name.localeCompare(b.name, 'zh-CN'));
+  ln.sort((a, b) => a.name.localeCompare(b.name, 'zh-CN'));
+  htx.sort((a, b) => a.name.localeCompare(b.name, 'zh-CN'));
+  ddn.sort((a, b) => a.name.localeCompare(b.name, 'zh-CN'));
+  shop.sort((a, b) => a.name.localeCompare(b.name, 'zh-CN'));
+
+  return { both, bf, ln, htx, ddn, shop };
+}
+
 function buildPaperStep3HTML(wf, sum) {
   if (!wf.hasAnyRecs) {
     return `
@@ -17249,6 +17458,7 @@ function buildPaperStep3HTML(wf, sum) {
 
   const markedSet = getPwCardMarkedSet(recs);
   const st = getPwStep3Stats(recs, markedSet);
+  const bothMealsMap = buildBothMealsInfoMap(recs);
 
   let mainContentHtml = '';
   if (pwStep3ViewMode === 'meal') {
@@ -17261,6 +17471,10 @@ function buildPaperStep3HTML(wf, sum) {
       const mealSub = r.meal === 'dbf'
         ? `<span class="dbf-inline-tag">堂早</span>`
         : (r.meal === 'ddn' ? `<span class="ddn-inline-tag">堂晚</span>` : '');
+      const bothInfo = !isHtx ? bothMealsMap.get(r.memberId) : null;
+      const bothTag = bothInfo
+        ? `<span class="pw-both-pill num">早+午 · 共¥${bothInfo.totalAmt}</span>`
+        : '';
       const shopNote = (r.meal === 'shop' && r.note) ? `<span class="pw-copy-note">(${esc(r.note)})</span>` : '';
       return `
         <div class="pw-list-row ${isMarked ? 'is-done' : ''}" id="pwCsMealRow_${r.id}" onclick="togglePwCardMealRec('${r.id}')" style="border-right:none;">
@@ -17269,7 +17483,7 @@ function buildPaperStep3HTML(wf, sum) {
               <span class="pw-lr-idx num">${String(idx + 1).padStart(2, '0')}</span>
               <span class="pw-lr-name">${esc(m.name)}</span>
               <span class="pw-lr-amt num ${isMulti ? 'is-debt' : ''}">${amtTxt}</span>
-              ${htxBadgeHtml(isHtx)}${mealSub}${shopNote}
+              ${bothTag}${htxBadgeHtml(isHtx)}${mealSub}${shopNote}
             </div>
             <button type="button" class="pw-lr-pill-btn ${isMarked ? 'done' : ''}" id="pwCsMealBtn_${r.id}" onclick="event.stopPropagation(); togglePwCardMealRec('${r.id}')">
               ${isMarked ? '✓ 已划' : '划掉'}
@@ -17279,17 +17493,25 @@ function buildPaperStep3HTML(wf, sum) {
       `;
     };
 
-    const buildMealBox = (title, list, emptyTxt, isShop = false) => {
+    const buildMealBox = (title, list, emptyTxt, isShop = false, sortBfDbf = false) => {
       const qty = list.reduce((s, r) => s + (Number(r.qty) || 1), 0);
       const amt = roundMoney(list.reduce((s, r) => s + recAmt(r), 0));
       const cntTxt = list.length
         ? (isShop ? `${list.length}笔 · ¥${amt}` : `${list.length}人·${qty}份 · ¥${amt}`)
         : '0份';
-      const rowsHtml = list.length
-        ? list.slice().sort((a, b) => String(a.createdAt || '').localeCompare(String(b.createdAt || ''))).map((r, i) => renderMealRow(r, i)).join('')
+      const ordered = list.slice().sort((a, b) => {
+        if (sortBfDbf) {
+          const ra = a.meal === 'bf' ? 0 : 1;
+          const rb = b.meal === 'bf' ? 0 : 1;
+          if (ra !== rb) return ra - rb;
+        }
+        return String(a.createdAt || '').localeCompare(String(b.createdAt || ''));
+      });
+      const rowsHtml = ordered.length
+        ? ordered.map((r, i) => renderMealRow(r, i)).join('')
         : `<div class="pw-meal-empty">${emptyTxt}</div>`;
       return `
-        <div class="pw-meal-card ${!list.length ? 'is-empty-mob-hide' : ''}">
+        <div class="pw-meal-card ${!ordered.length ? 'is-empty-mob-hide' : ''}">
           <div class="pw-meal-card-head num">
             <strong>${title}</strong>
             <span>${cntTxt}</span>
@@ -17307,7 +17529,7 @@ function buildPaperStep3HTML(wf, sum) {
     const shopList = jbRecs.filter(r => r.meal === 'shop');
 
     const leftCol = [
-      buildMealBox('早餐 · 有卡待划', bfList, '当日早餐无有卡人员'),
+      buildMealBox('早餐 · 有卡待划', bfList, '当日早餐无有卡人员', false, true),
       htxRecs.length ? buildMealBox('黑土巷 · 午餐有卡', htxRecs, '') : ''
     ].join('');
     const rightCol = [
@@ -17323,13 +17545,14 @@ function buildPaperStep3HTML(wf, sum) {
       </div>
     `;
   } else {
+    // 按人刷卡：按餐次规整分开（顶部「早+午 双餐」醒目单独卡 + 下方左栏早餐 / 右栏午餐）
     const byMember = new Map();
     recs.forEach(r => {
       if (!byMember.has(r.memberId)) byMember.set(r.memberId, []);
       byMember.get(r.memberId).push(r);
     });
 
-    const rows = Array.from(byMember.entries()).map(([mid, list]) => {
+    const groups = Array.from(byMember.entries()).map(([mid, list]) => {
       const m = getMember(mid);
       const sorted = list.slice().sort((a, b) => a.date.localeCompare(b.date) || (PAPER_MEAL_ORDER[normalizeMeal(a.meal)] ?? 9) - (PAPER_MEAL_ORDER[normalizeMeal(b.meal)] ?? 9));
       const amt = roundMoney(sorted.reduce((s, r) => s + recAmt(r), 0));
@@ -17341,32 +17564,84 @@ function buildPaperStep3HTML(wf, sum) {
         isHtx: isHeituxiangMember(m),
         amt, sorted, markedCnt, allDone, partial
       };
-    }).sort((a, b) => a.name.localeCompare(b.name, 'zh-CN'));
+    });
 
-    const isSingle = rows.length <= 1;
-    mainContentHtml = `
-      <div class="pw-clean-list">
-        <div class="pw-clean-list-grid ${isSingle ? 'is-single' : ''}">
-          ${rows.map((x, idx) => `
-            <div class="pw-list-row ${x.allDone ? 'is-done' : ''}" id="pwCsRow_${x.mid}" onclick="togglePwCardMember('${x.mid}')">
-              <div class="pw-list-row-line">
-                <div class="pw-list-row-main">
-                  <span class="pw-lr-idx num">${String(idx + 1).padStart(2, '0')}</span>
-                  <span class="pw-lr-name">${esc(x.name)}</span>
-                  <span class="pw-lr-amt is-green num">¥${x.amt}</span>
-                  <span class="pw-lr-detail">${renderInlineMealChipsHTML(x.sorted)}</span>
-                  ${htxBadgeHtml(x.isHtx)}
-                  <span class="pw-partial-pill num" id="pwCsPart_${x.mid}" style="${x.partial ? '' : 'display:none;'}">已划 ${x.markedCnt}/${x.sorted.length}</span>
-                </div>
-                <button type="button" class="pw-lr-pill-btn ${x.allDone ? 'done' : ''}" id="pwCsBtn_${x.mid}" onclick="event.stopPropagation(); togglePwCardMember('${x.mid}')">
-                  ${x.allDone ? '✓ 已刷' : '已刷'}
-                </button>
-              </div>
-            </div>
-          `).join('')}
+    const buckets = bucketMemberGroupsByMeal(groups);
+
+    const renderCardPersonRow = (x, idx, showBothPill = false) => `
+      <div class="pw-list-row ${x.allDone ? 'is-done' : ''}" id="pwCsRow_${x.mid}" onclick="togglePwCardMember('${x.mid}')">
+        <div class="pw-list-row-line">
+          <div class="pw-list-row-main">
+            <span class="pw-lr-idx num">${String(idx + 1).padStart(2, '0')}</span>
+            <span class="pw-lr-name">${esc(x.name)}</span>
+            <span class="pw-lr-amt is-green num">¥${x.amt}</span>
+            ${showBothPill ? `<span class="pw-both-pill">早+午</span>` : ''}
+            <span class="pw-lr-detail">${renderInlineMealChipsHTML(x.sorted)}</span>
+            ${htxBadgeHtml(x.isHtx)}
+            <span class="pw-partial-pill num" id="pwCsPart_${x.mid}" style="${x.partial ? '' : 'display:none;'}">已划 ${x.markedCnt}/${x.sorted.length}</span>
+          </div>
+          <button type="button" class="pw-lr-pill-btn ${x.allDone ? 'done' : ''}" id="pwCsBtn_${x.mid}" onclick="event.stopPropagation(); togglePwCardMember('${x.mid}')">
+            ${x.allDone ? '✓ 已刷' : '已刷'}
+          </button>
         </div>
       </div>
     `;
+
+    let bothCardHtml = '';
+    if (buckets.both.length) {
+      const bothSum = roundMoney(buckets.both.reduce((s, x) => s + x.amt, 0));
+      const isSingle = buckets.both.length <= 1;
+      bothCardHtml = `
+        <div class="pw-both-card">
+          <div class="pw-both-card-head num">
+            <strong>早+午 · 双餐合刷</strong>
+            <span>${buckets.both.length}人 · 合计 ¥${bothSum}</span>
+          </div>
+          <div class="pw-clean-list-grid ${isSingle ? 'is-single' : ''}">
+            ${buckets.both.map((x, i) => renderCardPersonRow(x, i, true)).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    const buildCardGroupBox = (title, list, emptyTxt) => {
+      const amt = roundMoney(list.reduce((s, x) => s + x.amt, 0));
+      const cntTxt = list.length ? `${list.length}人 · ¥${amt}` : '0人';
+      const body = list.length
+        ? list.map((x, i) => renderCardPersonRow(x, i, false)).join('')
+        : `<div class="pw-meal-empty">${emptyTxt}</div>`;
+      return `
+        <div class="pw-meal-card ${!list.length ? 'is-empty-mob-hide' : ''}">
+          <div class="pw-meal-card-head num">
+            <strong>${title}</strong>
+            <span>${cntTxt}</span>
+          </div>
+          <div>${body}</div>
+        </div>
+      `;
+    };
+
+    const hasSideBoxes = buckets.bf.length || buckets.ln.length || buckets.htx.length || buckets.ddn.length || buckets.shop.length;
+    let sideGridHtml = '';
+    if (hasSideBoxes) {
+      const leftCol = [
+        buildCardGroupBox('早餐 · 有卡', buckets.bf, '当日无仅吃早餐的有卡人员'),
+        buckets.htx.length ? buildCardGroupBox('黑土巷 · 午餐有卡', buckets.htx, '') : ''
+      ].join('');
+      const rightCol = [
+        buildCardGroupBox('午餐 · 有卡', buckets.ln, '当日无仅吃午餐的有卡人员'),
+        buckets.ddn.length ? buildCardGroupBox('堂食晚餐 · 有卡', buckets.ddn, '') : '',
+        buckets.shop.length ? buildCardGroupBox('其他记账 · 有卡', buckets.shop, '') : ''
+      ].join('');
+      sideGridHtml = `
+        <div class="pw-copy-grid">
+          <div class="pw-copy-col">${leftCol}</div>
+          <div class="pw-copy-col">${rightCol}</div>
+        </div>
+      `;
+    }
+
+    mainContentHtml = `${bothCardHtml}${sideGridHtml}`;
   }
 
   const progHtml = pwStep3ViewMode === 'meal'
@@ -17477,7 +17752,7 @@ function executeInlineCardSwipe() {
   showToast(`已确认 ${donePeople} 人刷卡入账（合计 ¥${doneAmt}）`);
 }
 
-/* ---------- 步骤 4：登欠款账表（进度条 + 清爽列表行 + 续写核对，不再格格分块） ---------- */
+/* ---------- 步骤 4：登欠款账表（按早午餐分开防价格倒错 + 双餐醒目单列 + 进度条） ---------- */
 function getStep4NextActionSpec(dt) {
   const nextOther = getNextUnfinishedDateAfter(dt);
   if (nextOther) {
@@ -17537,15 +17812,12 @@ function buildPaperStep4HTML(wf, sum) {
 
   const groups = Array.from(byMember.entries()).map(([mid, list]) => {
     const m = getMember(mid);
-    const sorted = list.slice().sort((a, b) => String(a.createdAt || '').localeCompare(String(b.createdAt || '')));
+    const sorted = list.slice().sort((a, b) => (PAPER_MEAL_ORDER[normalizeMeal(a.meal)] ?? 9) - (PAPER_MEAL_ORDER[normalizeMeal(b.meal)] ?? 9) || String(a.createdAt || '').localeCompare(String(b.createdAt || '')));
     const amt = roundMoney(sorted.reduce((s, r) => s + recAmt(r), 0));
     const allDone = sorted.every(r => r.paperLogged === true);
     const isHtx = m ? isHeituxiangMember(m) : false;
     const hasBacklog = sorted.some(r => r.status !== 'unpaid' && r.paperNeedBacklog === true);
     return { mid, m, name: m ? m.name : '未知', isHtx, sorted, amt, allDone, hasBacklog };
-  }).sort((a, b) => {
-    if (a.isHtx !== b.isHtx) return a.isHtx ? 1 : -1;
-    return a.name.localeCompare(b.name, 'zh-CN');
   });
 
   const totalPeople = groups.length;
@@ -17556,7 +17828,9 @@ function buildPaperStep4HTML(wf, sum) {
   const totalAmt = roundMoney(sessionRecs.reduce((s, r) => s + recAmt(r), 0));
   const sessionIdSet = new Set(sessionRecs.map(r => r.id));
 
-  const rowsHtml = groups.map((g, idx) => {
+  const buckets = bucketMemberGroupsByMeal(groups);
+
+  const renderLogRow = (g, idx, showBothPill = false) => {
     const voucherIds = new Set(g.sorted.map(r => r.voucherId).filter(Boolean));
     const priorRecs = state.records
       .filter(x => {
@@ -17590,6 +17864,7 @@ function buildPaperStep4HTML(wf, sum) {
             <span class="pw-lr-idx num">${String(idx + 1).padStart(2, '0')}</span>
             <span class="pw-lr-name">${esc(g.name)}</span>
             <span class="pw-lr-amt is-debt num">¥${g.amt}</span>
+            ${showBothPill ? `<span class="pw-both-pill">早+午</span>` : ''}
             <span class="pw-lr-detail">${renderInlineMealChipsHTML(g.sorted)}</span>
             ${htxBadgeHtml(g.isHtx)}
             ${backlogPill}
@@ -17603,10 +17878,63 @@ function buildPaperStep4HTML(wf, sum) {
         ${priorDrawerHtml}
       </div>
     `;
-  }).join('');
+  };
+
+  let bothCardHtml = '';
+  if (buckets.both.length) {
+    const bothSum = roundMoney(buckets.both.reduce((s, g) => s + g.amt, 0));
+    const isSingle = buckets.both.length <= 1;
+    bothCardHtml = `
+      <div class="pw-both-card">
+        <div class="pw-both-card-head num">
+          <strong>早+午 · 双餐合登</strong>
+          <span>${buckets.both.length}人 · 合计 ¥${bothSum}</span>
+        </div>
+        <div class="pw-clean-list-grid ${isSingle ? 'is-single' : ''}">
+          ${buckets.both.map((g, i) => renderLogRow(g, i, true)).join('')}
+        </div>
+      </div>
+    `;
+  }
+
+  const buildLogGroupBox = (title, list, emptyTxt) => {
+    const amt = roundMoney(list.reduce((s, g) => s + g.amt, 0));
+    const cntTxt = list.length ? `${list.length}人 · ¥${amt}` : '0人';
+    const body = list.length
+      ? list.map((g, i) => renderLogRow(g, i, false)).join('')
+      : `<div class="pw-meal-empty">${emptyTxt}</div>`;
+    return `
+      <div class="pw-meal-card ${!list.length ? 'is-empty-mob-hide' : ''}">
+        <div class="pw-meal-card-head num">
+          <strong>${title}</strong>
+          <span>${cntTxt}</span>
+        </div>
+        <div>${body}</div>
+      </div>
+    `;
+  };
+
+  const hasSideBoxes = buckets.bf.length || buckets.ln.length || buckets.htx.length || buckets.ddn.length || buckets.shop.length;
+  let sideGridHtml = '';
+  if (hasSideBoxes) {
+    const leftCol = [
+      buildLogGroupBox('早餐 · 待登账表', buckets.bf, '当日无仅吃早餐的挂账人员'),
+      buckets.htx.length ? buildLogGroupBox('黑土巷 · 午餐待登', buckets.htx, '') : ''
+    ].join('');
+    const rightCol = [
+      buildLogGroupBox('午餐 · 待登账表', buckets.ln, '当日无仅吃午餐的挂账人员'),
+      buckets.ddn.length ? buildLogGroupBox('堂食晚餐 · 待登', buckets.ddn, '') : '',
+      buckets.shop.length ? buildLogGroupBox('其他记账 · 待登', buckets.shop, '') : ''
+    ].join('');
+    sideGridHtml = `
+      <div class="pw-copy-grid">
+        <div class="pw-copy-col">${leftCol}</div>
+        <div class="pw-copy-col">${rightCol}</div>
+      </div>
+    `;
+  }
 
   const nextSpec = getStep4NextActionSpec(wf.dt);
-  const isSingle = groups.length <= 1;
 
   return `
     <div class="pw-prog-card">
@@ -17626,9 +17954,8 @@ function buildPaperStep4HTML(wf, sum) {
         <div class="pw-prog-bar-fill ${allDone ? 'complete' : ''}" id="plBarFill" style="width:${logPct}%;"></div>
       </div>
     </div>
-    <div class="pw-clean-list">
-      <div class="pw-clean-list-grid ${isSingle ? 'is-single' : ''}">${rowsHtml}</div>
-    </div>
+    ${bothCardHtml}
+    ${sideGridHtml}
   `;
 }
 
