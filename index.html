@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="apple-touch-icon-precomposed" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=49" />
-  <title>职工订饭本 v218</title>
+  <title>职工订饭本 v219</title>
   <style>
     /* ==========================================================================
        1. 严格遵循 iPhone Duo (iOS PWA) 防下沉与视口适配规范
@@ -9070,7 +9070,7 @@
             <text x="32" y="43" text-anchor="middle" fill="#ffffff" font-size="32" font-weight="700" font-family="PingFang SC, Helvetica Neue, Microsoft YaHei, sans-serif">饭</text>
           </svg>
         </div>
-        <button type="button" class="ver-reset-btn" onclick="handleVersionBtnTap()" title="单击归位界面 · 双击强制拉取新版">v218</button>
+        <button type="button" class="ver-reset-btn" onclick="handleVersionBtnTap()" title="单击归位界面 · 双击强制拉取新版">v219</button>
       </div>
 
       <nav class="rail-nav">
@@ -9112,7 +9112,7 @@
   <header class="mobile-top-bar">
     <div style="display:flex; align-items:center; gap:8px;">
       <strong style="font-size:15px;">职工订饭本</strong>
-      <button type="button" class="ver-reset-btn" onclick="handleVersionBtnTap()" title="单击归位界面 · 双击强制拉取新版">v218</button>
+      <button type="button" class="ver-reset-btn" onclick="handleVersionBtnTap()" title="单击归位界面 · 双击强制拉取新版">v219</button>
     </div>
     <div style="display:flex; align-items:center; gap:6px;">
       <button type="button" class="rail-status-btn" style="padding:3px 8px;" id="mobBfBtn" onclick="jumpToMeal('bf')"><span class="status-dot"></span><span>早</span></button>
@@ -10379,16 +10379,16 @@ function handleVersionBtnTap() {
 }
 
 async function forceRefreshAppCache() {
-  showToast('正在清理页面缓存并拉取新版（本地账本数据不受影响）…');
+  showToast('正在拉取新版并重建离线缓存（本地账本数据不受影响）…');
   try {
-    // 仅清理 Cache Storage，严禁触碰 localStorage 与 IndexedDB
+    // 仅清理页面缓存与旧 SW 注册，严禁触碰 localStorage 与 IndexedDB
+    if ('serviceWorker' in navigator) {
+      const regs = await navigator.serviceWorker.getRegistrations();
+      await Promise.all(regs.map(r => r.unregister().catch(() => {})));
+    }
     if ('caches' in window) {
       const keys = await caches.keys();
       await Promise.all(keys.map(k => caches.delete(k)));
-    }
-    if ('serviceWorker' in navigator) {
-      const reg = _swReg || await navigator.serviceWorker.getRegistration();
-      if (reg) await reg.update().catch(() => {});
     }
   } catch (e) {}
   setTimeout(() => { window.location.reload(); }, 180);
@@ -16303,6 +16303,8 @@ let _swReg = null;
 let _swUpdateInited = false;
 let _swReloading = false;
 
+let _lastSwUpdateCheckAt = 0;
+
 function setupPwaHotUpdate() {
   if (_swUpdateInited) return;
   if (!('serviceWorker' in navigator) || !location.protocol.startsWith('http')) return;
@@ -16318,12 +16320,23 @@ function setupPwaHotUpdate() {
 
   navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then(reg => {
     _swReg = reg;
-    reg.update().catch(() => {});
+    // 页面已秒开渲染完再静默查更新，不抢占首屏启动资源
+    setTimeout(() => {
+      _lastSwUpdateCheckAt = Date.now();
+      reg.update().catch(() => {});
+    }, 3500);
   }).catch(() => {});
 
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible' && _swReg) {
-      _swReg.update().catch(() => {});
+      const now = Date.now();
+      // 至少间隔 30 分钟才后台静默查一次更新，切回前台不反复触发联网卡顿
+      if (now - _lastSwUpdateCheckAt > 30 * 60 * 1000) {
+        _lastSwUpdateCheckAt = now;
+        setTimeout(() => {
+          if (_swReg) _swReg.update().catch(() => {});
+        }, 2000);
+      }
     }
   });
 }
