@@ -1,4 +1,4 @@
-const CACHE_NAME = 'zhigong-dingfanben-v223';
+const CACHE_NAME = 'zhigong-dingfanben-v224';
 const OPTIONAL_ASSETS = [
   './manifest.json',
   './icon-192.png',

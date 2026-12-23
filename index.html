@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="apple-touch-icon-precomposed" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=49" />
-  <title>职工订饭本 v223</title>
+  <title>职工订饭本 v224</title>
   <style>
     /* ==========================================================================
        1. 严格遵循 iPhone Duo (iOS PWA) 防下沉与视口适配规范
@@ -9686,6 +9686,17 @@
       }
     }
 
+
+    /* v224 小白纸「其他记账」清晰标注（与总账青绿色呼应） */
+    .pn-date-tok.is-shop {
+      color: #0f766e;
+      font-weight: 600;
+    }
+    .pn-date-tok.is-shop .pn-tok-meal {
+      color: #0f766e;
+      font-weight: 600;
+    }
+
 </style>
 </head>
 <body>
@@ -9700,7 +9711,7 @@
             <text x="32" y="43" text-anchor="middle" fill="#ffffff" font-size="32" font-weight="700" font-family="PingFang SC, Helvetica Neue, Microsoft YaHei, sans-serif">饭</text>
           </svg>
         </div>
-        <button type="button" class="ver-reset-btn" onclick="handleVersionBtnTap()" title="单击归位界面 · 双击强制拉取新版">v223</button>
+        <button type="button" class="ver-reset-btn" onclick="handleVersionBtnTap()" title="单击归位界面 · 双击强制拉取新版">v224</button>
       </div>
 
       <nav class="rail-nav">
@@ -9742,7 +9753,7 @@
   <header class="mobile-top-bar">
     <div style="display:flex; align-items:center; gap:8px;">
       <strong style="font-size:15px;">职工订饭本</strong>
-      <button type="button" class="ver-reset-btn" onclick="handleVersionBtnTap()" title="单击归位界面 · 双击强制拉取新版">v223</button>
+      <button type="button" class="ver-reset-btn" onclick="handleVersionBtnTap()" title="单击归位界面 · 双击强制拉取新版">v224</button>
     </div>
     <div style="display:flex; align-items:center; gap:6px;">
       <button type="button" class="rail-status-btn" style="padding:3px 8px;" id="mobBfBtn" onclick="jumpToMeal('bf')"><span class="status-dot"></span><span>早</span></button>
@@ -11069,9 +11080,21 @@ let lastKnownAppDay = todayStr();
 function syncCurrentDateOnDayChange() {
   const realToday = todayStr();
   if (lastKnownAppDay && realToday !== lastKnownAppDay) {
+    const prevDay = lastKnownAppDay;
     currentDate = realToday;
     selectedMeal = restoreSmartMealForDate(realToday);
     leftPanelOverviewMode = false;
+    if (!paperDailyDate || paperDailyDate === prevDay) {
+      paperDailyDate = realToday;
+      if (typeof getDatePaperWorkflow === 'function') {
+        const wf = getDatePaperWorkflow(realToday);
+        paperActiveStep = wf.recommendedStep;
+        paperLogSessionIds = wf.logPending.map(r => r.id);
+      }
+    }
+    if (!paperLookupDate || paperLookupDate === prevDay) {
+      paperLookupDate = realToday;
+    }
     if (typeof syncAllViews === 'function') syncAllViews();
   }
   lastKnownAppDay = realToday;
@@ -11851,7 +11874,7 @@ function openShopEntryModal(memberId, editRecId = null) {
   const initNote = editRec ? (editRec.note || '') : '';
   const body = `
     <div style="font-size:12.5px; color:var(--ink-2); margin-bottom:12px;" class="num">
-      日期：<strong>${currentDate}</strong> · 记入「<strong>${esc(m.name)}</strong>」账下${m.cardHeld ? ' <span class="subtle-card-pill">有卡</span>' : ''}
+      日期：<strong>${targetDate}</strong> · 记入「<strong>${esc(m.name)}</strong>」账下${m.cardHeld ? ' <span class="subtle-card-pill">有卡</span>' : ''}
     </div>
     <div style="margin-bottom:10px;">
       <div style="font-size:12.5px; font-weight:600; color:var(--ink-1); margin-bottom:5px;">消费金额（元）<span style="color:var(--red);">*</span></div>
@@ -11887,11 +11910,20 @@ function submitShopEntry(memberId, editRecId = '') {
   if (editRecId) {
     const rec = state.records.find(r => r.id === editRecId);
     if (!rec) { closeModal(); return; }
+    if (getConfirmTime(rec.date, 'shop')) { closeModal(); promptUnlockMealFirst('shop'); return; }
+    if (rec.voucherId || isRecordSettled(rec)) { closeModal(); showToast('该笔已在总账核销，如需处理请至设置撤销'); return; }
+    const changed = (Number(rec.price) !== amt) || ((rec.note || '') !== note);
+    let paperReset = false;
     rec.price = amt;
     rec.qty = 1;
     rec.note = note;
+    if (changed) {
+      if (rec.notebookCopied === true) { rec.notebookCopied = false; delete rec.notebookCopiedAt; paperReset = true; }
+      if (rec.paperLogged === true) { rec.paperLogged = false; delete rec.paperLoggedAt; paperReset = true; }
+    }
     saveDB(); closeModal(); syncAllViews();
-    showToast(`已修改其他记账：${m.name} ¥${amt}${note ? `（${note}）` : ''}`);
+    const resetTip = paperReset ? '（已退回账本待重新核改）' : '';
+    showToast(`已修改其他记账：${m.name} ¥${amt}${note ? `（${note}）` : ''}${resetTip}`);
     return;
   }
 
@@ -11911,6 +11943,10 @@ function submitShopEntry(memberId, editRecId = '') {
   resetSearchAndAlphaToAll();
   saveDB(); closeModal(); syncAllViews();
   showToast(`已记其他：${m.name} ¥${amt}${note ? `（${note}）` : ''}`, () => {
+    const cur = state.records.find(x => x.id === rec.id);
+    if (!cur) return;
+    if (cur.voucherId || isRecordSettled(cur)) { showToast('该笔已核销，无法直接撤销'); return; }
+    if (getConfirmTime(cur.date, 'shop')) { showToast('其他记账已锁定，请先解锁后再删除'); return; }
     state.records = state.records.filter(x => x.id !== rec.id);
     saveDB(); syncAllViews();
   });
@@ -11939,8 +11975,12 @@ function tapMember(memberId) {
   saveDB();
   renderEntry();
   showToast(`已记：${m.name} ${mealName(rec.meal)}×1`, () => {
+    const cur = state.records.find(x => x.id === rec.id);
+    if (!cur) return;
+    if (cur.voucherId || isRecordSettled(cur)) { showToast('该笔已核销，无法直接撤销'); return; }
+    if (getConfirmTime(cur.date, getRecordLockKey(cur))) { showToast('该餐已锁定，请先解锁后再删除'); return; }
     state.records = state.records.filter(x => x.id !== rec.id);
-    saveDB(); renderEntry();
+    saveDB(); syncAllViews();
   });
 }
 
@@ -11968,12 +12008,39 @@ function confirmAdjustRecordQty(recId, nextQty, autoReturnAll = false) {
   if (nextQty <= 0) { closeModal(); delRec(recId); return; }
   const rec = state.records.find(r => r.id === recId);
   if (!rec) { closeModal(); return; }
+  const recLockKey = getRecordLockKey(rec);
+  if (getConfirmTime(rec.date, recLockKey)) { closeModal(); promptUnlockMealFirst(recLockKey); return; }
+  if (rec.voucherId || isRecordSettled(rec)) { closeModal(); showToast('该笔已在总账核销，无法直接修改'); return; }
+
   const prevQty = rec.qty;
-  rec.qty = Math.min(50, nextQty);
+  const prevCopied = rec.notebookCopied;
+  const prevCopiedAt = rec.notebookCopiedAt;
+  const prevLogged = rec.paperLogged;
+  const prevLoggedAt = rec.paperLoggedAt;
+
+  const finalQty = Math.min(50, nextQty);
+  rec.qty = finalQty;
+  let paperReset = false;
+  if (finalQty !== prevQty) {
+    if (rec.notebookCopied === true) { rec.notebookCopied = false; delete rec.notebookCopiedAt; paperReset = true; }
+    if (rec.paperLogged === true) { rec.paperLogged = false; delete rec.paperLoggedAt; paperReset = true; }
+  }
   if (autoReturnAll) resetSearchAndAlphaToAll();
-  saveDB(); closeModal(); renderEntry();
+  saveDB(); closeModal(); syncAllViews();
   const m = getMember(rec.memberId);
-  showToast(`已调整：${m ? m.name : ''} ${rec.qty} 份`, () => { rec.qty = prevQty; saveDB(); renderEntry(); });
+  const resetTip = paperReset ? '（已退回账本待重新核改）' : '';
+  showToast(`已调整：${m ? m.name : ''} ${rec.qty} 份${resetTip}`, () => {
+    const cur = state.records.find(x => x.id === recId);
+    if (!cur) return;
+    if (cur.voucherId || isRecordSettled(cur)) { showToast('该笔已核销，无法直接撤销'); return; }
+    if (getConfirmTime(cur.date, getRecordLockKey(cur))) { showToast('该餐已锁定，请先解锁后再改'); return; }
+    cur.qty = prevQty;
+    if (typeof prevCopied === 'undefined') delete cur.notebookCopied; else cur.notebookCopied = prevCopied;
+    if (typeof prevCopiedAt === 'undefined') delete cur.notebookCopiedAt; else cur.notebookCopiedAt = prevCopiedAt;
+    if (typeof prevLogged === 'undefined') delete cur.paperLogged; else cur.paperLogged = prevLogged;
+    if (typeof prevLoggedAt === 'undefined') delete cur.paperLoggedAt; else cur.paperLoggedAt = prevLoggedAt;
+    saveDB(); syncAllViews();
+  });
 }
 
 function delRec(recId) {
@@ -11982,10 +12049,16 @@ function delRec(recId) {
   const rec = state.records[idx];
   const recLockKey = getRecordLockKey(rec);
   if (getConfirmTime(rec.date, recLockKey)) { promptUnlockMealFirst(recLockKey); return; }
-  if (rec.voucherId) { showToast('该笔已在总账核销，如需处理请至备份设置撤销'); return; }
+  if (rec.voucherId || isRecordSettled(rec)) { showToast('该笔已在总账核销，如需处理请至备份设置撤销'); return; }
   state.records.splice(idx, 1);
-  saveDB(); renderEntry();
-  showToast('已删除一条记录', () => { state.records.splice(idx, 0, rec); saveDB(); renderEntry(); });
+  saveDB(); syncAllViews();
+  showToast('已删除一条记录', () => {
+    if (getConfirmTime(rec.date, getRecordLockKey(rec))) { showToast('该餐已锁定，请先解锁再恢复'); return; }
+    if (state.records.some(x => x.id === rec.id)) return;
+    const insertAt = Math.min(idx, state.records.length);
+    state.records.splice(insertAt, 0, rec);
+    saveDB(); syncAllViews();
+  });
 }
 
 function renderRightPanel() {
@@ -19016,28 +19089,40 @@ function computePaperNoteStats(startDate, startSlot, endDate, endSlot, area) {
     entry.amt = roundMoney(entry.amt + recAmt(r));
   });
 
-  const rows = Array.from(personMap.values());
+  const rows = Array.from(personMap.values()).map(row => {
+    row.countText = formatCountSummary(row.recs);
+    return row;
+  });
+  const settledInRange = allInRange.filter(r => isRecordSettled(r));
   const totalUnpaidQty = unpaidInRange.reduce((s, r) => s + (Number(r.qty) || 1), 0);
   const totalUnpaidAmt = roundMoney(unpaidInRange.reduce((s, r) => s + recAmt(r), 0));
   const totalAllQty = allInRange.reduce((s, r) => s + (Number(r.qty) || 1), 0);
   const settledQty = Math.max(0, totalAllQty - totalUnpaidQty);
 
+  const unpaidCountText = formatCountSummary(unpaidInRange);
+  const allCountText = formatCountSummary(allInRange);
+  const settledCountText = formatCountSummary(settledInRange);
+
   const mealQty = { bf: 0, dbf: 0, ln: 0, ddn: 0, shop: 0 };
   unpaidInRange.forEach(r => {
     const mc = normalizeMeal(r.meal);
-    const q = Number(r.qty) || 1;
+    const q = mc === 'shop' ? 1 : (Number(r.qty) || 1);
     if (mc in mealQty) mealQty[mc] += q;
   });
 
   return {
     allInRange,
     unpaidInRange,
+    settledInRange,
     rows,
     peopleCount: rows.length,
     totalUnpaidQty,
     totalUnpaidAmt,
     totalAllQty,
     settledQty,
+    unpaidCountText,
+    allCountText,
+    settledCountText,
     mealQty
   };
 }
@@ -19057,7 +19142,8 @@ function initPaperNoteRangeIfNeeded(forceSnapFromLastSaved = false) {
   const latestDate = latest ? latest.date : todayStr();
   const latestSlot = latest ? getPaperSlotOfMeal(latest.meal) : 1;
 
-  const saved = getPaperNoteBookmarks();
+  const savedAll = getPaperNoteBookmarks();
+  const saved = savedAll.filter(x => (x.area || 'jianbei') === paperNoteArea);
   if (saved.length > 0) {
     const lastSaved = saved[saved.length - 1];
     const nextPt = getNextSlotPoint(lastSaved.endDate, lastSaved.endSlot);
@@ -19111,24 +19197,28 @@ function getPaperNoteMealShortLabel(r) {
   if (mc === 'dbf') return '堂早';
   if (mc === 'ln') return '午';
   if (mc === 'ddn') return '晚';
-  return r.note ? `(${r.note})` : '其他';
+  const amt = recAmt(r);
+  const note = (r.note || '').trim();
+  return note ? `(${note}¥${amt})` : `其他¥${amt}`;
 }
 
-/* 构建某人的一排日期显示项：默认智能精简（单日普通餐仅显示日期；同天两顿合标“早午”醒目；堂早/晚/多份自动标出） */
+/* 构建某人的一排日期显示项：默认智能精简（单日普通餐仅显示日期；同天两顿合标“早午”醒目；堂早/晚/多份/其他记账带金额自动标出） */
 function buildPaperNoteDateTokens(recs, showAllMeals = false) {
   if (showAllMeals) {
     const dateCounts = new Map();
     recs.forEach(r => dateCounts.set(r.date, (dateCounts.get(r.date) || 0) + 1));
     return recs.map(r => {
       const mc = normalizeMeal(r.meal);
-      const isMulti = mc !== 'shop' && Number(r.qty) > 1;
-      const isBoth = (dateCounts.get(r.date) || 0) > 1;
+      const isShop = mc === 'shop';
+      const isMulti = !isShop && Number(r.qty) > 1;
+      const isBoth = !isShop && (dateCounts.get(r.date) || 0) > 1;
       return {
         d: padDotDate(r.date),
         mealTxt: getPaperNoteMealShortLabel(r),
         qtySuffix: isMulti ? `×${r.qty}` : '',
         isMulti,
-        isBoth: !isMulti && isBoth
+        isBoth: !isMulti && isBoth,
+        isShop
       };
     });
   }
@@ -19146,23 +19236,24 @@ function buildPaperNoteDateTokens(recs, showAllMeals = false) {
     if (dayRecs.length === 1) {
       const r = dayRecs[0];
       const mc = normalizeMeal(r.meal);
-      const isMulti = mc !== 'shop' && Number(r.qty) > 1;
-      // 普通早/午单顿直接只写日期（如 12.21），省字不花眼；堂早/堂晚/其他保留短标
+      const isShop = mc === 'shop';
+      const isMulti = !isShop && Number(r.qty) > 1;
       let mealTxt = '';
       if (mc === 'dbf') mealTxt = '堂早';
       else if (mc === 'ddn') mealTxt = '晚';
-      else if (mc === 'shop') mealTxt = r.note ? `(${r.note})` : '其他';
+      else if (isShop) mealTxt = getPaperNoteMealShortLabel(r);
       tokens.push({
         d,
         mealTxt,
         qtySuffix: isMulti ? `×${r.qty}` : '',
         isMulti,
-        isBoth: false
+        isBoth: false,
+        isShop
       });
       return;
     }
 
-    // 同一天有多笔：若是单纯「早+午」（各1份），合并成醒目的 12.23早午；否则逐笔标明餐次
+    // 同一天有多笔：若是单纯「早+午」（各1份），合并成醒目的 12.23早午；否则逐笔标明餐次/其他
     const hasOnlySingleBfLn = dayRecs.length === 2
       && dayRecs.every(r => Number(r.qty || 1) === 1)
       && dayRecs.some(r => normalizeMeal(r.meal) === 'bf')
@@ -19174,18 +19265,21 @@ function buildPaperNoteDateTokens(recs, showAllMeals = false) {
         mealTxt: '早午',
         qtySuffix: '',
         isMulti: false,
-        isBoth: true
+        isBoth: true,
+        isShop: false
       });
     } else {
       dayRecs.forEach(r => {
         const mc = normalizeMeal(r.meal);
-        const isMulti = mc !== 'shop' && Number(r.qty) > 1;
+        const isShop = mc === 'shop';
+        const isMulti = !isShop && Number(r.qty) > 1;
         tokens.push({
           d,
           mealTxt: getPaperNoteMealShortLabel(r),
           qtySuffix: isMulti ? `×${r.qty}` : '',
           isMulti,
-          isBoth: !isMulti
+          isBoth: !isMulti && !isShop,
+          isShop
         });
       });
     }
@@ -19254,7 +19348,7 @@ function buildMealBreakdownText(mealQty) {
   if (mealQty.dbf > 0) parts.push(`堂早 ${mealQty.dbf}`);
   if (mealQty.ln > 0) parts.push(`午 ${mealQty.ln}`);
   if (mealQty.ddn > 0) parts.push(`晚 ${mealQty.ddn}`);
-  if (mealQty.shop > 0) parts.push(`其他 ${mealQty.shop}`);
+  if (mealQty.shop > 0) parts.push(`其他 ${mealQty.shop}笔`);
   return parts.length ? `（${parts.join(' · ')}）` : '';
 }
 
@@ -19342,7 +19436,7 @@ function renderPaperNoteView() {
         const isGroupEnd = ((idx + 1) % 5 === 0) && (idx < stats.rows.length - 1);
         const tokens = buildPaperNoteDateTokens(row.recs, paperNoteShowMeal);
         const tokensHtml = tokens.map(t => {
-          const cls = t.isMulti ? 'is-multi' : (t.isBoth ? 'is-both' : '');
+          const cls = t.isShop ? 'is-shop' : (t.isMulti ? 'is-multi' : (t.isBoth ? 'is-both' : ''));
           const mealPart = (t.mealTxt || t.qtySuffix)
             ? `<span class="pn-tok-meal">${esc(t.mealTxt)}${t.qtySuffix}</span>`
             : '';
@@ -19362,7 +19456,7 @@ function renderPaperNoteView() {
               <div class="pn-dates-flow">${tokensHtml}</div>
             </div>
             <div class="pn-row-right num" onclick="event.stopPropagation(); openMemberAccountModal('${row.memberId}')" title="点击查看个人对账台">
-              <span class="pn-row-qty">${row.qty}份</span>
+              <span class="pn-row-qty">${row.countText}</span>
               <span class="pn-row-amt">¥${row.amt}</span>
             </div>
           </div>
@@ -19371,7 +19465,7 @@ function renderPaperNoteView() {
     : `<div class="pw-empty-done" style="padding:32px 16px;">
         <div class="pw-empty-icon">✓</div>
         <div class="pw-empty-title">这一页段暂无未清账</div>
-        <div class="pw-empty-sub num">${stats.totalAllQty > 0 ? `该时段共记 ${stats.totalAllQty} 份，已全部刷卡或清账完毕` : '该时段内没有订餐记录，可调整上方起止日期与餐次'}</div>
+        <div class="pw-empty-sub num">${stats.allInRange.length > 0 ? `该时段共记 ${stats.allCountText}，已全部刷卡或清账完毕` : '该时段内没有订餐记录，可调整上方起止日期与餐次'}</div>
       </div>`;
 
   let savedSectionHtml = '';
@@ -19385,7 +19479,7 @@ function renderPaperNoteView() {
       const areaLbl = item.area === 'heituxiang' ? '黑土巷' : (item.area === 'all' ? '全部' : '建北');
       const statusHtml = st.peopleCount === 0
         ? `<span class="plk-pill is-ok">✓ 本页已全清</span>`
-        : `<span class="plk-pill is-warn num">剩 ${st.peopleCount}人 · ${st.totalUnpaidQty}份 · ¥${st.totalUnpaidAmt}</span>`;
+        : `<span class="plk-pill is-warn num">剩 ${st.peopleCount}人 · ${st.unpaidCountText} · ¥${st.totalUnpaidAmt}</span>`;
       return `
         <div class="pn-saved-row ${isAct ? 'is-active' : ''}" onclick="loadPaperNoteBookmark('${item.id}')">
           <div class="pn-saved-left">
@@ -19433,7 +19527,7 @@ function renderPaperNoteView() {
             <button type="button" class="pw-mode-btn ${paperNoteArea === 'all' ? 'active' : ''}" onclick="setPaperNoteArea('all')">全部</button>
             <button type="button" class="pw-mode-btn ${paperNoteArea === 'heituxiang' ? 'active' : ''}" onclick="setPaperNoteArea('heituxiang')">黑土巷</button>
           </div>
-          ${saved.length ? `<button type="button" class="tw-ghost-btn" onclick="initPaperNoteRangeIfNeeded(true); renderPaperNoteView();">接上一页</button>` : ''}
+          ${saved.some(x => (x.area || 'jianbei') === paperNoteArea) ? `<button type="button" class="tw-ghost-btn" onclick="initPaperNoteRangeIfNeeded(true); renderPaperNoteView();">接上一页</button>` : ''}
         </div>
       </div>
     </div>
@@ -19467,10 +19561,10 @@ function renderPaperNoteView() {
 
       <div class="pn-sheet-foot num">
         <div class="pn-foot-main">
-          <span>本页未清合计：<strong>${stats.peopleCount} 人</strong> · 总计 <strong class="pn-total-qty">${stats.totalUnpaidQty} 份</strong>${breakdownTxt}</span>
+          <span>本页未清合计：<strong>${stats.peopleCount} 人</strong> · 总计 <strong class="pn-total-qty">${stats.unpaidCountText}</strong>${breakdownTxt}</span>
           <strong class="pn-total-amt">¥${stats.totalUnpaidAmt}</strong>
         </div>
-        <div class="pn-foot-sub">该时段原记 ${stats.totalAllQty} 份（已清/已刷 ${stats.settledQty} 份 · 剩余未清 ${stats.totalUnpaidQty} 份） · 轻点任意一行可划掉标记抄写进度</div>
+        <div class="pn-foot-sub">该时段原记 ${stats.allCountText}（已清/已刷 ${stats.settledCountText} · 剩余未清 ${stats.unpaidCountText}） · 轻点任意一行可划掉标记抄写进度</div>
       </div>
     </div>
 
@@ -19502,7 +19596,8 @@ function exportPaperNoteSheetModal() {
     const tokens = buildPaperNoteDateTokens(row.recs, paperNoteShowMeal).map(t => ({
       text: `${t.d}${t.mealTxt}${t.qtySuffix}`,
       isMulti: t.isMulti,
-      isBoth: t.isBoth
+      isBoth: t.isBoth,
+      isShop: t.isShop
     }));
     const lines = [];
     let curLine = [];
@@ -19577,8 +19672,8 @@ function exportPaperNoteSheetModal() {
         let dx = dateColX;
         const ly = baseLineY + li * 23;
         ln.forEach(tok => {
-          ctx.fillStyle = tok.isMulti ? '#dc2626' : (tok.isBoth ? '#c2410c' : '#334155');
-          ctx.font = `${(tok.isMulti || tok.isBoth) ? '700' : '500'} 14px ${fontSans}`;
+          ctx.fillStyle = tok.isShop ? '#0f766e' : (tok.isMulti ? '#dc2626' : (tok.isBoth ? '#c2410c' : '#334155'));
+          ctx.font = `${(tok.isMulti || tok.isBoth || tok.isShop) ? '700' : '500'} 14px ${fontSans}`;
           ctx.fillText(tok.text, dx, ly);
           dx += ctx.measureText(tok.text).width + 13;
         });
@@ -19587,7 +19682,7 @@ function exportPaperNoteSheetModal() {
       ctx.fillStyle = '#475569';
       ctx.font = `600 12.5px ${fontSans}`;
       ctx.textAlign = 'right';
-      ctx.fillText(`${item.row.qty}份`, rightX, baseLineY);
+      ctx.fillText(item.row.countText, rightX, baseLineY);
       ctx.textAlign = 'left';
 
       y += item.rowH;
@@ -19612,7 +19707,7 @@ function exportPaperNoteSheetModal() {
     ctx.fillStyle = '#0f172a';
     ctx.font = `700 14.5px ${fontSans}`;
     ctx.textAlign = 'left';
-    ctx.fillText(`本页未清合计：${stats.peopleCount} 人 · 总计 ${stats.totalUnpaidQty} 份${breakdownTxt}`, pad, y + 32);
+    ctx.fillText(`本页未清合计：${stats.peopleCount} 人 · 总计 ${stats.unpaidCountText}${breakdownTxt}`, pad, y + 32);
 
     ctx.textAlign = 'right';
     ctx.fillStyle = '#b91c1c';
@@ -19622,7 +19717,7 @@ function exportPaperNoteSheetModal() {
     ctx.textAlign = 'left';
     ctx.fillStyle = '#64748b';
     ctx.font = `500 11.5px ${fontSans}`;
-    ctx.fillText(`该时段原记 ${stats.totalAllQty} 份（已清/已刷 ${stats.settledQty} 份 · 剩余未清 ${stats.totalUnpaidQty} 份）`, pad, y + 54);
+    ctx.fillText(`该时段原记 ${stats.allCountText}（已清/已刷 ${stats.settledCountText} · 剩余未清 ${stats.unpaidCountText}）`, pad, y + 54);
   };
 
   _lastExportPdfSpec = { W, H, drawFn: drawDoc };
