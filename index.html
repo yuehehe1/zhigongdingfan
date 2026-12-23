@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="apple-touch-icon-precomposed" sizes="180x180" href="./apple-touch-icon.png?v=49" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=49" />
-  <title>职工订饭本 v221</title>
+  <title>职工订饭本 v222</title>
   <style>
     /* ==========================================================================
        1. 严格遵循 iPhone Duo (iOS PWA) 防下沉与视口适配规范
@@ -9173,6 +9173,385 @@
       }
     }
 
+
+    /* ==========================================================================
+       v222 账页小白纸（按账本起止餐次顺序统计未清账 + 总份数核对 + 自动接续页段）
+       ========================================================================== */
+    .pw-head-tools {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .pn-range-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 14px;
+      margin-bottom: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .pn-range-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .pn-endpoints {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .pn-ep-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 4px 3px 8px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 9px;
+    }
+    .pn-ep-lbl {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--ink-3);
+      margin-right: 2px;
+    }
+    .pn-date-btn {
+      height: 27px;
+      padding: 0 9px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      color: #0f172a;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .pn-date-btn:hover { background: #f1f5f9; }
+    .pn-slot-seg {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 2px;
+      background: #eef2f6;
+      border-radius: 6px;
+    }
+    .pn-slot-btn {
+      border: none;
+      background: transparent;
+      color: var(--ink-2);
+      height: 23px;
+      padding: 0 7px;
+      border-radius: 5px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .pn-slot-btn.active {
+      background: #0f172a;
+      color: #ffffff;
+      font-weight: 700;
+    }
+    .pn-range-sep {
+      font-size: 12px;
+      color: var(--ink-3);
+      font-weight: 600;
+    }
+    .pn-ctrl-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    /* 小白纸统计主体卡 */
+    .pn-sheet-card {
+      background: #ffffff;
+      border: 1px solid #dbe2ea;
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+    .pn-sheet-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 10px 14px;
+      background: #fafbfc;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .pn-sheet-title-wrap {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 4px 10px;
+    }
+    .pn-sheet-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+    .pn-sheet-sub {
+      font-size: 12px;
+      color: var(--ink-3);
+    }
+    .pn-sheet-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    /* 纯净小白纸行：序号 + 姓名(定宽) + 欠款日期顺排 + 右侧份数小计 */
+    .pn-list {
+      padding: 2px 0;
+    }
+    .pn-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 14px;
+      border-bottom: 1px solid #f1f5f9;
+      cursor: pointer;
+      transition: background 0.14s ease;
+    }
+    .pn-row:last-child { border-bottom: none; }
+    .pn-row:hover { background: #fafbfc; }
+    .pn-row-left {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+    .pn-idx {
+      font-size: 11.5px;
+      color: #94a3b8;
+      font-weight: 600;
+      width: 20px;
+      flex-shrink: 0;
+    }
+    .pn-name-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 68px;
+      flex-shrink: 0;
+    }
+    .pn-name {
+      font-size: 15px;
+      font-weight: 700;
+      color: #0f172a;
+      letter-spacing: 0.2px;
+      white-space: nowrap;
+    }
+    .pn-dates-flow {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px 9px;
+      min-width: 0;
+      flex: 1 1 auto;
+      font-size: 13.5px;
+      color: #334155;
+      line-height: 1.5;
+    }
+    .pn-date-tok {
+      white-space: nowrap;
+      font-weight: 500;
+    }
+    .pn-date-tok .pn-tok-meal {
+      font-size: 11.5px;
+      color: #64748b;
+      margin-left: 1px;
+    }
+    .pn-date-tok.is-multi {
+      color: #dc2626;
+      font-weight: 700;
+    }
+    .pn-date-tok.is-multi .pn-tok-meal {
+      color: #dc2626;
+    }
+    .pn-row-right {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 7px;
+      flex-shrink: 0;
+      font-size: 12px;
+      color: var(--ink-3);
+      white-space: nowrap;
+    }
+    .pn-row-qty {
+      font-weight: 600;
+      color: #475569;
+    }
+    .pn-row-amt {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--debt);
+      min-width: 38px;
+      text-align: right;
+    }
+
+    /* 小白纸底部总份数对账栏 */
+    .pn-sheet-foot {
+      padding: 11px 14px;
+      background: #f8fafc;
+      border-top: 1px solid #e2e8f0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .pn-foot-main {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 13.5px;
+      color: #0f172a;
+    }
+    .pn-foot-main strong.pn-total-qty {
+      font-size: 16px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+    .pn-foot-main strong.pn-total-amt {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--debt);
+    }
+    .pn-foot-sub {
+      font-size: 12px;
+      color: var(--ink-3);
+    }
+
+    /* 已记页段列表 */
+    .pn-saved-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .pn-saved-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 14px;
+      background: #fafbfc;
+      border-bottom: 1px solid #eef2f6;
+      font-size: 12.5px;
+      color: var(--ink-3);
+    }
+    .pn-saved-head strong {
+      color: #0f172a;
+      font-size: 13px;
+    }
+    .pn-saved-list {
+      display: flex;
+      flex-direction: column;
+    }
+    .pn-saved-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 14px;
+      border-bottom: 1px solid #f1f5f9;
+      cursor: pointer;
+      transition: background 0.14s ease;
+    }
+    .pn-saved-row:last-child { border-bottom: none; }
+    .pn-saved-row:hover { background: #fafbfc; }
+    .pn-saved-row.is-active { background: #f4f7fc; }
+    .pn-saved-left {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px 10px;
+      min-width: 0;
+    }
+    .pn-saved-range {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+    .pn-saved-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .pn-del-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      border: none;
+      background: transparent;
+      color: #94a3b8;
+      font-size: 15px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .pn-del-btn:hover { background: #f1f5f9; color: #dc2626; }
+
+    @media (min-width: 721px) {
+      #pane-paper .pn-range-card,
+      #pane-paper .pn-sheet-card,
+      #pane-paper .pn-saved-card {
+        border-right: none !important;
+        border-top-right-radius: 0 !important;
+        border-bottom-right-radius: 0 !important;
+      }
+      #pane-paper .pn-range-card {
+        padding-right: 16px;
+      }
+    }
+    @media (max-width: 720px) {
+      #pane-paper .pn-range-card,
+      #pane-paper .pn-sheet-card,
+      #pane-paper .pn-saved-card {
+        border-left: none !important;
+        border-right: none !important;
+        border-radius: 0 !important;
+      }
+      #pane-paper .pn-range-card {
+        padding: 10px 12px;
+      }
+      #pane-paper .pn-row {
+        padding: 9px 12px;
+        align-items: flex-start;
+      }
+      #pane-paper .pn-row-left {
+        gap: 7px;
+      }
+      #pane-paper .pn-name-box {
+        min-width: 56px;
+      }
+      #pane-paper .pn-name {
+        font-size: 14.5px;
+      }
+      #pane-paper .pn-dates-flow {
+        font-size: 13px;
+        gap: 3px 7px;
+      }
+    }
+
 </style>
 </head>
 <body>
@@ -9187,7 +9566,7 @@
             <text x="32" y="43" text-anchor="middle" fill="#ffffff" font-size="32" font-weight="700" font-family="PingFang SC, Helvetica Neue, Microsoft YaHei, sans-serif">饭</text>
           </svg>
         </div>
-        <button type="button" class="ver-reset-btn" onclick="handleVersionBtnTap()" title="单击归位界面 · 双击强制拉取新版">v221</button>
+        <button type="button" class="ver-reset-btn" onclick="handleVersionBtnTap()" title="单击归位界面 · 双击强制拉取新版">v222</button>
       </div>
 
       <nav class="rail-nav">
@@ -9229,7 +9608,7 @@
   <header class="mobile-top-bar">
     <div style="display:flex; align-items:center; gap:8px;">
       <strong style="font-size:15px;">职工订饭本</strong>
-      <button type="button" class="ver-reset-btn" onclick="handleVersionBtnTap()" title="单击归位界面 · 双击强制拉取新版">v221</button>
+      <button type="button" class="ver-reset-btn" onclick="handleVersionBtnTap()" title="单击归位界面 · 双击强制拉取新版">v222</button>
     </div>
     <div style="display:flex; align-items:center; gap:6px;">
       <button type="button" class="rail-status-btn" style="padding:3px 8px;" id="mobBfBtn" onclick="jumpToMeal('bf')"><span class="status-dot"></span><span>早</span></button>
@@ -9336,7 +9715,10 @@
                   <span>按日查账</span>
                 </button>
               </div>
-              <button type="button" class="tw-ghost-btn" onclick="setPaperSubTab('history')">登账留痕</button>
+              <div class="pw-head-tools">
+                <button type="button" class="tw-ghost-btn" onclick="setPaperSubTab('note')">小白纸</button>
+                <button type="button" class="tw-ghost-btn" onclick="setPaperSubTab('history')">登账留痕</button>
+              </div>
             </div>
 
             <!-- 子区 1：每日登账（今日与往日待补独立切换 + 按天 4 步进度条） -->
@@ -9355,6 +9737,15 @@
             <div id="pwLookupSection" style="display:none;">
               <div id="pwLookupMount"></div>
             </div>
+          </div>
+
+          <!-- 账页小白纸统计视图（按账本抄写先后顺序汇总未清账） -->
+          <div id="paperNoteView" style="display:none;">
+            <div class="tw-hist-bar">
+              <button type="button" class="tw-back-btn" onclick="setPaperSubTab('daily')">‹ 返回账本</button>
+              <strong style="font-size:13.5px; color:#0f172a;">账页小白纸 · 未清账统计</strong>
+            </div>
+            <div id="paperNoteMount"></div>
           </div>
 
           <!-- 登账留痕视图 -->
@@ -10741,11 +11132,40 @@ function shiftCalMonth(delta) {
   renderDatePickerModal();
 }
 
+function openPaperNoteDatePicker(which) {
+  _calPickerTarget = which === 'end' ? 'paper_note_end' : 'paper_note_start';
+  const base = (which === 'end' ? paperNoteEndDate : paperNoteStartDate) || todayStr();
+  const [y, m] = base.split('-').map(Number);
+  _calViewYear = y;
+  _calViewMonth = m - 1;
+  renderDatePickerModal();
+}
+
 function pickCalendarDate(dateStr) {
   if (_calPickerTarget === 'paper_lookup') {
     paperLookupDate = dateStr;
     closeModal();
     renderPaperLookupView();
+    return;
+  }
+  if (_calPickerTarget === 'paper_note_start') {
+    paperNoteStartDate = dateStr;
+    if (paperNoteEndDate && paperNoteStartDate > paperNoteEndDate) {
+      paperNoteEndDate = paperNoteStartDate;
+      if (paperNoteStartSlot > paperNoteEndSlot) paperNoteEndSlot = paperNoteStartSlot;
+    }
+    closeModal();
+    renderPaperNoteView();
+    return;
+  }
+  if (_calPickerTarget === 'paper_note_end') {
+    paperNoteEndDate = dateStr;
+    if (paperNoteStartDate && paperNoteEndDate < paperNoteStartDate) {
+      paperNoteStartDate = paperNoteEndDate;
+      if (paperNoteStartSlot > paperNoteEndSlot) paperNoteStartSlot = paperNoteEndSlot;
+    }
+    closeModal();
+    renderPaperNoteView();
     return;
   }
   currentDate = dateStr;
@@ -10765,7 +11185,11 @@ function renderDatePickerModal() {
   const prevMonthDays = new Date(y, m, 0).getDate();
   const today = todayStr();
 
-  const activeCalDate = _calPickerTarget === 'paper_lookup' ? (paperLookupDate || todayStr()) : currentDate;
+  const activeCalDate = _calPickerTarget === 'paper_lookup'
+    ? (paperLookupDate || todayStr())
+    : (_calPickerTarget === 'paper_note_start'
+      ? (paperNoteStartDate || todayStr())
+      : (_calPickerTarget === 'paper_note_end' ? (paperNoteEndDate || todayStr()) : currentDate));
   const recordedDates = new Set(state.records.map(r => r.date));
   if (_calPickerTarget === 'paper_lookup') {
     state.vouchers.forEach(v => { if (v && !v.revoked && v.date) recordedDates.add(v.date); });
@@ -16682,7 +17106,7 @@ function autoFocusPaperTabOnEnter() {
 }
 
 function setPaperSubTab(sub) {
-  paperSubTab = ['daily', 'cross', 'lookup', 'history'].includes(sub) ? sub : 'daily';
+  paperSubTab = ['daily', 'cross', 'lookup', 'note', 'history'].includes(sub) ? sub : 'daily';
   if (paperSubTab === 'daily') {
     if (!paperDailyDate) paperDailyDate = todayStr();
     const wf = getDatePaperWorkflow(paperDailyDate);
@@ -16693,6 +17117,9 @@ function setPaperSubTab(sub) {
   }
   if (paperSubTab === 'lookup' && !paperLookupDate) {
     paperLookupDate = todayStr();
+  }
+  if (paperSubTab === 'note') {
+    initPaperNoteRangeIfNeeded();
   }
   renderPaperPage();
 }
@@ -16738,11 +17165,18 @@ function renderPaperLogHistory() {
 function renderPaperPage() {
   updateTallyNavBadge();
   const mainView = document.getElementById('paperMainView');
+  const noteView = document.getElementById('paperNoteView');
   const histView = document.getElementById('paperHistoryView');
+  const isNote = paperSubTab === 'note';
   const isHist = paperSubTab === 'history';
-  if (mainView) mainView.style.display = isHist ? 'none' : 'block';
+  if (mainView) mainView.style.display = (isHist || isNote) ? 'none' : 'block';
+  if (noteView) noteView.style.display = isNote ? 'block' : 'none';
   if (histView) histView.style.display = isHist ? 'block' : 'none';
 
+  if (isNote) {
+    renderPaperNoteView();
+    return;
+  }
   if (isHist) {
     renderPaperLogHistory();
     return;
@@ -18281,6 +18715,580 @@ function renderPaperLookupView() {
     ${mealsGridHtml}
     ${settleSecHtml}
   `;
+}
+
+
+/* ==========================================================================
+   v222 账页小白纸（严格按账本抄写前后顺序汇总未清账 + 总份数对账 + 自动接续页段）
+   ========================================================================== */
+const PAPER_NOTE_SLOTS = [
+  { id: 0, label: '早' },
+  { id: 1, label: '午' },
+  { id: 2, label: '晚' }
+];
+let paperNoteStartDate = '';
+let paperNoteStartSlot = 0; // 0早 1午 2晚
+let paperNoteEndDate = '';
+let paperNoteEndSlot = 2;
+let paperNoteArea = 'jianbei'; // 'jianbei' (主账本) | 'all' (含黑土巷) | 'heituxiang' (仅黑土巷)
+
+function getPaperSlotOfMeal(meal) {
+  const mc = normalizeMeal(meal);
+  if (mc === 'bf' || mc === 'dbf') return 0;
+  if (mc === 'ln') return 1;
+  return 2; // ddn, shop
+}
+
+function getPaperSlotLabel(slot) {
+  const s = PAPER_NOTE_SLOTS.find(x => x.id === Number(slot));
+  return s ? s.label : '晚';
+}
+
+function getPaperNoteBookmarks() {
+  if (!state.settings) state.settings = {};
+  if (!Array.isArray(state.settings.paperNotePages)) state.settings.paperNotePages = [];
+  return state.settings.paperNotePages;
+}
+
+function getNextSlotPoint(dateStr, slot) {
+  const s = Number(slot);
+  if (s < 2) return { date: dateStr, slot: s + 1 };
+  return { date: shiftDateStr(dateStr, 1), slot: 0 };
+}
+
+function compareDateSlot(d1, s1, d2, s2) {
+  const dc = String(d1 || '').localeCompare(String(d2 || ''));
+  if (dc !== 0) return dc;
+  return Number(s1) - Number(s2);
+}
+
+function getRecordsForPaperNoteArea(area) {
+  return state.records.filter(r => {
+    if (!r || !r.date) return false;
+    const m = getMember(r.memberId);
+    if (!m) return false;
+    const isHtx = isHeituxiangMember(m);
+    if (area === 'jianbei') return !isHtx;
+    if (area === 'heituxiang') return isHtx;
+    return true;
+  });
+}
+
+function getSortedRecordsInSlotRange(startDate, startSlot, endDate, endSlot, area) {
+  return getRecordsForPaperNoteArea(area)
+    .filter(r => {
+      const sl = getPaperSlotOfMeal(r.meal);
+      return compareDateSlot(r.date, sl, startDate, startSlot) >= 0
+        && compareDateSlot(r.date, sl, endDate, endSlot) <= 0;
+    })
+    .sort((a, b) => {
+      const dc = String(a.date || '').localeCompare(String(b.date || ''));
+      if (dc !== 0) return dc;
+      const ma = PAPER_MEAL_ORDER[normalizeMeal(a.meal)] ?? 9;
+      const mb = PAPER_MEAL_ORDER[normalizeMeal(b.meal)] ?? 9;
+      if (ma !== mb) return ma - mb;
+      return String(a.createdAt || '').localeCompare(String(b.createdAt || ''));
+    });
+}
+
+function computePaperNoteStats(startDate, startSlot, endDate, endSlot, area) {
+  const allInRange = getSortedRecordsInSlotRange(startDate, startSlot, endDate, endSlot, area);
+  const unpaidInRange = allInRange.filter(r => !isRecordSettled(r));
+
+  // 严格按该页账本中每个人最早出现的时间顺序排列（Map 保持插入顺序）
+  const personMap = new Map();
+  unpaidInRange.forEach(r => {
+    if (!personMap.has(r.memberId)) {
+      const m = getMember(r.memberId);
+      personMap.set(r.memberId, {
+        memberId: r.memberId,
+        name: m ? m.name : '未知',
+        isHtx: m ? isHeituxiangMember(m) : false,
+        cardHeld: !!(m && m.cardHeld),
+        recs: [],
+        qty: 0,
+        amt: 0
+      });
+    }
+    const entry = personMap.get(r.memberId);
+    entry.recs.push(r);
+    entry.qty += (Number(r.qty) || 1);
+    entry.amt = roundMoney(entry.amt + recAmt(r));
+  });
+
+  const rows = Array.from(personMap.values());
+  const totalUnpaidQty = unpaidInRange.reduce((s, r) => s + (Number(r.qty) || 1), 0);
+  const totalUnpaidAmt = roundMoney(unpaidInRange.reduce((s, r) => s + recAmt(r), 0));
+  const totalAllQty = allInRange.reduce((s, r) => s + (Number(r.qty) || 1), 0);
+  const settledQty = Math.max(0, totalAllQty - totalUnpaidQty);
+
+  const mealQty = { bf: 0, dbf: 0, ln: 0, ddn: 0, shop: 0 };
+  unpaidInRange.forEach(r => {
+    const mc = normalizeMeal(r.meal);
+    const q = Number(r.qty) || 1;
+    if (mc in mealQty) mealQty[mc] += q;
+  });
+
+  return {
+    allInRange,
+    unpaidInRange,
+    rows,
+    peopleCount: rows.length,
+    totalUnpaidQty,
+    totalUnpaidAmt,
+    totalAllQty,
+    settledQty,
+    mealQty
+  };
+}
+
+function initPaperNoteRangeIfNeeded(forceSnapFromLastSaved = false) {
+  if (!forceSnapFromLastSaved && paperNoteStartDate && paperNoteEndDate) return;
+
+  const areaRecs = getRecordsForPaperNoteArea(paperNoteArea)
+    .slice()
+    .sort((a, b) => {
+      const dc = String(a.date || '').localeCompare(String(b.date || ''));
+      if (dc !== 0) return dc;
+      return getPaperSlotOfMeal(a.meal) - getPaperSlotOfMeal(b.meal);
+    });
+
+  const latest = areaRecs.length ? areaRecs[areaRecs.length - 1] : null;
+  const latestDate = latest ? latest.date : todayStr();
+  const latestSlot = latest ? getPaperSlotOfMeal(latest.meal) : 1;
+
+  const saved = getPaperNoteBookmarks();
+  if (saved.length > 0) {
+    const lastSaved = saved[saved.length - 1];
+    const nextPt = getNextSlotPoint(lastSaved.endDate, lastSaved.endSlot);
+    // 找下一条真实记录作为新页起点，避免空跳无记录的日子
+    const firstAfter = areaRecs.find(r => compareDateSlot(r.date, getPaperSlotOfMeal(r.meal), nextPt.date, nextPt.slot) >= 0);
+    if (firstAfter) {
+      paperNoteStartDate = firstAfter.date;
+      paperNoteStartSlot = getPaperSlotOfMeal(firstAfter.meal);
+      paperNoteEndDate = latestDate;
+      paperNoteEndSlot = latestSlot;
+      return;
+    }
+    paperNoteStartDate = nextPt.date;
+    paperNoteStartSlot = nextPt.slot;
+    paperNoteEndDate = compareDateSlot(latestDate, latestSlot, nextPt.date, nextPt.slot) >= 0 ? latestDate : nextPt.date;
+    paperNoteEndSlot = compareDateSlot(latestDate, latestSlot, nextPt.date, nextPt.slot) >= 0 ? latestSlot : nextPt.slot;
+    return;
+  }
+
+  // 从未保存过页段：默认最近 5 天到最新一餐
+  paperNoteEndDate = latestDate;
+  paperNoteEndSlot = latestSlot;
+  paperNoteStartDate = shiftDateStr(latestDate, -4);
+  paperNoteStartSlot = 0;
+}
+
+function setPaperNoteSlot(which, slot) {
+  const s = Number(slot);
+  if (which === 'start') {
+    paperNoteStartSlot = s;
+    if (compareDateSlot(paperNoteStartDate, paperNoteStartSlot, paperNoteEndDate, paperNoteEndSlot) > 0) {
+      paperNoteEndDate = paperNoteStartDate;
+      paperNoteEndSlot = paperNoteStartSlot;
+    }
+  } else {
+    paperNoteEndSlot = s;
+    if (compareDateSlot(paperNoteStartDate, paperNoteStartSlot, paperNoteEndDate, paperNoteEndSlot) > 0) {
+      paperNoteStartDate = paperNoteEndDate;
+      paperNoteStartSlot = paperNoteEndSlot;
+    }
+  }
+  renderPaperNoteView();
+}
+
+function setPaperNoteArea(area) {
+  paperNoteArea = ['jianbei', 'all', 'heituxiang'].includes(area) ? area : 'jianbei';
+  renderPaperNoteView();
+}
+
+function formatPaperNoteTokenText(r) {
+  const d = padDotDate(r.date);
+  const mc = normalizeMeal(r.meal);
+  const qtySuffix = (mc !== 'shop' && Number(r.qty) > 1) ? `×${r.qty}` : '';
+  let mealTxt = '';
+  if (mc === 'bf') mealTxt = '早';
+  else if (mc === 'dbf') mealTxt = '堂早';
+  else if (mc === 'ln') mealTxt = '午';
+  else if (mc === 'ddn') mealTxt = '晚';
+  else mealTxt = r.note ? `(${r.note})` : '其他';
+  return { d, mealTxt, qtySuffix, isMulti: mc !== 'shop' && Number(r.qty) > 1 };
+}
+
+function formatPaperNoteRangeTitle(sd, ss, ed, es) {
+  const sTxt = `${fmtPaperDateCN(sd)}${getPaperSlotLabel(ss)}`;
+  const eTxt = `${fmtPaperDateCN(ed)}${getPaperSlotLabel(es)}`;
+  return sTxt === eTxt ? sTxt : `${sTxt} ～ ${eTxt}`;
+}
+
+function saveCurrentPaperNoteBookmark() {
+  const list = getPaperNoteBookmarks();
+  const dup = list.find(x =>
+    x.startDate === paperNoteStartDate && Number(x.startSlot) === Number(paperNoteStartSlot) &&
+    x.endDate === paperNoteEndDate && Number(x.endSlot) === Number(paperNoteEndSlot) &&
+    (x.area || 'jianbei') === paperNoteArea
+  );
+  if (dup) {
+    showToast('这一页段已经保存过了');
+    return;
+  }
+  list.push({
+    id: uid('pn'),
+    startDate: paperNoteStartDate,
+    startSlot: Number(paperNoteStartSlot),
+    endDate: paperNoteEndDate,
+    endSlot: Number(paperNoteEndSlot),
+    area: paperNoteArea,
+    savedAt: nowDateTimeStr()
+  });
+  saveDB();
+  renderPaperNoteView();
+  showToast('已记下本页截止点，下次将自动从下一页接续 ✓');
+}
+
+function loadPaperNoteBookmark(id) {
+  const list = getPaperNoteBookmarks();
+  const item = list.find(x => x.id === id);
+  if (!item) return;
+  paperNoteStartDate = item.startDate;
+  paperNoteStartSlot = Number(item.startSlot);
+  paperNoteEndDate = item.endDate;
+  paperNoteEndSlot = Number(item.endSlot);
+  paperNoteArea = item.area || 'jianbei';
+  renderPaperNoteView();
+}
+
+function deletePaperNoteBookmark(e, id) {
+  if (e && typeof e.stopPropagation === 'function') e.stopPropagation();
+  const list = getPaperNoteBookmarks();
+  const idx = list.findIndex(x => x.id === id);
+  if (idx >= 0) {
+    list.splice(idx, 1);
+    saveDB();
+    renderPaperNoteView();
+    showToast('已删除该页段记录');
+  }
+}
+
+function buildMealBreakdownText(mealQty) {
+  const parts = [];
+  if (mealQty.bf > 0) parts.push(`早 ${mealQty.bf}`);
+  if (mealQty.dbf > 0) parts.push(`堂早 ${mealQty.dbf}`);
+  if (mealQty.ln > 0) parts.push(`午 ${mealQty.ln}`);
+  if (mealQty.ddn > 0) parts.push(`晚 ${mealQty.ddn}`);
+  if (mealQty.shop > 0) parts.push(`其他 ${mealQty.shop}`);
+  return parts.length ? `（${parts.join(' · ')}）` : '';
+}
+
+function renderPaperNoteView() {
+  const mount = document.getElementById('paperNoteMount');
+  if (!mount) return;
+  initPaperNoteRangeIfNeeded();
+
+  const stats = computePaperNoteStats(paperNoteStartDate, paperNoteStartSlot, paperNoteEndDate, paperNoteEndSlot, paperNoteArea);
+  const rangeTitle = formatPaperNoteRangeTitle(paperNoteStartDate, paperNoteStartSlot, paperNoteEndDate, paperNoteEndSlot);
+  const saved = getPaperNoteBookmarks();
+  const breakdownTxt = buildMealBreakdownText(stats.mealQty);
+
+  const renderSlotBtns = (which, curSlot) => PAPER_NOTE_SLOTS.map(s =>
+    `<button type="button" class="pn-slot-btn ${Number(curSlot) === s.id ? 'active' : ''}" onclick="setPaperNoteSlot('${which}', ${s.id})">${s.label}</button>`
+  ).join('');
+
+  const rowsHtml = stats.rows.length
+    ? stats.rows.map((row, idx) => {
+        const tokensHtml = row.recs.map(r => {
+          const t = formatPaperNoteTokenText(r);
+          return `<span class="pn-date-tok ${t.isMulti ? 'is-multi' : ''} num">${t.d}<span class="pn-tok-meal">${esc(t.mealTxt)}${t.qtySuffix}</span></span>`;
+        }).join('');
+        const htxTag = htxBadgeHtml(row.isHtx);
+        const cardTag = row.cardHeld ? `<span class="subtle-card-pill">有卡</span>` : '';
+        return `
+          <div class="pn-row" onclick="openMemberAccountModal('${row.memberId}')" title="点击查看个人对账台">
+            <div class="pn-row-left">
+              <span class="pn-idx num">${String(idx + 1).padStart(2, '0')}</span>
+              <span class="pn-name-box">
+                <span class="pn-name">${esc(row.name)}</span>
+                ${htxTag}${cardTag}
+              </span>
+              <div class="pn-dates-flow">${tokensHtml}</div>
+            </div>
+            <div class="pn-row-right num">
+              <span class="pn-row-qty">${row.qty}份</span>
+              <span class="pn-row-amt">¥${row.amt}</span>
+            </div>
+          </div>
+        `;
+      }).join('')
+    : `<div class="pw-empty-done" style="padding:32px 16px;">
+        <div class="pw-empty-icon">✓</div>
+        <div class="pw-empty-title">这一页段暂无未清账</div>
+        <div class="pw-empty-sub num">${stats.totalAllQty > 0 ? `该时段共记 ${stats.totalAllQty} 份，已全部刷卡或清账完毕` : '该时段内没有订餐记录，可调整上方起止日期与餐次'}</div>
+      </div>`;
+
+  let savedSectionHtml = '';
+  if (saved.length) {
+    const savedRowsHtml = saved.slice().reverse().map(item => {
+      const st = computePaperNoteStats(item.startDate, item.startSlot, item.endDate, item.endSlot, item.area || 'jianbei');
+      const title = formatPaperNoteRangeTitle(item.startDate, item.startSlot, item.endDate, item.endSlot);
+      const isAct = item.startDate === paperNoteStartDate && Number(item.startSlot) === Number(paperNoteStartSlot)
+        && item.endDate === paperNoteEndDate && Number(item.endSlot) === Number(paperNoteEndSlot)
+        && (item.area || 'jianbei') === paperNoteArea;
+      const areaLbl = item.area === 'heituxiang' ? '黑土巷' : (item.area === 'all' ? '全部' : '建北');
+      const statusHtml = st.peopleCount === 0
+        ? `<span class="plk-pill is-ok">✓ 本页已全清</span>`
+        : `<span class="plk-pill is-warn num">剩 ${st.peopleCount}人 · ${st.totalUnpaidQty}份 · ¥${st.totalUnpaidAmt}</span>`;
+      return `
+        <div class="pn-saved-row ${isAct ? 'is-active' : ''}" onclick="loadPaperNoteBookmark('${item.id}')">
+          <div class="pn-saved-left">
+            <span class="pn-saved-range num">${title}</span>
+            <span class="subtle-card-pill">${areaLbl}</span>
+          </div>
+          <div class="pn-saved-right">
+            ${statusHtml}
+            <button type="button" class="pn-del-btn" onclick="deletePaperNoteBookmark(event, '${item.id}')" title="删除页段">×</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    savedSectionHtml = `
+      <div class="pn-saved-card">
+        <div class="pn-saved-head">
+          <strong>已记账页</strong>
+          <span class="num">共 ${saved.length} 页 · 点击切换核对，全清自动标绿</span>
+        </div>
+        <div class="pn-saved-list">${savedRowsHtml}</div>
+      </div>
+    `;
+  }
+
+  mount.innerHTML = `
+    <div class="pn-range-card">
+      <div class="pn-range-row">
+        <div class="pn-endpoints">
+          <div class="pn-ep-group">
+            <span class="pn-ep-lbl">从</span>
+            <button type="button" class="pn-date-btn num" onclick="openPaperNoteDatePicker('start')">${fmtPaperDateCN(paperNoteStartDate)} <span style="font-size:10px; color:var(--ink-3);">▾</span></button>
+            <div class="pn-slot-seg">${renderSlotBtns('start', paperNoteStartSlot)}</div>
+          </div>
+          <span class="pn-range-sep">到</span>
+          <div class="pn-ep-group">
+            <span class="pn-ep-lbl">至</span>
+            <button type="button" class="pn-date-btn num" onclick="openPaperNoteDatePicker('end')">${fmtPaperDateCN(paperNoteEndDate)} <span style="font-size:10px; color:var(--ink-3);">▾</span></button>
+            <div class="pn-slot-seg">${renderSlotBtns('end', paperNoteEndSlot)}</div>
+          </div>
+        </div>
+        <div class="pn-ctrl-right">
+          <div class="pw-mode-seg">
+            <button type="button" class="pw-mode-btn ${paperNoteArea === 'jianbei' ? 'active' : ''}" onclick="setPaperNoteArea('jianbei')">建北</button>
+            <button type="button" class="pw-mode-btn ${paperNoteArea === 'all' ? 'active' : ''}" onclick="setPaperNoteArea('all')">全部</button>
+            <button type="button" class="pw-mode-btn ${paperNoteArea === 'heituxiang' ? 'active' : ''}" onclick="setPaperNoteArea('heituxiang')">黑土巷</button>
+          </div>
+          ${saved.length ? `<button type="button" class="tw-ghost-btn" onclick="initPaperNoteRangeIfNeeded(true); renderPaperNoteView();">接上一页</button>` : ''}
+        </div>
+      </div>
+    </div>
+
+    <div class="pn-sheet-card">
+      <div class="pn-sheet-head">
+        <div class="pn-sheet-title-wrap">
+          <span class="pn-sheet-title num">${rangeTitle} · 未清账</span>
+          <span class="pn-sheet-sub">按账本先后顺序排列</span>
+        </div>
+        <div class="pn-sheet-actions">
+          <button type="button" class="tw-ghost-btn" onclick="saveCurrentPaperNoteBookmark()">记下本页截止点</button>
+          ${stats.rows.length ? `<button type="button" class="tw-ghost-btn" onclick="exportPaperNoteSheetModal()">导出小白纸</button>` : ''}
+        </div>
+      </div>
+
+      <div class="pn-list">${rowsHtml}</div>
+
+      <div class="pn-sheet-foot num">
+        <div class="pn-foot-main">
+          <span>本页未清合计：<strong>${stats.peopleCount} 人</strong> · 总计 <strong class="pn-total-qty">${stats.totalUnpaidQty} 份</strong>${breakdownTxt}</span>
+          <strong class="pn-total-amt">¥${stats.totalUnpaidAmt}</strong>
+        </div>
+        <div class="pn-foot-sub">该时段原记 ${stats.totalAllQty} 份（已清/已刷 ${stats.settledQty} 份 · 剩余未清 ${stats.totalUnpaidQty} 份）</div>
+      </div>
+    </div>
+
+    ${savedSectionHtml}
+  `;
+}
+
+function exportPaperNoteSheetModal() {
+  const stats = computePaperNoteStats(paperNoteStartDate, paperNoteStartSlot, paperNoteEndDate, paperNoteEndSlot, paperNoteArea);
+  if (!stats.rows.length) { showToast('当前页段暂无未清账可导出'); return; }
+
+  const rangeTitle = formatPaperNoteRangeTitle(paperNoteStartDate, paperNoteStartSlot, paperNoteEndDate, paperNoteEndSlot);
+  const breakdownTxt = buildMealBreakdownText(stats.mealQty);
+  const areaSuffix = paperNoteArea === 'heituxiang' ? '（黑土巷）' : (paperNoteArea === 'all' ? '（建北+黑土巷）' : '');
+  const fontSans = '-apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif';
+
+  const W = 540;
+  const pad = 28;
+  const nameColX = pad + 32;
+  const dateColX = pad + 114;
+  const rightX = W - pad;
+  const dateMaxW = rightX - 66 - dateColX;
+
+  // Pre-wrap each row's date tokens using an offscreen measure context
+  const tmpCanvas = document.createElement('canvas');
+  const tmpCtx = tmpCanvas.getContext('2d');
+  tmpCtx.font = `500 13.5px ${fontSans}`;
+
+  const preparedRows = stats.rows.map((row, idx) => {
+    const tokens = row.recs.map(r => {
+      const t = formatPaperNoteTokenText(r);
+      return { text: `${t.d}${t.mealTxt}${t.qtySuffix}`, isMulti: t.isMulti };
+    });
+    const lines = [];
+    let curLine = [];
+    let curW = 0;
+    tokens.forEach(tok => {
+      const tw = tmpCtx.measureText(tok.text).width + 12;
+      if (curLine.length > 0 && curW + tw > dateMaxW) {
+        lines.push(curLine);
+        curLine = [tok];
+        curW = tw;
+      } else {
+        curLine.push(tok);
+        curW += tw;
+      }
+    });
+    if (curLine.length) lines.push(curLine);
+    const rowH = Math.max(30, lines.length * 22 + 10);
+    return { idx: idx + 1, row, lines, rowH };
+  });
+
+  const headH = 74;
+  const bodyH = preparedRows.reduce((s, r) => s + r.rowH, 0);
+  const footH = 68;
+  const H = pad + headH + bodyH + footH + pad;
+
+  const drawDoc = (ctx) => {
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, W, H);
+
+    // Outer subtle border
+    ctx.strokeStyle = '#d5dde7';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(10, 10, W - 20, H - 20);
+
+    let y = pad + 18;
+    ctx.fillStyle = '#0f172a';
+    ctx.font = `700 18px ${fontSans}`;
+    ctx.textAlign = 'left';
+    ctx.fillText(`${rangeTitle}${areaSuffix}`, pad, y);
+
+    ctx.fillStyle = '#64748b';
+    ctx.font = `500 12px ${fontSans}`;
+    ctx.fillText(`账页未清账统计（按账本顺序） · 导出于 ${nowDateTimeStr()}`, pad, y + 22);
+
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(pad, y + 36);
+    ctx.lineTo(rightX, y + 36);
+    ctx.stroke();
+
+    y = pad + headH;
+    preparedRows.forEach((item, i) => {
+      const rowTop = y;
+      const baseLineY = rowTop + 20;
+
+      // Index
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = `600 12px ${fontSans}`;
+      ctx.textAlign = 'left';
+      ctx.fillText(String(item.idx).padStart(2, '0'), pad, baseLineY);
+
+      // Name
+      ctx.fillStyle = '#0f172a';
+      ctx.font = `700 15px ${fontSans}`;
+      ctx.fillText(item.row.name, nameColX, baseLineY);
+
+      // Date tokens
+      item.lines.forEach((ln, li) => {
+        let dx = dateColX;
+        const ly = baseLineY + li * 22;
+        ln.forEach(tok => {
+          ctx.fillStyle = tok.isMulti ? '#dc2626' : '#334155';
+          ctx.font = `${tok.isMulti ? '700' : '500'} 13.5px ${fontSans}`;
+          ctx.fillText(tok.text, dx, ly);
+          dx += ctx.measureText(tok.text).width + 12;
+        });
+      });
+
+      // Right portions count
+      ctx.fillStyle = '#475569';
+      ctx.font = `600 12.5px ${fontSans}`;
+      ctx.textAlign = 'right';
+      ctx.fillText(`${item.row.qty}份`, rightX, baseLineY);
+      ctx.textAlign = 'left';
+
+      y += item.rowH;
+      if (i < preparedRows.length - 1) {
+        ctx.strokeStyle = '#eef2f6';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(pad, y);
+        ctx.lineTo(rightX, y);
+        ctx.stroke();
+      }
+    });
+
+    // Footer summary
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(pad, y + 8);
+    ctx.lineTo(rightX, y + 8);
+    ctx.stroke();
+
+    ctx.fillStyle = '#0f172a';
+    ctx.font = `700 14.5px ${fontSans}`;
+    ctx.textAlign = 'left';
+    ctx.fillText(`本页未清合计：${stats.peopleCount} 人 · 总计 ${stats.totalUnpaidQty} 份${breakdownTxt}`, pad, y + 32);
+
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#b91c1c';
+    ctx.font = `800 15.5px ${fontSans}`;
+    ctx.fillText(`¥${stats.totalUnpaidAmt}`, rightX, y + 32);
+
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#64748b';
+    ctx.font = `500 11.5px ${fontSans}`;
+    ctx.fillText(`该时段原记 ${stats.totalAllQty} 份（已清/已刷 ${stats.settledQty} 份 · 剩余未清 ${stats.totalUnpaidQty} 份）`, pad, y + 54);
+  };
+
+  _lastExportPdfSpec = { W, H, drawFn: drawDoc };
+  const dpr = getMaxSafeExportDpr(W, H, 4);
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.round(W * dpr);
+  canvas.height = Math.round(H * dpr);
+  const ctx = canvas.getContext('2d');
+  ctx.scale(dpr, dpr);
+  drawDoc(ctx);
+  const url = canvas.toDataURL('image/png');
+  canvas.width = 0; canvas.height = 0;
+  _lastExportImgUrl = url;
+
+  const fileTag = `${paperNoteStartDate.slice(5)}_${paperNoteEndDate.slice(5)}`;
+  openModal('账页小白纸',
+    `<div style="font-size:12px; color:var(--ink-3); margin-bottom:8px;">可直接导出高清 PDF 打印或存图对照纸质账本</div>
+     <div style="background:var(--bg-subtle); padding:10px; border-radius:12px;">
+       <img class="preview-save-img" src="${url}" alt="账页小白纸" style="max-width:100%; border-radius:8px; display:block; margin:0 auto;" />
+     </div>`,
+    `<button type="button" class="btn btn-subtle btn-sm" onclick="closeModal()">关闭</button>
+     <button type="button" class="btn btn-outline btn-sm" onclick="exportLastCanvasAsSinglePagePdf('账页小白纸_${fileTag}.pdf')">导出高清 PDF</button>
+     <button type="button" class="btn btn-dark btn-sm" onclick="saveGeneratedImage('账页小白纸_${fileTag}.png')">保存图片</button>`,
+    { compact: true });
 }
 
 /* ==========================================================================
